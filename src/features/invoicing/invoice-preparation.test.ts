@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assignmentInvoiceLines, invoiceLinesError, invoiceSelection, missingInvoiceSources } from './invoice-preparation';
+import { assignmentInvoiceLines, commonCustomerReference, invoiceLinesError, invoiceSelection, missingInvoiceSources } from './invoice-preparation';
 
 const assignment = { id: 'a1', title: 'Transport', actual_start: '2026-09-08T08:00:00Z', actual_stop: '2026-09-08T10:00:00Z', cost: null };
 const customer = { pricing_type: 'per_hour', price_per_hour: 500, price_per_delivery: null };
@@ -20,12 +20,44 @@ describe('invoice preparation', () => {
   });
   it('keeps every source article even when two rows reference the same catalog article', () => {
     const lines = assignmentInvoiceLines(assignment, customer, [article, { ...article, id: 'source2' }], new Map([['article1', 250]]));
-    expect(lines).toHaveLength(2);
-    expect(new Set(lines.map(line => line.id)).size).toBe(2);
-    expect(lines[0]).toMatchObject({ assignmentId: 'a1', articleId: 'article1', unitPrice: 250, source: 'article' });
-    expect(missingInvoiceSources(lines.slice(0, 1), lines)).toEqual([lines[1]]);
-    expect(invoiceLinesError(lines.slice(0, 1), lines, ['a1'], false)).toContain('Uppdragsrader saknas');
-    expect(assignmentInvoiceLines(assignment, customer, [{ ...article, article_id: null }], new Map())[0].unitPrice).toBe(300);
+    expect(lines).toHaveLength(3);
+    expect(new Set(lines.map(line => line.id)).size).toBe(3);
+    expect(lines[1]).toMatchObject({ assignmentId: 'a1', articleId: 'article1', unitPrice: 250, source: 'article' });
+    expect(missingInvoiceSources(lines.slice(0, 2), lines)).toEqual([lines[2]]);
+    expect(invoiceLinesError(lines.slice(0, 2), lines, ['a1'], false)).toContain('Uppdragsrader saknas');
+    expect(assignmentInvoiceLines(assignment, customer, [{ ...article, article_id: null }], new Map())[1].unitPrice).toBe(300);
+  });
+  it('adds driver extras on top of the transport price instead of replacing it', () => {
+    const lines = assignmentInvoiceLines({ ...assignment, cost: 1500 }, customer, [article], new Map());
+    expect(lines.map(line => [line.id, line.amount])).toEqual([['assignment-a1', 1500], ['assignment-article-source1', 600]]);
+    const hourly = assignmentInvoiceLines(assignment, customer, [article], new Map());
+    expect(hourly[0]).toMatchObject({ id: 'assignment-a1', quantity: 2, unitPrice: 500, unit: 'h' });
+  });
+  it('lets extras carry the whole job only when the assignment has no price of its own', () => {
+    const manual = { pricing_type: 'manual', price_per_hour: null, price_per_delivery: null };
+    expect(assignmentInvoiceLines(assignment, manual, [article], new Map()).map(line => line.id)).toEqual(['assignment-article-source1']);
+    expect(assignmentInvoiceLines(assignment, manual, [], new Map())[0]).toMatchObject({ id: 'assignment-a1', unitPrice: 0 });
+  });
+  it('prints the customer reference on the first assignment line', () => {
+    const [base, extra] = assignmentInvoiceLines({ ...assignment, cost: 900, customer_reference: ' PO-55 ' }, customer, [article], new Map());
+    expect(base.description).toBe('Transport · Er ref: PO-55');
+    expect(extra.description).toBe('Pall');
+    const manual = { pricing_type: 'manual', price_per_hour: null, price_per_delivery: null };
+    expect(assignmentInvoiceLines({ ...assignment, customer_reference: 'PO-55' }, manual, [article], new Map())[0].description).toBe('Pall · Er ref: PO-55');
+  });
+  it('appends billable waiting time for customers with a waiting price', () => {
+    const wait = { id: 'w1', company_id: 'c', assignment_id: 'a1', recorded_by: 'd', stop_kind: 'delivery' as const, reason: 'queue' as const, note: '', started_at: '2026-09-08T10:00:00Z', ended_at: '2026-09-08T10:40:00Z', billable: true, adjusted_by: null, adjusted_at: null, adjustment_note: null, created_at: '2026-09-08T10:00:00Z' };
+    const priced = { ...customer, waiting_price_per_hour: 480, waiting_free_minutes: 15, waiting_billing_increment_minutes: 15 };
+    const lines = assignmentInvoiceLines(assignment, priced, [], new Map(), [wait]);
+    expect(lines.map(line => line.id)).toEqual(['assignment-a1', 'waiting-w1']);
+    expect(lines[1]).toMatchObject({ quantity: 0.5, unitPrice: 480, amount: 240, assignmentId: 'a1', source: 'assignment' });
+    expect(assignmentInvoiceLines(assignment, customer, [], new Map(), [wait]).map(line => line.id)).toEqual(['assignment-a1']);
+  });
+  it('suggests a reference only when every selected assignment shares it', () => {
+    expect(commonCustomerReference(['PO-1', ' PO-1 '])).toBe('PO-1');
+    expect(commonCustomerReference(['PO-1', 'PO-2'])).toBeNull();
+    expect(commonCustomerReference(['PO-1', null])).toBeNull();
+    expect(commonCustomerReference([null, null])).toBeNull();
   });
   it('rejects missing selected sources and source rows from an unselected assignment', () => {
     const lines = baseLines();

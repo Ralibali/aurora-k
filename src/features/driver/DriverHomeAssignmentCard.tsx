@@ -4,6 +4,8 @@ import { Badge } from '@/components/ui/badge';
 import { StatusBadge } from '@/components/StatusBadge';
 import { formatStockholmTime, getStockholmDateKey } from '@/features/dispatch/dispatch-utils';
 import { driverAssignmentPath } from './assignment-flow';
+import { ShipmentInline } from '@/features/shipment/ShipmentSummary';
+import { shipmentFromRow } from '@/features/shipment/shipment';
 
 type Assignment = {
   id: string;
@@ -30,7 +32,7 @@ export function DriverHomeAssignmentCard({ assignment, primary = false, sequence
       <Link to={driverAssignmentPath(assignment.id)} className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3 active:scale-[0.99]">
         {sequence && <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{sequence}</div>}
         <div className="shrink-0 font-mono text-sm font-bold">{formatStockholmTime(assignment.scheduled_start)}<span className="mt-1 block text-[10px] font-normal text-muted-foreground">{getStockholmDateKey(assignment.scheduled_start)}</span></div>
-        <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{assignment.title}</p><p className="truncate text-xs text-muted-foreground">{route}</p><div className="mt-1"><StatusBadge status={assignment.status} /></div></div>
+        <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{assignment.title}</p><p className="truncate text-xs text-muted-foreground">{route}</p><ShipmentInline details={shipmentFromRow(assignment)} className="mt-1" /><div className="mt-1"><StatusBadge status={assignment.status} /></div></div>
         <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
       </Link>
     );
@@ -49,6 +51,7 @@ export function DriverHomeAssignmentCard({ assignment, primary = false, sequence
           <p className="flex gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0" /><span><strong className="text-white">Hämta:</strong> {pickup}</span></p>
           {assignment.delivery_address && <p className="flex gap-2"><Route className="mt-0.5 h-4 w-4 shrink-0" /><span><strong className="text-white">Lämna:</strong> {assignment.delivery_address}</span></p>}
         </div>
+        <ShipmentInline details={shipmentFromRow(assignment)} className="text-blue-100" />
         {assignment.customer?.name && <p className="text-xs text-blue-200">{assignment.customer.name}</p>}
         <div className="rounded-lg bg-white py-3 text-center font-semibold text-blue-700">
           {['active', 'delayed'].includes(assignment.status) ? 'Fortsätt körning' : 'Öppna och starta körning'}

@@ -20,6 +20,8 @@ import { sendDriverAssignmentPush } from '@/lib/driver-notifications';
 import { MapPin, PackageCheck, Sparkles } from 'lucide-react';
 import { AssignmentServiceFields } from '@/components/AssignmentServiceFields';
 import { assignmentServiceTypes, emptyServiceDetails, buildServiceInstructions, validateServiceDetails, assignmentErrorMessage, serviceCategory } from '@/lib/assignment-services';
+import { ShipmentFields } from '@/features/shipment/ShipmentFields';
+import { extractShipmentFromText, mergeShipmentSuggestions, parseRouteDemand, parseShipmentForm, shipmentFormFromRow, shipmentInsertColumns, suggestedRouteDemand, type ShipmentForm } from '@/features/shipment/shipment';
 import { toast } from 'sonner';
 
 type RecurrenceFrequency = 'weekly' | 'biweekly' | 'monthly';
@@ -173,6 +175,14 @@ export default function AdminNewAssignment() {
   const [recurrenceEndDate, setRecurrenceEndDate] = useState('');
   const [smartInput, setSmartInput] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Imported orders arrive as an unsaved copy without id: suggest quantities and
+  // references from the order text. A copied assignment keeps its stored values.
+  const [shipment, setShipment] = useState<ShipmentForm>(() => {
+    const stored = shipmentFormFromRow(copyFrom);
+    const isImport = Boolean(copyFrom && !copyFrom.id && copyFrom.instructions);
+    return isImport ? mergeShipmentSuggestions(stored, extractShipmentFromText(copyFrom?.instructions ?? '')).form : stored;
+  });
+  const [routeDemand, setRouteDemand] = useState(copyFrom?.route_demand && copyFrom.route_demand > 1 ? String(copyFrom.route_demand) : '');
 
   const applySmartInput = () => {
     if (!smartInput.trim()) {
@@ -180,15 +190,18 @@ export default function AdminNewAssignment() {
       return;
     }
     const parsed = parseSmartAssignment(smartInput);
+    const shipmentSuggestions = mergeShipmentSuggestions(shipment, extractShipmentFromText(smartInput));
+    setShipment(shipmentSuggestions.form);
     setTitle(parsed.title);
     if (parsed.serviceType) setServiceType(parsed.serviceType);
     if (parsed.pickup) setPickupAddress(parsed.pickup);
     if (parsed.delivery) setDeliveryAddress(parsed.delivery);
     if (parsed.scheduledStart) setScheduledStart(parsed.scheduledStart);
     setInstructions(parsed.instructions);
+    const goodsNote = shipmentSuggestions.changed ? ' Godsuppgifter fylldes också i.' : '';
     toast.success(parsed.scheduledStart
-      ? 'Texten tolkades och fyllde i uppdraget. Kontrollera detaljerna innan du sparar.'
-      : 'Texten tolkades. Datum och tid lämnades oförändrade eftersom inget säkert datum hittades.');
+      ? `Texten tolkades och fyllde i uppdraget.${goodsNote} Kontrollera detaljerna innan du sparar.`
+      : `Texten tolkades.${goodsNote} Datum och tid lämnades oförändrade eftersom inget säkert datum hittades.`);
   };
 
   const notifyDriver = (assignment: { id: string }, scheduledStartIso: string) => {
@@ -219,6 +232,18 @@ export default function AdminNewAssignment() {
       setSubmitError('Ange ett giltigt fakturabelopp, minst 0 kr.');
       return;
     }
+    const shipmentResult = parseShipmentForm(shipment);
+    if (shipmentResult.error !== null) {
+      setSubmitError(shipmentResult.error);
+      return;
+    }
+    const demand = parseRouteDemand(routeDemand);
+    if (demand.error) {
+      setSubmitError(demand.error);
+      return;
+    }
+    const routeDemandValue = demand.value ?? suggestedRouteDemand(shipmentResult.value);
+    const shipmentColumns = shipmentInsertColumns(shipmentResult.value);
     if (defaultsNeeded && (driverDefaults.isLoading || driverDefaults.isError || !driverDefaults.data)) {
       setSubmitError('Förarens standardkrav kunde inte hämtas. Kontrollera anslutningen och försök igen, eller ange foto- och signaturkrav manuellt.');
       return;
@@ -262,7 +287,7 @@ export default function AdminNewAssignment() {
       const payloads: TablesInsert<'assignments'>[] = dates.map(d => {
         const detailError = validateServiceDetails(serviceType, serviceDetails, toDateTimeLocal(d.start));
         if (detailError) throw new Error(detailError);
-        return {
+        const payload: TablesInsert<'assignments'> = {
           title: title.trim(),
           customer_id: customerId,
           address: buildAddress(pickupAddress, deliveryAddress),
@@ -282,7 +307,10 @@ export default function AdminNewAssignment() {
           cost: cost ? parseFloat(cost) : null,
           vehicle_id: vehicleId || null,
           order_id: orderId || null,
+          ...(routeDemandValue ? { route_demand: routeDemandValue } : {}),
         };
+        // Shipment columns are not in the generated types until Lovable regenerates them after migration 0002.
+        return { ...payload, ...shipmentColumns } as TablesInsert<'assignments'>;
       });
       const createdAssignments = await createAssignments.mutateAsync(payloads);
       createdAssignments.forEach(assignment => notifyDriver(assignment, assignment.scheduled_start));
@@ -330,7 +358,9 @@ export default function AdminNewAssignment() {
 
               <AssignmentServiceFields service={serviceType} value={serviceDetails} onChange={setServiceDetails} />
 
-              <div className="space-y-2"><Label htmlFor="instructions">Anteckning</Label><Textarea id="instructions" value={instructions} onChange={e => setInstructions(e.target.value)} placeholder="Gods, vikt, hinder, portkod, kontaktperson, övrigt..." /></div>
+              <ShipmentFields value={shipment} onChange={setShipment} routeDemand={routeDemand} onRouteDemandChange={setRouteDemand} />
+
+              <div className="space-y-2"><Label htmlFor="instructions">Anteckning</Label><Textarea id="instructions" value={instructions} onChange={e => setInstructions(e.target.value)} placeholder="Portkod, hinder, öppettider, övrigt..." /></div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"><div className="space-y-2"><Label htmlFor="date">Datum och starttid</Label><Input id="date" type="datetime-local" value={scheduledStart} onChange={e => setScheduledStart(e.target.value)} required /></div><div className="space-y-2"><Label htmlFor="end">Sluttid</Label><Input id="end" type="datetime-local" value={scheduledEnd} onChange={e => setScheduledEnd(e.target.value)} /></div></div>
               <div className="space-y-2"><Label>Prioritet</Label><div className="flex gap-2">{(['low', 'normal', 'urgent'] as const).map(p => <label key={p} className={`flex items-center gap-2 px-3 py-2 rounded-lg border cursor-pointer text-sm ${priority === p ? (p === 'urgent' ? 'border-destructive bg-destructive/5' : 'border-primary bg-primary/5') : 'border-border'}`}><input type="radio" name="priority" checked={priority === p} onChange={() => setPriority(p)} className="accent-primary" />{priorityLabels[p]}</label>)}</div></div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"><div className="space-y-2"><Label htmlFor="driver">Tilldela förare</Label><Select value={driverId} onValueChange={setDriverId} required><SelectTrigger id="driver"><SelectValue placeholder="Välj förare" /></SelectTrigger><SelectContent>{(drivers ?? []).map(d => <SelectItem key={d.id} value={d.id}>{d.full_name}</SelectItem>)}</SelectContent></Select></div><div className="space-y-2"><Label>Fordon</Label><Select value={vehicleId || 'none'} onValueChange={v => setVehicleId(v === 'none' ? '' : v)}><SelectTrigger><SelectValue placeholder="Inget fordon" /></SelectTrigger><SelectContent><SelectItem value="none">Inget fordon</SelectItem>{(vehicles ?? []).map(v => <SelectItem key={v.id} value={v.id}>{v.name} {v.registration_number ? `(${v.registration_number})` : ''}</SelectItem>)}</SelectContent></Select></div></div>

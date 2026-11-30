@@ -1,0 +1,68 @@
+import { useQuery } from '@tanstack/react-query';
+import type { Tables } from '@/integrations/supabase/types';
+import { assignmentInvoicePricing, invoiceReadiness, type InvoiceBasisAssignment } from '@/lib/invoice-readiness';
+import { shipmentFromRow } from '@/features/shipment/shipment';
+import { loadWaitingTimes } from '@/features/waiting-time/use-waiting-times';
+import { summarizeWaiting, waitingIssues, waitingTermsFromCustomer, type WaitingTime } from '@/features/waiting-time/waiting-time';
+import { assignmentInvoiceLines } from './invoice-preparation';
+import { loadAssignmentArticles } from './load-assignment-articles';
+
+type Article = Pick<Tables<'assignment_articles'>, 'id' | 'article_id' | 'name' | 'quantity' | 'unit' | 'unit_price' | 'vat_rate'>;
+type BasisAssignment = InvoiceBasisAssignment & { id: string; title: string; driver?: { full_name: string } | null };
+
+// Price issues that disappear when the driver's extras carry the whole job.
+const BASE_PRICE_ISSUES = new Set(['Prismodell saknas', 'Pris per leverans saknas', 'Timpris saknas', 'Giltig start- och sluttid saknas']);
+
+/**
+ * Invoice basis for one completed assignment, built with the same line logic as
+ * the invoice: base price, driver extras and billable waiting time.
+ */
+export function basisSummary(
+  assignment: BasisAssignment,
+  extras: { articles: Article[]; waits: WaitingTime[] } | null,
+  openDeviations: number,
+  deviationsAvailable: boolean,
+) {
+  const readiness = invoiceReadiness(assignment, openDeviations, deviationsAvailable);
+  if (!extras) {
+    return { ...readiness, extrasAmount: 0, waitingMinutes: 0, issues: [...readiness.issues, 'Tillägg och väntetid kontrolleras'], ready: false };
+  }
+  const pricing = assignmentInvoicePricing(assignment);
+  const articlesCarryJob = extras.articles.length > 0 && pricing.unitPrice === null;
+  const issues = readiness.issues.filter(issue => !(articlesCarryJob && BASE_PRICE_ISSUES.has(issue)));
+  issues.push(...waitingIssues(extras.waits));
+  const finished = extras.waits.filter(wait => wait.ended_at);
+  const lines = assignmentInvoiceLines(
+    { ...assignment, customer_reference: shipmentFromRow(assignment).customer_reference },
+    assignment.customer, extras.articles, new Map(), finished,
+  );
+  const total = Math.round(lines.reduce((sum, line) => sum + line.amount, 0) * 100) / 100;
+  const baseAmount = lines.find(line => line.id === `assignment-${assignment.id}`)?.amount ?? 0;
+  const amount = readiness.amount === null && !articlesCarryJob ? null : total;
+  const waiting = summarizeWaiting(extras.waits, waitingTermsFromCustomer(assignment.customer));
+  return {
+    hours: readiness.hours,
+    amount,
+    extrasAmount: amount === null ? 0 : Math.round((total - baseAmount) * 100) / 100,
+    waitingMinutes: waiting.totalMinutes,
+    issues,
+    ready: !assignment.invoiced && issues.length === 0,
+  };
+}
+
+/** Driver extras and waiting time for the given assignments, grouped per assignment. */
+export function useInvoiceExtras(assignmentIds: string[]) {
+  const ids = [...new Set(assignmentIds)].sort();
+  return useQuery({
+    queryKey: ['invoice-extras', ids.join(',')],
+    enabled: ids.length > 0,
+    staleTime: 30_000,
+    queryFn: async () => {
+      const [articles, waits] = await Promise.all([loadAssignmentArticles(ids), loadWaitingTimes(ids)]);
+      const byAssignment = new Map<string, { articles: Article[]; waits: WaitingTime[] }>(ids.map(id => [id, { articles: [], waits: [] }]));
+      for (const article of articles) byAssignment.get(article.assignment_id)?.articles.push(article);
+      for (const wait of waits) byAssignment.get(wait.assignment_id)?.waits.push(wait);
+      return byAssignment;
+    },
+  });
+}

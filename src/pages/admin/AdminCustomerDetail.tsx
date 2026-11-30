@@ -22,6 +22,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { supabase } from '@/integrations/supabase/client';
 import { PUBLIC_SITE_URL } from '@/lib/constants';
 import { toast } from 'sonner';
+import { CustomerWaitingTerms } from '@/features/waiting-time/CustomerWaitingTerms';
 
 export default function AdminCustomerDetail() {
   const { id } = useParams();
@@ -151,7 +152,8 @@ export default function AdminCustomerDetail() {
             <CustomerPortalSection customerId={id!} />
           </TabsContent>
 
-          <TabsContent value="prices" className="mt-4">
+          <TabsContent value="prices" className="mt-4 space-y-4">
+            <CustomerWaitingTerms key={customer.id} customer={customer} />
             <Card>
               <CardContent className="pt-6 space-y-4">
                 <p className="text-sm text-muted-foreground">Ange kundspecifika priser för artiklar. Dessa priser används istället för standardpriset vid fakturering.</p>

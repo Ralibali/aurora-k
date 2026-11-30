@@ -14,7 +14,7 @@ export type AttentionItem = {
 type Assignment = DispatchAssignment & { invoiced?: boolean | null; cost?: number | null; actual_stop?: string | null; customer?: (Partial<NonNullable<InvoiceBasisAssignment['customer']>> & { name?: string | null }) | null };
 type Invoice = Record<string, unknown>;
 
-export function buildAttentionItems(assignments: Assignment[], invoices: Invoice[], now = new Date(), options: { openDeviations?: readonly { assignment_id: string }[]; deviationsAvailable?: boolean } = {}): AttentionItem[] {
+export function buildAttentionItems(assignments: Assignment[], invoices: Invoice[], now = new Date(), options: { openDeviations?: readonly { assignment_id: string }[]; deviationsAvailable?: boolean; runningWaits?: readonly { assignment_id: string; started_at: string }[] } = {}): AttentionItem[] {
   const today = getStockholmDateKey(now);
   const unassigned = assignments.filter(item => matchesDispatchFilter(item, 'unassigned', now));
   const late = assignments.filter(item => matchesDispatchFilter(item, 'overdue', now));
@@ -30,10 +30,14 @@ export function buildAttentionItems(assignments: Assignment[], invoices: Invoice
   const needsReview = completed.length - invoiceReady.length;
   const overdue = invoices.filter(item => item.status === 'overdue' || (item.status === 'sent' && String(item.due_date) < today));
 
+  const waiting = (options.runningWaits ?? []).filter(wait => assignments.some(item => item.id === wait.assignment_id));
+  const longestWait = waiting.reduce((minutes, wait) => Math.max(minutes, Math.floor((now.getTime() - Date.parse(wait.started_at)) / 60000)), 0);
+
   const result: AttentionItem[] = [];
   if (late.length) result.push({ id: 'late', tone: 'red', title: 'Uppdrag har inte startat', description: 'Starttiden har passerat med mer än 15 minuter.', count: late.length, href: '/admin/assignments?filter=overdue&date=all', action: 'Kontrollera' });
   if (delayed.length) result.push({ id: 'delayed', tone: 'red', title: 'Försenade transporter', description: 'Kundkontakt eller omplanering kan behövas.', count: delayed.length, href: '/admin/assignments?filter=delayed&date=all', action: 'Hantera' });
   if (overdue.length) result.push({ id: 'overdue', tone: 'red', title: 'Förfallna fakturor', description: 'Betalningar har passerat förfallodatum.', count: overdue.length, href: '/admin/invoices', action: 'Öppna' });
+  if (waiting.length) result.push({ id: 'waiting', tone: 'amber', title: 'Förare väntar på plats', description: `Väntetid pågår${longestWait > 0 ? `, längst ${longestWait} min` : ''}. Kontakta kunden eller planera om vid behov.`, count: waiting.length, href: waiting.length === 1 ? `/admin/assignments/${waiting[0].assignment_id}` : '/admin/assignments?filter=active&date=all', action: 'Visa' });
   if (unassigned.length) result.push({ id: 'unassigned', tone: 'amber', title: 'Uppdrag utan förare', description: 'Planerade uppdrag behöver tilldelas.', count: unassigned.length, href: '/admin/assignments?filter=unassigned&date=all', action: 'Tilldela' });
   if (missingProof.length) result.push({ id: 'proof', tone: 'amber', title: 'Leveransbevis saknas', description: 'Obligatoriskt foto eller signatur saknas.', count: missingProof.length, href: '/admin/assignments?filter=proof&date=all', action: 'Granska' });
   if (needsReview) result.push({ id: 'invoice-review', tone: 'amber', title: 'Fakturaunderlag behöver granskas', description: 'Kontrollera pris, tider, leveransbevis och öppna avvikelser.', count: needsReview, href: '/admin/invoice-basis', action: 'Granska underlag' });

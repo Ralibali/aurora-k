@@ -18,6 +18,9 @@ import { sv } from 'date-fns/locale';
 import { FileSpreadsheet, FilePlus2, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/EmptyState';
+import { basisSummary, useInvoiceExtras } from '@/features/invoicing/invoice-basis';
+import { shipmentFromRow } from '@/features/shipment/shipment';
+import { formatMinutes } from '@/features/waiting-time/waiting-time';
 
 type StatusFilter = 'ready' | 'invoiced' | 'all';
 
@@ -34,12 +37,18 @@ export default function AdminInvoiceBasis() {
   const [invoicePanel, setInvoicePanel] = useState(false);
   const deviations=useAssignmentDeviations();
   const openCounts=useMemo(()=>{const counts=new Map<string,number>();for(const d of deviations.data??[])counts.set(d.assignment_id,(counts.get(d.assignment_id)??0)+1);return counts;},[deviations.data]);
-  const readiness=useCallback((a:NonNullable<typeof assignments>[number])=>invoiceReadiness(a,openCounts.get(a.id)??0,!deviations.isPending&&!deviations.isError),[openCounts,deviations.isPending,deviations.isError]);
-
 
   const completedAssignments = useMemo(() => {
     return (assignments ?? []).filter((a) => a.status === 'completed');
   }, [assignments]);
+  // Driver extras and waiting time use the same line logic as the invoice, so the basis shows what will be invoiced.
+  const uninvoicedIds = useMemo(() => completedAssignments.filter(a => !a.invoiced).map(a => a.id), [completedAssignments]);
+  const extras = useInvoiceExtras(uninvoicedIds);
+  const readiness=useCallback((a:NonNullable<typeof assignments>[number])=>{
+    const deviationsAvailable=!deviations.isPending&&!deviations.isError;
+    if(a.invoiced) return {...invoiceReadiness(a,openCounts.get(a.id)??0,deviationsAvailable),extrasAmount:0,waitingMinutes:0};
+    return basisSummary(a,extras.data?.get(a.id)??null,openCounts.get(a.id)??0,deviationsAvailable);
+  },[openCounts,deviations.isPending,deviations.isError,extras.data]);
 
   const filtered = useMemo(() => {
     return completedAssignments.filter((a) => {
@@ -102,15 +111,18 @@ export default function AdminInvoiceBasis() {
 
   const exportCsv = () => {
     const rows = (selectedVisible.length ? selectedVisible : filtered).map((a) => {
-      const { hours, amount } = readiness(a);
+      const { hours, amount, extrasAmount, waitingMinutes } = readiness(a);
       return {
         Datum: a.actual_start ? format(new Date(a.actual_start), 'yyyy-MM-dd', { locale: sv }) : '',
         Uppdrag: a.title,
         Kund: a.customer?.name ?? '',
+        Kundreferens: shipmentFromRow(a).customer_reference ?? '',
         Förare: a.driver?.full_name ?? '',
         Adress: a.address,
         Timmar: hours?.toFixed(2) ?? '',
         Belopp: amount?.toFixed(2) ?? '',
+        'Varav tillägg och väntetid': extrasAmount ? extrasAmount.toFixed(2) : '',
+        'Väntetid (min)': waitingMinutes || '',
         Kontroll: readiness(a).issues.join('; '),
         Status: a.invoiced ? 'Fakturerat' : 'Ej fakturerat',
       };
@@ -153,6 +165,7 @@ export default function AdminInvoiceBasis() {
 
   return (
     <AdminLayout title="Fakturaunderlag" description="Granska slutförda uppdrag, leveransbevis och avvikelser före fakturering">
+      {extras.isError&&<div role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-4 mb-5 text-sm text-amber-900">Förarens tillval och väntetid kunde inte kontrolleras. Fakturering från denna lista väntar tills kontrollen fungerar.<Button variant="outline" size="sm" className="ml-3" onClick={()=>void extras.refetch()}>Försök igen</Button></div>}
       {(deviations.isPending||deviations.isError)&&<div role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-4 mb-5 text-sm text-amber-900">{deviations.isError?'Avvikelserna kunde inte kontrolleras. Fakturering från denna lista väntar tills kontrollen fungerar.':'Kontrollerar öppna avvikelser…'}{deviations.isError&&<Button variant="outline" size="sm" className="ml-3" onClick={()=>void deviations.refetch()}>Försök igen</Button>}</div>}
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
@@ -281,7 +294,7 @@ export default function AdminInvoiceBasis() {
                 </TableHeader>
                 <TableBody>
                   {filtered.map((a) => {
-                    const { hours, amount } = readiness(a);
+                    const { hours, amount, extrasAmount, waitingMinutes } = readiness(a);
                     return (
                       <TableRow key={a.id}>
                         <TableCell>
@@ -298,7 +311,7 @@ export default function AdminInvoiceBasis() {
                         <TableCell>{a.customer?.name ?? '—'}</TableCell>
                         <TableCell className="text-sm text-muted-foreground">{a.driver?.full_name ?? '—'}</TableCell>
                         <TableCell className="text-right tabular-nums">{hours?.toFixed(2) ?? '—'}</TableCell>
-                        <TableCell className="text-right tabular-nums font-medium">{amount===null?'Saknas':fmtSek(amount)}</TableCell>
+                        <TableCell className="text-right tabular-nums font-medium">{amount===null?'Saknas':fmtSek(amount)}{extrasAmount>0&&<span className="block text-xs font-normal text-muted-foreground">inkl. tillägg {fmtSek(extrasAmount)}</span>}{waitingMinutes>0&&<span className="block text-xs font-normal text-muted-foreground">väntetid {formatMinutes(waitingMinutes)}</span>}</TableCell>
                         <TableCell>
                           {a.invoiced ? (
                             <Badge variant="secondary" className="bg-green-500/10 text-green-700 dark:text-green-400">

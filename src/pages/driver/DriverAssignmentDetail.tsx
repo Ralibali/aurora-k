@@ -14,6 +14,10 @@ import { toast } from 'sonner';
 import { driverAssignmentPath } from '@/features/driver/assignment-flow';
 import { StatusBadge } from '@/components/StatusBadge';
 import DriverExtraWorkCard from '@/features/driver/DriverExtraWorkCard';
+import { ShipmentSummary } from '@/features/shipment/ShipmentSummary';
+import { shipmentFromRow } from '@/features/shipment/shipment';
+import { DriverWaitingTimeCard } from '@/features/waiting-time/DriverWaitingTimeCard';
+import { TransportDocumentButton } from '@/features/transport-document/TransportDocumentButton';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -150,7 +154,9 @@ export default function DriverAssignmentDetail() {
               <Button type="button" variant="outline" onClick={() => openRoute(pickupAddress, deliveryAddress)} className="h-12 w-full">
                 <Route className="mr-2 h-4 w-4" /> Öppna rutt i karta
               </Button>
+              <TransportDocumentButton assignments={[assignment]} size="default" className="h-12 w-full" label="Visa fraktsedel (PDF)" />
             </div>
+            <ShipmentSummary details={shipmentFromRow(assignment)} variant="driver" className="border-b pb-4" />
             {assignment.instructions && <InfoRow icon={FileText} label="Instruktioner"><span className="whitespace-pre-wrap break-words">{assignment.instructions}</span></InfoRow>}
             {(a.vehicle || a.vehicle_id) && <InfoRow icon={Package} label="Fordon">{[a.vehicle?.name, a.vehicle?.registration_number].filter(Boolean).join(' · ') || a.vehicle_id}</InfoRow>}
             {assignment.actual_start && <InfoRow icon={Clock} label="Startad">{formatSwedishDateTime(assignment.actual_start)}</InfoRow>}
@@ -172,6 +178,8 @@ export default function DriverAssignmentDetail() {
             </CardContent>
           </Card>
         )}
+
+        <DriverWaitingTimeCard key={`waiting-${assignment.id}`} assignmentId={assignment.id} canStart={!isClosed} />
 
         <AssignmentDeviations assignmentId={assignment.id} legacyComment={assignment.driver_comment} />
 

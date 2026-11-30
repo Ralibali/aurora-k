@@ -17,6 +17,7 @@ import { demoAssignments, demoDrivers, demoInvoices, type DemoAssignment } from 
 import { calculateDecimalHours } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useAssignmentDeviations } from '@/lib/assignment-deviations';
+import { useRunningWaits } from '@/features/waiting-time/use-waiting-times';
 
 type AssignmentRow = NonNullable<ReturnType<typeof useAssignments>['data']>[number];
 type ActivityItem = { key: string; title: string; driver: string; timestamp: string; completed: boolean; assignmentId: string };
@@ -58,6 +59,7 @@ export default function AdminDashboardPage() {
   const driverQuery = useDrivers();
   const invoiceQuery = useInvoices();
   const deviationQuery = useAssignmentDeviations();
+  const runningWaitsQuery = useRunningWaits();
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -77,7 +79,7 @@ export default function AdminDashboardPage() {
   const refreshing = !demoOn && (assignmentQuery.isFetching || driverQuery.isFetching || invoiceQuery.isFetching);
   const incomplete = !demoOn && (assignmentQuery.isError || invoiceQuery.isError || deviationQuery.isError);
   const todayAssignments = useMemo(() => assignments.filter(item => getStockholmDateKey(item.scheduled_start) === today), [assignments, today]);
-  const attentionItems = buildAttentionItems(assignments, demoOn ? demoInvoices : invoiceQuery.data ?? [], now, { openDeviations: demoOn ? [] : deviationQuery.data, deviationsAvailable: demoOn || deviationQuery.isSuccess });
+  const attentionItems = buildAttentionItems(assignments, demoOn ? demoInvoices : invoiceQuery.data ?? [], now, { openDeviations: demoOn ? [] : deviationQuery.data, deviationsAvailable: demoOn || deviationQuery.isSuccess, runningWaits: demoOn ? [] : runningWaitsQuery.data ?? [] });
   const pendingApprovals = demoOn ? [] : (approvalQuery.data ?? []).filter(item => item.status === 'pending');
   if (pendingApprovals.length) attentionItems.push({ id: 'approvals', tone: 'amber', title: 'Tid att attestera', description: 'Utförda uppdrag väntar på ditt godkännande.', count: pendingApprovals.length, href: '/admin/approvals', action: 'Granska' });
   const activeCount = todayAssignments.filter(item => item.status === 'active').length;

@@ -18,7 +18,10 @@ import { InvoiceLineEditor } from '@/features/invoicing/InvoiceLineEditor';
 import { invoiceLineTotals, type PersistedInvoiceLine } from '@/lib/invoice-lines';
 import { calculateDecimalHours, formatSwedishDate } from '@/lib/format';
 import { loadAssignmentArticles } from './load-assignment-articles';
-import { assignmentInvoiceLines, invoiceLinesError, invoiceSelection, missingInvoiceSources, type InvoiceSelection } from './invoice-preparation';
+import { assignmentInvoiceLines, commonCustomerReference, invoiceLinesError, invoiceSelection, missingInvoiceSources, type InvoiceSelection } from './invoice-preparation';
+import { loadWaitingTimes } from '@/features/waiting-time/use-waiting-times';
+import { shipmentFromRow } from '@/features/shipment/shipment';
+import type { WaitingTime } from '@/features/waiting-time/waiting-time';
 import { getStockholmDateKey } from '@/features/dispatch/dispatch-utils';
 
 export default function NewInvoicePage() {
@@ -93,13 +96,18 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
       const added: PersistedInvoiceLine[] = [];
       const newIds = selectedAssignments.filter(id => !sourceLines.some(line => line.assignmentId === id));
       // Batch the selected jobs instead of one round trip per job.
-      const articleRows = await loadAssignmentArticles(newIds);
+      const [articleRows, waitRows] = await Promise.all([loadAssignmentArticles(newIds), loadWaitingTimes(newIds)]);
       if (request !== buildRequest.current) return;
       const articlesByAssignment = new Map<string, NonNullable<typeof articleRows>>();
       for (const article of articleRows ?? []) {
         const rows = articlesByAssignment.get(article.assignment_id) ?? [];
         rows.push(article);
         articlesByAssignment.set(article.assignment_id, rows);
+      }
+      const waitsByAssignment = new Map<string, WaitingTime[]>();
+      for (const wait of waitRows) {
+        if (!wait.ended_at) throw new Error('Väntetid pågår på ett valt uppdrag. Avsluta eller justera den under uppdraget innan du fakturerar.');
+        waitsByAssignment.set(wait.assignment_id, [...(waitsByAssignment.get(wait.assignment_id) ?? []), wait]);
       }
       for (const assignmentId of selectedAssignments) {
         const existing = sourceLines.filter(line => line.assignmentId === assignmentId);
@@ -108,7 +116,7 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
         if (!assignment || assignment.customer_id !== customer.id || assignment.status !== 'completed' || assignment.invoiced) {
           throw new Error('Ett valt uppdrag kan inte faktureras. Kontrollera urvalet i steg 1.');
         }
-        const built = assignmentInvoiceLines(assignment, customer, articlesByAssignment.get(assignmentId) ?? [], articlePrices);
+        const built = assignmentInvoiceLines({ ...assignment, customer_reference: shipmentFromRow(assignment).customer_reference }, customer, articlesByAssignment.get(assignmentId) ?? [], articlePrices, waitsByAssignment.get(assignmentId) ?? []);
         sources.push(...built);
         added.push(...built);
       }
@@ -116,6 +124,8 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
       // Freeze new source rows once. Returning to selection keeps edits and free
       // rows; removing an assignment removes only that assignment's source rows.
       setLines([...lines.filter(line => !line.assignmentId || selectedAssignments.includes(line.assignmentId)), ...added]);
+      const sharedReference = commonCustomerReference(selectedAssignments.map(id => shipmentFromRow((assignments ?? []).find(item => item.id === id)).customer_reference));
+      if (sharedReference) setReference(current => current || sharedReference);
       setSourceLines(sources);
       setPreparedSelection(selectionKey);
       setZeroPricesApproved(false);
@@ -246,7 +256,7 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
               <div className="space-y-2"><Label>Fakturanummer</Label><Input type="number" value={invoiceNumber} onChange={event => setInvoiceNumberOverride(Number(event.target.value))} /></div>
               <div className="space-y-2"><Label>Fakturadatum</Label><Input type="date" value={invoiceDate} onChange={event => setInvoiceDate(event.target.value)} /></div>
               <div className="space-y-2"><Label>Förfallodatum</Label><Input type="date" value={dueDate} onChange={event => setDueDateOverride(event.target.value)} /></div>
-              <div className="space-y-2"><Label>Er referens</Label><Input value={reference} onChange={event => setReference(event.target.value)} /></div>
+              <div className="space-y-2"><Label htmlFor="invoice-reference">Er referens</Label><Input id="invoice-reference" value={reference} onChange={event => setReference(event.target.value)} /></div>
             </div>
             <div className="space-y-2"><Label>Meddelande</Label><Textarea value={message} onChange={event => setMessage(event.target.value)} /></div>
             <Button disabled={!lines.length || missingSources.length > 0 || (hasZeroPrices && !zeroPricesApproved)} onClick={preview}>Förhandsgranska</Button>
