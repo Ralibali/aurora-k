@@ -4,7 +4,7 @@ import {
   type CheckoutLineItem, type CheckoutPrice, type CheckoutTaxAndTerms,
 } from '../_shared/checkout-tax.ts';
 
-type CheckoutSession = { id: string; mode: string; status: string | null; url?: string | null; created: number; metadata?: Record<string, string> | null };
+type CheckoutSession = { id: string; subscription?: string | { id: string } | null; mode: string; status: string | null; url?: string | null; created: number; metadata?: Record<string, string> | null };
 type CheckoutParams = CheckoutTaxAndTerms & {
   customer: string; line_items: CheckoutLineItem[]; mode: 'subscription';
   metadata: Record<string, string>; subscription_data: { metadata: Record<string, string> }; success_url: string; cancel_url: string;
@@ -66,7 +66,9 @@ export async function prepareCompanyCheckout(input: Input): Promise<{ url: strin
   if (subscription && isLiveSubscription(subscription)) {
     if (subscription.status === 'incomplete') {
       if (openSession?.url) return { url: openSession.url };
-      if (oldSessions.length) throw new Error('Den tidigare betalningslänken har stängts. Försök igen när Stripe har uppdaterat prenumerationen.');
+      const taxedSession = relevantSessions.some(item => item.metadata?.app === APP_METADATA &&
+        (typeof item.subscription === 'string' ? item.subscription : item.subscription?.id) === subscription.id);
+      if (!taxedSession) throw new Error('Den tidigare betalningslänken kan inte användas. Försök igen när Stripe har uppdaterat prenumerationen.');
     }
     const portal = await stripe.billingPortal.sessions.create({ customer: customerId, return_url: `${origin}/admin/settings` });
     return { url: portal.url, existingSubscription: true };

@@ -48,6 +48,9 @@ describe('checkout lifecycle', () => {
     expect(stripe.checkout.sessions.expire.mock.calls).toEqual([['old_1'], ['old_2']]);
     expect(stripe.checkout.sessions.create).not.toHaveBeenCalled();
     expect(stripe.billingPortal.sessions.create).not.toHaveBeenCalled();
+    stripe.checkout.sessions.list.mockResolvedValue({ data: [{ ...session, id: 'old_1', status: 'expired', subscription: 'sub_old', metadata: { company_id: 'company-1' } }], has_more: false });
+    await expect(prepareCompanyCheckout(input())).rejects.toThrow('tidigare betalningslänken');
+    expect(stripe.billingPortal.sessions.create).not.toHaveBeenCalled();
   });
   it('does not open a new checkout when the old one cannot be closed', async () => {
     stripe.checkout.sessions.list.mockResolvedValue({ data: [{ id: 'cs_old', mode: 'subscription', metadata: { company_id: 'company-1' }, status: 'open', url: 'https://checkout.stripe.com/old', created: 1 }], has_more: false });
