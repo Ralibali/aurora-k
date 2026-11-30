@@ -4,6 +4,7 @@ import { ArrowLeft, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBreadcrumbJsonLd } from "@/lib/breadcrumb-jsonld";
 import { usePageMeta } from '@/lib/use-page-meta';
+import { LEGAL_PROSE_CLASS } from '@/lib/legal';
 
 const PrivacyPage = () => {
   usePageMeta({
@@ -28,8 +29,8 @@ const PrivacyPage = () => {
       </div>
     </header>
 
-    <main className="max-w-3xl mx-auto px-4 py-10 prose prose-neutral dark:prose-invert">
-      <p className="text-muted-foreground text-sm">Senast uppdaterad: 30 september 2026</p>
+    <main className={LEGAL_PROSE_CLASS}>
+      <p className="text-muted-foreground text-sm">Senast uppdaterad: 1 december 2026</p>
 
       <h2>1. Vilka vi är</h2>
       <p>
@@ -58,7 +59,7 @@ const PrivacyPage = () => {
 
       <h2>Rättslig grund och roller</h2>
       <p>Vi behandlar dina konto- och avtalsuppgifter för att fullgöra avtal. Kontaktförfrågningar hanteras för att besvara din begäran och, när den gäller ditt företag, med stöd av vårt berättigade intresse att ha affärskontakt. Säkerhetsåtgärder bygger på berättigat intresse att skydda tjänsten. Bokföringsuppgifter behandlas när lag kräver det.</p>
-      <p>För uppgifter om förare, mottagare, leveranser och personal som en kund lägger in är kundens transportföretag normalt personuppgiftsansvarigt. Aurora Media AB behandlar dessa uppgifter som biträde enligt kundens instruktioner. Kontakta även transportföretaget om du vill utöva dina rättigheter för sådana uppgifter. Appens platsbehörighet är ett tekniskt tillstånd; transportföretaget ansvarar för att ha rättslig grund och informera sina förare.</p>
+      <p>För uppgifter om förare, mottagare, leveranser och personal som en kund lägger in är kundens transportföretag normalt personuppgiftsansvarigt. Aurora Media AB behandlar dessa uppgifter som biträde enligt kundens instruktioner och vårt <Link to="/personuppgiftsbitradesavtal" className="underline">personuppgiftsbiträdesavtal</Link>, som ingår i de <Link to="/villkor" className="underline">allmänna villkoren</Link>. Kontakta även transportföretaget om du vill utöva dina rättigheter för sådana uppgifter. Appens platsbehörighet är ett tekniskt tillstånd; transportföretaget ansvarar för att ha rättslig grund och informera sina förare.</p>
       <h2>4. Mobilappen</h2>
       <p>
         Förarappen ber om tillgång till <strong>plats</strong> (för live-följning av uppdrag) och
@@ -82,6 +83,8 @@ const PrivacyPage = () => {
         <li><strong>Infrastrukturleverantörer</strong> – för hosting och datalagring (Lovable Cloud / Supabase).</li>
         <li><strong>Betalningsleverantörer</strong> – Stripe, vid hantering av prenumerationer.</li>
         <li><strong>Notisleverantörer</strong> – Google (Firebase/FCM) och Apple (APNs) för push-notiser till förarappen; endast enhetstoken och notisens innehåll delas.</li>
+        <li><strong>E-post</strong> – Resend, via Lovables e-postanslutning, för inloggningsmejl, notiser, uppdragsmejl och inkommande ordrar.</li>
+        <li><strong>Dokumenttolkning</strong> – Microsoft (Azure AI Document Intelligence) läser text i orderdokument som laddas upp, när funktionen används.</li>
         <li><strong>Kartleverantörer</strong> – Google Maps respektive OpenStreetMap för kartvisning.</li>
         <li><strong>Sentry</strong> – teknisk feldiagnostik efter statistikval; kontaktuppgifter, formulärdata, cookies och URL-parametrar tas bort från diagnostik.</li>
         <li><strong>Myndigheter</strong> – om det krävs enligt lag.</li>

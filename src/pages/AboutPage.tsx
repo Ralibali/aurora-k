@@ -319,6 +319,7 @@ export default function AboutPage() {
             <Link to="/" className="hover:text-foreground transition-colors">Hem</Link>
             <Link to="/transportledningssystem" className="hover:text-foreground transition-colors">Transportledningssystem</Link>
             <Link to="/privacy" className="hover:text-foreground transition-colors">Integritetspolicy</Link>
+            <Link to="/villkor" className="hover:text-foreground transition-colors">Villkor</Link>
           </div>
         </div>
       </footer>

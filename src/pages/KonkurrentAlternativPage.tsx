@@ -258,7 +258,7 @@ function Footer() {
     <footer className="bg-[hsl(222,47%,11%)] border-t border-slate-800 py-10">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row md:items-start justify-between gap-8">
         <div><div className="flex items-center gap-2 mb-2"><Truck className="h-4 w-4 text-slate-400" /><span className="font-semibold text-white">Aurora Transport</span></div><p className="text-sm text-slate-500">En produkt av Aurora Media AB · Org.nr 559272-0220</p></div>
-        <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400"><Link to="/" className="hover:text-white transition-colors">Hem</Link><Link to="/blogg" className="hover:text-white transition-colors">Blogg</Link><Link to="/tjanster" className="hover:text-white transition-colors">Tjänster</Link><Link to="/om-oss" className="hover:text-white transition-colors">Om oss</Link><Link to="/privacy" className="hover:text-white transition-colors">Integritetspolicy</Link></div>
+        <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400"><Link to="/" className="hover:text-white transition-colors">Hem</Link><Link to="/blogg" className="hover:text-white transition-colors">Blogg</Link><Link to="/tjanster" className="hover:text-white transition-colors">Tjänster</Link><Link to="/om-oss" className="hover:text-white transition-colors">Om oss</Link><Link to="/privacy" className="hover:text-white transition-colors">Integritetspolicy</Link><Link to="/villkor" className="hover:text-white transition-colors">Villkor</Link></div>
       </div>
     </footer>
   );

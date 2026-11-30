@@ -73,6 +73,7 @@ export default function VadKostarTransportledningssystemPage() {
               <div className="mt-6 space-y-3">
                 {included.slice(0, 5).map((item) => <div key={item} className="flex items-start gap-3 text-sm font-bold text-slate-700"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#123b88]" />{item}</div>)}
               </div>
+              <p className="mt-6 text-xs leading-5 text-slate-500">Moms tillkommer. Betalas månadsvis med kort och kan sägas upp till periodens slut. <Link to="/villkor" className="font-bold text-[#123b88] underline underline-offset-2">Allmänna villkor</Link></p>
             </div>
           </div>
         </div>

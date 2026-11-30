@@ -11,6 +11,7 @@ import { trackEventOnce } from '@/lib/analytics';
 import { useAuth } from '@/hooks/useAuth';
 import { completeCompanyRegistration, getRegistrationDraft, type RegistrationDraft } from '@/features/onboarding/registration-service';
 import type { Session } from '@supabase/supabase-js';
+import { DPA_PATH, hasAcceptedCurrentTerms, TERMS_PATH, TERMS_VERSION } from '@/lib/legal';
 
 function getPasswordStrength(pw: string): { label: string; pct: number; color: string } {
   let score = 0;
@@ -47,6 +48,9 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  // Accounts that accepted at signup are not asked again when finishing a retried registration.
+  const termsAlreadyAccepted = hasAcceptedCurrentTerms(session?.user.app_metadata?.terms_acceptance);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirmationEmail, setConfirmationEmail] = useState('');
@@ -54,13 +58,13 @@ export default function RegisterPage() {
   const bootstrapBusy = useRef(false);
   const attemptedUser = useRef('');
 
-  const finishRegistration = useCallback(async (current: Session, draft?: RegistrationDraft) => {
+  const finishRegistration = useCallback(async (current: Session, draft?: RegistrationDraft, termsVersion?: string) => {
     if (bootstrapBusy.current) return;
     bootstrapBusy.current = true;
     setSubmitting(true);
     setRegistrationError('');
     try {
-      const registeredCompanyId = await completeCompanyRegistration(current, draft);
+      const registeredCompanyId = await completeCompanyRegistration(current, draft, termsVersion);
       const profile = await refreshProfile();
       if (profile.companyId !== registeredCompanyId || profile.role !== 'admin') throw new Error('Företagskopplingen kunde inte bekräftas. Försök igen.');
       trackEventOnce(registeredCompanyId, 'Trial Started', { plan: 'aurora_449', billing_interval: 'monthly' });
@@ -78,8 +82,8 @@ export default function RegisterPage() {
     if (!draft || attemptedUser.current === session.user.id) return;
     attemptedUser.current = session.user.id;
     setCompanyName(draft.companyName); setOrgNumber(draft.orgNr); setFullName(draft.fullName); setPhone(draft.phone);
-    void finishRegistration(session, draft);
-  }, [session, authLoading, companyId, role, navigate, finishRegistration]);
+    if (termsAlreadyAccepted) void finishRegistration(session, draft);
+  }, [session, authLoading, companyId, role, navigate, finishRegistration, termsAlreadyAccepted]);
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -94,6 +98,7 @@ export default function RegisterPage() {
     else if (!session && password.length < 10) e.password = 'Lösenordet måste vara minst 10 tecken';
     if (!session && new TextEncoder().encode(password).length > 72) e.password = 'Lösenordet får innehålla högst 72 byte';
     if (!session && password !== confirmPassword) e.confirmPassword = 'Lösenorden matchar inte';
+    if (!acceptedTerms && !termsAlreadyAccepted) e.terms = 'Godkänn villkoren och personuppgiftsbiträdesavtalet för att skapa kontot';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -102,11 +107,11 @@ export default function RegisterPage() {
     e.preventDefault();
     if (!validate()) return;
     const draft = { companyName: companyName.trim(), orgNr: orgNumber.trim(), fullName: fullName.trim(), phone: phone.trim() };
-    if (session) { await finishRegistration(session, draft); return; }
+    if (session) { await finishRegistration(session, draft, acceptedTerms ? TERMS_VERSION : undefined); return; }
     setSubmitting(true);
 
     try {
-      await requestAuthEmail({ type: 'signup', email, password, registration: draft });
+      await requestAuthEmail({ type: 'signup', email, password, registration: draft, termsVersion: TERMS_VERSION });
       setConfirmationEmail(email.trim().toLowerCase());
       setPassword('');
       setConfirmPassword('');
@@ -240,6 +245,19 @@ export default function RegisterPage() {
               {errors.confirmPassword && <p className="text-xs text-red-400">{errors.confirmPassword}</p>}
             </div>
             </>}
+
+            {!termsAlreadyAccepted && <div className="space-y-1.5">
+              <label htmlFor="acceptTerms" className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#1e1e5a] bg-[#0f0f2a] p-3 text-sm text-slate-300">
+                <input id="acceptTerms" type="checkbox" checked={acceptedTerms} onChange={event => setAcceptedTerms(event.target.checked)} aria-describedby={errors.terms ? 'acceptTerms-error' : undefined} className="mt-0.5 h-4 w-4 shrink-0 accent-[#4f46e5]" />
+                <span>
+                  Jag godkänner Aurora Transports{' '}
+                  <a href={TERMS_PATH} target="_blank" rel="noopener" className="font-semibold text-[#a5b4fc] underline underline-offset-2">allmänna villkor</a> och{' '}
+                  <a href={DPA_PATH} target="_blank" rel="noopener" className="font-semibold text-[#a5b4fc] underline underline-offset-2">personuppgiftsbiträdesavtal</a>{' '}
+                  för företaget och har rätt att ingå avtalet.
+                </span>
+              </label>
+              {errors.terms && <p id="acceptTerms-error" className="text-xs text-red-400">{errors.terms}</p>}
+            </div>}
 
             <Button type="submit" className="mt-2 h-12 w-full rounded-2xl bg-[#4f46e5] text-sm font-black text-white shadow-lg shadow-[#4f46e5]/25 hover:bg-[#4338ca]" disabled={submitting}>
               {submitting ? 'Skapar konto...' : 'Starta gratis provperiod'}

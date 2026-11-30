@@ -49,6 +49,8 @@ export const SEO_ROUTES: SeoRoute[] = [
   { path: "/blogg/byta-dispatchsystem-guide", priority: "0.8", changefreq: "monthly", lastmod: "2026-02-24" },
 
   { path: "/privacy", priority: "0.3", changefreq: "yearly" },
+  { path: "/villkor", priority: "0.3", changefreq: "yearly", lastmod: "2026-11-30" },
+  { path: "/personuppgiftsbitradesavtal", priority: "0.3", changefreq: "yearly", lastmod: "2026-11-30" },
 ];
 
 export const PRERENDER_ROUTES = SEO_ROUTES.map((route) => route.path);
