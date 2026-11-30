@@ -153,8 +153,14 @@ export function StandaloneDemoPage() {
           </section>
           <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_28px_90px_rgba(15,47,110,0.16)] sm:p-8">
             <h2 className="text-2xl font-black">Boka din demo</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">Fyll i fyra korta fält så kontaktar vi dig för att bekräfta tiden.</p>
-            <div className="mt-6"><DemoLeadForm source="standalone_demo" /></div>
+            {import.meta.env.SSR ? (
+              <p className="mt-2 text-sm leading-6 text-slate-600">Mejla ditt namn, företag och en tid som passar till <a className="font-semibold underline" href="mailto:info@auroramedia.se?subject=Demo%20av%20Aurora%20Transport">info@auroramedia.se</a> så bekräftar vi visningen.</p>
+            ) : (
+              <>
+                <p className="mt-2 text-sm leading-6 text-slate-600">Fyll i ditt namn, företag och din e-post så kontaktar vi dig för att bekräfta tiden.</p>
+                <div className="mt-6"><DemoLeadForm source="standalone_demo" /></div>
+              </>
+            )}
             <a href="/boka" className="mt-5 block text-sm underline underline-offset-4">Vill du beställa en transport?</a>
           </section>
         </div>

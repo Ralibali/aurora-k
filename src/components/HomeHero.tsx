@@ -16,7 +16,7 @@ export function HomeHero({ lang = 'sv', onBookDemo }: { lang?: 'sv' | 'en'; onBo
               <h1 id="home-title">{copy('Transportledningssystem för små åkerier', 'Transport management for small Swedish hauliers')}</h1>
               <p className="home-hero-intro">{copy('Aurora Transport är ett transportledningssystem för små svenska åkerier. Samla körorder, tidrapportering och fakturaunderlag på ett ställe och slipp leta efter ändringar i Excel och WhatsApp.', 'Aurora Transport brings jobs, drivers’ time reports and invoice records together for small Swedish hauliers. Keep track of changes without searching Excel and WhatsApp.')}</p>
               {import.meta.env.SSR ? (
-                <a className="home-button home-button-light" href={lang === 'en' ? '/en/book' : '/boka-demo'}>{demoLabel}</a>
+                <a className="home-button home-button-light" href={lang === 'en' ? 'mailto:info@auroramedia.se?subject=Aurora%20Transport%20demo' : '/boka-demo'}>{demoLabel}</a>
               ) : (
                 <button type="button" className="home-button home-button-light" onClick={onBookDemo}>{demoLabel}</button>
               )}

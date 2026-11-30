@@ -30,7 +30,9 @@ assert.equal(home.querySelector('h1').textContent, 'Transportledningssystem för
 for (const path of [time, price, invoice, '/transportplanering', '/kororder-app', ...alternatives]) hasLink(home, path);
 for (const [doc, lang] of [[home, 'sv'], [page('/en'), 'en']]) {
   assert.equal(doc.documentElement.lang, lang);
-  assert.equal(doc.querySelector('.home-hero a')?.getAttribute('href'), lang === 'sv' ? '/boka-demo' : '/en/book');
+  const demoLink = doc.querySelector('.home-hero a')?.getAttribute('href');
+  if (lang === 'sv') assert.equal(demoLink, '/boka-demo');
+  else assert.match(demoLink, /^mailto:info@auroramedia\.se\?subject=/);
   for (const [language, path] of [['sv', '/'], ['en', '/en'], ['x-default', '/']]) {
     const links = doc.querySelectorAll('link[hreflang="' + language + '"]');
     assert.equal(links.length, 1);
@@ -55,6 +57,8 @@ for (const path of [guide, ...alternatives]) {
 for (const path of ['/opter-alternativ', '/workify-alternativ', '/coredination-alternativ']) hasLink(page(path), price);
 assert.match(page(invoice).querySelector('h1').textContent, /Fakturaunderlag/);
 assert.match(page(price).querySelector('h1 + p').textContent, /449 kr.*3 500 kr/);
-assert.match(page('/boka-demo').querySelector('h1').textContent, /15 minuter/);
+const booking = page('/boka-demo');
+assert.match(booking.querySelector('h1').textContent, /15 minuter/);
+assert.ok(booking.querySelector('a[href^="mailto:info@auroramedia.se?subject="]'));
 assert.match(page('/boka').querySelector('h1').textContent, /Boka transport/);
 console.log('Söksidor verifierade i byggd HTML: rubriker, länkar, priser, appbilder, FAQ, canonical, språkalternativ och sitemap.');
