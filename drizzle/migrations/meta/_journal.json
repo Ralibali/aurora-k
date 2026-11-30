@@ -19,15 +19,22 @@
     {
       "idx": 2,
       "version": "7",
-      "when": 1796061600000,
-      "tag": "0002_assignment_shipment_details",
+      "when": 1796081554540,
+      "tag": "0002_company_registration_terms",
       "breakpoints": true
     },
     {
       "idx": 3,
       "version": "7",
-      "when": 1796061660000,
-      "tag": "0003_assignment_waiting_times",
+      "when": 1796082371750,
+      "tag": "0003_assignment_shipment_details",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796082372700,
+      "tag": "0004_assignment_waiting_times",
       "breakpoints": true
     }
   ]

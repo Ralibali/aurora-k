@@ -57,8 +57,8 @@ for (const [assignment, company, cust, assignee, status, invoiced] of [
   await db.query('INSERT INTO assignments(id, company_id, customer_id, assigned_driver_id, status, invoiced) VALUES ($1,$2,$3,$4,$5,$6)', [assignment, company, cust, assignee, status, invoiced]);
 }
 
-await db.exec(await readFile('drizzle/migrations/0002_assignment_shipment_details.sql', 'utf8'));
-await db.exec(await readFile('drizzle/migrations/0003_assignment_waiting_times.sql', 'utf8'));
+await db.exec(await readFile('drizzle/migrations/0003_assignment_shipment_details.sql', 'utf8'));
+await db.exec(await readFile('drizzle/migrations/0004_assignment_waiting_times.sql', 'utf8'));
 
 const results = [];
 const check = async (name, fn) => { await fn(); results.push(name); };

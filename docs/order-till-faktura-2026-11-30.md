@@ -53,8 +53,8 @@ PDF och en rättning av hur förarens tillval faktureras.
 ## Deploy (ordning)
 
 1. Tillämpa via Lovable Clouds migrationsverktyg:
-   - `drizzle/migrations/0002_assignment_shipment_details.sql`
-   - `drizzle/migrations/0003_assignment_waiting_times.sql`
+   - `drizzle/migrations/0003_assignment_shipment_details.sql`
+   - `drizzle/migrations/0004_assignment_waiting_times.sql`
    Spela inte om äldre migrationer. Typfilen regenereras av verktyget och redigeras inte manuellt.
 2. Publicera frontend från main.
 

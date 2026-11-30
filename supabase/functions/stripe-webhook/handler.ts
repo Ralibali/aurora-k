@@ -1,4 +1,5 @@
 import type Stripe from 'https://esm.sh/stripe@18.5.0';
+import { APP_METADATA } from '../_shared/checkout-tax.ts';
 import { currentSubscription, mapSubscriptionStatus, shouldApplyBillingEvent } from '../_shared/billing-state.ts';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.57.2';
 import { paymentFailedEmail, subscriptionCancelledEmail, welcomeEmail } from '../_shared/email-templates.ts';
@@ -25,6 +26,7 @@ type HandlerContext = {
 };
 
 export const mapStripeStatus = mapSubscriptionStatus;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const companyFields = 'id, name, subscription_status, stripe_customer_id, stripe_subscription_id, stripe_event_created, stripe_last_event_id';
 
 async function getCompanyByCustomer(context: HandlerContext, customerId: string) {
@@ -119,23 +121,44 @@ async function notifyCancelled(context: HandlerContext, company: Company) {
   }
 }
 
+function stripeId(value: string | { id: string } | null | undefined) {
+  return typeof value === 'string' ? value : value?.id;
+}
+
 export async function handleStripeEvent(event: Stripe.Event, context: HandlerContext) {
   const supported = ['checkout.session.completed', 'checkout.session.async_payment_failed', 'checkout.session.async_payment_succeeded', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted', 'invoice.paid', 'invoice.payment_failed'];
   if (!supported.includes(event.type)) return;
   let company: Company | null;
   let customerId: string | undefined;
+  let eventSubscriptionId: string | undefined;
   if (event.type.startsWith('checkout.session.')) {
     const session = event.data.object as Stripe.Checkout.Session;
-    // Ignore unrelated payments sharing this Stripe account.
-    if (session.mode !== 'subscription' || !session.metadata?.company_id) return;
-    const result = await context.supabase.from('companies').select(companyFields).eq('id', session.metadata.company_id).single();
+    // The Stripe account is shared with other products. Their checkouts must be
+    // acknowledged and ignored; a failing reply makes Stripe disable the endpoint.
+    const companyId = session.metadata?.company_id;
+    const app = session.metadata?.app;
+    if (session.mode !== 'subscription' || !companyId || !UUID.test(companyId) || (app && app !== APP_METADATA)) return;
+    const result = await context.supabase.from('companies').select(companyFields).eq('id', companyId).maybeSingle();
     if (result.error) throw result.error;
+    if (!result.data) return; // Another product's company id.
     company = result.data as Company;
-    customerId = typeof session.customer === 'string' ? session.customer : session.customer?.id;
+    customerId = stripeId(session.customer);
+    eventSubscriptionId = stripeId(session.subscription);
     if (!customerId || (company.stripe_customer_id && company.stripe_customer_id !== customerId)) throw new Error('Checkout customer does not match company');
   } else {
     const object = event.data.object as Stripe.Subscription | Stripe.Invoice;
-    customerId = typeof object.customer === 'string' ? object.customer : object.customer?.id;
+    if (object.metadata?.app && object.metadata.app !== APP_METADATA) return;
+    if (event.type.startsWith('customer.subscription.')) {
+      eventSubscriptionId = object.id;
+    } else {
+      // The endpoint's API version uses invoice.subscription. Newer versions use parent.
+      const invoice = object as Stripe.Invoice & { subscription?: string | { id: string } | null };
+      const details = invoice.parent?.subscription_details;
+      if (details?.metadata?.app && details.metadata.app !== APP_METADATA) return;
+      eventSubscriptionId = stripeId(details?.subscription ?? invoice.subscription);
+      if (!eventSubscriptionId) return;
+    }
+    customerId = stripeId(object.customer);
     if (!customerId) return;
     company = await getCompanyByCustomer(context, customerId);
     if (!company) return; // Not an Aurora customer.
@@ -145,7 +168,20 @@ export async function handleStripeEvent(event: Stripe.Event, context: HandlerCon
   // subscription set, so an old invoice/deletion cannot close a newer plan.
   const subscriptions = await context.stripe.subscriptions.list({ customer: customerId, status: 'all', limit: 100 });
   if (subscriptions.has_more) throw new Error('Subscription history requires manual reconciliation');
-  const current = currentSubscription(subscriptions.data, company.stripe_subscription_id);
+  const isCheckout = event.type.startsWith('checkout.session.');
+  const companyId = company.id;
+  const storedId = company.stripe_subscription_id;
+  const candidates: Stripe.Subscription[] = subscriptions.data;
+  const owned = candidates.filter(subscription => {
+    const metadata = subscription.metadata;
+    if (metadata?.app && metadata.app !== APP_METADATA) return false;
+    if (metadata?.company_id) return metadata.company_id === companyId;
+    // Older admin checkouts had no subscription metadata. The signed checkout
+    // event or the stored subscription ID ties those subscriptions to Aurora.
+    return subscription.id === storedId || (isCheckout && subscription.id === eventSubscriptionId);
+  });
+  if (!isCheckout && !owned.some(subscription => subscription.id === eventSubscriptionId)) return;
+  const current = currentSubscription(owned, storedId);
   if (!current) {
     if (event.type.startsWith('checkout.session.')) throw new Error('Checkout subscription not visible yet');
     return;

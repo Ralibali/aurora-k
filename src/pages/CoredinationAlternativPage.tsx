@@ -302,6 +302,7 @@ function Footer() {
           <Link to="/transportledningssystem" className="hover:text-white transition-colors">Transportledningssystem</Link>
           <Link to="/om-oss" className="hover:text-white transition-colors">Om oss</Link>
           <Link to="/privacy" className="hover:text-white transition-colors">Integritetspolicy</Link>
+          <Link to="/villkor" className="hover:text-white transition-colors">Villkor</Link>
           <a href="mailto:info@auroramedia.se" className="hover:text-white transition-colors">Kontakt</a>
         </div>
       </div>
