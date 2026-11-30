@@ -107,6 +107,7 @@ export function BlogLayout({ slug, title, seoTitle, metaDescription, publishDate
             <Link to="/om-oss" className="hover:text-white transition-colors">Om oss</Link>
             <Link to="/kontakt" className="hover:text-white transition-colors">Kontakt</Link>
             <Link to="/privacy" className="hover:text-white transition-colors">Integritetspolicy</Link>
+            <Link to="/villkor" className="hover:text-white transition-colors">Villkor</Link>
           </div>
         </div>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-8 pt-6 border-t border-slate-800 text-center">

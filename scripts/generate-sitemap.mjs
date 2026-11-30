@@ -58,6 +58,8 @@ const STATIC_ROUTES = [
   { path: "/om-oss", priority: "0.5", changefreq: "yearly" },
   { path: "/kontakt", priority: "0.6", changefreq: "yearly" },
   { path: "/privacy", priority: "0.3", changefreq: "yearly" },
+  { path: "/villkor", priority: "0.3", changefreq: "yearly", lastmod: "2026-11-30" },
+  { path: "/personuppgiftsbitradesavtal", priority: "0.3", changefreq: "yearly", lastmod: "2026-11-30" },
   { path: "/blogg", priority: "0.7", changefreq: "weekly" },
   
 ];

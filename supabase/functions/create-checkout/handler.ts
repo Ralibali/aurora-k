@@ -1,13 +1,22 @@
 import { currentSubscription, isLiveSubscription, type BillingSubscription } from '../_shared/billing-state.ts';
+import {
+  APP_METADATA, checkoutTaxAndTerms, taxExclusiveLineItem,
+  type CheckoutLineItem, type CheckoutPrice, type CheckoutTaxAndTerms,
+} from '../_shared/checkout-tax.ts';
 
 type CheckoutSession = { id: string; mode: string; status: string | null; url?: string | null; created: number; metadata?: Record<string, string> | null };
-type CheckoutParams = { customer: string; line_items: { price: string; quantity: number }[]; mode: 'subscription'; metadata: Record<string, string>; subscription_data: { metadata: Record<string, string> }; success_url: string; cancel_url: string };
+type CheckoutParams = CheckoutTaxAndTerms & {
+  customer: string; line_items: CheckoutLineItem[]; mode: 'subscription';
+  metadata: Record<string, string>; subscription_data: { metadata: Record<string, string> }; success_url: string; cancel_url: string;
+};
 export type CheckoutApi = {
-  customers: { create: (params: { metadata: Record<string, string> }, options: { idempotencyKey: string }) => Promise<{ id: string }> };
+  customers: { create: (params: { name: string; email: string; preferred_locales: string[]; metadata: Record<string, string> }, options: { idempotencyKey: string }) => Promise<{ id: string }> };
+  prices: { retrieve: (id: string) => Promise<CheckoutPrice> };
   subscriptions: { list: (params: { customer: string; status: 'all'; limit: number }) => Promise<{ data: BillingSubscription[]; has_more: boolean }> };
   checkout: { sessions: {
     list: (params: { customer: string; limit: number }) => Promise<{ data: CheckoutSession[]; has_more: boolean }>;
     create: (params: CheckoutParams, options: { idempotencyKey: string }) => Promise<{ url: string | null }>;
+    expire: (id: string) => Promise<unknown>;
   } };
   invoices: { list: (params: { customer: string; status: 'paid'; limit: number }) => Promise<{ data: unknown[] }> };
   billingPortal: { sessions: { create: (params: { customer: string; return_url: string }) => Promise<{ url: string }> } };
@@ -31,7 +40,11 @@ export async function prepareCompanyCheckout(input: Input): Promise<{ url: strin
   if (!customerId) {
     // A stable key prevents concurrent requests from creating separate customers.
     // Stable parameters also allow retry after the company write fails.
-    const customer = await stripe.customers.create({ metadata: { company_id: company.id } }, { idempotencyKey: `aurora-company-customer-${company.id}` });
+    // Name and email appear on receipts and invoices; Checkout adds the billing address.
+    const customer = await stripe.customers.create(
+      { name: company.name, email: input.email, preferred_locales: ['sv'], metadata: { company_id: company.id, app: APP_METADATA } },
+      { idempotencyKey: `aurora-company-customer-v2-${company.id}` },
+    );
     customerId = customer.id;
     await input.saveCustomer(customerId);
   }
@@ -50,19 +63,25 @@ export async function prepareCompanyCheckout(input: Input): Promise<{ url: strin
     const portal = await stripe.billingPortal.sessions.create({ customer: customerId, return_url: `${origin}/admin/settings` });
     return { url: portal.url, existingSubscription: true };
   }
-  if (openSession?.url) return { url: openSession.url };
+  if (openSession?.url) {
+    if (openSession.metadata?.app === APP_METADATA) return { url: openSession.url };
+    // Opened before VAT and terms were added: close it so the old amount cannot be paid.
+    await stripe.checkout.sessions.expire(openSession.id);
+  }
 
   const paidInvoices = input.setupPriceId ? await stripe.invoices.list({ customer: customerId, status: 'paid', limit: 1 }) : null;
-  const lineItems = [{ price: input.monthlyPriceId, quantity: 1 }];
-  if (input.setupPriceId && !paidInvoices?.data.length) lineItems.unshift({ price: input.setupPriceId, quantity: 1 });
+  const priceIds = [input.monthlyPriceId];
+  if (input.setupPriceId && !paidInvoices?.data.length) priceIds.unshift(input.setupPriceId);
+  const lineItems = await Promise.all(priceIds.map(async id => taxExclusiveLineItem(await stripe.prices.retrieve(id))));
   const latestSession = [...relevantSessions].sort((a, b) => b.created - a.created)[0];
   // Two simultaneous requests see the same predecessor and use the same Stripe
   // key. A later retry sees the open session; expiry yields a new predecessor.
   const session = await stripe.checkout.sessions.create({
     customer: customerId, line_items: lineItems, mode: 'subscription',
-    metadata: { company_id: company.id }, subscription_data: { metadata: { company_id: company.id } },
+    ...checkoutTaxAndTerms(origin),
+    metadata: { company_id: company.id, app: APP_METADATA }, subscription_data: { metadata: { company_id: company.id, app: APP_METADATA } },
     success_url: `${origin}/onboarding?checkout=success`, cancel_url: `${origin}/admin/settings?checkout=cancelled`,
-  }, { idempotencyKey: `aurora-checkout-${company.id}-${latestSession?.id ?? 'initial'}` });
+  }, { idempotencyKey: `aurora-checkout-v2-${company.id}-${latestSession?.id ?? 'initial'}` });
   if (!session.url) throw new Error('Betalningslänken kunde inte skapas.');
   return { url: session.url };
 }

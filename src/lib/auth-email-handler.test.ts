@@ -26,6 +26,19 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('public auth email boundary', () => {
+  it('records the accepted terms version in server-only metadata with the server clock', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-01T08:00:00Z'));
+    await handleAuthEmail(request({ ...signup, termsVersion: '2026-12-01', app_metadata: { role: 'platform_admin' } }), deps);
+    vi.useRealTimers();
+    expect(deps.createUser).toHaveBeenCalledWith(expect.objectContaining({
+      app_metadata: { terms_acceptance: { version: '2026-12-01', accepted_at: '2026-12-01T08:00:00.000Z' } },
+    }));
+  });
+  it('ignores a malformed terms version instead of storing client input', async () => {
+    await handleAuthEmail(request({ ...signup, termsVersion: { version: 'x', role: 'admin' } }), deps);
+    expect(deps.createUser.mock.calls[0][0]).not.toHaveProperty('app_metadata');
+  });
   it('creates an unconfirmed user with only business metadata and keeps tokens out of the response', async () => {
     const response = await handleAuthEmail(request({ ...signup, role: 'platform_admin', metadata: { role: 'platform_admin' }, redirectTo: 'https://evil.test', registration: { ...registration, role: 'admin' } }), deps);
     expect(await response.json()).toEqual({ accepted: true });

@@ -3,25 +3,43 @@ import { prepareCompanyCheckout } from '../../supabase/functions/create-checkout
 import { currentSubscription, shouldApplyBillingEvent } from '../../supabase/functions/_shared/billing-state';
 
 const stripe = {
-  customers: { create: vi.fn() }, subscriptions: { list: vi.fn() },
-  checkout: { sessions: { list: vi.fn(), create: vi.fn() } },
+  customers: { create: vi.fn() }, prices: { retrieve: vi.fn() }, subscriptions: { list: vi.fn() },
+  checkout: { sessions: { list: vi.fn(), create: vi.fn(), expire: vi.fn() } },
   invoices: { list: vi.fn() }, billingPortal: { sessions: { create: vi.fn() } },
 };
 const input = () => ({ stripe, company: { id: 'company-1', name: 'Pilot', stripe_customer_id: 'cus_1', stripe_subscription_id: null }, email: 'admin@example.com', userId: 'admin-1', origin: 'https://auroratransport.se', monthlyPriceId: 'price_month', setupPriceId: 'price_setup', saveCustomer: vi.fn().mockResolvedValue(undefined) });
 beforeEach(() => {
   vi.clearAllMocks();
   stripe.customers.create.mockResolvedValue({ id: 'cus_1' });
+  stripe.prices.retrieve.mockImplementation(async (id: string) => ({
+    id, currency: 'sek', unit_amount: id === 'price_setup' ? 350000 : 44900, product: id === 'price_setup' ? 'prod_setup' : 'prod_month',
+    recurring: id === 'price_setup' ? null : { interval: 'month', interval_count: 1 }, tax_behavior: 'exclusive',
+  }));
   stripe.subscriptions.list.mockResolvedValue({ data: [], has_more: false });
   stripe.checkout.sessions.list.mockResolvedValue({ data: [], has_more: false });
   stripe.checkout.sessions.create.mockResolvedValue({ url: 'https://checkout.stripe.com/session' });
+  stripe.checkout.sessions.expire.mockResolvedValue({ id: 'cs_old', status: 'expired' });
   stripe.billingPortal.sessions.create.mockResolvedValue({ url: 'https://billing.stripe.com/portal' });
   stripe.invoices.list.mockResolvedValue({ data: [] });
 });
 
 describe('checkout lifecycle', () => {
   it('reuses unfinished checkout instead of creating another payable session', async () => {
-    stripe.checkout.sessions.list.mockResolvedValue({ data: [{ id: 'cs_open', mode: 'subscription', metadata: { company_id: 'company-1' }, status: 'open', url: 'https://checkout.stripe.com/existing', created: 1 }], has_more: false });
+    stripe.checkout.sessions.list.mockResolvedValue({ data: [{ id: 'cs_open', mode: 'subscription', metadata: { company_id: 'company-1', app: 'aurora-transport' }, status: 'open', url: 'https://checkout.stripe.com/existing', created: 1 }], has_more: false });
     expect(await prepareCompanyCheckout(input())).toEqual({ url: 'https://checkout.stripe.com/existing' });
+    expect(stripe.checkout.sessions.create).not.toHaveBeenCalled();
+  });
+  it('closes an unfinished checkout from before VAT was added and opens a new one', async () => {
+    stripe.checkout.sessions.list.mockResolvedValue({ data: [{ id: 'cs_old', mode: 'subscription', metadata: { company_id: 'company-1' }, status: 'open', url: 'https://checkout.stripe.com/old', created: 1 }], has_more: false });
+    expect(await prepareCompanyCheckout(input())).toEqual({ url: 'https://checkout.stripe.com/session' });
+    expect(stripe.checkout.sessions.expire).toHaveBeenCalledWith('cs_old');
+    expect(stripe.checkout.sessions.expire.mock.invocationCallOrder[0]).toBeLessThan(stripe.checkout.sessions.create.mock.invocationCallOrder[0]);
+    expect(stripe.checkout.sessions.create.mock.calls[0][0].automatic_tax).toEqual({ enabled: true });
+  });
+  it('does not open a new checkout when the old one cannot be closed', async () => {
+    stripe.checkout.sessions.list.mockResolvedValue({ data: [{ id: 'cs_old', mode: 'subscription', metadata: { company_id: 'company-1' }, status: 'open', url: 'https://checkout.stripe.com/old', created: 1 }], has_more: false });
+    stripe.checkout.sessions.expire.mockRejectedValue(new Error('Stripe unavailable'));
+    await expect(prepareCompanyCheckout(input())).rejects.toThrow('Stripe unavailable');
     expect(stripe.checkout.sessions.create).not.toHaveBeenCalled();
   });
   it.each(['active', 'trialing', 'past_due', 'unpaid', 'paused'])('sends an existing %s subscription to management without creating a duplicate', async status => {
@@ -50,6 +68,43 @@ describe('checkout lifecycle', () => {
     stripe.subscriptions.list.mockResolvedValue({ data: [], has_more: true });
     await expect(prepareCompanyCheckout(input())).rejects.toThrow('Kontakta support');
     expect(stripe.checkout.sessions.create).not.toHaveBeenCalled();
+  });
+});
+
+describe('checkout tax and invoice details', () => {
+  it('adds VAT on top of the prices and collects the billing details a Swedish invoice needs', async () => {
+    await prepareCompanyCheckout(input());
+    const [params, options] = stripe.checkout.sessions.create.mock.calls[0];
+    expect(params).toMatchObject({
+      line_items: [{ price: 'price_setup', quantity: 1 }, { price: 'price_month', quantity: 1 }],
+      automatic_tax: { enabled: true }, billing_address_collection: 'required',
+      customer_update: { address: 'auto', name: 'auto' }, tax_id_collection: { enabled: true }, locale: 'sv',
+      metadata: { company_id: 'company-1', app: 'aurora-transport' }, subscription_data: { metadata: { company_id: 'company-1', app: 'aurora-transport' } },
+    });
+    expect(params.custom_text.submit.message).toContain('https://auroratransport.se/villkor');
+    expect(options.idempotencyKey).toBe('aurora-checkout-v2-company-1-initial');
+  });
+  it('sends an untagged Stripe price as an equivalent price excluding VAT', async () => {
+    stripe.prices.retrieve.mockImplementation(async (id: string) => ({
+      id, currency: 'sek', unit_amount: 44900, product: { id: 'prod_month' }, recurring: { interval: 'month', interval_count: 1 }, tax_behavior: 'unspecified',
+    }));
+    await prepareCompanyCheckout({ ...input(), setupPriceId: undefined });
+    expect(stripe.checkout.sessions.create.mock.calls[0][0].line_items).toEqual([{
+      price_data: { currency: 'sek', product: 'prod_month', unit_amount: 44900, tax_behavior: 'exclusive', recurring: { interval: 'month', interval_count: 1 } }, quantity: 1,
+    }]);
+  });
+  it('refuses a VAT-inclusive price instead of charging the wrong amount', async () => {
+    stripe.prices.retrieve.mockResolvedValue({ id: 'price_month', currency: 'sek', unit_amount: 44900, product: 'prod_month', recurring: null, tax_behavior: 'inclusive' });
+    await expect(prepareCompanyCheckout(input())).rejects.toThrow('inklusive moms');
+    expect(stripe.checkout.sessions.create).not.toHaveBeenCalled();
+  });
+  it('creates the Stripe customer with the company name and admin email', async () => {
+    const values = input(); values.company.stripe_customer_id = null;
+    await prepareCompanyCheckout(values);
+    expect(stripe.customers.create).toHaveBeenCalledWith(
+      { name: 'Pilot', email: 'admin@example.com', preferred_locales: ['sv'], metadata: { company_id: 'company-1', app: 'aurora-transport' } },
+      { idempotencyKey: 'aurora-company-customer-v2-company-1' },
+    );
   });
 });
 

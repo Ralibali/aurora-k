@@ -19,6 +19,7 @@ function fillRegistration() {
   fireEvent.change(screen.getByLabelText('E-postadress *'), { target: { value: session.user.email } });
   fireEvent.change(screen.getByLabelText('Lösenord *'), { target: { value: 'TestPassword123' } });
   fireEvent.change(screen.getByLabelText('Bekräfta lösenord *'), { target: { value: 'TestPassword123' } });
+  fireEvent.click(screen.getByLabelText(/Jag godkänner/));
 }
 
 beforeEach(() => {
@@ -33,11 +34,31 @@ describe('company registration lifecycle', () => {
     renderRegistration(); fillRegistration();
     fireEvent.click(screen.getByRole('button', { name: 'Starta gratis provperiod' }));
     await screen.findByRole('heading', { name: 'Bekräfta din e-post' });
-    expect(mocks.invoke).toHaveBeenCalledWith('auth-email', { body: { type: 'signup', email: session.user.email, password: 'TestPassword123', registration: draft } });
+    expect(mocks.invoke).toHaveBeenCalledWith('auth-email', { body: { type: 'signup', email: session.user.email, password: 'TestPassword123', registration: draft, termsVersion: '2026-12-01' } });
     expect(mocks.invoke).toHaveBeenCalledTimes(1);
     expect(mocks.signUp).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Skicka mejlet igen' }));
     await waitFor(() => expect(mocks.invoke).toHaveBeenLastCalledWith('auth-email', { body: { type: 'resend', email: session.user.email } }));
+  });
+
+  it('requires accepting the terms and the data processing agreement before signup', async () => {
+    renderRegistration(); fillRegistration();
+    fireEvent.click(screen.getByLabelText(/Jag godkänner/));
+    fireEvent.click(screen.getByRole('button', { name: 'Starta gratis provperiod' }));
+    expect(await screen.findByText('Godkänn villkoren och personuppgiftsbiträdesavtalet för att skapa kontot')).toBeInTheDocument();
+    expect(mocks.invoke).not.toHaveBeenCalled();
+    expect(screen.getByRole('link', { name: 'allmänna villkor' })).toHaveAttribute('href', '/villkor');
+    expect(screen.getByRole('link', { name: 'personuppgiftsbiträdesavtal' })).toHaveAttribute('href', '/personuppgiftsbitradesavtal');
+  });
+
+  it('does not ask again when the account accepted the terms at signup', async () => {
+    mocks.invoke.mockResolvedValueOnce({ data: null, error: new Error('network') });
+    mocks.auth.mockReturnValue({ session: { ...session, user: { ...session.user, app_metadata: { terms_acceptance: { version: '2026-12-01', accepted_at: '2026-12-01T08:00:00Z' } } } }, role: null, companyId: null, loading: false, refreshProfile: mocks.refreshProfile });
+    renderRegistration('/register?confirmed=1');
+    await screen.findByRole('alert');
+    expect(screen.queryByLabelText(/Jag godkänner/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Starta gratis provperiod' }));
+    await screen.findByText('Onboarding ready');
   });
 
   it('resumes confirmed registration on another device using account metadata, then refreshes membership', async () => {
@@ -54,6 +75,7 @@ describe('company registration lifecycle', () => {
     mocks.invoke.mockResolvedValueOnce({ data: null, error: new Error('network') });
     renderRegistration('/register?confirmed=1');
     await screen.findByRole('alert');
+    fireEvent.click(screen.getByLabelText(/Jag godkänner/));
     fireEvent.click(screen.getByRole('button', { name: 'Starta gratis provperiod' }));
     await screen.findByText('Onboarding ready');
     expect(mocks.invoke).toHaveBeenCalledTimes(2);

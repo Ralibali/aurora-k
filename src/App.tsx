@@ -90,6 +90,8 @@ const PlatformRevenue = lazy(() => import("./pages/platform/PlatformRevenue"));
 const PlatformLeads = lazy(() => import("./pages/platform/PlatformLeads"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
+const TermsPage = lazy(() => import("./pages/TermsPage"));
+const DpaPage = lazy(() => import("./pages/DpaPage"));
 const BudtjanstAppPage = lazy(() => import("./pages/BudtjanstAppPage"));
 const AkeriSystemPage = lazy(() => import("./pages/AkeriSystemPage"));
 const TransportplaneringPage = lazy(() => import("./pages/TransportplaneringPage"));
@@ -188,6 +190,8 @@ const App = () => (
                   <Route path="/auth/confirm" element={<AuthConfirmationPage />} />
                   <Route path="/om-oss" element={<AboutPage />} />
                   <Route path="/privacy" element={<PrivacyPage />} />
+                  <Route path="/villkor" element={<TermsPage />} />
+                  <Route path="/personuppgiftsbitradesavtal" element={<DpaPage />} />
                   <Route path="/budtjanst-app" element={<BudtjanstAppPage />} />
                   <Route path="/akeri-system" element={<AkeriSystemPage />} />
                   <Route path="/transportplanering" element={<TransportplaneringPage />} />

@@ -189,6 +189,28 @@ const STATIC_PAGES = [
       "Personuppgiftsansvarig är Aurora Media AB (org.nr 559272-0220). Har du frågor – kontakta info@auroramedia.se.",
     ],
   },
+  {
+    route: "/villkor",
+    title: "Allmänna villkor – Aurora Transport",
+    description:
+      "Allmänna villkor för Aurora Transport: provperiod, pris, betalning, uppsägning, ansvar och personuppgifter.",
+    h1: "Allmänna villkor",
+    body: [
+      "Villkoren gäller när ett företag använder Aurora Transport från Aurora Media AB (org.nr 559272-0220). Avtalet ingås när kunden registrerar ett konto och godkänner villkoren.",
+      "Aurora Transport kostar 449 kr per månad och 3 500 kr i uppstart, exkl. moms. Ingen bindningstid: prenumerationen kan sägas upp när som helst och gäller till periodens slut.",
+    ],
+  },
+  {
+    route: "/personuppgiftsbitradesavtal",
+    title: "Personuppgiftsbiträdesavtal – Aurora Transport",
+    description:
+      "Personuppgiftsbiträdesavtal (PUB-avtal) för Aurora Transport enligt artikel 28 i dataskyddsförordningen, med underbiträden och säkerhetsåtgärder.",
+    h1: "Personuppgiftsbiträdesavtal",
+    body: [
+      "Kunden är personuppgiftsansvarig och Aurora Media AB personuppgiftsbiträde för de personuppgifter som behandlas i Aurora Transport, till exempel förares positioner och leveransbevis.",
+      "Avtalet beskriver instruktioner, säkerhetsåtgärder, underbiträden, incidenthantering och radering när avtalet upphör.",
+    ],
+  },
 ];
 
 // ---------- HTML-helpers -----------------------------------------------------

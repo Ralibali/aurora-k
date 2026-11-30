@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.100.1";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { safeOrigin } from "../_shared/site-url.ts";
+import { APP_METADATA, checkoutTaxAndTerms, taxExclusiveLineItem } from "../_shared/checkout-tax.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -132,7 +133,8 @@ Deno.serve(async (req) => {
       const customer = await stripe.customers.create({
         email: admin_email,
         name: company_name,
-        metadata: { company_id: company.id, supabase_user_id: userId },
+        preferred_locales: ["sv"],
+        metadata: { company_id: company.id, supabase_user_id: userId, app: APP_METADATA },
       });
 
       // Save stripe customer id on company
@@ -140,11 +142,10 @@ Deno.serve(async (req) => {
         stripe_customer_id: customer.id,
       }).eq("id", company.id);
 
-      const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
-      const setupPriceId = Deno.env.get("STRIPE_SETUP_PRICE_ID");
-      const monthlyPriceId = Deno.env.get("STRIPE_MONTHLY_PRICE_ID");
-      if (setupPriceId) lineItems.push({ price: setupPriceId, quantity: 1 });
-      if (monthlyPriceId) lineItems.push({ price: monthlyPriceId, quantity: 1 });
+      const priceIds = [Deno.env.get("STRIPE_SETUP_PRICE_ID"), Deno.env.get("STRIPE_MONTHLY_PRICE_ID")]
+        .filter((id): id is string => Boolean(id));
+      // Same VAT handling as self-service checkout: prices exclude VAT.
+      const lineItems = await Promise.all(priceIds.map(async (id) => taxExclusiveLineItem(await stripe.prices.retrieve(id))));
 
       if (lineItems.length > 0) {
         const origin = safeOrigin(req);
@@ -152,7 +153,9 @@ Deno.serve(async (req) => {
           customer: customer.id,
           line_items: lineItems,
           mode: "subscription",
-          metadata: { company_id: company.id },
+          ...checkoutTaxAndTerms(origin),
+          metadata: { company_id: company.id, app: APP_METADATA },
+          subscription_data: { metadata: { company_id: company.id, app: APP_METADATA } },
           success_url: `${origin}/login?checkout=success`,
           cancel_url: `${origin}/login?checkout=cancelled`,
         });

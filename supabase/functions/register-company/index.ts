@@ -69,6 +69,14 @@ Deno.serve(async (req) => {
       console.error("[register-company] Registration failed", registrationError);
       return json({ error: "Företaget kunde inte registreras. Försök igen." }, 500);
     }
+    // Signups record acceptance in auth-email; this covers accounts that finish registration while signed in.
+    const termsVersion = typeof body.termsVersion === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.termsVersion) ? body.termsVersion : null;
+    if (termsVersion && !caller.app_metadata?.terms_acceptance) {
+      const { error: termsError } = await admin.auth.admin.updateUserById(caller.id, {
+        app_metadata: { ...caller.app_metadata, terms_acceptance: { version: termsVersion, accepted_at: new Date().toISOString() } },
+      });
+      if (termsError) console.error("[register-company] Terms acceptance was not recorded", termsError);
+    }
     if (!previous?.company_id) {
       const { data: company, error: companyError } = await admin
         .from("companies")

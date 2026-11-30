@@ -270,6 +270,7 @@ export default function AdsAkeriPage() {
             <div className="flex gap-4 text-xs text-white/20">
               <Link to="/" className="hover:text-white/40 transition-colors">Hem</Link>
               <Link to="/privacy" className="hover:text-white/40 transition-colors">Integritetspolicy</Link>
+              <Link to="/villkor" className="hover:text-white/40 transition-colors">Villkor</Link>
               <a href="mailto:info@auroramedia.se" className="hover:text-white/40 transition-colors">Kontakt</a>
             </div>
           </div>

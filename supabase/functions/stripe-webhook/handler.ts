@@ -25,6 +25,8 @@ type HandlerContext = {
 };
 
 export const mapStripeStatus = mapSubscriptionStatus;
+const AURORA_APP = 'aurora-transport';
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const companyFields = 'id, name, subscription_status, stripe_customer_id, stripe_subscription_id, stripe_event_created, stripe_last_event_id';
 
 async function getCompanyByCustomer(context: HandlerContext, customerId: string) {
@@ -126,10 +128,14 @@ export async function handleStripeEvent(event: Stripe.Event, context: HandlerCon
   let customerId: string | undefined;
   if (event.type.startsWith('checkout.session.')) {
     const session = event.data.object as Stripe.Checkout.Session;
-    // Ignore unrelated payments sharing this Stripe account.
-    if (session.mode !== 'subscription' || !session.metadata?.company_id) return;
-    const result = await context.supabase.from('companies').select(companyFields).eq('id', session.metadata.company_id).single();
+    // The Stripe account is shared with other products. Their checkouts must be
+    // acknowledged and ignored; a failing reply makes Stripe disable the endpoint.
+    const companyId = session.metadata?.company_id;
+    const app = session.metadata?.app;
+    if (session.mode !== 'subscription' || !companyId || !UUID.test(companyId) || (app && app !== AURORA_APP)) return;
+    const result = await context.supabase.from('companies').select(companyFields).eq('id', companyId).maybeSingle();
     if (result.error) throw result.error;
+    if (!result.data) return; // Another product's company id.
     company = result.data as Company;
     customerId = typeof session.customer === 'string' ? session.customer : session.customer?.id;
     if (!customerId || (company.stripe_customer_id && company.stripe_customer_id !== customerId)) throw new Error('Checkout customer does not match company');

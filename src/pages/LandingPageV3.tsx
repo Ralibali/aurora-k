@@ -208,7 +208,7 @@ export default function LandingPageV3() {
       </main>
 
       <footer className="home-footer">
-        <div className="home-container"><div><Link to={lang === 'en' ? '/en' : '/'} className="home-brand">Aurora Transport</Link><p>{copy('Aurora Transport görs av Aurora Media AB.', 'Aurora Transport is made by Aurora Media AB.')}</p></div><nav aria-label={copy('Sidfot', 'Footer')}><Link to="/kontakt">{copy('Kontakt', 'Contact')}</Link><Link to="/privacy">{copy('Integritetspolicy', 'Privacy policy')}</Link><Link to="/om-oss">{copy('Om oss', 'About us')}</Link><a href="#faq">{copy('Vanliga frågor', 'FAQ')}</a></nav></div>
+        <div className="home-container"><div><Link to={lang === 'en' ? '/en' : '/'} className="home-brand">Aurora Transport</Link><p>{copy('Aurora Transport görs av Aurora Media AB.', 'Aurora Transport is made by Aurora Media AB.')}</p></div><nav aria-label={copy('Sidfot', 'Footer')}><Link to="/kontakt">{copy('Kontakt', 'Contact')}</Link><Link to="/privacy">{copy('Integritetspolicy', 'Privacy policy')}</Link><Link to="/villkor">{copy('Villkor', 'Terms')}</Link><Link to="/om-oss">{copy('Om oss', 'About us')}</Link><a href="#faq">{copy('Vanliga frågor', 'FAQ')}</a></nav></div>
       </footer>
       <Suspense fallback={<p role="status" className="home-modal-loading">{copy('Öppnar formuläret…', 'Opening the form…')}</p>}>
         {leadModalOpen && <LeadFormModal open={leadModalOpen} onOpenChange={setLeadModalOpen} />}
