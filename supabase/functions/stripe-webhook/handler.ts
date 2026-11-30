@@ -171,7 +171,8 @@ export async function handleStripeEvent(event: Stripe.Event, context: HandlerCon
   const isCheckout = event.type.startsWith('checkout.session.');
   const companyId = company.id;
   const storedId = company.stripe_subscription_id;
-  const owned = subscriptions.data.filter(subscription => {
+  const candidates: Stripe.Subscription[] = subscriptions.data;
+  const owned = candidates.filter(subscription => {
     const metadata = subscription.metadata;
     if (metadata?.app && metadata.app !== APP_METADATA) return false;
     if (metadata?.company_id) return metadata.company_id === companyId;
