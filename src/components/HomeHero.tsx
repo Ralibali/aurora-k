@@ -1,8 +1,9 @@
-import React, { type ReactNode } from 'react';
+import React from 'react';
 
 /** Shared by the live page and its first HTML paint. No browser-only dependencies. */
-export function HomeHero({ lang = 'sv', children }: { lang?: 'sv' | 'en'; children?: ReactNode }) {
+export function HomeHero({ lang = 'sv', onBookDemo }: { lang?: 'sv' | 'en'; onBookDemo: () => void }) {
   const copy = (sv: string, en: string) => lang === 'en' ? en : sv;
+  const demoLabel = <>{copy('Boka en demo på 15 minuter', 'Book a 15-minute demo')} <span aria-hidden="true">↗</span></>;
   return (
         <section className="home-hero" aria-labelledby="home-title">
           <picture>
@@ -14,7 +15,11 @@ export function HomeHero({ lang = 'sv', children }: { lang?: 'sv' | 'en'; childr
               <p className="home-eyebrow">{copy('Aurora Transport · Ordning på arbetsdagen', 'Aurora Transport · Your working day, in order')}</p>
               <h1 id="home-title">{copy('Transportledningssystem för små åkerier', 'Transport management for small Swedish hauliers')}</h1>
               <p className="home-hero-intro">{copy('Aurora Transport är ett transportledningssystem för små svenska åkerier. Samla körorder, tidrapportering och fakturaunderlag på ett ställe och slipp leta efter ändringar i Excel och WhatsApp.', 'Aurora Transport brings jobs, drivers’ time reports and invoice records together for small Swedish hauliers. Keep track of changes without searching Excel and WhatsApp.')}</p>
-              {children ?? (<a className="home-button home-button-light" href={lang === 'en' ? '/en/book' : '/boka-demo'}>{copy('Boka en demo på 15 minuter', 'Book a 15-minute demo')} <span aria-hidden="true">↗</span></a>)}
+              {import.meta.env.SSR ? (
+                <a className="home-button home-button-light" href={lang === 'en' ? '/en/book' : '/boka-demo'}>{demoLabel}</a>
+              ) : (
+                <button type="button" className="home-button home-button-light" onClick={onBookDemo}>{demoLabel}</button>
+              )}
             </div>
           </div>
         </section>

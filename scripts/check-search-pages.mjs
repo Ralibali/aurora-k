@@ -30,6 +30,7 @@ assert.equal(home.querySelector('h1').textContent, 'Transportledningssystem för
 for (const path of [time, price, invoice, '/transportplanering', '/kororder-app', ...alternatives]) hasLink(home, path);
 for (const [doc, lang] of [[home, 'sv'], [page('/en'), 'en']]) {
   assert.equal(doc.documentElement.lang, lang);
+  assert.equal(doc.querySelector('.home-hero a')?.getAttribute('href'), lang === 'sv' ? '/boka-demo' : '/en/book');
   for (const [language, path] of [['sv', '/'], ['en', '/en'], ['x-default', '/']]) {
     const links = doc.querySelectorAll('link[hreflang="' + language + '"]');
     assert.equal(links.length, 1);

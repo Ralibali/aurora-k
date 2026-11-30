@@ -119,13 +119,7 @@ export default function LandingPageV3() {
       </header>
 
       <main id="home-main">
-        <HomeHero lang={lang}>
-          <a className="home-button home-button-light" href={lang === 'en' ? '/en/book' : '/boka-demo'} onClick={event => {
-            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            event.preventDefault();
-            setDemoModalOpen(true);
-          }}>{copy('Boka en demo på 15 minuter', 'Book a 15-minute demo')} <span aria-hidden="true">↗</span></a>
-        </HomeHero>
+        <HomeHero lang={lang} onBookDemo={() => setDemoModalOpen(true)} />
 
         <div className="home-container home-stats">
           <div className="home-stat"><strong>{copy('449 kr/mån', 'SEK 449/month')}</strong><span>{copy('Exkl. moms · Samma pris oavsett antal förare. Startavgift 3 500 kr exkl. moms.', 'Excl. VAT · Same price, any number of drivers. Setup: SEK 3,500 excl. VAT.')}</span></div>
