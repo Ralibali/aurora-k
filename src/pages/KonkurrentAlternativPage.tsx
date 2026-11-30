@@ -75,85 +75,11 @@ const pages: CompetitorPage[] = [
       { q: 'Kan jag säga upp när jag vill?', a: 'Ja. Aurora har ingen bindningstid.' },
     ],
   },
-  {
-    slug: 'hogia-transport-alternativ',
-    name: 'Hogia Transport',
-    title: 'Hogia Transport-alternativ | Aurora Transport',
-    description: 'Alternativ till Hogia Transport för mindre åkerier: fristående, transportfokuserat system med fast pris 449 kr/mån och ingen bindningstid.',
-    heroSub: 'För åkerier som vill ha ett fristående och snabbt transportverktyg i stället för en del av en större ekonomisvit.',
-    arguments: [
-      { title: 'Fristående och fokuserat', desc: 'Aurora är byggt runt uppdrag, förare och tidrapport — inte som en modul i en större svit.' },
-      { title: 'Ingen bindningstid', desc: 'Testa och väx i din takt utan att låsa upp dig i långa avtal.' },
-      { title: 'Fast pris', desc: '449 kr/mån med obegränsat antal användare gör kostnaden enkel att förstå.' },
-    ],
-    rows: [
-      { feature: 'Typ av system', aurora: 'Fristående transportverktyg', competitor: 'Del av större ekonomisvit' },
-      { feature: 'Prismodell', aurora: '449 kr/mån fast pris', competitor: 'Beror på avtal, modul och upplägg' },
-      { feature: 'Användare', aurora: 'Obegränsat antal ingår', competitor: 'Beror på avtal' },
-      { feature: 'Målgrupp', aurora: 'Små och växande åkerier', competitor: 'Företag med bredare ekonomibehov' },
-      { feature: 'Bindningstid', aurora: 'Ingen bindningstid', competitor: 'Beror på avtal' },
-    ],
-    faqs: [
-      { q: 'Är Aurora ett ekonomisystem?', a: 'Nej. Aurora fokuserar på transportledning, tidrapportering och fakturaunderlag. Bokföring och ekonomi kan hanteras i separat system.' },
-      { q: 'När passar Hogia Transport bättre?', a: 'Om ni vill samla transport och andra ekonomifunktioner i en större svit kan Hogia Transport vara relevant.' },
-      { q: 'Vad kostar Aurora?', a: 'Aurora Transport kostar 449 kr/mån med obegränsat antal användare.' },
-      { q: 'Behöver jag binda mig?', a: 'Nej. Aurora har ingen bindningstid.' },
-    ],
-  },
-  {
-    slug: 'pindeliver-alternativ',
-    name: 'PinDeliver',
-    title: 'PinDeliver-alternativ för åkerier och bud | Aurora Transport',
-    description: 'Alternativ till PinDeliver för B2B-transport: Aurora Transport är byggt för åkeriers och budfirmors vardag med tidrapport och fakturaunderlag.',
-    heroSub: 'För åkerier och budfirmor som kör B2B-uppdrag och behöver order, tidrapport och fakturaunderlag i samma flöde.',
-    arguments: [
-      { title: 'Byggt för B2B-vardagen', desc: 'Aurora är byggt för uppdrag mellan företag, återkommande kunder och intern transportledning.' },
-      { title: 'Tidrapport och fakturaunderlag', desc: 'Förarens start, stopp och kommentarer kan användas direkt i löne- och fakturaflödet.' },
-      { title: 'Inte bara sista milen', desc: 'PinDeliver har en tydlig e-handels- och sista-milen-vinkel. Aurora fokuserar på åkerier och budfirmor med bredare B2B-behov.' },
-    ],
-    rows: [
-      { feature: 'Inriktning', aurora: 'B2B-transport för åkeri och bud', competitor: 'E-handel och sista milen' },
-      { feature: 'Tidrapportering', aurora: 'Ingår i förarflödet', competitor: 'Beror på upplägg' },
-      { feature: 'Fakturaunderlag', aurora: 'Ingår', competitor: 'Beror på upplägg' },
-      { feature: 'Prismodell', aurora: '449 kr/mån fast pris', competitor: 'Beror på avtal och behov' },
-      { feature: 'Användare', aurora: 'Obegränsat antal ingår', competitor: 'Beror på avtal' },
-    ],
-    faqs: [
-      { q: 'Vad är skillnaden mot sista-milen-system?', a: 'Aurora är byggt för åkerier och budfirmor som hanterar B2B-uppdrag, tidrapportering och fakturaunderlag — inte enbart e-handelsleveranser.' },
-      { q: 'Kan kunder följa leveransen?', a: 'Ja, Aurora har spårningslänkar och statusuppdateringar för kund.' },
-      { q: 'Passar Aurora för budfirmor?', a: 'Ja. Aurora passar både budfirmor och mindre åkerier som vill samla uppdrag, förare och underlag.' },
-      { q: 'Vad kostar Aurora?', a: '449 kr/mån, obegränsat antal användare och ingen bindningstid.' },
-    ],
-  },
-  {
-    slug: 'alystra-alternativ',
-    name: 'Alystra',
-    title: 'Alystra-alternativ för mindre åkerier | Aurora Transport',
-    description: 'Alternativ till Alystra för åkerier med 1–20 bilar. Aurora Transport har fast pris, enkel uppstart och obegränsat antal användare.',
-    heroSub: 'För mindre åkerier som vill ha ett enkelt transportledningssystem utan att bygga för en stor lastbilscentral från dag ett.',
-    arguments: [
-      { title: 'För 1–20 bilar', desc: 'Aurora är designat för små och växande åkerier som behöver komma igång snabbt.' },
-      { title: 'Mindre systemtyngd', desc: 'Fokus ligger på kärnflödet: uppdrag, förare, tidrapport och fakturaunderlag.' },
-      { title: 'Fast pris och ingen bindning', desc: '449 kr/mån oavsett antal användare, med möjlighet att avsluta utan bindningstid.' },
-    ],
-    rows: [
-      { feature: 'Målgrupp', aurora: 'Åkerier med 1–20 bilar', competitor: 'Stora lastbilscentraler och bredare nätverk' },
-      { feature: 'Prismodell', aurora: '449 kr/mån fast pris', competitor: 'Beror på avtal och upplägg' },
-      { feature: 'Uppstart', aurora: 'Igång på 5 minuter', competitor: 'Beror på organisation och behov' },
-      { feature: 'Användare', aurora: 'Obegränsat antal ingår', competitor: 'Beror på avtal' },
-      { feature: 'Bindningstid', aurora: 'Ingen bindningstid', competitor: 'Beror på avtal' },
-    ],
-    faqs: [
-      { q: 'När passar Aurora bättre än ett större system?', a: 'När ni är ett mindre åkeri och vill ha ett snabbt, prisvärt system för uppdrag, förare, tidrapport och fakturaunderlag.' },
-      { q: 'Är Aurora byggt för lastbilscentraler?', a: 'Aurora kan användas av flera typer av transportföretag men är främst optimerat för mindre åkerier och budfirmor.' },
-      { q: 'Hur många användare ingår?', a: 'Obegränsat antal förare och admins ingår i priset.' },
-      { q: 'Vad kostar Aurora?', a: '449 kr/mån utan bindningstid.' },
-    ],
-  },
+
 ];
 
 function getPage(pathname: string) {
-  const slug = pathname.replace(/^\//, '');
+  const slug = pathname.replace(/^\/|\/$/g, '');
   return pages.find(page => page.slug === slug) ?? pages[0];
 }
 
@@ -175,6 +101,7 @@ export default function KonkurrentAlternativPage() {
       <Hero page={page} onDemo={() => setDemoOpen(true)} />
       <WhySwitch page={page} />
       <ComparisonTable page={page} />
+      <p className="pb-10 text-center"><Link className="font-medium underline" to="/vad-kostar-transportledningssystem">Se pris och räkneexempel för Aurora Transport</Link></p>
       <FaqSection page={page} />
       <FinalCta page={page} onDemo={() => setDemoOpen(true)} />
       <Footer />

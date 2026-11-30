@@ -21,6 +21,8 @@ import { DriverPushNotifications } from "@/components/DriverPushNotifications";
 import FortnoxCallbackPage from "@/pages/FortnoxCallbackPage";
 import AuthConfirmationPage from "@/pages/AuthConfirmationPage";
 
+import { MobileConversionShell, StandaloneDemoPage } from './components/MobileConversionShell';
+import { LandingMobileNavigation } from './components/LandingMobileNavigation';
 import LandingPage from "./pages/LandingPageV3";
 const PublicBookingPage = lazy(() => import("./pages/PublicBookingPage"));
 const PublicTrackingPage = lazy(() => import("./pages/PublicTrackingPage"));
@@ -28,6 +30,7 @@ const TransportledningssystemPage = lazy(() => import("./pages/Transportlednings
 const TidrapporteringTransportPage = lazy(() => import("./pages/TidrapporteringTransportPage"));
 const VadKostarTransportledningssystemPage = lazy(() => import("./pages/VadKostarTransportledningssystemPage"));
 const CoredinationAlternativPage = lazy(() => import("./pages/CoredinationAlternativPage"));
+const BuyerComparisonPage = lazy(() => import("./pages/BuyerComparisonPage"));
 const KonkurrentAlternativPage = lazy(() => import("./pages/KonkurrentAlternativPage"));
 const TjansterPage = lazy(() => import("./pages/TjansterPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
@@ -135,9 +138,13 @@ function ScrollToTop() {
 
 function PublicSiteEnhancements() {
   const location = useLocation();
-  const isAppRoute = location.pathname.startsWith('/admin') || location.pathname.startsWith('/driver') || location.pathname.startsWith('/platform') || location.pathname.startsWith('/portal') || location.pathname.startsWith('/onboarding') || location.pathname.startsWith('/track/') || location.pathname.startsWith('/auth/') || ['/login', '/register', '/join', '/forgot-password', '/reset-password', '/boka'].includes(location.pathname) || location.pathname.startsWith('/boka/') || location.pathname.startsWith('/integrations/');
+  const isAppRoute = location.pathname.startsWith('/admin') || location.pathname.startsWith('/driver') || location.pathname.startsWith('/platform') || location.pathname.startsWith('/portal') || location.pathname.startsWith('/onboarding') || location.pathname.startsWith('/track/') || location.pathname.startsWith('/auth/') || ['/login', '/register', '/join', '/forgot-password', '/reset-password', '/boka-demo', '/boka'].includes(location.pathname.replace(/\/$/, '')) || location.pathname.startsWith('/boka/') || location.pathname.startsWith('/integrations/');
   if (isAppRoute) return null;
-  return <><PwaInstallPrompt /><CookieConsent /><ExitIntentPopup /><QuickContactButton /></>;
+  const isHome = ['/', '/en', '/en/'].includes(location.pathname);
+  return <>
+    <PwaInstallPrompt /><CookieConsent /><ExitIntentPopup /><QuickContactButton />
+    {isHome && <><MobileConversionShell /><LandingMobileNavigation /></>}
+  </>;
 }
 
 const App = () => (
@@ -153,6 +160,7 @@ const App = () => (
               <Suspense fallback={<PageLoader />}>
                 <Routes>
                   <Route path="/" element={<LandingPage />} />
+                  <Route path="/boka-demo" element={<StandaloneDemoPage />} />
                   <Route path="/boka" element={<PublicBookingPage />} />
                   <Route path="/boka/:slug" element={<PublicBookingPage />} />
                   <Route path="/track/:token" element={<PublicTrackingPage />} />
@@ -164,9 +172,9 @@ const App = () => (
                   <Route path="/coredination-alternativ" element={<CoredinationAlternativPage />} />
                   <Route path="/opter-alternativ" element={<KonkurrentAlternativPage />} />
                   <Route path="/workify-alternativ" element={<KonkurrentAlternativPage />} />
-                  <Route path="/hogia-transport-alternativ" element={<KonkurrentAlternativPage />} />
-                  <Route path="/pindeliver-alternativ" element={<KonkurrentAlternativPage />} />
-                  <Route path="/alystra-alternativ" element={<KonkurrentAlternativPage />} />
+                  <Route path="/hogia-transport-alternativ" element={<BuyerComparisonPage />} />
+                  <Route path="/pindeliver-alternativ" element={<BuyerComparisonPage />} />
+                  <Route path="/alystra-alternativ" element={<BuyerComparisonPage />} />
                   <Route path="/tjanster" element={<TjansterPage />} />
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/register" element={<RegisterPage />} />

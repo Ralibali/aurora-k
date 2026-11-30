@@ -1,14 +1,22 @@
-import { useLayoutEffect } from 'react';
+import { useContext, useLayoutEffect } from 'react';
+import { PublicPageHeadContext } from './public-page-head';
 
 /**
  * Manages <link rel="alternate" hreflang="..."> and the <html lang="..."> attribute.
  * Pass a record of language code -> absolute URL. Swedish is preferred as x-default.
  */
 export function useHreflang(alternates: Record<string, string>, htmlLang: string) {
+  const head = useContext(PublicPageHeadContext);
+  if (head) {
+    head.language = htmlLang;
+    head.alternates = { ...alternates, 'x-default': alternates.sv ?? Object.values(alternates)[0] };
+  }
   const alternatesKey = JSON.stringify(alternates);
   useLayoutEffect(() => {
     const stableAlternates = JSON.parse(alternatesKey) as Record<string, string>;
     document.documentElement.lang = htmlLang;
+    const locale = document.head.querySelector('meta[property="og:locale"]');
+    locale?.setAttribute('content', htmlLang === 'en' ? 'en_GB' : 'sv_SE');
 
     document.head
       .querySelectorAll('link[rel="alternate"][data-hreflang-managed="1"]')
@@ -34,6 +42,8 @@ export function useHreflang(alternates: Record<string, string>, htmlLang: string
     }
 
     return () => {
+      document.documentElement.lang = 'sv';
+      locale?.setAttribute('content', 'sv_SE');
       document.head
         .querySelectorAll('link[rel="alternate"][data-hreflang-managed="1"]')
         .forEach((el) => el.remove());

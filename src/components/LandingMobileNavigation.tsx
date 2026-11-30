@@ -158,11 +158,12 @@ export function LandingMobileNavigation() {
               {label}
             </button>
           ))}
+          {!isEnglish && <a className="rounded-xl px-4 py-3 font-bold text-slate-700" href="/tidrapportering-transport" onClick={close}>Tidrapportering</a>}
         </nav>
 
         <div className="grid gap-2 border-t border-slate-100 bg-slate-50 p-3">
           <Button asChild className="h-12 rounded-xl bg-[#123b88] font-black text-white hover:bg-[#0f2f6e]">
-            <a href="/boka-demo" onClick={close}>{labels.demo}</a>
+            <a href={isEnglish ? '/en/book' : '/boka-demo'} onClick={close}>{labels.demo}</a>
           </Button>
           <div className="grid grid-cols-2 gap-2">
             <Button asChild variant="outline" className="h-11 rounded-xl bg-white font-bold">

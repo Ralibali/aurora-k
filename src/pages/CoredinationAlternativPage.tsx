@@ -33,6 +33,7 @@ export default function CoredinationAlternativPage() {
       <ForWho />
       <FaqSection />
       <FinalCta />
+      <p className="py-6 text-center"><Link className="underline" to="/vad-kostar-transportledningssystem">Se pris och räkneexempel för Aurora Transport</Link></p>
       <Footer />
 
       <script

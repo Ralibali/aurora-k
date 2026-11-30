@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
+
+const origin = 'https://auroratransport.se';
+const time = '/tidrapportering-transport';
+const price = '/vad-kostar-transportledningssystem';
+const invoice = '/blogg/stam-av-transportunderlag-fore-fakturering';
+const guide = '/blogg/basta-transportledningssystemet-for-sma-akerier-2026';
+const alternatives = ['/alystra-alternativ', '/hogia-transport-alternativ', '/pindeliver-alternativ'];
+const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
+
+function page(path) {
+  const html = readFileSync('dist' + (path === '/' ? '' : path) + '/index.html', 'utf8');
+  const document = new JSDOM(html).window.document;
+  assert.equal(document.querySelectorAll('h1').length, 1, path + ' needs exactly one H1');
+  assert.equal(document.querySelector('h1').closest('[aria-hidden="true"]'), null, path + ' has hidden content');
+  assert.equal(document.querySelectorAll('link[rel="canonical"]').length, 1);
+  assert.equal(document.querySelector('link[rel="canonical"]').href, origin + path);
+  assert.ok(sitemap.includes('<loc>' + origin + path + '</loc>'), 'Missing sitemap URL ' + path);
+  return document;
+}
+
+function hasLink(document, path) {
+  assert.ok([...document.querySelectorAll('a[href]')].some(a => a.getAttribute('href') === path), 'Missing internal link ' + path);
+}
+
+const home = page('/');
+assert.equal(home.querySelector('h1').textContent, 'Transportledningssystem för små åkerier');
+for (const path of [time, price, invoice, '/transportplanering', '/kororder-app', ...alternatives]) hasLink(home, path);
+for (const [doc, lang] of [[home, 'sv'], [page('/en'), 'en']]) {
+  assert.equal(doc.documentElement.lang, lang);
+  for (const [language, path] of [['sv', '/'], ['en', '/en'], ['x-default', '/']]) {
+    const links = doc.querySelectorAll('link[hreflang="' + language + '"]');
+    assert.equal(links.length, 1);
+    assert.equal(links[0].href, origin + path);
+  }
+}
+const report = page(time);
+assert.equal(report.querySelector('h1').textContent, 'Tidrapportering för åkerier');
+assert.ok(report.title.length <= 60);
+const images = [...report.querySelectorAll('figure img')];
+assert.equal(new Set(images.map(image => image.src)).size, 3);
+for (const image of images) assert.ok(image.alt && existsSync('dist' + image.getAttribute('src')));
+const faq = JSON.parse(report.querySelector('[data-jsonld-id="time-report-faq"]').textContent);
+assert.deepEqual(faq.mainEntity.map(q => [q.name, q.acceptedAnswer.text]), [...report.querySelectorAll('details')].map(el => [el.querySelector('summary').textContent, el.querySelector('p').textContent]));
+for (const path of [price, invoice, '/boka-demo', '/blogg/dokumentera-vantetid-transportuppdrag', '/blogg/transportunderlag-pass-over-midnatt']) hasLink(report, path);
+for (const path of [guide, ...alternatives]) {
+  const doc = page(path);
+  assert.equal(doc.querySelectorAll('tbody tr').length, path === guide ? 4 : 2);
+  assert.match(doc.querySelector('h2').textContent, /åkeri\?/);
+  hasLink(doc, price);
+}
+for (const path of ['/opter-alternativ', '/workify-alternativ', '/coredination-alternativ']) hasLink(page(path), price);
+assert.match(page(invoice).querySelector('h1').textContent, /Fakturaunderlag/);
+assert.match(page(price).querySelector('h1 + p').textContent, /449 kr.*3 500 kr/);
+assert.match(page('/boka-demo').querySelector('h1').textContent, /15 minuter/);
+assert.match(page('/boka').querySelector('h1').textContent, /Boka transport/);
+console.log('Söksidor verifierade i byggd HTML: rubriker, länkar, priser, appbilder, FAQ, canonical, språkalternativ och sitemap.');

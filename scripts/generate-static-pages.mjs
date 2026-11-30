@@ -18,6 +18,7 @@
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
+import { createServer } from "vite";
 import { fileURLToPath } from "node:url";
 import { renderEditorialArticle } from './editorial-html.mjs';
 import { loadBlogPosts } from "./lib/blog-posts.mjs";
@@ -32,39 +33,10 @@ const BASE_URL = "https://auroratransport.se";
 // Title/description speglar respektive sidas usePageMeta exakt (annars uppstår
 // canonical/title-mismatch mellan statisk HTML och hydrerad SPA).
 const STATIC_PAGES = [
-  {
-    route: "/",
-    title: "Slipp Excel & WhatsApp i transportplaneringen | Aurora Transport",
-    description:
-      "Aurora Transport samlar uppdrag, förare, tidrapporter och fakturering i ett enkelt svenskt system. 449 kr/mån. Ingen bindningstid. Boka 15 min demo.",
-    h1: "Planeringen ska inte ligga i en WhatsApp-grupp.",
-    body: [
-      "Aurora Transport samlar uppdrag, förare, tidrapporter och fakturaunderlag på ett ställe. Gjort för åkerier och budfirmor som har vuxit ur Excel.",
-      "449 kr i månaden exkl. moms. Startavgift 3 500 kr exkl. moms för setup och onboarding. Alla förare ingår. Ingen bindningstid. Boka en demo på 15 minuter.",
-    ],
-  },
-  {
-    route: "/en",
-    title: "Transport management system for hauliers | Aurora Transport",
-    description:
-      "Swedish TMS for hauliers, couriers and transport staffing. Jobs, drivers, time reporting and invoice drafts from 449 SEK/month.",
-    h1: "Your schedule should not live in a WhatsApp group.",
-    body: [
-      "Aurora Transport keeps assignments, drivers, time reports and invoice records in one place. Made for hauliers and courier companies that have outgrown Excel.",
-      "SEK 449 a month excluding VAT. One-time setup and onboarding fee: SEK 3,500 excluding VAT. Every driver included. No lock-in. Book a 15-minute demo.",
-    ],
-  },
-  {
-    route: "/boka",
-    title: "Boka transport | Aurora Transport",
-    description:
-      "Boka en transport hos våra åkerier direkt online. Fyll i uppdrag, adresser och önskad tid – vi återkommer med bekräftelse och pris.",
-    h1: "Boka transport",
-    body: [
-      "Behöver du boka en transport? Fyll i formuläret så matchar vi ditt uppdrag med rätt åkeri och återkommer med bekräftelse och pris.",
-      "Ange upphämtnings- och leveransadress, gods och önskad tid – det tar mindre än en minut.",
-    ],
-  },
+  { route: "/", component: "LandingPageV3" },
+  { route: "/en", component: "LandingPageV3" },
+  { route: "/boka-demo", component: "../components/MobileConversionShell", entry: "StandaloneDemoPage" },
+  { route: "/boka", component: "PublicBookingPage" },
   {
     route: "/tjanster",
     title: "Tjänster — Transportledning & GPS | Aurora Transport",
@@ -88,96 +60,14 @@ const STATIC_PAGES = [
       "Tilldela uppdrag, följ status i realtid, samla tidrapporter direkt från förarna och exportera fakturaunderlag som CSV – från 449 kr per månad.",
     ],
   },
-  {
-    route: "/tidrapportering-transport",
-    title:
-      "Tidrapportering transport | Tidrapportera i mobilen med Aurora Transport",
-    description:
-      "Digital tidrapportering för transportföretag, åkerier och budfirmor. Låt förare tidrapportera i mobilen och skapa tydligare fakturaunderlag med Aurora Transport.",
-    h1: "Tidrapportering för transport – direkt i förarens mobil",
-    body: [
-      "Digital tidrapportering för åkerier, budfirmor och transportbemanning. Förarna stämplar in och ut direkt i förarappen, OB- och övertid beräknas automatiskt och du får färdiga underlag för lön och fakturering.",
-      "Slipp pappersdagrapporter och Excel-mejl. Aurora Transport samlar all tidrapportering i ett system som dina förare faktiskt vill använda – från 449 kr per månad.",
-    ],
-  },
-  {
-    route: "/vad-kostar-transportledningssystem",
-    title:
-      "Vad kostar ett transportledningssystem? Pris för åkerier | Aurora Transport",
-    description:
-      "Vad kostar ett transportledningssystem för åkerier, budfirmor och transportföretag? Läs om pris, setup, tidrapportering, dispatch och vad som ingår i Aurora Transport.",
-    h1: "Vad kostar ett transportledningssystem?",
-    body: [
-      "Priset för ett transportledningssystem varierar kraftigt. Etablerade aktörer som Coredination, AlystraGO och Transwide tar ofta 800–2 500 kr per förare och månad plus setup-avgifter på 20 000–100 000 kr.",
-      "Aurora Transport kostar 449 kr per månad – fast pris, obegränsat antal förare, ingen bindningstid och ingen setup-avgift. Du får uppdragshantering, förarapp, GPS, tidrapportering, fakturering och kundportal i samma pris.",
-    ],
-  },
-  {
-    route: "/coredination-alternativ",
-    title: "Coredination-alternativ — enklare | Aurora Transport",
-    description:
-      "Letar du efter alternativ till Coredination? Fast pris 449 kr/mån, obegränsat antal användare och ingen bindningstid.",
-    h1: "Alternativ till Coredination",
-    body: [
-      "Coredination är ett kraftfullt system, men prissättningen per användare passar inte alla. Aurora Transport är ett enklare och mer prisvärt alternativ som är byggt för små och medelstora transportföretag.",
-      "Fast pris 449 kr per månad. Obegränsat antal förare. Ingen bindningstid.",
-    ],
-  },
-  {
-    route: "/opter-alternativ",
-    title: "Opter-alternativ för mindre transportföretag | Aurora Transport",
-    description:
-      "Alternativ till Opter för mindre åkerier och budfirmor. Fast pris 449 kr/mån, obegränsat antal användare, ingen bindningstid.",
-    h1: "Opter-alternativet för mindre transportföretag",
-    body: [
-      "Opter är ett välkänt transportledningssystem för större transportorganisationer. För mindre åkerier och budfirmor blir det ofta i tyngsta laget – både i funktioner och pris.",
-      "Aurora Transport ger dig ett enkelt dispatchflöde med förarapp, tidrapportering och fakturaunderlag för 449 kr per månad, med obegränsat antal förare och ingen bindningstid.",
-    ],
-  },
-  {
-    route: "/workify-alternativ",
-    title: "Workify-alternativ med fast teampris | Aurora Transport",
-    description:
-      "Söker du ett alternativ till Workify? Aurora Transport erbjuder uppdrag, förarapp och tidrapportering till fast teampris.",
-    h1: "Workify-alternativet med fast teampris",
-    body: [
-      "Workify är populärt bland service- och installationsteam. För transportföretag som vill ha ett tydligt uppdrags- och dispatchflöde kan Aurora Transport vara ett mer renodlat alternativ.",
-      "Fast pris 449 kr per månad för hela teamet. Uppdrag, förarapp, tidrapportering och fakturaunderlag – utan pris per användare.",
-    ],
-  },
-  {
-    route: "/hogia-transport-alternativ",
-    title: "Hogia Transport-alternativ för små åkerier | Aurora Transport",
-    description:
-      "Enklare alternativ till Hogia Transport för mindre åkerier. Fast pris 449 kr/mån, obegränsat antal förare, ingen bindningstid.",
-    h1: "Hogia Transport-alternativet för små åkerier",
-    body: [
-      "Hogia Transport är byggt för större transportorganisationer med tunga integrationskrav. Aurora Transport är istället byggt för små åkerier och budfirmor som vill komma igång snabbt.",
-      "Ett fast pris på 449 kr per månad, obegränsat antal förare och ett fokuserat flöde för uppdrag, förare, tidrapporter och fakturaunderlag.",
-    ],
-  },
-  {
-    route: "/pindeliver-alternativ",
-    title: "PinDeliver-alternativ för B2B-transport | Aurora Transport",
-    description:
-      "Alternativ till PinDeliver för B2B-transport och åkerier. Fast pris 449 kr/mån, obegränsat antal användare och ingen bindningstid.",
-    h1: "PinDeliver-alternativet för B2B-transport",
-    body: [
-      "PinDeliver är starkt inom e-handelns sista mil. För B2B-åkerier och transportbemanning ger Aurora Transport ett tydligare dispatchflöde med uppdrag, förarapp och tidrapportering.",
-      "Fast pris 449 kr per månad, obegränsat antal förare och ingen bindningstid.",
-    ],
-  },
-  {
-    route: "/alystra-alternativ",
-    title: "Alystra-alternativ för åkerier med 1–20 bilar | Aurora Transport",
-    description:
-      "Enklare alternativ till Alystra för åkerier med 1–20 bilar. Fast pris 449 kr/mån, obegränsat antal förare, ingen bindningstid.",
-    h1: "Alystra-alternativet för åkerier med 1–20 bilar",
-    body: [
-      "Alystra är etablerat hos större transportorganisationer. För åkerier med 1–20 bilar blir det ofta för tungt att implementera och för dyrt att växa i.",
-      "Aurora Transport ger dig ett fokuserat transportledningssystem för 449 kr per månad – obegränsat antal förare och utan bindningstid.",
-    ],
-  },
+  { route: "/tidrapportering-transport", component: "TidrapporteringTransportPage" },
+  { route: "/vad-kostar-transportledningssystem", component: "VadKostarTransportledningssystemPage" },
+  { route: "/coredination-alternativ", component: "CoredinationAlternativPage" },
+  { route: "/opter-alternativ", component: "KonkurrentAlternativPage" },
+  { route: "/workify-alternativ", component: "KonkurrentAlternativPage" },
+  { route: "/hogia-transport-alternativ", component: "BuyerComparisonPage" },
+  { route: "/pindeliver-alternativ", component: "BuyerComparisonPage" },
+  { route: "/alystra-alternativ", component: "BuyerComparisonPage" },
   {
     route: "/budtjanst-app",
     title: "Budtjänst-app — hantera uppdrag digitalt | Aurora Transport",
@@ -357,15 +247,13 @@ function setOrInsertCanonical(html, href) {
 function injectBodyContent(html, contentHtml) {
   // Vite emitterar tomt <div id="root"></div>. Vi fyller den med crawlbar HTML
   // som React sedan hydrerar ovanpå (tomt root → React tar över helt på client).
-  return html.replace(
-    /<div id="root">\s*<\/div>/,
-    `<div id="root">${contentHtml}</div>`
-  );
+  return html.replace(/<div id="root">\s*<\/div>/, () => `<div id="root">${contentHtml}</div>`);
 }
 
-function injectJsonLd(html, jsonLd) {
-  const script = `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`;
-  return html.replace("</head>", `  ${script}\n</head>`);
+function injectJsonLd(html, jsonLd, id, canonical) {
+  const attribute = id ? ` data-jsonld-id="${escapeAttr(id)}"` : '';
+  const script = `<script type="application/ld+json"${attribute} data-page-canonical="${escapeAttr(canonical)}">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>`;
+  return html.replace("</head>", () => `  ${script}\n</head>`);
 }
 
 // ---------- Sidrendering -----------------------------------------------------
@@ -404,7 +292,7 @@ function buildBlogPostingJsonLd(post, canonical) {
     name: post.title,
     description: post.metaDescription,
     datePublished: post.publishDate,
-    dateModified: post.publishDate,
+    dateModified: post.modifiedDate ?? post.publishDate,
     inLanguage: "sv-SE",
     author: {
       "@type": "Person",
@@ -453,19 +341,37 @@ function renderPage(template, opts) {
   html = setOrInsertMetaByName(html, "twitter:title", title);
   html = setOrInsertMetaByName(html, "twitter:description", description);
 
-  // Säkerställ index, follow för publika sidor.
+  // Apply the same indexing directive as the client route.
   html = setOrInsertMetaByName(
     html,
     "robots",
-    "index, follow, max-image-preview:large"
+    opts.noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large"
   );
 
+  if (opts.language) {
+    html = html.replace(/<html lang="[^"]*"/, `<html lang="${escapeAttr(opts.language)}"`);
+    html = setOrInsertMetaByProperty(html, "og:locale", opts.language === "en" ? "en_GB" : "sv_SE");
+  }
+  for (const [lang, href] of Object.entries(opts.alternates ?? {})) {
+    html = html.replace("</head>", `<link rel="alternate" hreflang="${escapeAttr(lang)}" href="${escapeAttr(href)}" data-hreflang-managed="1" />
+</head>`);
+  }
+  for (const [id, ld] of Object.entries(opts.jsonLd ?? {})) {
+    html = injectJsonLd(html, ld, id, canonical);
+  }
   for (const ld of extraJsonLd) {
-    html = injectJsonLd(html, ld);
+    const id = ld["@type"] === "BreadcrumbList" ? "breadcrumb" : "blogposting-" + route.split("/").pop();
+    html = injectJsonLd(html, ld, id, canonical);
   }
 
   if (bodyHtml) {
     html = injectBodyContent(html, bodyHtml);
+  }
+
+  if (route === "/" || route === "/en") {
+    const criticalCss = readFileSync(resolve(ROOT, "src/home-design.css"), "utf8");
+    html = html.replace(/<link\b([^>]*rel="stylesheet"[^>]*)>/g, '<link $1 media="print" onload="this.media=\'all\'">')
+      .replace("</head>", () => `<style data-home-critical>${criticalCss}</style></head>`);
   }
 
   // route → dist/<route>/index.html (root → dist/index.html som skrivs sist)
@@ -478,7 +384,7 @@ function renderPage(template, opts) {
 }
 
 // ---------- Main -------------------------------------------------------------
-function main() {
+async function generate(server) {
   if (!existsSync(TEMPLATE_PATH)) {
     console.warn(
       `[generate-static-pages] Hittade ingen dist/index.html – kör vite build först. Hoppar över.`
@@ -497,8 +403,20 @@ function main() {
   const written = [];
   const posts = loadBlogPosts(resolve(ROOT, "src/lib/blog-data.ts"));
 
+  const { renderPublicPage } = await server.ssrLoadModule("/scripts/render-public-page.tsx");
+  async function renderComponent(route, component, entry = "default") {
+    const module = await server.ssrLoadModule(`/src/pages/${component}.tsx`);
+    const page = renderPublicPage(module[entry], route);
+    if (page.canonical !== BASE_URL + route) throw new Error("Wrong canonical on " + route);
+    return renderPage(template, { route, ...page });
+  }
+
   // 1) Statiska publika sidor
   for (const page of STATIC_PAGES) {
+    if (page.component) {
+      written.push(await renderComponent(page.route, page.component, page.entry));
+      continue;
+    }
     const canonical = `${BASE_URL}${page.route === "/" ? "/" : page.route}`;
     const breadcrumbs = [{ name: "Hem", url: `${BASE_URL}/` }];
     if (page.route !== "/") {
@@ -525,6 +443,10 @@ function main() {
   // 2) Bloggposter
   for (const post of posts) {
     const route = `/blogg/${post.slug}`;
+    if (post.slug === "basta-transportledningssystemet-for-sma-akerier-2026") {
+      written.push(await renderComponent(route, "blog/BlogBastaTransportledningssystemSmaaAkerier"));
+      continue;
+    }
     const canonical = `${BASE_URL}${route}`;
     const breadcrumbs = [
       { name: "Hem", url: `${BASE_URL}/` },
@@ -559,4 +481,23 @@ function main() {
   );
 }
 
-main();
+// Render public components with inert client configuration. No account or backend access is required.
+process.env.NODE_ENV = "production";
+const server = await createServer({
+  configFile: false,
+  mode: "production",
+  appType: "custom",
+  resolve: { alias: { "@": resolve(ROOT, "src") } },
+  esbuild: { jsx: "automatic", jsxDev: false },
+  server: { middlewareMode: true, hmr: false, watch: null },
+  optimizeDeps: { noDiscovery: true, entries: [] },
+  define: {
+    "import.meta.env.VITE_SUPABASE_URL": JSON.stringify("https://prerender.invalid"),
+    "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify("prerender"),
+  },
+});
+try {
+  await generate(server);
+} finally {
+  await server.close();
+}

@@ -1,3 +1,4 @@
+import { usePageMeta } from '@/lib/use-page-meta';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -73,6 +74,11 @@ function validateFiles(files: File[]) {
 export default function PublicBookingPage() {
   const { slug } = useParams();
   const brand = useMemo(() => brandedPages[slug ?? ''] ?? brandedPages['aurora-transport'], [slug]);
+  usePageMeta({
+    title: 'Boka transport | ' + brand.name,
+    description: brand.description,
+    canonical: 'https://auroratransport.se' + (slug && slug !== 'aurora-transport' ? '/boka/' + encodeURIComponent(slug) : '/boka'),
+  });
   const [form, setForm] = useState<FormState>(initialForm);
   const [files, setFiles] = useState<File[]>([]);
   const [website, setWebsite] = useState('');
@@ -156,7 +162,7 @@ export default function PublicBookingPage() {
             <h1 className="text-3xl font-bold">Tack! Vi har tagit emot din förfrågan.</h1>
             <p className="mt-3 text-muted-foreground">Ordernummer: <span className="font-mono font-semibold text-foreground">{orderNumber}</span></p>
             <p className="mt-4 text-muted-foreground">Vi granskar uppdraget och återkommer med bekräftelse, pris eller kompletterande frågor.</p>
-            <Button asChild className="mt-6"><Link to="/boka">Skicka ny förfrågan</Link></Button>
+            <Button asChild className="mt-6"><a href={slug ? `/boka/${encodeURIComponent(slug)}` : '/boka'}>Skicka ny förfrågan</a></Button>
           </CardContent>
         </Card>
       </main>
@@ -172,6 +178,7 @@ export default function PublicBookingPage() {
             <Badge className="mb-4 bg-blue-500/20 text-blue-100 hover:bg-blue-500/20">{brand.name}</Badge>
             <h1 className="text-4xl font-bold tracking-tight md:text-6xl">Boka transport på under 60 sekunder</h1>
             <p className="mt-5 text-lg text-slate-300">{brand.description} Fyll i uppdraget så återkommer vi snabbt.</p>
+            {!slug && <Link className="mt-4 inline-block text-sm underline underline-offset-4" to="/boka-demo">Vill du boka en demo av systemet?</Link>}
           </div>
         </div>
       </section>

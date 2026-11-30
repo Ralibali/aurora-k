@@ -127,9 +127,9 @@ const SV: LandingCopy = {
   htmlLang: 'sv',
   meta: {
     // OBS: inga mjuka bindestreck här – de hamnar i sökresultatens titlar.
-    title: 'Transportledningssystem för åkerier | Aurora Transport',
+    title: 'Transportledningssystem för små åkerier | Aurora Transport',
     description:
-      'Svenskt transportledningssystem för åkerier, budfirmor och bemanning. Uppdrag, förare, tidrapportering och fakturaunderlag – 449 kr/mån.',
+      'Planera körorder, tidrapportera i mobilen och ta fram fakturaunderlag. Aurora Transport kostar 449 kr/mån för hela åkeriet. Startavgift 3 500 kr. Exkl. moms.',
   },
   nav: {
     features: 'Funktioner',
@@ -280,6 +280,7 @@ const SV: LandingCopy = {
       { q: 'Vad kostar Aurora Transport?', a: 'Aurora Transport kostar 449 kr per månad. Setup och onboarding kostar 3 500 kr som engångskostnad.' },
       { q: 'Kan Aurora Transport användas som dispatchsystem?', a: 'Ja. Aurora Transport fungerar som ett enkelt dispatchsystem där du kan skapa uppdrag, tilldela förare och följa status i realtid.' },
       { q: 'Finns det bindningstid?', a: 'Nej. Du kan säga upp när du vill. Målet är att systemet ska vara enkelt att börja med och enkelt att stanna kvar i.' },
+      { q: 'Vilka plattformar erbjuder bäst användarupplevelse för små och medelstora transportörer?', a: 'Be en förare och en transportledare testa samma uppdrag i systemen ni jämför. Räkna stegen från tilldelning till rapporterad tid och kontrollera om kontoret kan hitta fakturaunderlaget. Vid många stopp bör ni även prova ruttändringar och mottagaraviseringar.' },
       { q: 'Passar Aurora Transport små åkerier?', a: 'Ja. Aurora Transport är byggt för mindre åkerier och transportföretag som vill bort från Excel, WhatsApp och manuell administration.' },
       { q: 'Kan förarna använda mobilen?', a: 'Ja. Förarna kan se uppdrag och rapportera information direkt via mobilen.' },
       { q: 'Hur fungerar digital tidrapportering?', a: 'Föraren rapporterar tid och uppdragsinformation digitalt. Informationen kan sedan användas för bättre uppföljning och tydligare fakturaunderlag.' },

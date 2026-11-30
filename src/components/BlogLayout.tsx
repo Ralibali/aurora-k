@@ -11,11 +11,12 @@ interface BlogLayoutProps {
   seoTitle: string;
   metaDescription: string;
   publishDate: string;
+  modifiedDate?: string;
   readTime: string;
   children: ReactNode;
 }
 
-export function BlogLayout({ slug, title, seoTitle, metaDescription, publishDate, readTime, children }: BlogLayoutProps) {
+export function BlogLayout({ slug, title, seoTitle, metaDescription, publishDate, modifiedDate, readTime, children }: BlogLayoutProps) {
   const canonical = `https://auroratransport.se/blogg/${slug}`;
 
   usePageMeta({
@@ -39,7 +40,7 @@ export function BlogLayout({ slug, title, seoTitle, metaDescription, publishDate
     name: title,
     description: metaDescription,
     datePublished: publishDate,
-    dateModified: publishDate,
+    dateModified: modifiedDate ?? publishDate,
     inLanguage: 'sv-SE',
     author: {
       '@type': 'Organization',
@@ -83,9 +84,9 @@ export function BlogLayout({ slug, title, seoTitle, metaDescription, publishDate
             <ArrowLeft className="h-4 w-4" /> Tillbaka till bloggen
           </Link>
 
-          <article className="prose prose-lg dark:prose-invert max-w-none">
+          <article className="prose prose-lg dark:prose-invert max-w-none [overflow-wrap:anywhere]">
             <div className="mb-8">
-              <p className="text-sm text-muted-foreground mb-2">{publishDate} · {readTime} läsning</p>
+              <p className="text-sm text-muted-foreground mb-2">{modifiedDate ? `Uppdaterad ${modifiedDate}` : publishDate} · {readTime} läsning</p>
               <h1 className="text-3xl sm:text-4xl font-bold leading-tight mb-0">{title}</h1>
             </div>
             {children}

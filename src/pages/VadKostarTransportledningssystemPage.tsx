@@ -31,21 +31,21 @@ const costFactors = [
 
 export default function VadKostarTransportledningssystemPage() {
   usePageMeta({
-    title: 'Vad kostar ett transportledningssystem? Pris för åkerier | Aurora Transport',
-    description: 'Vad kostar ett transportledningssystem för åkerier, budfirmor och transportföretag? Läs om pris, setup, tidrapportering, dispatch och vad som ingår i Aurora Transport.',
+    title: 'Pris för åkerier – 449 kr/mån | Aurora Transport',
+    description: 'Aurora Transport kostar 449 kr/mån för hela åkeriet och 3 500 kr i startavgift, exkl. moms. Se vad som ingår och räkna på första årets kostnad.',
     canonical: 'https://auroratransport.se/vad-kostar-transportledningssystem',
     ogImage: 'https://auroratransport.se/og-image.png',
   });
 
   return (
-    <main className="min-h-screen bg-[#f7f9fc] text-slate-950">
+    <main className="min-h-screen bg-[#f7f9fc] text-slate-950 [overflow-wrap:anywhere]">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-3 font-black">
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#123b88] text-white"><Truck className="h-5 w-5" /></span>
             Aurora Transport
           </Link>
-          <Button asChild className="rounded-xl bg-[#123b88] font-bold text-white hover:bg-[#0f2f6e]"><Link to="/boka">Boka demo</Link></Button>
+          <Button asChild className="rounded-xl bg-[#123b88] font-bold text-white hover:bg-[#0f2f6e]"><Link to="/boka-demo">Boka demo</Link></Button>
         </div>
       </header>
 
@@ -54,9 +54,9 @@ export default function VadKostarTransportledningssystemPage() {
           <div>
             <p className="text-sm font-black uppercase tracking-[0.22em] text-[#123b88]">Pris transportledningssystem</p>
             <h1 className="mt-5 text-4xl font-black tracking-tight text-slate-950 sm:text-6xl">Vad kostar ett transportledningssystem?</h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600">Priset på ett transportledningssystem beror ofta på antal användare, funktioner, implementation och vilken typ av transportföretag som ska använda systemet. Aurora Transport är byggt för åkerier, budfirmor och transportbemanning som vill ha ett enkelt och tydligt system för uppdrag, förare, digital tidrapportering och fakturaunderlag — utan dyra licenser per användare.</p>
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600">Aurora Transport kostar 449 kr per månad för hela åkeriet och 3 500 kr i engångsavgift för uppstart. Alla priser är exkl. moms och alla förare ingår. För tolv månader blir kostnaden 8 888 kr första året och 5 388 kr per år därefter vid samma månadspris.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg" className="rounded-2xl bg-[#123b88] px-7 font-black text-white hover:bg-[#0f2f6e]"><Link to="/boka">Boka demo <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+              <Button asChild size="lg" className="rounded-2xl bg-[#123b88] px-7 font-black text-white hover:bg-[#0f2f6e]"><Link to="/boka-demo">Boka demo <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
               <Button asChild size="lg" variant="outline" className="rounded-2xl bg-white px-7 font-black"><Link to="/tidrapportering-transport">Läs om tidrapportering</Link></Button>
             </div>
           </div>
@@ -65,11 +65,11 @@ export default function VadKostarTransportledningssystemPage() {
             <div className="bg-[#0b1730] p-7 text-white">
               <p className="text-sm font-black uppercase tracking-[0.18em] text-blue-200">Aurora Transport</p>
               <div className="mt-4 text-5xl font-black tracking-tight">449 kr</div>
-              <p className="mt-2 text-slate-300">per månad</p>
+              <p className="mt-2 text-slate-300">per månad exkl. moms</p>
             </div>
             <div className="p-7">
               <div className="text-4xl font-black tracking-tight text-slate-950">3 500 kr</div>
-              <p className="mt-2 text-slate-600">engångskostnad för setup och onboarding</p>
+              <p className="mt-2 text-slate-600">engångsavgift exkl. moms för uppstart</p>
               <div className="mt-6 space-y-3">
                 {included.slice(0, 5).map((item) => <div key={item} className="flex items-start gap-3 text-sm font-bold text-slate-700"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#123b88]" />{item}</div>)}
               </div>
@@ -125,7 +125,7 @@ export default function VadKostarTransportledningssystemPage() {
           <h2 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl">Vill du se vad Aurora Transport skulle kosta för er?</h2>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-slate-300">Boka en kort demo så visar vi hur systemet fungerar, vad som ingår och hur Aurora Transport kan ersätta Excel, WhatsApp och manuell administration i ditt transportföretag.</p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Button asChild size="lg" className="rounded-2xl bg-white px-7 font-black text-slate-950 hover:bg-blue-50"><Link to="/boka">Boka demo</Link></Button>
+            <Button asChild size="lg" className="rounded-2xl bg-white px-7 font-black text-slate-950 hover:bg-blue-50"><Link to="/boka-demo">Boka demo</Link></Button>
             <Button asChild size="lg" variant="outline" className="rounded-2xl border-white/20 bg-transparent px-7 font-black text-white hover:bg-white/10 hover:text-white"><Link to="/">Till startsidan</Link></Button>
           </div>
         </div>

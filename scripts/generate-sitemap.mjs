@@ -36,6 +36,7 @@ const TODAY = new Date().toISOString().slice(0, 10);
 const STATIC_ROUTES = [
   { path: "/", priority: "1.0", changefreq: "weekly" },
   { path: "/en", priority: "0.7", changefreq: "monthly" },
+  { path: "/boka-demo", priority: "0.8", changefreq: "monthly" },
   { path: "/boka", priority: "0.9", changefreq: "monthly" },
   { path: "/tjanster", priority: "0.8", changefreq: "monthly" },
   { path: "/transportledningssystem", priority: "0.9", changefreq: "monthly" },
@@ -126,7 +127,7 @@ function main() {
         loc: `${BASE_URL}/blogg/${post.slug}`,
         // Riktigt publiceringsdatum i stället för byggdatum — annars ser varje
         // artikel nyskriven ut vid varje deploy och lastmod tappar sitt värde.
-        lastmod: post.publishDate,
+        lastmod: post.modifiedDate ?? post.publishDate,
         changefreq: "yearly",
         priority: "0.6",
       })

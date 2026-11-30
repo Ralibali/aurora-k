@@ -1,3 +1,4 @@
+import { usePageMeta } from '@/lib/use-page-meta';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, CheckCircle2, Send, Truck, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -126,9 +127,13 @@ function DemoLeadForm({ source }: { source: Extract<EventSource, 'standalone_dem
 }
 
 export function StandaloneDemoPage() {
+  usePageMeta({
+    title: 'Boka en demo på 15 minuter | Aurora Transport',
+    description: 'Se hur ert åkeri kan planera en körning, rapportera tid och ta fram fakturaunderlag. Boka en kostnadsfri visning av Aurora Transport.',
+    canonical: 'https://auroratransport.se/boka-demo',
+  });
   useEffect(() => {
     document.documentElement.lang = 'sv';
-    document.title = 'Boka demo | Aurora Transport';
     track('demo_page_view', { page: window.location.pathname });
   }, []);
 
@@ -150,6 +155,7 @@ export function StandaloneDemoPage() {
             <h2 className="text-2xl font-black">Boka din demo</h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">Fyll i fyra korta fält så kontaktar vi dig för att bekräfta tiden.</p>
             <div className="mt-6"><DemoLeadForm source="standalone_demo" /></div>
+            <a href="/boka" className="mt-5 block text-sm underline underline-offset-4">Vill du beställa en transport?</a>
           </section>
         </div>
       </div>

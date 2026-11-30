@@ -1,0 +1,85 @@
+export const invoiceGuide = '/blogg/stam-av-transportunderlag-fore-fakturering';
+export const priceGuide = '/vad-kostar-transportledningssystem';
+export const buyerGuide = '/blogg/basta-transportledningssystemet-for-sma-akerier-2026';
+
+export interface TransportSystem {
+  name: string;
+  price: string;
+  audience: string;
+  app: string;
+  invoicing: string;
+}
+
+export const aurora: TransportSystem = {
+  name: 'Aurora Transport',
+  price: '449 kr/mån för hela åkeriet. Startavgift 3 500 kr. Båda exkl. moms.',
+  audience: 'Mindre åkerier och budfirmor som planerar egna körningar.',
+  app: 'Körorder, start och stopp, förarkommentar och tidrapport.',
+  invoicing: 'Granskning per uppdrag och CSV-export av fakturaunderlag.',
+};
+
+export interface BuyerComparison extends TransportSystem {
+  path: string;
+  title: string;
+  description: string;
+  decision: string;
+  checklist: string[];
+  sources: { label: string; href: string }[];
+}
+
+export const comparisons: BuyerComparison[] = [
+  {
+    name: 'Alystra',
+    path: '/alystra-alternativ',
+    title: 'Alternativ till Alystra för små åkerier | Aurora Transport',
+    description: 'Ska ert åkeri lämna Alystra? Jämför arbetsflöde och pris, och se vad ni behöver stämma av med lastbilscentralen innan ni flyttar uppdragen.',
+    decision: 'Utgå från hur ni får order. Om en lastbilscentral förmedlar körningarna behöver dess nya system kunna skicka uppdrag och ta emot era återrapporter. För ett åkeri som själv planerar och fakturerar sina körningar är Aurora ett alternativ. Närkefrakt angav den 30 juni 2026 som slutdatum för Alystra och beskriver sitt byte till Motus.',
+    price: 'Äldre avtal. Inget aktuellt nykundspris i den publicerade informationen.',
+    audience: 'Har använts av lastbilscentraler och anslutna åkerier.',
+    app: 'Förarflödet vid bytet bestäms av centralens efterföljande system.',
+    invoicing: 'Stäm av utestående uppdrag och avräkningar med centralen.',
+    checklist: [
+      'Be centralen bekräfta hur order och återrapportering ska fungera efter bytet.',
+      'Säkra läsbar historik med kundreferenser, öppna avräkningar och bilagor innan åtkomsten upphör.',
+      'Följ en egen körning från tilldelning till avräkning eller fakturaunderlag i den nya lösningen.',
+    ],
+    sources: [
+      { label: 'Närkefrakt om systembytet', href: 'https://www.narkefrakt.se/aktuellt/systembyte-hos-narkefrakt' },
+      { label: 'Alwex om bytet av transportledningssystem', href: 'https://www.alwex.se/' },
+    ],
+  },
+  {
+    name: 'Hogia Transport',
+    path: '/hogia-transport-alternativ',
+    title: 'Hogia Transport eller Aurora Transport för ert åkeri?',
+    description: 'Jämför Hogia Moveit och Aurora Transport på chaufförsapp, fakturaunderlag, pris och införande. Se vad som passar entreprenad respektive mindre åkerier.',
+    decision: 'Hogia har flera transportprodukter. Här jämför vi Moveit, som passar när en entreprenör beställer arbete och behöver digitala följesedlar. Ta med en beställning från er största kund till en visning. Har ni egna körorder och vill samla chaufförernas tider och fakturaunderlag till ett fast månadspris, prova samma uppdrag i Aurora.',
+    price: 'Hogia Moveit säljs på offert i nivåerna Bas, Professional och Premium.',
+    audience: 'Transportörer och entreprenörer med arbetsorder och följesedlar.',
+    app: 'Moveits chaufförsapp och digital följesedel ingår i alla tre nivåer.',
+    invoicing: 'Fakturaunderlag och prislistor i samtliga Moveit-nivåer.',
+    checklist: [
+      'Skriv ned vilken Hogia-produkt och vilka integrationer ni använder i dag.',
+      'Ta fram en arbetsorder med följesedel, projektkod och kundens fakturareferens.',
+      'Jämför rader och belopp i ekonomisystemet innan ni flyttar fler kunder.',
+    ],
+    sources: [{ label: 'Hogia om Moveit och abonnemangen', href: 'https://www.hogia.se/produkter/hogia-moveit' }],
+  },
+  {
+    name: 'pinDeliver',
+    path: '/pindeliver-alternativ',
+    title: 'pinDeliver eller Aurora Transport för ert åkeri?',
+    description: 'Välj mellan ruttplanering per stopp och uppföljning per uppdrag. Jämför chaufförsapp, pris och fakturaunderlag för era egna körningar.',
+    decision: 'pinDeliver passar när många mottagare på samma tur behöver leveransbesked och ni vill optimera stoppordningen. Aurora passar när ni räknar tid och intäkt per kunduppdrag och vill att alla förare ska ingå i månadspriset. Jämför en verklig veckas antal stopp med antalet uppdrag och kontrollera vilka tillägg ni behöver.',
+    price: 'Standardpris 5 kr per stopp. Volymrabatter finns. Support och införande kan tillkomma.',
+    audience: 'Distribution med många stopp, tidsfönster och mottagaravisering.',
+    app: 'Digital körlista, skanning, foto och signatur i chaufförsappen.',
+    invoicing: 'Order- och statusdata till affärssystem via integration. Bekräfta fakturaflödet i offerten.',
+    checklist: [
+      'Räkna stopp per månad och ta med support, införande och integrationskostnad i jämförelsen.',
+      'Testa en runda med tidsfönster och flera mottagare. Kontrollera vad mottagaren ser.',
+      'Följ leveransbevis och debitering vidare till ekonomisystemet för samma runda.',
+    ],
+    sources: [{ label: 'pinDeliver om priser och villkor', href: 'https://pindeliver.com/pris/' }],
+  },
+];

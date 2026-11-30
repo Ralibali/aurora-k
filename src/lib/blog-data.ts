@@ -6,6 +6,7 @@ export interface BlogPost {
   seoTitle: string;
   metaDescription: string;
   publishDate: string;
+  modifiedDate?: string;
   readTime: string;
   excerpt: string;
   tags: string[];
@@ -16,11 +17,12 @@ export const blogPosts: BlogPost[] = [
   {
     slug: 'basta-transportledningssystemet-for-sma-akerier-2026',
     title: 'Bästa transportledningssystemet för små åkerier 2026',
-    seoTitle: 'Bästa transportledningssystemet för små åkerier 2026',
-    metaDescription: 'En ärlig guide till transportledningssystem för små åkerier 2026: enterprise-system, fältappar, moderna molnlösningar och när Aurora Transport passar in.',
+    seoTitle: 'Bästa transportledningssystemet för små åkerier? Jämför fyra',
+    metaDescription: 'Jämför Aurora Transport, Alystra, Hogia Moveit och pinDeliver. Se pris, målgrupp, chaufförsapp och fakturering och prova en egen körning före köp.',
     publishDate: '2026-07-03',
+    modifiedDate: '2026-11-30',
     readTime: '6 min',
-    excerpt: 'En praktisk genomgång av enterprise-system, fältappar och moderna molnlösningar – och vad små åkerier faktiskt behöver.',
+    excerpt: 'Fyra system jämförda på pris, chaufförsapp och fakturaunderlag. Så testar ni valet med en av era egna körningar.',
     tags: ['transportledningssystem', 'små åkerier', 'jämförelse'],
   },
   {

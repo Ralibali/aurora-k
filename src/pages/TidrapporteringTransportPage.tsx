@@ -1,117 +1,103 @@
 import { Link } from 'react-router-dom';
-import { Clock, Truck, Smartphone, FileText, CheckCircle2, ArrowRight, Wallet, Users } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ShiftExample } from '@/components/ShiftExample';
+import { buyerGuide, invoiceGuide, priceGuide } from '@/content/buyer-comparisons';
 import { usePageMeta } from '@/lib/use-page-meta';
+import { useJsonLd } from '@/lib/use-json-ld';
+import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 
-const benefits = [
-  'Digital tidrapportering direkt i mobilen',
-  'Tydligare underlag för fakturering och uppföljning',
-  'Mindre manuellt arbete i Excel och papperslappar',
-  'Bättre kontroll på förare, uppdrag och arbetstid',
-  'Passar åkerier, budfirmor och transportbemanning',
-  'Fast pris och enkel uppstart utan krångel',
+const canonical = 'https://auroratransport.se/tidrapportering-transport';
+const faqs = [
+  { q: 'Kan chauffören se sin tidrapport i mobilen?', a: 'Ja. I förarvyn visar Tidrapport slutförda uppdrag för veckan eller månaden. Om åkeriet har aktiverat visning av totaltimmar ser föraren också tiden per uppdrag och summan för perioden.' },
+  { q: 'Hur får löneansvarig ut tiderna?', a: 'I OB & traktamente väljer ni månad och förare. Löneunderlaget går att exportera till CSV för avstämning eller till PAXml 2.2 för lönesystem som stöder formatet.' },
+  { q: 'Blir all rapporterad tid fakturerbar?', a: 'Kundens avtal avgör vad ni får debitera. Kontrollera timpris eller fast pris, beställda tillägg och eventuella avvikelser innan fakturan skapas.' },
 ];
 
-const sections = [
-  {
-    title: 'Tidrapportering i mobilen för förare',
-    text: 'När förare rapporterar tid direkt i mobilen minskar risken för borttappade lappar, sena rapporter och missförstånd. Aurora Transport gör det enklare att koppla arbetstid till rätt uppdrag, rätt kund och rätt förare. Det ger admin bättre överblick och gör det snabbare att gå från utfört jobb till färdigt fakturaunderlag.',
-    icon: Smartphone,
-  },
-  {
-    title: 'Digital tidrapportering för transportföretag',
-    text: 'Transportföretag har ofta rörliga dagar med snabba ändringar, flera förare, olika kunder och uppdrag som behöver rapporteras korrekt. Ett system för digital tidrapportering samlar informationen på ett ställe, i stället för att tider ligger utspridda i SMS, chattar, Excel-filer eller anteckningsblock.',
-    icon: Clock,
-  },
-  {
-    title: 'Från tidrapport till fakturaunderlag',
-    text: 'Tidrapporteringen är inte bara viktig för lön och intern uppföljning. Den påverkar också fakturering, kundunderlag och lönsamhet. Med Aurora Transport får du bättre struktur på vilka uppdrag som är utförda, vem som körde, hur lång tid arbetet tog och vilket underlag som behöver vidare till fakturering.',
-    icon: FileText,
-  },
+const screenshots = [
+  { file: 'uppdrag', alt: 'Förarvyn med nästa körning, adresser och knappen för att öppna uppdraget.', caption: 'Föraren väljer dagens körning.' },
+  { file: 'starta-korning', alt: 'Öppet uppdrag i chaufförsappen med knappen Starta körning.', caption: 'Starten registreras på rätt uppdrag.' },
+  { file: 'tidrapport', alt: 'Tidrapport med veckans och månadens timmar och en lista över slutförda uppdrag.', caption: 'Veckans tider samlas i Tidrapport.' },
 ];
+const heading = 'mb-3 text-2xl font-semibold tracking-tight sm:text-3xl';
+const link = 'font-medium underline underline-offset-4';
 
 export default function TidrapporteringTransportPage() {
   usePageMeta({
-    title: 'Tidrapportering transport | Tidrapportera i mobilen med Aurora Transport',
-    description: 'Digital tidrapportering för transportföretag, åkerier och budfirmor. Låt förare tidrapportera i mobilen och skapa tydligare fakturaunderlag med Aurora Transport.',
-    canonical: 'https://auroratransport.se/tidrapportering-transport',
+    title: 'Tidrapportering för åkerier i mobilen | Aurora Transport',
+    description: 'Se hur chauffören rapporterar tid i mobilen och hur åkeriet får löneunderlag och fakturaunderlag. Tre appbilder, pris och ett räkneexempel för nattpass.',
+    canonical,
     ogImage: 'https://auroratransport.se/og-image.png',
+  });
+  useBreadcrumbJsonLd([{ name: 'Hem', url: 'https://auroratransport.se/' }, { name: 'Tidrapportering för åkerier', url: canonical }]);
+  useJsonLd('time-report-faq', {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
   });
 
   return (
-    <main className="min-h-screen bg-[#f7f9fc] text-slate-950">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link to="/" className="flex items-center gap-3 font-black">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#123b88] text-white"><Truck className="h-5 w-5" /></span>
-            Aurora Transport
-          </Link>
-          <Button asChild className="rounded-xl bg-[#123b88] font-bold text-white hover:bg-[#0f2f6e]"><Link to="/boka">Boka demo</Link></Button>
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="border-b">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
+          <Link to="/" className="font-semibold">Aurora Transport</Link>
+          <Link to="/boka-demo" className={link}>Boka demo</Link>
         </div>
       </header>
-
-      <section className="bg-[radial-gradient(circle_at_20%_0%,rgba(18,59,136,0.16),transparent_34rem),linear-gradient(180deg,#eef5ff,#fff)] py-16 sm:py-24">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_0.9fr] lg:px-8">
-          <div>
-            <p className="text-sm font-black uppercase tracking-[0.22em] text-[#123b88]">Tidrapportering transport</p>
-            <h1 className="mt-5 text-4xl font-black tracking-tight text-slate-950 sm:text-6xl">Tidrapportering för transportföretag — direkt i mobilen</h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600">Aurora Transport hjälper åkerier, budfirmor och transportbemanning att samla tidrapporter, uppdrag, förare och fakturaunderlag i ett enkelt digitalt system. I stället för att jaga tider i Excel, papperslappar, SMS eller WhatsApp kan föraren rapportera digitalt och admin får bättre kontroll på arbetstid, utförda jobb och underlag för fakturering.</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg" className="rounded-2xl bg-[#123b88] px-7 font-black text-white hover:bg-[#0f2f6e]"><Link to="/boka">Boka demo <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
-              <Button asChild size="lg" variant="outline" className="rounded-2xl bg-white px-7 font-black"><Link to="/vad-kostar-transportledningssystem">Se pris och kostnad</Link></Button>
-            </div>
+      <main className="mx-auto max-w-5xl px-5 pb-16">
+        <section className="max-w-3xl py-12 sm:py-16">
+          <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">Tidrapportering för åkerier</h1>
+          <p className="mt-5 text-lg leading-8">Chauffören öppnar sin körorder i mobilen och registrerar när körningen börjar och slutar. Åkeriet får tiderna samlade per förare och uppdrag som grund för löneunderlag och fakturaunderlag.</p>
+          <div className="mt-6 flex flex-wrap items-center gap-5">
+            <Link to="/boka-demo" className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">Boka en demo på 15 minuter</Link>
+            <a className={link} href="#pris">Se priset</a>
           </div>
-          <div className="rounded-[2rem] border border-slate-200 bg-white p-7 shadow-[0_30px_90px_rgba(15,47,110,0.14)]">
-            <div className="flex items-center gap-3">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#eef5ff] text-[#123b88]"><Clock className="h-6 w-6" /></span>
-              <div>
-                <p className="text-sm font-black text-slate-950">Digital tidrapport</p>
-                <p className="text-sm text-slate-500">Förare → uppdrag → underlag</p>
-              </div>
-            </div>
-            <div className="mt-7 space-y-3">
-              {benefits.map((item) => <div key={item} className="flex items-start gap-3 rounded-2xl bg-slate-50 p-4 text-sm font-bold text-slate-700"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#123b88]" />{item}</div>)}
-            </div>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="bg-white py-16 sm:py-20">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Varför transportföretag behöver digital tidrapportering</h2>
-          <div className="mt-6 space-y-6 text-lg leading-8 text-slate-600">
-            <p>För många transportföretag är tidrapportering en av de saker som skapar mest onödig administration. Förare rapporterar tider på olika sätt, uppdrag ändras under dagen och informationen behöver ofta samlas ihop i efterhand. Det kan fungera när bolaget är litet, men så fort antalet förare, kunder och uppdrag växer blir det svårt att få en pålitlig överblick. Digital tidrapportering för transport gör att arbetstiden kopplas närmare uppdraget, så att du snabbare kan se vad som är utfört och vilket underlag som finns.</p>
-            <p>Aurora Transport är byggt för den här vardagen. Systemet samlar transportplanering, uppdrag, förare, tidrapportering och fakturaunderlag i samma flöde. Det betyder att en förare inte behöver leta efter information i olika chattar, och att administratören slipper tolka handskrivna lappar eller föra över tider manuellt till Excel. Resultatet blir bättre kontroll, färre missförstånd och snabbare väg till fakturering.</p>
-            <p>Den här sidan är särskilt relevant för dig som söker efter tidrapport online transport, tidrapportera i mobilen transport eller vad ett system för tidrapportering inom transport kostar. Aurora Transport är inte ett tungt affärssystem som kräver lång implementation, utan ett fokuserat transportledningssystem för mindre och växande transportföretag som vill få ordning på uppdrag, förare och rapportering utan att göra vardagen mer komplicerad.</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-[#f7f9fc] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-6 lg:grid-cols-3">
-            {sections.map((section) => (
-              <article key={section.title} className="rounded-[2rem] border border-slate-200 bg-white p-7 shadow-[0_20px_70px_rgba(15,23,42,0.06)]">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#123b88] text-white"><section.icon className="h-6 w-6" /></div>
-                <h2 className="mt-6 text-2xl font-black tracking-tight text-slate-950">{section.title}</h2>
-                <p className="mt-4 leading-7 text-slate-600">{section.text}</p>
-              </article>
+        <section className="border-t py-8">
+          <h2 className={heading}>Hur tidrapporterar chaufförer i mobilen?</h2>
+          <p className="max-w-3xl leading-7">Under Mina uppdrag väljer chauffören en körning och trycker på Starta körning när arbetet börjar. Vid avslut sparas sluttiden på samma uppdrag. I Tidrapport kan föraren sedan gå från veckans summa till en enskild körning.</p>
+          <div className="mt-6 grid gap-6 sm:grid-cols-3">
+            {screenshots.map(shot => (
+              <figure key={shot.file} className="mx-auto w-full max-w-72">
+                <img className="h-auto w-full rounded-2xl border shadow-sm" src={'/images/tidrapport/' + shot.file + '.webp'} width="780" height="1520" loading="lazy" decoding="async" alt={shot.alt} />
+                <figcaption className="mt-3 text-sm font-medium">{shot.caption}</figcaption>
+              </figure>
             ))}
           </div>
+          <p className="mt-3 text-sm text-muted-foreground">Skärmbilder från chaufförsappen med exempeluppdrag.</p>
+        </section>
+        <div className="max-w-3xl space-y-10 pt-6 leading-7">
+          <section>
+            <h2 className={heading}>Vad är det bästa tidrapporteringssystemet för transport?</h2>
+            <p>Välj efter vad som ska hända med tiderna. En fristående tidapp kan räcka om ni bara behöver ett löneunderlag. Aurora passar när en rapporterad körning också ska gå att hitta på kundens fakturaunderlag. Har ni många leveransstopp eller entreprenadorder, jämför även pinDeliver och Hogia Moveit med en av era egna körningar.</p>
+            <Link className={link} to={buyerGuide}>Jämför systemen för små åkerier</Link>
+          </section>
+          <section>
+            <h2 className={heading}>Raster, väntetid och pass över midnatt</h2>
+            <p>Appen visar tiden mellan uppdragets start och stopp. Anteckna när en rast eller väntan började och slutade i förarkommentaren så att kontoret kan stämma av den. För ett nattpass behöver både startdatum och slutdatum följa med underlaget.</p>
+            <ShiftExample />
+            <p className="mt-4">Se hur ni <Link className={link} to="/blogg/dokumentera-vantetid-transportuppdrag">dokumenterar väntetid</Link> och <Link className={link} to="/blogg/transportunderlag-pass-over-midnatt">skriver datum för pass över midnatt</Link>.</p>
+          </section>
+          <section>
+            <h2 className={heading}>Hur hanteras kollektivavtal, OB och övertid?</h2>
+            <p>Åkeriet ställer in sina OB-tider och ersättningsnivåer. Löneansvarig stämmer av rasterna och bedömer eventuell övertid enligt avtalet som gäller för föraren. Ett långt uppdrag kan innehålla både rast och väntan, så dess längd räcker inte för att fastställa övertiden.</p>
+          </section>
+          <section>
+            <h2 className={heading}>Från tidrapport till lön och faktura</h2>
+            <p>Löneansvarig kan exportera förarens registrerade timmar och OB. Den som fakturerar går i stället igenom kundens utförda uppdrag, pris, tillägg och avvikelser. Ett uppdrag på fyra timmar kan exempelvis vara beställt till fast pris.</p>
+            <Link className={link} to={invoiceGuide}>Se vad ett fakturaunderlag för transport ska innehålla</Link>
+          </section>
+          <section id="pris">
+            <h2 className={heading}>Vad kostar det?</h2>
+            <p><strong>449 kr per månad för hela åkeriet och 3 500 kr i engångsavgift för uppstart, exkl. moms.</strong> Alla förare ingår. För tolv månader blir det 8 888 kr inklusive uppstart, exkl. moms.</p>
+            <Link className={link} to={priceGuide}>Se pris, villkor och vad som ingår</Link>
+          </section>
+          <section>
+            <h2 className={heading}>Vanliga frågor</h2>
+            {faqs.map(({ q, a }) => <details key={q} className="border-b py-3"><summary className="cursor-pointer font-semibold">{q}</summary><p className="pt-2">{a}</p></details>)}
+          </section>
+          <Link to="/boka-demo" className={link}>Boka en demo på 15 minuter</Link>
         </div>
-      </section>
-
-      <section className="bg-slate-950 px-4 py-16 text-white sm:px-6 sm:py-20 lg:px-8">
-        <div className="mx-auto max-w-5xl text-center">
-          <p className="text-sm font-black uppercase tracking-[0.22em] text-blue-300">Kom igång</p>
-          <h2 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl">Vill du slippa manuell tidrapportering?</h2>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-slate-300">Boka en kort demo så visar vi hur Aurora Transport kan hjälpa ditt transportföretag att samla uppdrag, förare, tidrapportering och fakturaunderlag i ett enklare system.</p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Button asChild size="lg" className="rounded-2xl bg-white px-7 font-black text-slate-950 hover:bg-blue-50"><Link to="/boka">Boka demo</Link></Button>
-            <Button asChild size="lg" variant="outline" className="rounded-2xl border-white/20 bg-transparent px-7 font-black text-white hover:bg-white/10 hover:text-white"><Link to="/transportledningssystem">Läs om transportledningssystem</Link></Button>
-          </div>
-        </div>
-      </section>
-    </main>
+      </main>
+    </div>
   );
 }

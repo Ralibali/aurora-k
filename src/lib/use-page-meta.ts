@@ -1,14 +1,5 @@
-import { useLayoutEffect } from 'react';
-
-interface PageMeta {
-  title: string;
-  description: string;
-  canonical: string;
-  ogImage?: string;
-  ogImageAlt?: string;
-  ogType?: string;
-  noindex?: boolean;
-}
+import { useContext, useLayoutEffect } from 'react';
+import { PublicPageHeadContext, type PageMeta } from './public-page-head';
 
 function ensureMeta(selector: string, attr: 'name' | 'property', key: string): HTMLMetaElement {
   let el = document.head.querySelector<HTMLMetaElement>(selector);
@@ -31,8 +22,14 @@ function ensureCanonical(): HTMLLinkElement {
 }
 
 export function usePageMeta({ title, description, canonical, ogImage, ogImageAlt, ogType = 'website', noindex = false }: PageMeta) {
+  const head = useContext(PublicPageHeadContext);
+  if (head) head.meta = { title, description, canonical, ogImage, ogImageAlt, ogType, noindex };
+
   useLayoutEffect(() => {
     document.title = title;
+    document.head.querySelectorAll<HTMLScriptElement>('script[data-page-canonical]').forEach(script => {
+      if (script.dataset.pageCanonical !== canonical) script.remove();
+    });
 
     ensureMeta('meta[name="description"]', 'name', 'description').setAttribute('content', description);
     ensureCanonical().setAttribute('href', canonical);

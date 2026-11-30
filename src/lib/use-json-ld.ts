@@ -1,6 +1,9 @@
-import { useLayoutEffect } from 'react';
+import { useContext, useLayoutEffect } from 'react';
+import { PublicPageHeadContext } from './public-page-head';
 
 export function useJsonLd(id: string, data: unknown) {
+  const head = useContext(PublicPageHeadContext);
+  if (head) head.jsonLd[id] = data;
   const dataJson = JSON.stringify(data);
   useLayoutEffect(() => {
     let script = document.head.querySelector<HTMLScriptElement>(

@@ -124,6 +124,8 @@ export function loadBlogPosts(blogDataPath) {
       }
       post[field] = value;
     }
+    const modifiedDate = readField(block, "modifiedDate");
+    if (modifiedDate) post.modifiedDate = modifiedDate;
     return post;
   });
 

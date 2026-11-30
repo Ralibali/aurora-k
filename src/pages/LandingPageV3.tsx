@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetClose } from '@/components/ui/sheet';
+import { buyerGuide, comparisons, invoiceGuide, priceGuide } from '@/content/buyer-comparisons';
 import { HomeHero } from '@/components/HomeHero';
 import { HomeReveal } from '@/components/HomeReveal';
 import { useAuth } from '@/hooks/useAuth';
@@ -92,7 +93,9 @@ export default function LandingPageV3() {
         <div className="home-container home-header-row">
           <Link to={lang === 'en' ? '/en' : '/'} className="home-brand">Aurora Transport</Link>
           <nav className="home-desktop-nav" aria-label={copy('Huvudmeny', 'Main navigation')}>
-            <a href="#funktioner">{t.nav.features}</a><a href="#flode">{copy('Kom igång', 'Get started')}</a><a href="#pris">{t.nav.pricing}</a>
+            <a href="#funktioner">{t.nav.features}</a>
+            {lang === 'sv' && <Link to="/tidrapportering-transport">Tidrapportering</Link>}
+            <a href="#flode">{copy('Kom igång', 'Get started')}</a><a href="#pris">{t.nav.pricing}</a>
           </nav>
           <div className="home-header-actions">
             <Link to={otherPath} hrefLang={otherLang} aria-label={`${otherLang.toUpperCase()} – ${t.langSwitch.aria}`}>{otherLang.toUpperCase()}</Link>
@@ -105,6 +108,7 @@ export default function LandingPageV3() {
               <SheetHeader><SheetTitle>{t.nav.menu}</SheetTitle></SheetHeader>
               <nav aria-label={copy('Mobilmeny', 'Mobile navigation')}>
                 {[[t.nav.features, 'funktioner'], [copy('Kom igång', 'Get started'), 'flode'], [t.nav.pricing, 'pris'], [t.nav.faq, 'faq']].map(([label, id]) => <SheetClose asChild key={id}><a href={`#${id}`}>{label}</a></SheetClose>)}
+                {lang === 'sv' && <SheetClose asChild><Link to="/tidrapportering-transport">Tidrapportering</Link></SheetClose>}
                 <SheetClose asChild><Link to={dashboardHref}>{dashboardLabel}</Link></SheetClose>
                 <SheetClose asChild><Link to={otherPath} hrefLang={otherLang}>{copy('English', 'Svenska')}</Link></SheetClose>
                 <SheetClose asChild><button onClick={() => setDemoModalOpen(true)}>{copy('Boka demo', 'Book a demo')}</button></SheetClose>
@@ -116,7 +120,11 @@ export default function LandingPageV3() {
 
       <main id="home-main">
         <HomeHero lang={lang}>
-          <button className="home-button home-button-light" onClick={() => setDemoModalOpen(true)}>{copy('Boka en demo på 15 minuter', 'Book a 15-minute demo')} <span aria-hidden="true">↗</span></button>
+          <a className="home-button home-button-light" href={lang === 'en' ? '/en/book' : '/boka-demo'} onClick={event => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            setDemoModalOpen(true);
+          }}>{copy('Boka en demo på 15 minuter', 'Book a 15-minute demo')} <span aria-hidden="true">↗</span></a>
         </HomeHero>
 
         <div className="home-container home-stats">
@@ -137,14 +145,18 @@ export default function LandingPageV3() {
 
         <section id="funktioner" className="home-section home-soft">
           <HomeReveal className="home-container">
-            <h2 className="home-section-heading">{copy('Det du behöver. Inget mer.', 'What you need. Nothing more.')}</h2>
             <div id="ingar" className="home-grid home-features">
               {[
-                [copy('Uppdrag', 'Assignments'), copy('Lägg in körningar och fördela dem på förarna.', 'Add jobs and assign them to drivers.')],
-                [copy('Förare', 'Drivers'), copy('Lägg till hur många du vill. Det kostar inget extra.', 'Add as many as you want. There is no extra cost.')],
-                [copy('Tidrapporter', 'Time reports'), copy('Samlade och klara när det är dags för lön.', 'All together and ready when payroll is due.')],
-                [copy('Fakturaunderlag', 'Invoice records'), copy('Följer med uppdraget, så du slipper leta i efterhand.', 'Stay with the assignment, so you do not have to search later.')],
-              ].map(([title, body], index) => <div className="home-card home-feature" key={title}><span className="home-feature-index">0{index + 1}</span><h3>{title}</h3><p>{body}</p></div>)}
+                { title: copy('Transportplanering', 'Transport planning'), path: '/transportplanering', body: copy('Fördela körningar mellan förare och fordon. När en tid ändras ser kontoret vilken körning som berörs.', 'Assign jobs to drivers and vehicles. See which job is affected when a time changes.') },
+                { title: copy('Körorder i appen', 'Mobile job orders'), path: '/kororder-app', body: copy('Skicka adresser, tider och instruktioner till chaufförens mobil. Föraren kan öppna uppdraget direkt vid hämtning.', 'Send addresses, times and instructions to the driver’s phone. The driver can open the job at pickup.') },
+                { title: copy('Tidrapportering', 'Driver time reporting'), path: '/tidrapportering-transport', body: copy('Föraren registrerar start och stopp på uppdraget. Kontoret kan sedan stämma av veckan inför lön.', 'Drivers record start and finish times against the job. The office can review their hours for payroll.') },
+                { title: copy('Fakturering', 'Invoicing'), path: invoiceGuide, body: copy('Samla kundreferens, körning och tillägg i fakturaunderlaget. Följ upp oklarheter innan fakturan går iväg.', 'Keep the customer reference, job and extras together. Resolve any open questions before issuing the invoice.') },
+              ].map(feature => (
+                <section className="home-card home-feature" key={feature.path}>
+                  <h2><Link className="home-feature-link" to={feature.path} hrefLang="sv">{feature.title}</Link></h2>
+                  <p>{feature.body}</p>
+                </section>
+              ))}
             </div>
             <div className="home-audience" aria-label={copy('För åkerier, budfirmor och transportbemanning', 'For hauliers, couriers and transport staffing')}>
               <p>{copy('Gjort för', 'Made for')}</p><span className="home-chip">{copy('Åkerier', 'Hauliers')}</span><span className="home-chip">{copy('Budfirmor', 'Couriers')}</span><span className="home-chip">{copy('Transportbemanning', 'Transport staffing')}</span>
@@ -155,13 +167,26 @@ export default function LandingPageV3() {
         <section id="pris" className="home-section">
           <HomeReveal className="home-container">
             <div className="home-price">
-              <p className="home-eyebrow">{copy('Priset', 'The price')}</p><h2>{copy('449 kr i månaden.', 'SEK 449 a month.')}</h2><small>{copy('Exkl. moms', 'Excluding VAT')}</small><p>{copy('Startavgift: 3 500 kr exkl. moms. Betalas en gång för setup och onboarding.', 'Setup and onboarding: SEK 3,500 excluding VAT. Paid once.')}</p><p>{copy('Alla förare ingår. Ingen bindningstid.', 'Every driver included. No lock-in.')}</p>
-              <button className="home-button" onClick={() => setDemoModalOpen(true)}>{copy('Boka demo', 'Book a demo')} <span aria-hidden="true">↗</span></button>
+              <h2>{copy('Pris för hela åkeriet', 'Pricing for your team')}</h2><p><strong>{copy('449 kr i månaden', 'SEK 449 a month')}</strong></p><small>{copy('Exkl. moms', 'Excluding VAT')}</small><p>{copy('Startavgift: 3 500 kr exkl. moms. Betalas en gång för setup och onboarding.', 'Setup and onboarding: SEK 3,500 excluding VAT. Paid once.')}</p><p>{copy('Alla förare ingår. Ingen bindningstid.', 'Every driver included. No lock-in.')}</p>
+              <div><button className="home-button" onClick={() => setDemoModalOpen(true)}>{copy('Boka demo', 'Book a demo')}</button></div>
+              <Link className="home-text-link" to={priceGuide} hrefLang="sv">{copy('Se pris och räkneexempel', 'See pricing and examples in Swedish')}</Link>
             </div>
           </HomeReveal>
         </section>
 
-        <section id="flode" className="home-section" style={{ paddingTop: 0 }}>
+        {lang === 'sv' && (
+          <section className="home-section home-soft">
+            <div className="home-container">
+              <h2 className="home-section-heading">Jämför med andra transportledningssystem</h2>
+              <nav className="home-comparison-links" aria-label="Jämför med">
+                {comparisons.map(system => <Link key={system.path} to={system.path}>{system.name} eller Aurora Transport?</Link>)}
+                <Link to={buyerGuide}>Jämför alla fyra systemen</Link>
+              </nav>
+            </div>
+          </section>
+        )}
+
+        <section id="flode" className="home-section">
           <HomeReveal className="home-container">
             <h2 className="home-section-heading">{copy('Kom igång', 'Get started')}</h2>
             <div className="home-grid home-steps">

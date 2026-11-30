@@ -172,3 +172,9 @@ body:has(.home-transport) .home-mobile-cta button{background:#161f39;color:#fff;
 
 .home-transport .home-hero-image{object-position:right center}
 @media(min-width:640px){.home-transport .home-hero-image{object-position:center 80%}}
+
+.home-hero h1,.home-feature h2{overflow-wrap:anywhere}
+.home-feature h2{font-size:20px;line-height:1.3}
+.home-feature-link,.home-comparison-links a,.home-price .home-text-link{text-decoration:underline;text-underline-offset:4px}
+.home-comparison-links{display:flex;flex-wrap:wrap;gap:12px 28px}
+.home-comparison-links a{display:inline-flex;align-items:center;min-height:44px}

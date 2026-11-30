@@ -32,10 +32,10 @@ assert.equal(skipWaiting, 1, "New worker must activate for existing readers");
 assert.equal(clientsClaim, 1, "Activated worker must take over existing clients");
 assert.equal(navigationRoutes.length, 1, "Expected one app navigation fallback");
 const denied = (path) => navigationRoutes[0].denylist.some((pattern) => pattern.test(path));
-for (const path of ["/blogg", "/blogg?category=guides", "/blogg/example", "/~oauth/callback"]) {
+for (const path of ["/blogg", "/blogg?category=guides", "/blogg/example", "/~oauth/callback", "/", "/en", "/boka-demo/", "/boka", "/tidrapportering-transport?ref=meny", "/alystra-alternativ", "/vad-kostar-transportledningssystem"]) {
   assert.ok(denied(path), `${path} must use its network response`);
 }
-for (const path of ["/driver", "/admin", "/portal", "/bloggar"]) {
+for (const path of ["/driver", "/admin", "/portal", "/bloggar", "/boka/kranbilsakarna"]) {
   assert.equal(denied(path), false, `${path} must retain its existing app fallback`);
 }
 console.log("PWA output: update activation and blog/network routing passed");

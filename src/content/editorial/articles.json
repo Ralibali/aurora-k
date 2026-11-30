@@ -569,18 +569,22 @@
   },
   {
     "slug": "stam-av-transportunderlag-fore-fakturering",
-    "title": "Stäm av transportunderlaget före faktureringen",
-    "seoTitle": "Stäm av transportunderlaget före faktureringen",
-    "metaDescription": "En arbetsmall för att koppla utförda uppdrag till tidrapporter, ändringar och öppna frågor innan underlaget lämnas till fakturering.",
+    "title": "Fakturaunderlag för transport – stäm av före fakturering",
+    "seoTitle": "Fakturaunderlag för transport – checklista och exempel",
+    "metaDescription": "Så tar du fram ett fakturaunderlag för transport. Checklista och räkneexempel för kundreferens, tid, pris, väntetid och leveransbevis före fakturering.",
     "readTime": "5 min",
-    "excerpt": "En arbetsmall för att koppla utförda uppdrag till tidrapporter, ändringar och öppna frågor innan underlaget lämnas till fakturering.",
+    "excerpt": "Följ en körning från kundreferens och tidrapport till avtalat pris och fakturarad. Med checklista och ett exempel i kronor.",
     "tags": [
       "transportledning",
       "överlämning",
       "arbetsrutiner"
     ],
-    "intro": "Ett utfört uppdrag kan fortfarande ha öppna frågor i administrationen. En tidrapport saknas, en ändring behöver förklaras eller underlaget hänvisar till olika referenser. Med en avstämningslista kan transportledning och administration se vad som är klart och vad som kräver ett besked.",
+    "intro": "Ett fakturaunderlag för transport bör innehålla kundens referens, uppdragsnummer, datum, körsträcka eller tid enligt prisavtalet, överenskommet pris samt godkända tillägg och leveransbevis när de behövs. Då kan den som fakturerar följa varje rad till den körning kunden beställde.",
     "sections": [
+      {
+        "heading": "Så kan en kontrollerad fakturarad se ut",
+        "content": "Exempel: order 1042, kundreferens DEPÅ-7, körning den 12 november. Kunden beställde tre timmar à 650 kr. En extra halvtimmes väntan bekräftades skriftligen till 500 kr per timme. Underlaget blir 1 950 kr för körningen och 250 kr för väntan, sammanlagt 2 200 kr exkl. moms.\n\nBifoga hänvisningen till kvittensen och beställarens godkännande av väntan. Har ni fast pris för körningen använder ni det priset. Förarens rapporterade timmar finns kvar för löneavstämningen."
+      },
       {
         "heading": "Välj en tydlig mängd uppdrag",
         "content": "Börja med en avgränsad period eller en överenskommen uppdragsgrupp. Ange datum för uttaget och var originaluppgifterna finns. Då går det att förstå vilka uppdrag listan omfattar även när nya uppdrag tillkommer.\n\nBehåll samma uppdragsidentifiering genom kontrollen. Om kunden och den egna verksamheten använder olika referenser behöver kopplingen vara tydlig. Låt en okänd referens stå som en fråga tills rätt uppgift har bekräftats."
@@ -608,6 +612,14 @@
     ],
     "links": [
       {
+        "href": "/tidrapportering-transport",
+        "label": "Tidrapportering från chaufförens mobil"
+      },
+      {
+        "href": "/vad-kostar-transportledningssystem",
+        "label": "Pris för körorder och fakturaunderlag"
+      },
+      {
         "label": "Se Aurora Transports tjänster",
         "href": "/tjanster"
       }
@@ -622,7 +634,8 @@
       "publishedAt": "2026-09-20T13:33:17.331486+00:00",
       "sourceCheckedAt": "2026-09-20T13:33:17.331486+00:00"
     },
-    "publishDate": "2026-09-20"
+    "publishDate": "2026-09-20",
+    "modifiedDate": "2026-11-30"
   },
   {
     "slug": "overlamning-transportledning-checklista",

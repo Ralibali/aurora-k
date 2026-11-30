@@ -79,7 +79,13 @@ export default defineConfig(({ mode }) => ({
         // Keep the offline app shell for the operational app routes.
         skipWaiting: true,
         clientsClaim: true,
-        navigateFallbackDenylist: [/^\/~oauth/, /^\/blogg(?:\/|\?|$)/],
+        directoryIndex: null,
+        navigateFallbackDenylist: [
+          /^\/~oauth/,
+          /^\/blogg(?:\/|\?|$)/,
+          /^\/(?:\?|$)/,
+          /^\/(?:en|boka|boka-demo|tidrapportering-transport|transportplanering|kororder-app|vad-kostar-transportledningssystem|[a-z-]+-alternativ)\/?(?:\?|$)/,
+        ],
         runtimeCaching: [
           // Authenticated API responses are intentionally not cached. The app's
           // dedicated IndexedDB queue handles offline writes without risking that

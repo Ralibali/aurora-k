@@ -5,8 +5,7 @@ import { registerSW } from "virtual:pwa-register";
 import { installConsentAwareErrorReporting } from "./lib/errorReporting";
 import App from "./App.tsx";
 import { FormAnalyticsObserver } from "./components/FormAnalyticsObserver";
-import { LandingMobileNavigation } from "./components/LandingMobileNavigation";
-import { MobileConversionShell, StandaloneDemoPage } from "./components/MobileConversionShell";
+import { StandaloneDemoPage } from "./components/MobileConversionShell";
 import { installPlausibleRouteGuard } from "./lib/analytics";
 import "./index.css";
 import "./home-design.css";
@@ -65,15 +64,13 @@ if (shouldUseServiceWorker) {
 
 const root = createRoot(document.getElementById("root")!);
 
-if (window.location.pathname === "/boka-demo") {
+if (window.location.pathname.replace(/\/$/, "") === "/boka-demo") {
   root.render(<StandaloneDemoPage />);
 } else {
   root.render(
     <>
       <App />
       <FormAnalyticsObserver />
-      <MobileConversionShell />
-      <LandingMobileNavigation />
     </>,
   );
 }
