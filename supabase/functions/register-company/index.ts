@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.100.1";
+import { hasAcceptedCurrentTerms, TERMS_REQUIRED, TERMS_VERSION } from "../_shared/terms.ts";
 import { corsHeaders } from "../_shared/cors.ts";
 import { sendResendMail, safeTemplateData } from "../_shared/resend.ts";
 import { newTrialSignupEmail } from "../_shared/email-templates.ts";
@@ -57,6 +58,14 @@ Deno.serve(async (req) => {
       .eq("id", caller.id)
       .maybeSingle();
     if (previousError) throw previousError;
+    if (!previous?.company_id && !hasAcceptedCurrentTerms(caller.app_metadata?.terms_acceptance)) {
+      if (body.termsVersion !== TERMS_VERSION) return json({ error: TERMS_REQUIRED }, 400);
+      // GoTrue merges the supplied app metadata. Send only the key this request owns.
+      const { error } = await admin.auth.admin.updateUserById(caller.id, {
+        app_metadata: { terms_acceptance: { version: TERMS_VERSION, accepted_at: new Date().toISOString() } },
+      });
+      if (error) return json({ error: "Godkännandet kunde inte sparas. Försök igen." }, 503);
+    }
     // This transaction derives identity from auth.uid(), serializes concurrent
     // retries, and atomically creates the company, profile and admin membership.
     const { data: companyId, error: registrationError } = await callerClient.rpc("complete_company_registration", {
@@ -68,14 +77,6 @@ Deno.serve(async (req) => {
     if (registrationError || !companyId) {
       console.error("[register-company] Registration failed", registrationError);
       return json({ error: "Företaget kunde inte registreras. Försök igen." }, 500);
-    }
-    // Signups record acceptance in auth-email; this covers accounts that finish registration while signed in.
-    const termsVersion = typeof body.termsVersion === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.termsVersion) ? body.termsVersion : null;
-    if (termsVersion && !caller.app_metadata?.terms_acceptance) {
-      const { error: termsError } = await admin.auth.admin.updateUserById(caller.id, {
-        app_metadata: { ...caller.app_metadata, terms_acceptance: { version: termsVersion, accepted_at: new Date().toISOString() } },
-      });
-      if (termsError) console.error("[register-company] Terms acceptance was not recorded", termsError);
     }
     if (!previous?.company_id) {
       const { data: company, error: companyError } = await admin

@@ -55,19 +55,23 @@ export async function prepareCompanyCheckout(input: Input): Promise<{ url: strin
   // Fail closed rather than overlooking a live subscription beyond the first page.
   if (subscriptionList.has_more || sessionList.has_more) throw new Error('Kontakta support för att kontrollera företagets befintliga betalning.');
   const subscription = currentSubscription(subscriptionList.data, company.stripe_subscription_id);
-  const relevantSessions = sessionList.data.filter(item => item.mode === 'subscription' && item.metadata?.company_id === company.id);
-  const openSession = relevantSessions.find(item => item.status === 'open' && item.url);
+  const relevantSessions = sessionList.data.filter(item =>
+    item.mode === 'subscription' && item.metadata?.company_id === company.id
+      && (!item.metadata.app || item.metadata.app === APP_METADATA));
+  const openSessions = relevantSessions.filter(item => item.status === 'open');
+  const oldSessions = openSessions.filter(item => !item.metadata?.app);
+  // No pre-tax Aurora link may remain payable, including while a subscription is incomplete.
+  for (const old of oldSessions) await stripe.checkout.sessions.expire(old.id);
+  const openSession = openSessions.find(item => item.metadata?.app === APP_METADATA && item.url);
   if (subscription && isLiveSubscription(subscription)) {
-    // Incomplete subscriptions can still have an unfinished hosted checkout.
-    if (subscription.status === 'incomplete' && openSession?.url) return { url: openSession.url };
+    if (subscription.status === 'incomplete') {
+      if (openSession?.url) return { url: openSession.url };
+      if (oldSessions.length) throw new Error('Den tidigare betalningslänken har stängts. Försök igen när Stripe har uppdaterat prenumerationen.');
+    }
     const portal = await stripe.billingPortal.sessions.create({ customer: customerId, return_url: `${origin}/admin/settings` });
     return { url: portal.url, existingSubscription: true };
   }
-  if (openSession?.url) {
-    if (openSession.metadata?.app === APP_METADATA) return { url: openSession.url };
-    // Opened before VAT and terms were added: close it so the old amount cannot be paid.
-    await stripe.checkout.sessions.expire(openSession.id);
-  }
+  if (openSession?.url) return { url: openSession.url };
 
   const paidInvoices = input.setupPriceId ? await stripe.invoices.list({ customer: customerId, status: 'paid', limit: 1 }) : null;
   const priceIds = [input.monthlyPriceId];

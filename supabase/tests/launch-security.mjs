@@ -10,7 +10,7 @@ await db.exec(`
 create role anon; create role authenticated; create role service_role bypassrls;
 create schema auth; create schema storage;
 create type public.app_role as enum('admin','driver');
-create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}');
+create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}',raw_app_meta_data jsonb default '{}');
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
 create table public.companies(id uuid primary key default gen_random_uuid(),name text,org_nr text,subscription_status text default 'pending',stripe_customer_id text,stripe_subscription_id text,trial_ends_at timestamptz);
 create table public.profiles(id uuid primary key references auth.users,company_id uuid references public.companies,email text,full_name text,phone text,role text default 'driver');
@@ -91,6 +91,7 @@ await db.query('insert into invitations(token,company_id,email,created_at) value
 for (const filename of ['20260908120643_driver_workflow_atomicity.sql','20260908131323_durable_transport_notifications.sql','20260908132142_launch_tenant_security.sql','20260908145027_notification_cron_secret_verifier.sql']) {
   await db.exec(await readFile(`supabase/migrations/${filename}`,'utf8'));
 }
+await db.exec(await readFile('drizzle/migrations/0002_company_registration_terms.sql','utf8'));
 let checks=0;
 async function actor(role,id,fn) {
   await db.exec('begin');
@@ -109,6 +110,16 @@ async function check(label,fn) { await fn(); checks++; console.log('PASS '+label
 await denied('anonymous registration','anon',null,'select complete_company_registration($1)', ['Example']);
 await denied('unverified email registration','authenticated',unverified,'select complete_company_registration($1)',['Example']);
 await denied('direct paid company creation','authenticated',fresh,"insert into companies(name,subscription_status) values('Evil','active')");
+const termsReceipt = { terms_acceptance: { version: '2026-12-01', accepted_at: '2026-12-01T00:00:00Z' } };
+await db.query('update auth.users set raw_user_meta_data=$2 where id=$1',[fresh, termsReceipt]);
+await denied('registration requires a server-recorded acceptance','authenticated',fresh,'select complete_company_registration($1)',['New company']);
+await db.query('update auth.users set raw_app_meta_data=$2 where id=$1',[fresh,{terms_acceptance:{...termsReceipt.terms_acceptance,version:'2026-11-30'}}]);
+await denied('obsolete terms do not open a new trial','authenticated',fresh,'select complete_company_registration($1)',['New company']);
+await db.query('update auth.users set raw_app_meta_data=$2 where id=$1',[fresh, termsReceipt]);
+await check('existing membership remains accessible without retrospective acceptance',async()=>{
+  const existing=await actor('authenticated',admin,()=>db.query('select complete_company_registration($1) as id',['Existing']));
+  assert.equal(existing.rows[0].id,A);
+});
 await check('verified registration is atomic and idempotent', async()=>{
   const register=()=>actor('authenticated',fresh,()=>db.query('select complete_company_registration($1,$2,$3,$4) id',['New company',null,'New Admin','0701234567']));
   const first=(await register()).rows[0].id, again=(await register()).rows[0].id; assert.equal(first,again);
@@ -116,7 +127,7 @@ await check('verified registration is atomic and idempotent', async()=>{
   assert.deepEqual(rows,[{subscription_status:'trialing',role:'admin',membership:'admin'}]);
 });
 await check('registration rolls back company creation when membership write fails',async()=>{
- const failing=uuid(19); await db.query('insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())',[failing,'rollback@example.se']);
+ const failing=uuid(19); await db.query('insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data) values($1,$2,now(),$3)',[failing,'rollback@example.se',termsReceipt]);
  await db.query('insert into profiles(id,email,full_name) values($1,$2,$3)',[failing,'rollback@example.se','Rollback']);
  const before=(await db.query('select count(*)::int n from companies')).rows[0].n;
  await db.exec(`create function public.reject_test_membership() returns trigger language plpgsql as $$ begin if new.user_id='${failing}'::uuid then raise exception 'injected write failure'; end if; return new; end $$; create trigger reject_test_membership before insert on user_roles for each row execute function public.reject_test_membership();`);

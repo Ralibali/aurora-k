@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handleAuthEmail, type AuthEmailDependencies } from '../../supabase/functions/auth-email/handler';
 
 const registration = { companyName: 'Pilot Åkeri', orgNr: '556123-4567', fullName: 'Anna Test', phone: '0701234567' };
-const signup = { type: 'signup', email: ' Anna@Example.com ', password: 'StrongPassword123', registration };
+const signup = { type: 'signup', email: ' Anna@Example.com ', password: 'StrongPassword123', registration, termsVersion: '2026-12-01' };
 const user = { id: 'user-1', email_confirmed_at: null };
 const actionLink = 'https://project.supabase.co/auth/v1/verify?token=SECRET_TOKEN&type=signup&redirect_to=https%3A%2F%2Fauroratransport.se%2Fregister';
 const hashedToken = 'SECRET_TOKEN_HASH_0123456789';
@@ -35,14 +35,16 @@ describe('public auth email boundary', () => {
       app_metadata: { terms_acceptance: { version: '2026-12-01', accepted_at: '2026-12-01T08:00:00.000Z' } },
     }));
   });
-  it('ignores a malformed terms version instead of storing client input', async () => {
-    await handleAuthEmail(request({ ...signup, termsVersion: { version: 'x', role: 'admin' } }), deps);
-    expect(deps.createUser.mock.calls[0][0]).not.toHaveProperty('app_metadata');
+  it.each([undefined, '2026-11-30', { version: 'x' }])('requires the current terms before creating a user (%s)', async termsVersion => {
+    const response = await handleAuthEmail(request({ ...signup, termsVersion }), deps);
+    expect(response.status).toBe(400);
+    expect(deps.createUser).not.toHaveBeenCalled();
+    expect(deps.sendMail).not.toHaveBeenCalled();
   });
   it('creates an unconfirmed user with only business metadata and keeps tokens out of the response', async () => {
     const response = await handleAuthEmail(request({ ...signup, role: 'platform_admin', metadata: { role: 'platform_admin' }, redirectTo: 'https://evil.test', registration: { ...registration, role: 'admin' } }), deps);
     expect(await response.json()).toEqual({ accepted: true });
-    expect(deps.createUser).toHaveBeenCalledWith({ email: 'anna@example.com', password: signup.password, email_confirm: false, user_metadata: { full_name: registration.fullName, company_registration: registration } });
+    expect(deps.createUser).toHaveBeenCalledWith({ email: 'anna@example.com', password: signup.password, email_confirm: false, user_metadata: { full_name: registration.fullName, company_registration: registration }, app_metadata: { terms_acceptance: { version: signup.termsVersion, accepted_at: expect.any(String) } } });
     expect(deps.generateLink).toHaveBeenCalledWith({ type: 'signup', email: 'anna@example.com', password: expect.any(String) });
     expect(deps.sendMail).toHaveBeenCalledWith(expect.objectContaining({ to: 'anna@example.com', html: expect.stringContaining('SECRET_TOKEN') }), expect.stringMatching(/^auth-email-[a-f0-9]{64}$/));
     expect(deps.reportFailure).not.toHaveBeenCalled();

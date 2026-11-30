@@ -11,7 +11,7 @@ import { trackEventOnce } from '@/lib/analytics';
 import { useAuth } from '@/hooks/useAuth';
 import { completeCompanyRegistration, getRegistrationDraft, type RegistrationDraft } from '@/features/onboarding/registration-service';
 import type { Session } from '@supabase/supabase-js';
-import { DPA_PATH, TERMS_PATH, TERMS_VERSION } from '@/lib/legal';
+import { DPA_PATH, hasAcceptedCurrentTerms, TERMS_PATH, TERMS_VERSION } from '@/lib/legal';
 
 function getPasswordStrength(pw: string): { label: string; pct: number; color: string } {
   let score = 0;
@@ -50,7 +50,7 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   // Accounts that accepted at signup are not asked again when finishing a retried registration.
-  const termsAlreadyAccepted = Boolean(session?.user.app_metadata?.terms_acceptance);
+  const termsAlreadyAccepted = hasAcceptedCurrentTerms(session?.user.app_metadata?.terms_acceptance);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirmationEmail, setConfirmationEmail] = useState('');
@@ -82,8 +82,8 @@ export default function RegisterPage() {
     if (!draft || attemptedUser.current === session.user.id) return;
     attemptedUser.current = session.user.id;
     setCompanyName(draft.companyName); setOrgNumber(draft.orgNr); setFullName(draft.fullName); setPhone(draft.phone);
-    void finishRegistration(session, draft);
-  }, [session, authLoading, companyId, role, navigate, finishRegistration]);
+    if (termsAlreadyAccepted) void finishRegistration(session, draft);
+  }, [session, authLoading, companyId, role, navigate, finishRegistration, termsAlreadyAccepted]);
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -107,7 +107,7 @@ export default function RegisterPage() {
     e.preventDefault();
     if (!validate()) return;
     const draft = { companyName: companyName.trim(), orgNr: orgNumber.trim(), fullName: fullName.trim(), phone: phone.trim() };
-    if (session) { await finishRegistration(session, draft, TERMS_VERSION); return; }
+    if (session) { await finishRegistration(session, draft, acceptedTerms ? TERMS_VERSION : undefined); return; }
     setSubmitting(true);
 
     try {

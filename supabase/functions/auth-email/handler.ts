@@ -1,16 +1,17 @@
 import { corsHeaders } from '../_shared/cors.ts';
+import { TERMS_REQUIRED, TERMS_VERSION, type TermsAcceptance } from '../_shared/terms.ts';
+
 type Mail = { to: string; subject: string; html: string };
 const escapeEmail = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
 
 type AuthUser = { id: string; email_confirmed_at?: string | null };
 type Registration = { companyName: string; orgNr: string; fullName: string; phone: string };
-type TermsAcceptance = { version: string; accepted_at: string };
 export type AuthEmailDependencies = {
   siteUrl: string;
   authUrl: string;
   rateLimit: (key: string, limit: number, seconds: number) => Promise<boolean>;
   findUser: (email: string) => Promise<AuthUser | null>;
-  createUser: (input: { email: string; password: string; email_confirm: false; user_metadata: { full_name: string; company_registration: Registration }; app_metadata?: { terms_acceptance: TermsAcceptance } }) => Promise<{ data: { user: AuthUser | null }; error: { code?: string } | null }>;
+  createUser: (input: { email: string; password: string; email_confirm: false; user_metadata: { full_name: string; company_registration: Registration }; app_metadata: { terms_acceptance: TermsAcceptance } }) => Promise<{ data: { user: AuthUser | null }; error: { code?: string } | null }>;
   generateLink: (input: { type: 'signup'; email: string; password: string } | { type: 'recovery'; email: string }) => Promise<{ data: { properties: { action_link: string; hashed_token: string; verification_type: string } | null }; error: unknown }>;
   sendMail: (mail: Mail, key: string) => Promise<unknown>;
   reportFailure: (stage: string) => void;
@@ -46,8 +47,7 @@ export async function handleAuthEmail(request: Request, deps: AuthEmailDependenc
   const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : '';
   if (!['signup', 'resend', 'recovery'].includes(String(type)) || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'Ange en giltig e-postadress.' }, 400);
   const registration = type === 'signup' ? registrationData(input.registration) : null;
-  // Acceptance is recorded in app_metadata, which users cannot edit, with the server's clock.
-  const termsVersion = typeof input.termsVersion === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(input.termsVersion) ? input.termsVersion : null;
+  if (type === 'signup' && input.termsVersion !== TERMS_VERSION) return json({ error: TERMS_REQUIRED }, 400);
   if (type === 'signup' && (typeof input.password !== 'string' || input.password.length < 10 || new TextEncoder().encode(input.password).length > 72 || !registration)) {
     return json({ error: 'Kontrollera företagsuppgifterna och ange ett lösenord med minst 10 tecken (högst 72 byte).' }, 400);
   }
@@ -75,7 +75,7 @@ export async function handleAuthEmail(request: Request, deps: AuthEmailDependenc
         const created = await deps.createUser({
           email, password: input.password as string, email_confirm: false,
           user_metadata: { full_name: registration!.fullName, company_registration: registration! },
-          ...(termsVersion ? { app_metadata: { terms_acceptance: { version: termsVersion, accepted_at: new Date().toISOString() } } } : {}),
+          app_metadata: { terms_acceptance: { version: TERMS_VERSION, accepted_at: new Date().toISOString() } },
         });
         if (created.error) {
           // Another request may have created this address concurrently. Never

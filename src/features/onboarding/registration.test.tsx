@@ -10,6 +10,7 @@ vi.mock('@/lib/use-page-meta', () => ({ usePageMeta: vi.fn() }));
 vi.mock('@/lib/analytics', () => ({ trackEventOnce: vi.fn() }));
 const draft = { companyName: 'Pilot Åkeri', orgNr: '556123-4567', fullName: 'Anna Test', phone: '0701234567' };
 const session = { access_token: 'confirmed-user-token', user: { id: 'user-1', email: 'anna@example.com', user_metadata: { company_registration: draft } } };
+const acceptedSession = { ...session, user: { ...session.user, app_metadata: { terms_acceptance: { version: '2026-12-01', accepted_at: '2026-12-01T08:00:00Z' } } } };
 const renderRegistration = (entry = '/register') => render(<MemoryRouter initialEntries={[entry]}><Routes><Route path="/register" element={<RegisterPage />} /><Route path="/onboarding" element={<div>Onboarding ready</div>} /><Route path="/admin" element={<div>Admin ready</div>} /></Routes></MemoryRouter>);
 function fillRegistration() {
   fireEvent.change(screen.getByLabelText('Företagsnamn *'), { target: { value: draft.companyName } });
@@ -53,7 +54,7 @@ describe('company registration lifecycle', () => {
 
   it('does not ask again when the account accepted the terms at signup', async () => {
     mocks.invoke.mockResolvedValueOnce({ data: null, error: new Error('network') });
-    mocks.auth.mockReturnValue({ session: { ...session, user: { ...session.user, app_metadata: { terms_acceptance: { version: '2026-12-01', accepted_at: '2026-12-01T08:00:00Z' } } } }, role: null, companyId: null, loading: false, refreshProfile: mocks.refreshProfile });
+    mocks.auth.mockReturnValue({ session: acceptedSession, role: null, companyId: null, loading: false, refreshProfile: mocks.refreshProfile });
     renderRegistration('/register?confirmed=1');
     await screen.findByRole('alert');
     expect(screen.queryByLabelText(/Jag godkänner/)).not.toBeInTheDocument();
@@ -62,7 +63,7 @@ describe('company registration lifecycle', () => {
   });
 
   it('resumes confirmed registration on another device using account metadata, then refreshes membership', async () => {
-    mocks.auth.mockReturnValue({ session, role: null, companyId: null, loading: false, refreshProfile: mocks.refreshProfile });
+    mocks.auth.mockReturnValue({ session: acceptedSession, role: null, companyId: null, loading: false, refreshProfile: mocks.refreshProfile });
     renderRegistration('/register?confirmed=1');
     await screen.findByText('Onboarding ready');
     expect(mocks.invoke).toHaveBeenCalledWith('register-company', { headers: { Authorization: 'Bearer confirmed-user-token' }, body: draft });
@@ -70,20 +71,20 @@ describe('company registration lifecycle', () => {
     expect(mocks.signUp).not.toHaveBeenCalled();
   });
 
-  it('retains a signed-in account after bootstrap failure and retries without a second signup', async () => {
+  it('waits for explicit acceptance before resuming a legacy registration', async () => {
     mocks.auth.mockReturnValue({ session, role: null, companyId: null, loading: false, refreshProfile: mocks.refreshProfile });
-    mocks.invoke.mockResolvedValueOnce({ data: null, error: new Error('network') });
     renderRegistration('/register?confirmed=1');
-    await screen.findByRole('alert');
+    expect(await screen.findByDisplayValue(draft.companyName)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Starta gratis provperiod' }));
+    expect(mocks.invoke).not.toHaveBeenCalled();
     fireEvent.click(screen.getByLabelText(/Jag godkänner/));
     fireEvent.click(screen.getByRole('button', { name: 'Starta gratis provperiod' }));
     await screen.findByText('Onboarding ready');
-    expect(mocks.invoke).toHaveBeenCalledTimes(2);
-    expect(mocks.signUp).not.toHaveBeenCalled();
+    expect(mocks.invoke).toHaveBeenCalledExactlyOnceWith('register-company', { headers: { Authorization: 'Bearer confirmed-user-token' }, body: { ...draft, termsVersion: '2026-12-01' } });
   });
 
   it('does not enter onboarding when profile refresh cannot confirm company membership', async () => {
-    mocks.auth.mockReturnValue({ session, role: null, companyId: null, loading: false, refreshProfile: mocks.refreshProfile });
+    mocks.auth.mockReturnValue({ session: acceptedSession, role: null, companyId: null, loading: false, refreshProfile: mocks.refreshProfile });
     mocks.refreshProfile.mockResolvedValue({ role: null, companyId: null });
     renderRegistration('/register?confirmed=1');
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Företagskopplingen kunde inte bekräftas'));

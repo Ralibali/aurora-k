@@ -36,6 +36,19 @@ describe('checkout lifecycle', () => {
     expect(stripe.checkout.sessions.expire.mock.invocationCallOrder[0]).toBeLessThan(stripe.checkout.sessions.create.mock.invocationCallOrder[0]);
     expect(stripe.checkout.sessions.create.mock.calls[0][0].automatic_tax).toEqual({ enabled: true });
   });
+  it('retires all old Aurora links even for an incomplete subscription and preserves another app’s link', async () => {
+    const session = { mode: 'subscription', status: 'open', url: 'https://checkout.stripe.com/old', created: 1 };
+    stripe.subscriptions.list.mockResolvedValue({ data: [{ id: 'sub_old', status: 'incomplete', created: 1 }], has_more: false });
+    stripe.checkout.sessions.list.mockResolvedValue({ data: [
+      { ...session, id: 'old_1', metadata: { company_id: 'company-1' } },
+      { ...session, id: 'foreign', metadata: { company_id: 'company-1', app: 'other' } },
+      { ...session, id: 'old_2', metadata: { company_id: 'company-1' } },
+    ], has_more: false });
+    await expect(prepareCompanyCheckout(input())).rejects.toThrow('tidigare betalningslänken');
+    expect(stripe.checkout.sessions.expire.mock.calls).toEqual([['old_1'], ['old_2']]);
+    expect(stripe.checkout.sessions.create).not.toHaveBeenCalled();
+    expect(stripe.billingPortal.sessions.create).not.toHaveBeenCalled();
+  });
   it('does not open a new checkout when the old one cannot be closed', async () => {
     stripe.checkout.sessions.list.mockResolvedValue({ data: [{ id: 'cs_old', mode: 'subscription', metadata: { company_id: 'company-1' }, status: 'open', url: 'https://checkout.stripe.com/old', created: 1 }], has_more: false });
     stripe.checkout.sessions.expire.mockRejectedValue(new Error('Stripe unavailable'));

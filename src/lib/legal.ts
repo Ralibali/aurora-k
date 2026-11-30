@@ -1,6 +1,4 @@
-// Contract documents a customer accepts when registering. Bump TERMS_VERSION
-// whenever the terms or the data processing agreement change materially.
-export const TERMS_VERSION = '2026-12-01';
+export { TERMS_VERSION, hasAcceptedCurrentTerms } from '../../supabase/functions/_shared/terms';
 export const TERMS_PATH = '/villkor';
 export const DPA_PATH = '/personuppgiftsbitradesavtal';
 
@@ -9,12 +7,6 @@ export const SUPPLIER = {
   orgNumber: '559272-0220',
   email: 'info@auroramedia.se',
 } as const;
-
-/** Stored server-side (auth app_metadata) when a customer accepts the terms. */
-export type TermsAcceptance = { version: string; accepted_at: string };
-
-export const isTermsVersion = (value: unknown): value is string =>
-  typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
 
 /**
  * Text styles for the legal pages. The Tailwind typography plugin is installed but

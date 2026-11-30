@@ -21,7 +21,7 @@ function fakeSupabase(results: Record<string, Result[]>) {
 
 const checkout = (metadata: Record<string, string>, mode = 'subscription') => ({
   id: 'evt_checkout', created: 200, type: 'checkout.session.completed',
-  data: { object: { mode, metadata, customer: 'cus_1' } },
+  data: { object: { mode, metadata, customer: 'cus_1', subscription: 'sub_1' } },
 });
 
 let stripe: { subscriptions: { list: ReturnType<typeof vi.fn> } };
@@ -68,6 +68,19 @@ describe('stripe webhook on a shared Stripe account', () => {
     expect(supabase.calls).toContainEqual(['companies', 'update', expect.objectContaining({
       subscription_status: 'active', stripe_customer_id: 'cus_1', stripe_subscription_id: 'sub_1', stripe_event_created: 200, stripe_last_event_id: 'evt_checkout',
     })]);
+  });
+
+  it('ignores a foreign subscription and its untagged invoice on a shared customer', async () => {
+    const company = { id: COMPANY_ID, stripe_customer_id: 'cus_1', stripe_subscription_id: 'sub_1', stripe_event_created: 0 };
+    const supabase = fakeSupabase({ companies: [{ data: company, error: null }] });
+    const object = { id: 'sub_foreign', customer: 'cus_1', metadata: { app: 'other' } };
+    stripe.subscriptions.list.mockResolvedValue({ data: [
+      { ...object, status: 'active', created: 150 }, { id: 'sub_1', status: 'canceled', created: 100 },
+    ], has_more: false });
+    await handleStripeEvent({ id: 'evt_other', created: 200, type: 'customer.subscription.updated', data: { object } } as never, context(supabase));
+    expect(supabase.client.from).not.toHaveBeenCalled();
+    await handleStripeEvent({ id: 'evt_invoice', created: 201, type: 'invoice.paid', data: { object: { customer: 'cus_1', subscription: 'sub_foreign' } } } as never, context(supabase));
+    expect(supabase.calls.some(call => call[1] === 'update')).toBe(false);
   });
 
   it('still fails loudly on a database error so Stripe retries a real Aurora payment', async () => {
