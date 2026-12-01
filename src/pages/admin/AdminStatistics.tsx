@@ -12,6 +12,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { useDemoMode } from '@/hooks/useDemoMode';
 import { demoMonthlyStats } from '@/lib/demo-data';
+import { WaitingTimeReport } from '@/features/waiting-time/WaitingTimeReport';
 
 const COLORS = ['hsl(213, 52%, 25%)', 'hsl(142, 71%, 45%)', 'hsl(32, 95%, 55%)', 'hsl(0, 72%, 51%)'];
 
@@ -257,6 +258,7 @@ export default function AdminStatistics() {
             </Table>
           </CardContent>
         </Card>
+        {!demoEnabled && <WaitingTimeReport month={month} assignments={assignments ?? []} customers={customers ?? []} />}
       </div>
     </AdminLayout>
   );

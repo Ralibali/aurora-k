@@ -19,6 +19,11 @@ import { Trash2, Copy, History, MapPin, Calendar, Clock, User, FileText, AlertTr
 import { toast } from 'sonner';
 import { AssignmentMailActions } from '@/features/assignment-mail/AssignmentMailActions';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ShipmentSummary } from '@/features/shipment/ShipmentSummary';
+import { AssignmentShipmentEditor } from '@/features/shipment/AssignmentShipmentEditor';
+import { hasShipmentDetails, shipmentFromRow } from '@/features/shipment/shipment';
+import { AdminWaitingTimes } from '@/features/waiting-time/AdminWaitingTimes';
+import { TransportDocumentButton } from '@/features/transport-document/TransportDocumentButton';
 
 const ACTION_LABELS: Record<string, string> = {
   driver_changed: 'Förare ändrad',
@@ -27,6 +32,11 @@ const ACTION_LABELS: Record<string, string> = {
   created: 'Uppdrag skapat',
   deviation_reported: 'Avvikelse rapporterad',
   deviation_resolved: 'Avvikelse åtgärdad',
+  shipment_updated: 'Godsuppgifter ändrade',
+  waiting_started: 'Väntetid startad',
+  waiting_stopped: 'Väntetid avslutad',
+  waiting_recorded: 'Väntetid registrerad',
+  waiting_adjusted: 'Väntetid justerad',
 };
 
 function openMaps(address: string) {
@@ -101,6 +111,7 @@ export default function AdminAssignmentDetail() {
   const currentComment = comment !== null ? comment : (assignment.admin_comment || '');
   const flags = getDriverEventFlags(assignment.driver_comment);
   const canInvoice = assignment.status === 'completed' && !assignment.invoiced && assignment.customer_id;
+  const shipment = shipmentFromRow(assignment);
 
   const handleDriverChange = (driverId: string) => {
     const oldDriver = assignment.driver?.full_name || 'Ingen';
@@ -159,6 +170,12 @@ export default function AdminAssignmentDetail() {
             {assignment.instructions && <InfoItem label="Instruktioner" value={<span className="whitespace-pre-wrap break-words">{assignment.instructions}</span>} />}
           </div>
 
+          <ShipmentSummary details={shipment} className="rounded-lg border p-4" />
+          {'dangerous_goods' in assignment && <details className="rounded-lg border">
+            <summary className="min-h-11 cursor-pointer px-4 py-3 text-sm font-medium">{hasShipmentDetails(shipment) ? 'Ändra gods, referens och kontakter' : 'Lägg till gods, referens och kontakter'}</summary>
+            <div className="border-t p-4"><AssignmentShipmentEditor key={assignment.id} assignment={assignment} /></div>
+          </details>}
+
           <div>
             <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-3">Tidslinje</p>
             {timelineSteps.map((step, i) => <TimelineStep key={step.label} label={step.label} time={step.time} completed={step.completed} isLast={i === timelineSteps.length - 1} />)}
@@ -202,10 +219,12 @@ export default function AdminAssignmentDetail() {
           <div className="flex gap-2 flex-wrap border-t border-border pt-4">
             {canInvoice && <Button size="sm" onClick={() => navigate('/admin/invoices/new', { state: { customerId: assignment.customer_id, assignmentIds: [assignment.id], startAtStep: 3 } })}><Receipt className="h-4 w-4 mr-1" /> Skapa faktura</Button>}
             <Button variant="outline" size="sm" onClick={() => navigate('/admin/assignments/new', { state: { copy: assignment } })}><Copy className="h-4 w-4 mr-1" /> Kopiera</Button>
+            <TransportDocumentButton assignments={[assignment]} />
             <AssignmentMailActions key={assignment.id} assignmentId={assignment.id} customerEmail={assignment.customer?.email} />
             <Button variant="destructive" size="sm" onClick={() => deleteAssignment.mutate(assignment.id, { onSuccess: () => navigate('/admin/assignments') })}><Trash2 className="h-4 w-4 mr-1" /> Ta bort</Button>
           </div>
           <AssignmentDeviations assignmentId={assignment.id} canResolve legacyComment={assignment.driver_comment} />
+          <AdminWaitingTimes key={`waiting-${assignment.id}`} assignmentId={assignment.id} customer={assignment.customer} invoiced={assignment.invoiced} cancelled={assignment.status === 'cancelled'} />
           {flags.deviation && (
             <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900">
               <div className="flex items-start gap-3">

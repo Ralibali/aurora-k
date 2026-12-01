@@ -60,4 +60,12 @@ describe('dashboard attention routing', () => {
     expect(buildAttentionItems([ready], [], now, { deviationsAvailable: true })).toContainEqual(expect.objectContaining({ id: 'invoice-ready', href: '/admin/invoice-basis' }));
   });
 
+
+  it('shows drivers waiting at a stop, linking a single wait straight to its assignment', () => {
+    const active = assignment({ id: 'active-job', status: 'active', actual_start: '2026-09-08T07:30:00Z' });
+    const single = buildAttentionItems([active], [], now, { runningWaits: [{ assignment_id: 'active-job', started_at: '2026-09-08T07:35:00Z' }, { assignment_id: 'other-company', started_at: '2026-09-08T07:00:00Z' }] });
+    expect(single).toEqual([expect.objectContaining({ id: 'waiting', tone: 'amber', count: 1, href: '/admin/assignments/active-job', description: expect.stringContaining('längst 25 min') })]);
+    const several = buildAttentionItems([active, { ...active, id: 'second' }], [], now, { runningWaits: [{ assignment_id: 'active-job', started_at: '2026-09-08T07:50:00Z' }, { assignment_id: 'second', started_at: '2026-09-08T07:40:00Z' }] });
+    expect(several[0]).toMatchObject({ id: 'waiting', count: 2, href: '/admin/assignments?filter=active&date=all', description: expect.stringContaining('längst 20 min') });
+  });
 });

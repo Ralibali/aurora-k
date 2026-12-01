@@ -1,5 +1,6 @@
 import { assignmentInvoicePricing, type InvoiceBasisAssignment } from '@/lib/invoice-readiness';
 import { invoiceLineTotals, type PersistedInvoiceLine } from '@/lib/invoice-lines';
+import { waitingInvoiceLines, waitingTermsFromCustomer, type WaitingTime } from '@/features/waiting-time/waiting-time';
 
 export type InvoiceSelection = { customerId: string; assignmentIds: string[] };
 
@@ -20,6 +21,7 @@ type Assignment = Omit<InvoiceBasisAssignment, 'customer'> & {
   driver?: { full_name: string } | null;
   pickup_address?: string | null;
   delivery_address?: string | null;
+  customer_reference?: string | null;
 };
 type SourceArticle = {
   id: string;
@@ -36,31 +38,44 @@ export function assignmentInvoiceLines(
   customer: InvoiceBasisAssignment['customer'],
   sourceArticles: SourceArticle[],
   prices: Map<string, number>,
+  waits: WaitingTime[] = [],
 ): PersistedInvoiceLine[] {
   const common = { date: assignment.actual_start, driver: assignment.driver?.full_name ?? '', assignmentId: assignment.id };
-  if (sourceArticles.length) {
-    return sourceArticles.map(article => {
-      // Preserve the established precedence: customer tariff, catalog price,
-      // then the stored assignment price if its catalog article was removed.
-      const unitPrice = prices.get(article.article_id ?? '') ?? Number(article.unit_price);
-      const quantity = Number(article.quantity);
-      return {
-        ...common, id: `assignment-article-${article.id}`, description: article.name,
-        quantity, unit: article.unit, unitPrice, vatRate: Number(article.vat_rate),
-        amount: quantity * unitPrice, articleId: article.article_id, source: 'article',
-      };
-    });
-  }
+  const articleLines: PersistedInvoiceLine[] = sourceArticles.map(article => {
+    // Preserve the established precedence: customer tariff, catalog price,
+    // then the stored assignment price if its catalog article was removed.
+    const unitPrice = prices.get(article.article_id ?? '') ?? Number(article.unit_price);
+    const quantity = Number(article.quantity);
+    return {
+      ...common, id: `assignment-article-${article.id}`, description: article.name,
+      quantity, unit: article.unit, unitPrice, vatRate: Number(article.vat_rate),
+      amount: quantity * unitPrice, articleId: article.article_id, source: 'article',
+    };
+  });
   const pricing = assignmentInvoicePricing({ ...assignment, customer });
   const route = assignment.pickup_address && assignment.delivery_address
     ? ` (${assignment.pickup_address} → ${assignment.delivery_address})` : '';
   const unitPrice = pricing.unitPrice ?? 0;
-  return [{
+  const baseLine: PersistedInvoiceLine = {
     ...common, id: `assignment-${assignment.id}`,
     description: `${assignment.title}${route}${pricing.source === 'per_delivery' ? ' — leverans' : ''}`,
     quantity: pricing.quantity, unit: pricing.unit, unitPrice, vatRate: 25,
     amount: pricing.quantity * unitPrice, source: 'assignment',
-  }];
+  };
+  // Driver extras (tillval) are additions to the transport price. Only an
+  // assignment without a price of its own lets the extras carry the whole job.
+  const lines = articleLines.length && pricing.unitPrice === null ? articleLines : [baseLine, ...articleLines];
+  const reference = assignment.customer_reference?.trim();
+  if (reference) lines[0] = { ...lines[0], description: `${lines[0].description} · Er ref: ${reference}` };
+  return [...lines, ...waitingInvoiceLines(assignment, waits, waitingTermsFromCustomer(customer))];
+}
+
+/** The invoice reference to suggest: the customer reference shared by every selected assignment. */
+export function commonCustomerReference(references: (string | null | undefined)[]) {
+  const values = new Set(references.map(reference => reference?.trim() ?? ''));
+  if (values.size !== 1) return null;
+  const [only] = values;
+  return only || null;
 }
 
 export function missingInvoiceSources(lines: PersistedInvoiceLine[], sources: PersistedInvoiceLine[]) {

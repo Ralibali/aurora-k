@@ -67,3 +67,32 @@ test('does not silently replace a failed settings request with defaults', async 
   await expect(page.getByRole('alert').filter({ hasText: 'standardkrav kunde inte hämtas' })).toBeVisible();
   expect(dispatchApi.assignmentCreates).toHaveLength(0);
 });
+
+test('stores shipment details, references and dangerous goods with a capacity demand for route planning', async ({ page, dispatchApi }, testInfo) => {
+  await page.goto('/admin/assignments/new');
+  await page.getByText('Fyll i från en ordertext').click();
+  await page.getByPlaceholder(/Klistra in t.ex./).fill('Hämta 3 pallar hos Byggmax Linköping kl 08:00 och kör till Motala. 12 kolli, totalt 840 kg. Er ref: PO-55812');
+  await page.getByRole('button', { name: 'Tolka och fyll i' }).click();
+  await expect(page.getByLabel('Kundens referens')).toHaveValue('PO-55812');
+  await expect(page.getByLabel('Pallplatser')).toHaveValue('3');
+  await expect(page.getByLabel('Vikt, kg')).toHaveValue('840');
+  await page.getByLabel('Kund', { exact: true }).click();
+  await page.getByRole('option', { name: 'Nordic Distribution' }).click();
+  await page.getByLabel('Datum och starttid').fill('2026-09-28T08:00');
+  await page.getByLabel('Tilldela förare', { exact: true }).click();
+  await page.getByRole('option', { name: 'Erik Andersson' }).click();
+  await page.getByLabel('Kontakt vid leverans').fill('Lager Motala 0141-12 34 56');
+  await page.getByLabel('Farligt gods (ADR)').click();
+  await page.getByRole('button', { name: 'Skapa uppdrag', exact: true }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'UN-nummer' })).toBeVisible();
+  expect(dispatchApi.assignmentCreates).toHaveLength(0);
+  await page.getByLabel('Uppgifter från avsändarens transporthandling').fill('UN 1203 Bensin, 3, II, 200 l');
+  await page.screenshot({ path: testInfo.outputPath('shipment-desktop.png'), fullPage: true });
+  await page.getByRole('button', { name: 'Skapa uppdrag', exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/assignments$/);
+  expect(dispatchApi.assignmentCreates[0][0]).toMatchObject({
+    customer_reference: 'PO-55812', package_count: 12, pallet_places: 3, weight_kg: 840, route_demand: 3,
+    dangerous_goods: true, dangerous_goods_note: 'UN 1203 Bensin, 3, II, 200 l', delivery_contact: 'Lager Motala 0141-12 34 56',
+  });
+  expect(dispatchApi.assignmentCreates[0][0]).not.toHaveProperty('volume_m3');
+});

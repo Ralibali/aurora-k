@@ -1,0 +1,45 @@
+import { describe, expect, it, vi } from 'vitest';
+vi.mock('@/integrations/supabase/client', () => ({ supabase: {} }));
+import { basisSummary } from './invoice-basis';
+import type { WaitingTime } from '@/features/waiting-time/waiting-time';
+
+const assignment = {
+  id: 'a1', title: 'Transport', status: 'completed', invoiced: false, cost: 1500,
+  actual_start: '2026-11-30T08:00:00Z', actual_stop: '2026-11-30T10:00:00Z',
+  customer: { pricing_type: 'per_delivery', price_per_delivery: null, price_per_hour: null, waiting_price_per_hour: 600, waiting_free_minutes: 15, waiting_billing_increment_minutes: 15 },
+};
+const article = { id: 's1', article_id: 'art1', name: 'Bärhjälp', quantity: 2, unit: 'st', unit_price: 250, vat_rate: 25 };
+const wait = (patch: Partial<WaitingTime> = {}): WaitingTime => ({
+  id: 'w1', company_id: 'c1', assignment_id: 'a1', recorded_by: 'd1', stop_kind: 'pickup', reason: 'queue', note: '',
+  started_at: '2026-11-30T08:05:00Z', ended_at: '2026-11-30T08:50:00Z', billable: true,
+  adjusted_by: null, adjusted_at: null, adjustment_note: null, created_at: '2026-11-30T08:05:00Z', ...patch,
+});
+
+describe('invoice basis summary', () => {
+  it('waits for extras before an assignment counts as ready', () => {
+    expect(basisSummary(assignment, null, 0, true)).toMatchObject({ ready: false, issues: ['Tillägg och väntetid kontrolleras'] });
+  });
+
+  it('adds driver extras and billable waiting time to the base price, like the invoice', () => {
+    const summary = basisSummary(assignment, { articles: [article], waits: [wait()] }, 0, true);
+    expect(summary).toMatchObject({ amount: 2300, extrasAmount: 800, waitingMinutes: 45, ready: true, issues: [] });
+  });
+
+  it('blocks a running wait and keeps it out of the amount', () => {
+    const summary = basisSummary(assignment, { articles: [], waits: [wait({ ended_at: null })] }, 0, true);
+    expect(summary.ready).toBe(false);
+    expect(summary.issues).toContain('Väntetid pågår');
+    expect(summary.amount).toBe(1500);
+  });
+
+  it('lets extras price an assignment that has no price of its own', () => {
+    const manual = { ...assignment, cost: null, customer: { ...assignment.customer, pricing_type: 'manual' } };
+    expect(basisSummary(manual, { articles: [], waits: [] }, 0, true)).toMatchObject({ amount: null, ready: false, issues: ['Prismodell saknas'] });
+    expect(basisSummary(manual, { articles: [article], waits: [] }, 0, true)).toMatchObject({ amount: 500, ready: true, issues: [] });
+  });
+
+  it('keeps delivery-proof and deviation checks', () => {
+    const summary = basisSummary({ ...assignment, require_signature: true, signature_url: null }, { articles: [], waits: [] }, 1, true);
+    expect(summary.issues).toEqual(['Underskrift saknas', '1 öppen avvikelse']);
+  });
+});

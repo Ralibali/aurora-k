@@ -45,7 +45,7 @@ export function DocumentInboxPanel() {
 
   const filtered = (documents ?? []).filter(doc => (status === 'all' || doc.status === status) && (type === 'all' || doc.document_type === type));
   const fields = useMemo(() => normalizeDocumentFields(open?.parsed_payload?.fields), [open]);
-  const candidates = (assignments ?? []) as unknown as AssignmentCandidate[];
+  const candidates = useMemo(() => (assignments ?? []) as unknown as AssignmentCandidate[], [assignments]);
   const suggestion = useMemo(() => {
     if (!open) return null;
     const customer = matchCustomer(fields, (customers ?? []) as never);
