@@ -326,6 +326,86 @@ export type Database = {
           },
         ]
       }
+      assignment_waiting_times: {
+        Row: {
+          adjusted_at: string | null
+          adjusted_by: string | null
+          adjustment_note: string | null
+          assignment_id: string
+          billable: boolean
+          company_id: string
+          created_at: string
+          ended_at: string | null
+          id: string
+          note: string
+          reason: string
+          recorded_by: string
+          started_at: string
+          stop_kind: string
+        }
+        Insert: {
+          adjusted_at?: string | null
+          adjusted_by?: string | null
+          adjustment_note?: string | null
+          assignment_id: string
+          billable?: boolean
+          company_id: string
+          created_at?: string
+          ended_at?: string | null
+          id: string
+          note?: string
+          reason: string
+          recorded_by: string
+          started_at: string
+          stop_kind: string
+        }
+        Update: {
+          adjusted_at?: string | null
+          adjusted_by?: string | null
+          adjustment_note?: string | null
+          assignment_id?: string
+          billable?: boolean
+          company_id?: string
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          note?: string
+          reason?: string
+          recorded_by?: string
+          started_at?: string
+          stop_kind?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assignment_waiting_times_adjusted_by_fkey"
+            columns: ["adjusted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assignment_waiting_times_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "assignments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assignment_waiting_times_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assignment_waiting_times_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       assignments: {
         Row: {
           actual_start: string | null
@@ -340,7 +420,11 @@ export type Database = {
           cost: number | null
           created_at: string
           customer_id: string
+          customer_reference: string | null
+          dangerous_goods: boolean
+          dangerous_goods_note: string | null
           delivery_address: string | null
+          delivery_contact: string | null
           distance_km: number | null
           driver_comment: string | null
           eta_at: string | null
@@ -350,11 +434,16 @@ export type Database = {
           geofence_lat: number | null
           geofence_lng: number | null
           geofence_radius: number | null
+          goods_description: string | null
           id: string
           instructions: string | null
           invoiced: boolean
+          loading_meters: number | null
           order_id: string | null
+          package_count: number | null
+          pallet_places: number | null
           pickup_address: string | null
+          pickup_contact: string | null
           planned_arrival_at: string | null
           planned_departure_at: string | null
           priority: string
@@ -375,6 +464,8 @@ export type Database = {
           tracking_enabled: boolean
           tracking_token: string
           vehicle_id: string | null
+          volume_m3: number | null
+          weight_kg: number | null
         }
         Insert: {
           actual_start?: string | null
@@ -389,7 +480,11 @@ export type Database = {
           cost?: number | null
           created_at?: string
           customer_id: string
+          customer_reference?: string | null
+          dangerous_goods?: boolean
+          dangerous_goods_note?: string | null
           delivery_address?: string | null
+          delivery_contact?: string | null
           distance_km?: number | null
           driver_comment?: string | null
           eta_at?: string | null
@@ -399,11 +494,16 @@ export type Database = {
           geofence_lat?: number | null
           geofence_lng?: number | null
           geofence_radius?: number | null
+          goods_description?: string | null
           id?: string
           instructions?: string | null
           invoiced?: boolean
+          loading_meters?: number | null
           order_id?: string | null
+          package_count?: number | null
+          pallet_places?: number | null
           pickup_address?: string | null
+          pickup_contact?: string | null
           planned_arrival_at?: string | null
           planned_departure_at?: string | null
           priority?: string
@@ -424,6 +524,8 @@ export type Database = {
           tracking_enabled?: boolean
           tracking_token?: string
           vehicle_id?: string | null
+          volume_m3?: number | null
+          weight_kg?: number | null
         }
         Update: {
           actual_start?: string | null
@@ -438,7 +540,11 @@ export type Database = {
           cost?: number | null
           created_at?: string
           customer_id?: string
+          customer_reference?: string | null
+          dangerous_goods?: boolean
+          dangerous_goods_note?: string | null
           delivery_address?: string | null
+          delivery_contact?: string | null
           distance_km?: number | null
           driver_comment?: string | null
           eta_at?: string | null
@@ -448,11 +554,16 @@ export type Database = {
           geofence_lat?: number | null
           geofence_lng?: number | null
           geofence_radius?: number | null
+          goods_description?: string | null
           id?: string
           instructions?: string | null
           invoiced?: boolean
+          loading_meters?: number | null
           order_id?: string | null
+          package_count?: number | null
+          pallet_places?: number | null
           pickup_address?: string | null
+          pickup_contact?: string | null
           planned_arrival_at?: string | null
           planned_departure_at?: string | null
           priority?: string
@@ -473,6 +584,8 @@ export type Database = {
           tracking_enabled?: boolean
           tracking_token?: string
           vehicle_id?: string | null
+          volume_m3?: number | null
+          weight_kg?: number | null
         }
         Relationships: [
           {
@@ -858,6 +971,9 @@ export type Database = {
           price_per_hour: number | null
           pricing_type: string
           visit_address: string | null
+          waiting_billing_increment_minutes: number
+          waiting_free_minutes: number
+          waiting_price_per_hour: number | null
         }
         Insert: {
           company_id?: string | null
@@ -875,6 +991,9 @@ export type Database = {
           price_per_hour?: number | null
           pricing_type?: string
           visit_address?: string | null
+          waiting_billing_increment_minutes?: number
+          waiting_free_minutes?: number
+          waiting_price_per_hour?: number | null
         }
         Update: {
           company_id?: string | null
@@ -892,6 +1011,9 @@ export type Database = {
           price_per_hour?: number | null
           pricing_type?: string
           visit_address?: string | null
+          waiting_billing_increment_minutes?: number
+          waiting_free_minutes?: number
+          waiting_price_per_hour?: number | null
         }
         Relationships: [
           {
@@ -3363,6 +3485,37 @@ export type Database = {
         Args: { p_token: string; p_user_id: string }
         Returns: undefined
       }
+      adjust_assignment_waiting: {
+        Args: {
+          p_billable: boolean
+          p_ended_at: string
+          p_note: string
+          p_started_at: string
+          p_waiting_id: string
+        }
+        Returns: {
+          adjusted_at: string | null
+          adjusted_by: string | null
+          adjustment_note: string | null
+          assignment_id: string
+          billable: boolean
+          company_id: string
+          created_at: string
+          ended_at: string | null
+          id: string
+          note: string
+          reason: string
+          recorded_by: string
+          started_at: string
+          stop_kind: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "assignment_waiting_times"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       approve_route_plan: { Args: { _plan_id: string }; Returns: Json }
       claim_fortnox_operation: {
         Args: { p_company_id: string; p_owner: string }
@@ -3511,6 +3664,39 @@ export type Database = {
           token_expires_at: string
         }[]
       }
+      record_assignment_waiting: {
+        Args: {
+          p_assignment_id: string
+          p_ended_at?: string
+          p_note?: string
+          p_operation_id: string
+          p_reason: string
+          p_started_at: string
+          p_stop_kind: string
+        }
+        Returns: {
+          adjusted_at: string | null
+          adjusted_by: string | null
+          adjustment_note: string | null
+          assignment_id: string
+          billable: boolean
+          company_id: string
+          created_at: string
+          ended_at: string | null
+          id: string
+          note: string
+          reason: string
+          recorded_by: string
+          started_at: string
+          stop_kind: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "assignment_waiting_times"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       register_company: {
         Args: { _name: string; _org_nr?: string; _user_full_name?: string }
         Returns: string
@@ -3633,6 +3819,31 @@ export type Database = {
         Args: { p_message: string; p_sender_name?: string; p_token: string }
         Returns: string
       }
+      stop_assignment_waiting: {
+        Args: { p_ended_at: string; p_waiting_id: string }
+        Returns: {
+          adjusted_at: string | null
+          adjusted_by: string | null
+          adjustment_note: string | null
+          assignment_id: string
+          billable: boolean
+          company_id: string
+          created_at: string
+          ended_at: string | null
+          id: string
+          note: string
+          reason: string
+          recorded_by: string
+          started_at: string
+          stop_kind: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "assignment_waiting_times"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       store_fortnox_tokens: {
         Args: {
           p_access_token: string
@@ -3664,6 +3875,10 @@ export type Database = {
       validate_notification_cron_secret: {
         Args: { p_secret: string }
         Returns: boolean
+      }
+      waiting_time_label: {
+        Args: { p_reason: string; p_stop_kind: string }
+        Returns: string
       }
     }
     Enums: {
