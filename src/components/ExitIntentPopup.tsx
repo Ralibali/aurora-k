@@ -6,11 +6,14 @@ import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Gift } from 'lucide-react';
+import { HeardAboutField } from '@/components/HeardAboutField';
+import { insertLead, withHeardAboutLine, type HeardAbout } from '@/lib/lead-heard-about';
 
 export function ExitIntentPopup() {
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [heardAbout, setHeardAbout] = useState<HeardAbout | null>(null);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [shown, setShown] = useState(false);
@@ -34,7 +37,7 @@ export function ExitIntentPopup() {
 
     setLoading(true);
     try {
-      const { error } = await supabase.from('leads').insert({
+      const { error } = await insertLead({
         company_name: '(exit-intent)',
         contact_person: email.split('@')[0],
         email,
@@ -43,7 +46,7 @@ export function ExitIntentPopup() {
         utm_source: 'exit-intent',
         utm_medium: 'popup',
         lead_score: 3,
-      });
+      }, heardAbout);
 
       if (error) throw error;
 
@@ -57,7 +60,7 @@ export function ExitIntentPopup() {
               contactPerson: email.split('@')[0],
               email,
               phone: phone || null,
-              message: 'Exit intent-lead',
+              message: withHeardAboutLine('Exit intent-lead', heardAbout),
             },
           },
         })
@@ -119,6 +122,7 @@ export function ExitIntentPopup() {
                 onChange={e => setPhone(e.target.value)}
               />
             </div>
+            <HeardAboutField id="exit-heard-about" value={heardAbout} onChange={setHeardAbout} />
             <Button type="submit" className="w-full" size="lg" disabled={loading}>
               {loading ? 'Skickar...' : 'Starta gratis provperiod'}
             </Button>

@@ -134,7 +134,7 @@ function SolutionSection() {
     { icon: MapPin, title: 'Realtidsspårning', desc: 'Se var alla budbilar befinner sig just nu. Ge kunden exakta uppdateringar.' },
     { icon: Camera, title: 'Fotobevis vid leverans', desc: 'Föraren tar ett foto vid avlämning. Beviset sparas automatiskt på uppdraget.' },
     { icon: PenTool, title: 'Digital signatur', desc: 'Mottagaren signerar direkt i mobilen. Ingen pappershantering.' },
-    { icon: Clock, title: 'Automatisk tidrapport', desc: 'Förare stämplar in och ut. Timmar beräknas automatiskt. Exportera till lönesystem.' },
+    { icon: Clock, title: 'Automatisk tidrapport', desc: 'Föraren startar och avslutar varje uppdrag i appen. Tiden summeras automatiskt och exporteras till lönesystemet.' },
     { icon: FileText, title: 'Fakturering med ett klick', desc: 'Generera fakturor direkt från slutförda leveranser. Stöd för kundspecifika priser.' },
   ];
   return (

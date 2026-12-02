@@ -11,6 +11,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { trackLeadSubmitted } from '@/lib/analytics';
 import { toast } from 'sonner';
 import type { Lang } from '@/i18n/landing';
+import { HeardAboutField } from '@/components/HeardAboutField';
+import { insertLead, withHeardAboutLine, type HeardAbout } from '@/lib/lead-heard-about';
 
 interface DemoBookingModalProps {
   open: boolean;
@@ -148,6 +150,7 @@ export function DemoBookingModal({ open, onOpenChange, lang = 'sv' }: DemoBookin
     preferred_date: FLEXIBLE,
     preferred_slot: FLEXIBLE,
   });
+  const [heardAbout, setHeardAbout] = useState<HeardAbout | null>(null);
 
   const update = (field: keyof typeof form, value: string) =>
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -194,7 +197,7 @@ export function DemoBookingModal({ open, onOpenChange, lang = 'sv' }: DemoBookin
     const message = buildMessage();
     const utm = getUtmParams();
 
-    const { error } = await supabase.from('leads').insert({
+    const { error } = await insertLead({
       contact_person: parsed.data.contact_person,
       company_name: parsed.data.company_name,
       email: parsed.data.email,
@@ -202,7 +205,7 @@ export function DemoBookingModal({ open, onOpenChange, lang = 'sv' }: DemoBookin
       message,
       ...utm,
       lead_score: 25,
-    });
+    }, heardAbout);
 
     setSubmitting(false);
     if (error) {
@@ -222,7 +225,7 @@ export function DemoBookingModal({ open, onOpenChange, lang = 'sv' }: DemoBookin
             contactPerson: parsed.data.contact_person,
             email: parsed.data.email,
             phone: parsed.data.phone || null,
-            message,
+            message: withHeardAboutLine(message, heardAbout),
           },
         },
       })
@@ -244,6 +247,7 @@ export function DemoBookingModal({ open, onOpenChange, lang = 'sv' }: DemoBookin
           preferred_date: FLEXIBLE,
           preferred_slot: FLEXIBLE,
         });
+        setHeardAbout(null);
       }, 200);
     }
     onOpenChange(next);
@@ -402,6 +406,8 @@ export function DemoBookingModal({ open, onOpenChange, lang = 'sv' }: DemoBookin
                 </Select>
               </div>
             </div>
+
+            <HeardAboutField id="demo-heard-about" value={heardAbout} onChange={setHeardAbout} lang={lang} />
 
             <Button type="submit" className="w-full" size="lg" disabled={submitting}>
               {submitting ? (

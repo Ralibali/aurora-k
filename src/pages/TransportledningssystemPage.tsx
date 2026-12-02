@@ -164,7 +164,7 @@ function HowItWorks() {
 function FeaturesGrid() {
   const features = [
     { icon: Zap, title: 'Jobbdispatch i realtid', desc: 'Skapa uppdrag och tilldela till rätt förare. Notifiering direkt i mobilen.' },
-    { icon: Clock, title: 'Automatisk tidrapportering', desc: 'Förare stämplar in och ut. Timmar beräknas automatiskt.' },
+    { icon: Clock, title: 'Automatisk tidrapportering', desc: 'Föraren startar och avslutar varje uppdrag i appen. Tiden summeras automatiskt per förare.' },
     { icon: Users, title: 'Obegränsat antal förare', desc: 'Lägg till hela teamet. Ingen extra kostnad oavsett storlek.' },
     { icon: MapPin, title: 'GPS-spårning', desc: 'Se var dina förare befinner sig och vilka uppdrag som pågår just nu.' },
     { icon: Smartphone, title: 'Mobilapp utan installation', desc: 'PWA — fungerar direkt i webbläsaren. Inga app-installationer.' },
