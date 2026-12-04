@@ -24,6 +24,7 @@ function Comparison({ system }: { system: BuyerComparison }) {
           <h2 className="text-2xl font-semibold">{system.name} eller Aurora Transport, vilket passar mitt åkeri?</h2>
           <p className="mt-4 max-w-3xl text-lg leading-8">{system.decision}</p>
           <TransportSystemTable systems={[aurora, system]} />
+          <p className="mt-4 text-sm text-muted-foreground">Leverantörskällor kontrollerade <time dateTime="2026-12-04">4 december 2026</time>.</p>
           <p className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
             {system.sources.map(source => <a key={source.href} className="underline underline-offset-4" href={source.href}>{source.label}</a>)}
           </p>
@@ -33,6 +34,16 @@ function Comparison({ system }: { system: BuyerComparison }) {
           <ol className="mt-4 list-decimal space-y-3 pl-6 leading-7">
             {system.checklist.map(item => <li key={item}>{item}</li>)}
           </ol>
+        </section>
+        <section className="my-12 max-w-3xl">
+          <h2 className="text-2xl font-semibold">Prova samma körorder i båda systemen</h2>
+          <p className="mt-4 leading-7">Använd exempeluppdraget nedan vid demon. Då kan föraren och transportledaren tillsammans se vad som följer med från tilldelning till fakturaunderlag.</p>
+          <ol className="mt-4 list-decimal space-y-3 pl-6 leading-7">
+            <li><strong>Tilldela körningen.</strong> Skapa en hämtning i Linköping med leverans i Norrköping. Ange kundreferens DEMO-42 och ett avtalat fast pris på 1 800 kr exkl. moms.</li>
+            <li><strong>Rapportera tiden.</strong> Låt föraren öppna uppdraget, registrera 08.00–10.15 och anteckna 15 minuters väntan vid lastningen.</li>
+            <li><strong>Stäm av på kontoret.</strong> Leta upp samma kundreferens och kontrollera att tidrapporten visar 2 timmar och 15 minuter. I det här exemplet ingår väntan i fastpriset. Fakturaunderlaget ska därför visa 1 800 kr exkl. moms.</li>
+          </ol>
+          <Link className="mt-4 inline-block font-medium underline underline-offset-4" to="/tidrapportering-transport">Se förarens tre steg med skärmbilder från appen</Link>
         </section>
         <nav className="flex flex-wrap gap-x-6 gap-y-3 border-t pt-6 font-medium underline underline-offset-4" aria-label="Pris och nästa steg">
           <Link to={priceGuide}>Se pris och räkneexempel</Link>
