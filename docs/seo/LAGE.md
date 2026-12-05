@@ -1,6 +1,6 @@
 # SEO-läge Aurora Transport
 
-Uppdaterad 2026-12-02 av Claude. Märkning: **V** = kontrollerad 2026-12-02, **T** = tidigare uppgift som inte är kontrollerad i dag, **?** = okänd.
+Ögonblicksbild 2026-12-02, uppföljd 2026-12-05. Märkning: **V** = kontrollerad 2026-12-02, **T** = tidigare uppgift som inte är kontrollerad i dag, **?** = okänd.
 
 ## Projektregister
 
@@ -13,26 +13,25 @@ Uppdaterad 2026-12-02 av Claude. Märkning: **V** = kontrollerad 2026-12-02, **T
 | Viktigaste konvertering | Konto (`/register`) eller demo (`/boka-demo`) → fungerande uppsättning → betalande kund | T |
 | Pris enligt startsidans metabeskrivning | 449 kr/mån och 3 500 kr i startavgift, exklusive moms | V |
 
-## Pågående arbete
+## Uppföljning 2026-12-05
 
-PR #67 *SEO vecka 1: crawlbara sidor, korrekt tidrapportcopy och "Hur hittade du oss?"* öppnades 2026-12-02 och väntar på godkännande. Den ger elva publika sidor och tio bloggposter sitt fulla innehåll i HTML, rättar copy om stämpling, rättar stavningen av författarnamnet och lägger till frågan "Hur hittade du oss?" med en ny migration (`drizzle/migrations/0005_lead_heard_about.sql`). Efter merge ska migrationen deployas och frontend publiceras från Lovable, enligt PR-texten.
+[#67](https://github.com/Ralibali/aurora-k/pull/67) är en separat ändring för crawlbar HTML, korrekt tidrapporttext och den valfria frågan ”Hur hittade du oss?”. PR:en tas upp mot senaste `main`; den är inte bekräftad publicerad. Nio produktsidor förrenderades redan av #70. Bevara den funktionaliteten och verifiera vad #67 tillför, särskilt `/om-oss`, `/kontakt` och berörda blogginlägg.
 
-Den här filen ändrar inget i den PR:en. PR #67 nämner en 90-dagarsplan som inte finns i repot; lägg den här när den finns, så att nästa vecka kan bygga vidare på den.
+Granskningen den 5 december pekade på överlapp i `scripts/generate-static-pages.mjs`, saknade kontroller i `check-search-pages.mjs`, föråldrad text om stämpling på tre sidor och text som gav intryck av automatisk löneintegration. Beskriv exporten som en nedladdningsbar PAXml-fil om det är vad dagens flöde gör.
 
-**Granskning 2026-12-05** (kommentar i PR #67): Databasändringen är additiv och säker, och publiceringslistan stämmer (Edge Functions: inga, migration: `0005_lead_heard_about.sql`). PR:en krockar sedan 2026-12-05 med main i `scripts/generate-static-pages.mjs`. Orsaken är att #70 förrenderade samma nio produktsidor. Kvar att rätta före merge:
-- kontroller i `check-search-pages.mjs` för `/om-oss`, `/kontakt` och de tio bloggposterna
-- texten om stämpling på tre sidor, bland dem `/akeri-system`
-- att löneexporten är en PAXml-fil som laddas ner, inte en automatisk överföring
+Databasändringen `drizzle/migrations/0005_lead_heard_about.sql` och frontend behöver verifieras i rätt ordning vid en senare publicering. Kontrollera att en testförfrågan sparar källan i leadraden, och att exporten och meddelandet visar samma värde.
 
-PR #51 (2026-10-08, *Rätta adminfel och ersätt dold förrendering med riktiga sidor*) gör delvis samma sak som #67. Stäng den eller bryt ut adminrättelserna när #67 är mergad.
+Den äldre #51 överlappar delvis. Bedöm adminrättelserna separat när #67 har verifierats. En 90-dagarsplan nämns i #67 men saknades i repot vid kontrollen den 2 december.
 
 ## Prioriterade åtgärder
 
-1. **Lös konflikten i PR #67 och rätta punkterna i granskningen**, merga, deploya migrationen, publicera i Lovable och kontrollera att `/om-oss`, `/kontakt` och bloggposterna visar hela texten utan JavaScript. De nio produktsidorna kom med i #70.
+1. **Slutför och verifiera #67 mot senaste `main`.** Vid godkänd publicering: kör migrationen före frontend och kontrollera både HTML utan JavaScript och demoflödet.
 2. **Ge åtkomst till Search Console** för auroratransport.se, så att effekten av #67 går att mäta. Baslinjen behöver hämtas före publiceringen.
 3. Kontrollera registrering, betalning och aktivering i ett testflöde innan sidorna marknadsförs mer. Beskriv bara funktioner, integrationer, exportformat och priser som finns.
 
-## Portföljregister 2026-12-02
+## Portföljregister 2026-12-02 (historisk ögonblicksbild)
+
+Tabellen återger läget den 2 december. Se den daterade uppföljningen ovan för senare förändringar.
 
 | Projekt | Domän | Repo | Publicering | Data | Läge |
 |---|---|---|---|---|---|
