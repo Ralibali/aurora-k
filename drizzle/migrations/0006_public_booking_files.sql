@@ -9,7 +9,7 @@ DROP POLICY IF EXISTS "Public can upload booking attachments" ON storage.objects
 -- Retire only the four shared identities the former demo provisioner created.
 -- The synthetic email, company number AND name must all match.
 UPDATE auth.users u
-SET banned_until = 'infinity'::timestamptz
+SET banned_until = timestamptz '2100-01-01 00:00:00+00'
 FROM public.profiles p
 JOIN public.companies c ON c.id = p.company_id
 JOIN (VALUES

@@ -58,7 +58,7 @@ function getClientFingerprint(req: Request) {
 
 type UploadGrant = {path: string; token: string | null};
 type SavedRequest = {id: string; public_order_number: string | null; upload_paths?: string[] | null; upload_secret_hash?: string | null; created_at?: string};
-async function uploadGrants(admin: ReturnType<typeof createClient>, booking: SavedRequest, requestId: string, nonce?: string): Promise<UploadGrant[]> {
+async function uploadGrants(admin: SupabaseClient, booking: SavedRequest, requestId: string, nonce?: string): Promise<UploadGrant[]> {
   const paths = booking.upload_paths ?? [];
   if (!paths.length || !nonce || !booking.upload_secret_hash || await sha256(nonce) !== booking.upload_secret_hash) return [];
   if (!booking.created_at || Date.parse(booking.created_at) < Date.now() - 2 * 3600_000) throw Error("Upload period expired");

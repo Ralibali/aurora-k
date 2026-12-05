@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useTransition } from 'react';
 import { usePageMeta } from '@/lib/use-page-meta';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -19,9 +19,9 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const demoLoading = false;
+  const [demoLoading, startDemoTransition] = useTransition();
 
-  const handleDemo = (type: "akeri" | "bemanning") => navigate("/demo?type=" + type);
+  const handleDemo = (type: "akeri" | "bemanning") => startDemoTransition(() => navigate("/demo?type=" + type));
 
   usePageMeta({
     title: 'Logga in | Aurora Transport',

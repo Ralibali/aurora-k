@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, useTransition } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetClose } from '@/components/ui/sheet';
 import { buyerGuide, comparisons, invoiceGuide, priceGuide } from '@/content/buyer-comparisons';
@@ -23,7 +23,7 @@ export default function LandingPageV3() {
   const location = useLocation();
   const [leadModalOpen, setLeadModalOpen] = useState(false);
   const [demoModalOpen, setDemoModalOpen] = useState(false);
-  const demoLoading = false;
+  const [demoLoading, startDemoTransition] = useTransition();
   const [roiOpen, setRoiOpen] = useState(false);
 
   const lang: Lang = location.pathname.startsWith('/en') ? 'en' : 'sv';
@@ -64,7 +64,7 @@ export default function LandingPageV3() {
 
   const copy = (sv: string, en: string) => lang === 'en' ? en : sv;
 
-  const handleDemo = () => navigate("/demo");
+  const handleDemo = () => startDemoTransition(() => navigate("/demo"));
 
   return (
     <div className="home-page home-transport">

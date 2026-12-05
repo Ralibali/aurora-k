@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Truck, Clock, MapPin, Smartphone, Zap, FileText,
@@ -31,7 +31,7 @@ const glowPulse = {
 
 export default function AdsAkeriPage() {
   const navigate = useNavigate();
-  const demoLoading = false;
+  const [demoLoading, startDemoTransition] = useTransition();
 
   usePageMeta({
     title: 'Åkerisystem — Digital transportledning för åkerier | Aurora Transport',
@@ -50,7 +50,7 @@ export default function AdsAkeriPage() {
     return () => { document.documentElement.style.removeProperty('color-scheme'); };
   }, []);
 
-  const handleDemo = () => navigate("/demo");
+  const handleDemo = () => startDemoTransition(() => navigate("/demo"));
 
   return (
     <div className="min-h-screen bg-[#050510] text-white overflow-hidden" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
