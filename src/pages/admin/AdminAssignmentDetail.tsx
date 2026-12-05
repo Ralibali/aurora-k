@@ -292,7 +292,7 @@ export default function AdminAssignmentDetail() {
           <div>
             <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-1.5"><History className="h-3.5 w-3.5" /> Ändringshistorik</p>
             {(!logs || logs.length === 0) ? <p className="text-sm text-muted-foreground">Ingen historik ännu</p> : (
-              <div className="space-y-3 max-h-[300px] overflow-y-auto">{logs.map(log => <div key={log.id} className="flex gap-3 text-sm"><div className="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0" /><div className="min-w-0"><p className="font-medium text-foreground">{ACTION_LABELS[log.action] || log.action}</p>{log.old_value && log.new_value && <p className="text-muted-foreground text-xs">{log.old_value} → {log.new_value}</p>}<p className="text-xs text-muted-foreground/70 font-mono mt-0.5">{formatSwedishDateTime(log.created_at)}</p></div></div>)}</div>
+              <div className="space-y-3 max-h-[300px] overflow-y-auto">{logs.map(log => <div key={log.id} className="flex gap-3 text-sm"><div className="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0" /><div className="min-w-0"><p className="font-medium text-foreground">{ACTION_LABELS[log.action] || log.action}</p>{log.action === 'Hämtning bekräftad' && <p className="break-words text-xs text-muted-foreground">{log.new_value}</p>}{log.old_value && log.new_value && <p className="text-muted-foreground text-xs">{log.old_value} → {log.new_value}</p>}<p className="text-xs text-muted-foreground/70 font-mono mt-0.5">{formatSwedishDateTime(log.created_at)}</p></div></div>)}</div>
             )}
           </div>
 
