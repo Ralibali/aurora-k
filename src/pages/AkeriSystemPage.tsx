@@ -45,7 +45,7 @@ export default function AkeriSystemPage() {
             applicationCategory: 'BusinessApplication',
             operatingSystem: 'Web',
             description: 'System för åkerier. Hantera uppdrag, förare, tidrapporter och fakturering digitalt.',
-            offers: { '@type': 'Offer', price: '449', priceCurrency: 'SEK' },
+            offers: { '@id': 'https://auroratransport.se/#offer' },
           }),
         }}
       />

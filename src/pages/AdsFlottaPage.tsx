@@ -282,7 +282,7 @@ export default function AdsFlottaPage() {
         '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Aurora Transport',
         applicationCategory: 'BusinessApplication', operatingSystem: 'Web',
         description: 'Fordonshantering med GPS-spårning, serviceplanering och kostnadsanalys.',
-        offers: { '@type': 'Offer', price: '449', priceCurrency: 'SEK' },
+        offers: { '@id': 'https://auroratransport.se/#offer' },
       })}} />
     </div>
   );

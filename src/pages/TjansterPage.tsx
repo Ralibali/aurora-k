@@ -125,12 +125,7 @@ export default function TjansterPage() {
             name: 'Aurora Transport',
             applicationCategory: 'BusinessApplication',
             operatingSystem: 'Web',
-            offers: {
-              '@type': 'Offer',
-              price: '449',
-              priceCurrency: 'SEK',
-              billingIncrement: 'P1M',
-            },
+            offers: { '@id': 'https://auroratransport.se/#offer' },
             description: 'Komplett transportledningssystem för svenska åkerier och bemanningsföretag.',
           }),
         }}

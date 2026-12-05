@@ -113,7 +113,7 @@ export default function KonkurrentAlternativPage() {
         applicationCategory: 'BusinessApplication',
         operatingSystem: 'Web',
         description: page.description,
-        offers: { '@type': 'Offer', price: '449', priceCurrency: 'SEK' },
+        offers: { '@id': 'https://auroratransport.se/#offer' },
       }) }} />
     </div>
   );
