@@ -198,7 +198,7 @@ export default function AdsAkeriPage() {
                 { icon: Users, title: 'Förarhantering', desc: 'Lägg till förare, tilldela fordon och hantera frånvaro.', color: 'from-teal-500/20 to-teal-600/5 border-teal-500/10' },
                 { icon: MapPin, title: 'GPS & Live-karta', desc: 'Se var alla fordon befinner sig. Historik för varje tur.', color: 'from-cyan-500/20 to-cyan-600/5 border-cyan-500/10' },
                 { icon: Zap, title: 'Dispatch i realtid', desc: 'Skapa och tilldela uppdrag. Föraren ser det direkt i mobilen.', color: 'from-violet-500/20 to-violet-600/5 border-violet-500/10' },
-                { icon: Clock, title: 'Tidrapportering', desc: 'Automatisk in/ut-stämpling. OB-tillägg beräknas automatiskt.', color: 'from-amber-500/20 to-amber-600/5 border-amber-500/10' },
+                { icon: Clock, title: 'Tidrapportering', desc: 'Start och stopp per uppdrag i förarappen. OB-tillägg beräknas automatiskt.', color: 'from-amber-500/20 to-amber-600/5 border-amber-500/10' },
                 { icon: FileText, title: 'Fakturering', desc: 'Generera fakturor från slutförda uppdrag med ett klick.', color: 'from-rose-500/20 to-rose-600/5 border-rose-500/10' },
               ].map((f, i) => (
                 <motion.div key={f.title} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="group">

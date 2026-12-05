@@ -3,6 +3,7 @@ import { PlatformLayout } from '@/components/PlatformAdminLayout';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Tables } from '@/integrations/supabase/types';
+import { heardAboutLabel, readHeardAbout } from '@/lib/lead-heard-about';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -138,7 +139,7 @@ export default function PlatformLeads() {
     }
     const headers = [
       'Datum', 'Företag', 'Kontaktperson', 'E-post', 'Telefon', 'Org.nr',
-      'Flottstorlek', 'Poäng', 'Status', 'UTM Källa', 'UTM Medium', 'UTM Kampanj', 'Meddelande', 'Anteckningar'
+      'Flottstorlek', 'Poäng', 'Status', 'UTM Källa', 'UTM Medium', 'UTM Kampanj', 'Hittade oss via', 'Meddelande', 'Anteckningar'
     ];
     const escape = (v) => {
       const s = v == null ? '' : String(v);
@@ -150,6 +151,7 @@ export default function PlatformLeads() {
       l.fleet_size || '', l.lead_score ?? 0,
       statusMap[l.status]?.label || l.status,
       l.utm_source || '', l.utm_medium || '', l.utm_campaign || '',
+      heardAboutLabel(readHeardAbout(l)) ?? readHeardAbout(l) ?? '',
       (l.message || '').replace(/\n/g, ' '), (l.admin_notes || '').replace(/\n/g, ' '),
     ].map(escape).join(';'));
     const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
@@ -227,6 +229,7 @@ export default function PlatformLeads() {
                 <TableHead>Storlek</TableHead>
                 <TableHead>Poäng</TableHead>
                 <TableHead>Källa</TableHead>
+                <TableHead>Hittade via</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Datum</TableHead>
                 <TableHead className="w-10" />
@@ -244,6 +247,7 @@ export default function PlatformLeads() {
                     <TableCell className="text-muted-foreground">{lead.fleet_size || '—'}</TableCell>
                     <TableCell className="text-muted-foreground font-mono text-xs">{lead.lead_score ?? 0}</TableCell>
                     <TableCell className="text-muted-foreground text-xs">{lead.utm_source || '—'}</TableCell>
+                    <TableCell className="text-muted-foreground text-xs">{heardAboutLabel(readHeardAbout(lead)) ?? '—'}</TableCell>
                     <TableCell><Badge variant={s.variant}>{s.label}</Badge></TableCell>
                     <TableCell className="text-muted-foreground text-xs">
                       {format(new Date(lead.created_at), 'd MMM yyyy', { locale: sv })}
@@ -291,6 +295,12 @@ export default function PlatformLeads() {
                   <div className="flex items-center gap-2">
                     <Truck className="h-3.5 w-3.5 text-muted-foreground" />
                     <span>{selectedLead.fleet_size}</span>
+                  </div>
+                )}
+                {readHeardAbout(selectedLead) && (
+                  <div className="col-span-2 flex items-center gap-2">
+                    <span className="text-muted-foreground">Hittade oss via:</span>
+                    <span>{heardAboutLabel(readHeardAbout(selectedLead)) ?? readHeardAbout(selectedLead)}</span>
                   </div>
                 )}
               </div>

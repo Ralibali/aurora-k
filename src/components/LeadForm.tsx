@@ -5,6 +5,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { supabase } from '@/integrations/supabase/client';
 import { trackLeadSubmitted } from '@/lib/analytics';
+import { HeardAboutField } from '@/components/HeardAboutField';
+import { insertLead, withHeardAboutLine, type HeardAbout } from '@/lib/lead-heard-about';
 import { toast } from 'sonner';
 import { Building2, User, Mail, Phone, Hash, Truck, Send, CircleCheck as CheckCircle2, Clock, Mail as MailIcon, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -52,6 +54,7 @@ export function LeadForm({ onSuccess, compact = false }: LeadFormProps) {
     fleet_size: '',
     message: '',
   });
+  const [heardAbout, setHeardAbout] = useState<HeardAbout | null>(null);
 
   const handleChange = (field: string, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -94,7 +97,7 @@ export function LeadForm({ onSuccess, compact = false }: LeadFormProps) {
     setSubmitting(true);
     const utmParams = getUtmParams();
     const leadScore = calcLeadScore(form);
-    const { error } = await supabase.from('leads').insert({
+    const { error } = await insertLead({
       company_name: form.company_name.trim(),
       contact_person: form.contact_person.trim(),
       email: form.email.trim(),
@@ -104,7 +107,7 @@ export function LeadForm({ onSuccess, compact = false }: LeadFormProps) {
       message: form.message.trim() || null,
       ...utmParams,
       lead_score: leadScore,
-    });
+    }, heardAbout);
     setSubmitting(false);
     if (error) {
       try { (await import('@/lib/track')).track('lead_submit_error', { message: error.message }); } catch { /* noop */ }
@@ -125,7 +128,7 @@ export function LeadForm({ onSuccess, compact = false }: LeadFormProps) {
           email: form.email.trim(),
           phone: form.phone.trim() || null,
           fleetSize: form.fleet_size.trim() || null,
-          message: form.message.trim() || null,
+          message: withHeardAboutLine(form.message.trim() || null, heardAbout),
         },
       },
     }).catch((err) => console.warn('Failed to send lead notification:', err));
@@ -284,6 +287,7 @@ export function LeadForm({ onSuccess, compact = false }: LeadFormProps) {
           rows={compact ? 2 : 3}
         />
       </div>
+      <HeardAboutField id="lead-heard-about" value={heardAbout} onChange={setHeardAbout} />
       <Button type="submit" className="w-full" size="lg" disabled={submitting}>
         {submitting ? 'Skickar...' : (
           <>

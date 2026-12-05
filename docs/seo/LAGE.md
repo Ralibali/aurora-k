@@ -19,7 +19,7 @@
 
 Granskningen den 5 december pekade på överlapp i `scripts/generate-static-pages.mjs`, saknade kontroller i `check-search-pages.mjs`, föråldrad text om stämpling på tre sidor och text som gav intryck av automatisk löneintegration. Beskriv exporten som en nedladdningsbar PAXml-fil om det är vad dagens flöde gör.
 
-Databasändringen `drizzle/migrations/0005_lead_heard_about.sql` och frontend behöver verifieras i rätt ordning vid en senare publicering. Kontrollera att en testförfrågan sparar källan i leadraden, och att exporten och meddelandet visar samma värde.
+Databasändringen `drizzle/migrations/0006_lead_heard_about.sql` och frontend behöver verifieras i rätt ordning vid en senare publicering. Kontrollera att en testförfrågan sparar källan i leadraden, och att exporten och meddelandet visar samma värde.
 
 Den äldre #51 överlappar delvis. Bedöm adminrättelserna separat när #67 har verifierats. En 90-dagarsplan nämns i #67 men saknades i repot vid kontrollen den 2 december.
 

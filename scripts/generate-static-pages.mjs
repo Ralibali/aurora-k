@@ -54,28 +54,8 @@ const STATIC_PAGES = [
   { route: "/digital-foljesedel", component: "DigitalFoljesedelPage" },
   { route: "/kororder-app", component: "KororderAppPage" },
   { route: "/transportbemanning", component: "TransportbemanningPage" },
-  {
-    route: "/om-oss",
-    title: "Om Aurora Transport — Svenskt transportledningssystem",
-    description:
-      "Aurora Transport utvecklas av Aurora Media AB (559272-0220). Läs om företaget, vår vision och varför vi bygger Sveriges smartaste transportledningssystem.",
-    h1: "Om Aurora Transport",
-    body: [
-      "Aurora Transport utvecklas av Aurora Media AB (org.nr 559272-0220). Vi bygger transportledningssystem för svenska åkerier, budfirmor och bemanningsföretag inom transport.",
-      "Vår vision är ett enkelt, prisvärt och modernt system som transportföretag faktiskt vill använda – utan långa avtal, dyra implementationer eller pris-per-användare.",
-    ],
-  },
-  {
-    route: "/kontakt",
-    title: "Kontakta oss – Aurora Transport",
-    description:
-      "Intresserad av Aurora Transport? Fyll i formuläret så kontaktar vi dig för en personlig demo och genomgång.",
-    h1: "Kontakta oss",
-    body: [
-      "Vill du veta mer om Aurora Transport eller boka en personlig demo? Fyll i formuläret så hör vi av oss inom en arbetsdag.",
-      "Du kan också mejla info@auroramedia.se direkt om du föredrar det.",
-    ],
-  },
+  { route: "/om-oss", component: "AboutPage" },
+  { route: "/kontakt", component: "ContactPage" },
   {
     route: "/blogg",
     title: "Blogg – Aurora Transport | Guider för transportföretag",
@@ -121,6 +101,22 @@ const STATIC_PAGES = [
     ],
   },
 ];
+
+// Bloggposter som är egna React-komponenter (se App.tsx). De renderas med
+// komponenten så att crawlers som inte kör JavaScript ser hela artikeln.
+const BLOG_COMPONENTS = {
+  "basta-dispatchsystemet-for-akeri-2026": "blog/BlogBastaDispatch",
+  "hur-digitaliserar-man-sin-budtjanst": "blog/BlogDigitaliseraBudtjanst",
+  "vad-kostar-ett-transportledningssystem": "blog/BlogVadKostarTms",
+  "transportledningssystem-for-sma-akerier": "blog/BlogTmsSmaaAkerier",
+  "basta-transportledningssystemet-for-sma-akerier-2026": "blog/BlogBastaTransportledningssystemSmaaAkerier",
+  "dispatch-app-forare-transport": "blog/BlogDispatchAppForare",
+  "bemanningsbolag-transport-system": "blog/BlogBemanningsbolag",
+  "skillnad-tms-dispatch-system": "blog/BlogTmsVsDispatch",
+  "transportapp-utan-bindningstid": "blog/BlogUtanBindningstid",
+  "digitalt-korordrersystem-fordelar": "blog/BlogDigitaltKororder",
+  "byta-dispatchsystem-guide": "blog/BlogBytaDispatch",
+};
 
 // ---------- HTML-helpers -----------------------------------------------------
 function escapeHtml(input) {
@@ -374,8 +370,9 @@ async function generate(server) {
   // 2) Bloggposter
   for (const post of posts) {
     const route = `/blogg/${post.slug}`;
-    if (post.slug === "basta-transportledningssystemet-for-sma-akerier-2026") {
-      written.push(await renderComponent(route, "blog/BlogBastaTransportledningssystemSmaaAkerier"));
+    const component = BLOG_COMPONENTS[post.slug];
+    if (component) {
+      written.push(await renderComponent(route, component));
       continue;
     }
     const canonical = `${BASE_URL}${route}`;
