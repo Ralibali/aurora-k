@@ -46,7 +46,7 @@ export default function CoredinationAlternativPage() {
             applicationCategory: 'BusinessApplication',
             operatingSystem: 'Web',
             description: 'Alternativ till Coredination. Enkelt transportledningssystem med fast pris, obegränsat antal användare och ingen bindningstid.',
-            offers: { '@type': 'Offer', price: '449', priceCurrency: 'SEK' },
+            offers: { '@id': 'https://auroratransport.se/#offer' },
           }),
         }}
       />

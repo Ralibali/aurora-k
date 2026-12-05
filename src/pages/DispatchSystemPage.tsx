@@ -46,7 +46,7 @@ export default function DispatchSystemPage() {
             applicationCategory: 'BusinessApplication',
             operatingSystem: 'Web',
             description: 'Dispatch-system för transportföretag. Tilldela uppdrag, spåra förare och kommunicera digitalt.',
-            offers: { '@type': 'Offer', price: '449', priceCurrency: 'SEK' },
+            offers: { '@id': 'https://auroratransport.se/#offer' },
           }),
         }}
       />

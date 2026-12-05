@@ -104,7 +104,7 @@ export default function AdsBudtjanstPage() {
         applicationCategory: 'BusinessApplication',
         operatingSystem: 'Web',
         description: 'Budtjänst-app med realtidsspårning, leveranskvittens och tidrapportering.',
-        offers: { '@type': 'Offer', price: '449', priceCurrency: 'SEK' },
+        offers: { '@id': 'https://auroratransport.se/#offer' },
       })}} />
     </div>
   );

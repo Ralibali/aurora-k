@@ -37,29 +37,8 @@ const STATIC_PAGES = [
   { route: "/en", component: "LandingPageV3" },
   { route: "/boka-demo", component: "../components/MobileConversionShell", entry: "StandaloneDemoPage" },
   { route: "/boka", component: "PublicBookingPage" },
-  {
-    route: "/tjanster",
-    title: "Tjänster — Transportledning & GPS | Aurora Transport",
-    description:
-      "Komplett transportledningssystem: uppdragshantering, förarapp, GPS-spårning, fakturering och kundportal. 449 kr/mån, obegränsat antal förare.",
-    h1: "Tjänster – allt du behöver för att leda transporter",
-    body: [
-      "Aurora Transport ger dig en komplett verktygslåda för modern transportledning: uppdragshantering, förarapp för iOS och Android, GPS-spårning i realtid, fakturering, statistik och kundportal.",
-      "Alla funktioner ingår i ett fast pris på 449 kr per månad – inga tillkommande licenser per förare och inget krångel med separata system.",
-    ],
-  },
-  {
-    route: "/transportledningssystem",
-    title:
-      "Transportledningssystem för åkerier & transportföretag | Aurora Transport",
-    description:
-      "Aurora Transport är ett enkelt transportledningssystem för åkerier, budföretag och bemanningsteam. Hantera uppdrag, förare, tidrapporter och fakturaunderlag från 449 kr/mån.",
-    h1: "Transportledningssystem för åkerier och transportföretag",
-    body: [
-      "Ett transportledningssystem (TMS) hjälper dig att planera uppdrag, fördela förare, följa leveranser och ta fram fakturaunderlag utan dubbeljobb. Aurora Transport är byggt för svenska åkerier och transportföretag som vill lämna Excel och WhatsApp bakom sig.",
-      "Tilldela uppdrag, följ status i realtid, samla tidrapporter direkt från förarna och exportera fakturaunderlag som CSV – från 449 kr per månad.",
-    ],
-  },
+  { route: "/tjanster", component: "TjansterPage" },
+  { route: "/transportledningssystem", component: "TransportledningssystemPage" },
   { route: "/tidrapportering-transport", component: "TidrapporteringTransportPage" },
   { route: "/vad-kostar-transportledningssystem", component: "VadKostarTransportledningssystemPage" },
   { route: "/coredination-alternativ", component: "CoredinationAlternativPage" },
@@ -68,83 +47,13 @@ const STATIC_PAGES = [
   { route: "/hogia-transport-alternativ", component: "BuyerComparisonPage" },
   { route: "/pindeliver-alternativ", component: "BuyerComparisonPage" },
   { route: "/alystra-alternativ", component: "BuyerComparisonPage" },
-  {
-    route: "/budtjanst-app",
-    title: "Budtjänst-app — hantera uppdrag digitalt | Aurora Transport",
-    description:
-      "Perfekt app för budbilar och budföretag. Tilldela uppdrag, spåra förare och få signerade leveranskvitton. 449 kr/mån.",
-    h1: "Budtjänst-app för moderna budföretag",
-    body: [
-      "Aurora Transports budtjänst-app är byggd för budbilar, kurirföretag och småskalig distribution. Tilldela uppdrag, följ förare på karta i realtid och få digitala leveranskvitton med foto och kundsignatur.",
-      "Allt i ett system – från första bokningen till färdigt fakturaunderlag. 449 kr per månad, obegränsat antal förare.",
-    ],
-  },
-  {
-    route: "/akeri-system",
-    title: "System för åkerier — enkelt och prisvärt | Aurora Transport",
-    description:
-      "Digitalisera ditt åkeri med ett modernt system för uppdrag, förare och tidrapporter. Från 449 kr/mån, fast pris.",
-    h1: "System för åkerier – enkelt, modernt och prisvärt",
-    body: [
-      "Aurora Transport är ett komplett åkerisystem som samlar uppdragshantering, förarapp, GPS, tidrapportering och fakturaunderlag i ett system. Byggt för svenska åkerier som vill digitalisera utan långa implementationsprojekt.",
-      "Fast pris från 449 kr per månad. Inga licenskostnader per förare, ingen bindningstid och ingen setup-avgift.",
-    ],
-  },
-  {
-    route: "/dispatch-system",
-    title: "Dispatch-system för transportföretag | Aurora Transport",
-    description:
-      "Modernt dispatch-system för att tilldela uppdrag, följa förare i realtid och kommunicera med chaufförerna. Prova gratis.",
-    h1: "Dispatch-system för transportföretag",
-    body: [
-      "Ett bra dispatch-system gör skillnaden mellan kaos och kontroll. Aurora Transport ger dig en visuell dispatch-vy där du tilldelar uppdrag, ser förarstatus i realtid och kommunicerar direkt med chaufförerna via förarappen.",
-      "Byggt för transportledare som vill ha en tydlig översikt utan att klicka sig igenom tjugo menyer. 449 kr per månad, ingen bindningstid.",
-    ],
-  },
-  {
-    route: "/transportplanering",
-    title: "Transportplanering — system för planering av uppdrag & förare | Aurora Transport",
-    description:
-      "Planera transportuppdrag och förare i ett enkelt system. Drag-and-drop, GPS, notiser och tidrapporter. 449 kr/mån, ingen bindningstid.",
-    h1: "Transportplanering som verkligen sparar tid",
-    body: [
-      "Aurora Transport är ett komplett verktyg för transportplanering: dra och släpp uppdrag till rätt förare, se förarstatus i realtid och få automatiska tidrapporter. Sluta jaga förare på telefon och WhatsApp.",
-      "Allt sker i samma system som hanterar fakturering, kundregister och löneunderlag. 449 kr per månad, ingen bindningstid och igång samma dag.",
-    ],
-  },
-  {
-    route: "/digital-foljesedel",
-    title: "Digital följesedel — signatur, foto & POD i appen | Aurora Transport",
-    description:
-      "Ersätt papperssedlar med digital följesedel: kundsignatur, foton och POD direkt i förar-appen. Skickas automatiskt till kund.",
-    h1: "Slut på papperssedlar — digital följesedel i mobilen",
-    body: [
-      "Med Aurora Transport får dina förare en digital följesedel direkt i mobilen. Mottagaren signerar på skärmen, föraren fotar gods och leveransplats och en POD i PDF skickas automatiskt till kunden.",
-      "Allt fungerar offline, loggas med tid och plats och triggar fakturaunderlag direkt — så ni får betalt snabbare och slipper försvunna pappersedlar.",
-    ],
-  },
-  {
-    route: "/kororder-app",
-    title: "Digital körorder app — uppdrag, signatur & GPS i mobilen | Aurora Transport",
-    description:
-      "Digital körorder app för förare: uppdrag, adresser, kundsignatur, foto och tidrapportering i mobilen. Sluta ringa — allt synkas automatiskt.",
-    h1: "Digital körorder app — körordern försvinner aldrig",
-    body: [
-      "Med Aurora Transport får föraren hela körordern i mobilen: uppdrag, adresser, kontaktpersoner och instruktioner. Mottagaren signerar på skärmen, föraren fotar godset och tiden rapporteras automatiskt.",
-      "GPS och geofence visar var bilen är utan att du ringer. Allt fungerar offline och blir färdiga tidrapporter och fakturaunderlag. 449 kr per månad, ingen bindningstid.",
-    ],
-  },
-  {
-    route: "/transportbemanning",
-    title: "System för transportbemanning — förare, uppdrag & tidrapporter | Aurora Transport",
-    description:
-      "Bemanningsbolag inom transport: tilldela förare på sekunder, få färdiga tidrapporter med OB och traktamente och ge kunderna egen portal. 449 kr/mån.",
-    h1: "Systemet för transportbemanning — förare, uppdrag och tid i ett flöde",
-    body: [
-      "Aurora Transport är byggt för bemanningsbolag: se vilka förare som är tillgängliga, tilldela uppdrag på sekunder och låt förarna rapportera tid direkt i appen.",
-      "OB-tillägg och traktamenten räknas automatiskt till färdigt löneunderlag, och era uppdragsgivare bokar och följer uppdrag i egen portal. 449 kr per månad utan bindningstid.",
-    ],
-  },
+  { route: "/budtjanst-app", component: "BudtjanstAppPage" },
+  { route: "/akeri-system", component: "AkeriSystemPage" },
+  { route: "/dispatch-system", component: "DispatchSystemPage" },
+  { route: "/transportplanering", component: "TransportplaneringPage" },
+  { route: "/digital-foljesedel", component: "DigitalFoljesedelPage" },
+  { route: "/kororder-app", component: "KororderAppPage" },
+  { route: "/transportbemanning", component: "TransportbemanningPage" },
   {
     route: "/om-oss",
     title: "Om Aurora Transport — Svenskt transportledningssystem",

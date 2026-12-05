@@ -39,6 +39,25 @@ for (const [doc, lang] of [[home, 'sv'], [page('/en'), 'en']]) {
     assert.equal(links[0].href, origin + path);
   }
 }
+// The buying guides must be readable before the client bundle has loaded.
+for (const path of [
+  '/tjanster', '/transportledningssystem', '/budtjanst-app', '/akeri-system', '/dispatch-system',
+  '/transportplanering', '/digital-foljesedel', '/kororder-app', '/transportbemanning',
+]) {
+  const doc = page(path);
+  assert.ok(doc.querySelectorAll('#root h2').length >= 2, path + ' missing the full guide');
+  hasLink(doc, '/');
+}
+const graph = [...page(price).querySelectorAll('script[type="application/ld+json"]')]
+  .map(script => JSON.parse(script.textContent))
+  .find(node => node['@graph'])['@graph'];
+const offer = graph.find(node => node['@type'] === 'SoftwareApplication').offers;
+const components = offer.priceSpecification.priceComponent;
+assert.deepEqual(components.map(item => [item.price, item.priceCurrency, item.valueAddedTaxIncluded]), [
+  [449, 'SEK', false], [3500, 'SEK', false],
+]);
+assert.equal(components[0].unitCode, 'MON');
+assert.equal(components[1].priceComponentType, 'https://schema.org/ActivationFee');
 const report = page(time);
 assert.equal(report.querySelector('h1').textContent, 'Tidrapportering för åkerier');
 assert.ok(report.title.length <= 60);

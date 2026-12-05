@@ -281,7 +281,7 @@ export default function AdsAkeriPage() {
         '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Aurora Transport',
         applicationCategory: 'BusinessApplication', operatingSystem: 'Web',
         description: 'Åkerisystem med fordonshantering, GPS-spårning och automatisk tidrapportering.',
-        offers: { '@type': 'Offer', price: '449', priceCurrency: 'SEK' },
+        offers: { '@id': 'https://auroratransport.se/#offer' },
       })}} />
     </div>
   );
