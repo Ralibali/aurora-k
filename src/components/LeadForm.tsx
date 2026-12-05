@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { supabase } from '@/integrations/supabase/client';
 import { trackLeadSubmitted } from '@/lib/analytics';
 import { toast } from 'sonner';
-import { Building2, User, Mail, Phone, Hash, Truck, Send, CircleCheck as CheckCircle2, Clock, Mail as MailIcon, Sparkles } from 'lucide-react';
+import { Building2, User, Mail, Phone, Hash, Truck, Send, CircleCheck as CheckCircle2, Clock, Mail as MailIcon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface LeadFormProps {
@@ -14,35 +14,10 @@ interface LeadFormProps {
   compact?: boolean;
 }
 
-// Beräknar nästa rimliga återkopplingstid (vardag 09–17, Europe/Stockholm-känsla via lokal tid)
-function getResponseEta(): string {
-  const now = new Date();
-  const day = now.getDay(); // 0 = sön, 6 = lör
-  const hour = now.getHours();
-
-  // Vardag inom kontorstid -> snabbt svar
-  if (day >= 1 && day <= 5 && hour >= 9 && hour < 17) {
-    return 'Vi hör av oss inom 2 timmar — oftast snabbare.';
-  }
-  // Vardag tidig morgon
-  if (day >= 1 && day <= 5 && hour < 9) {
-    return 'Vi hör av oss idag innan kl. 11:00.';
-  }
-  // Vardag kväll
-  if (day >= 1 && day <= 5 && hour >= 17) {
-    return 'Vi hör av oss imorgon förmiddag, senast kl. 11:00.';
-  }
-  // Lördag
-  if (day === 6) {
-    return 'Vi hör av oss på måndag morgon, senast kl. 10:00.';
-  }
-  // Söndag
-  return 'Vi hör av oss imorgon (måndag) senast kl. 10:00.';
-}
-
 export function LeadForm({ onSuccess, compact = false }: LeadFormProps) {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const [form, setForm] = useState({
     company_name: '',
     contact_person: '',
@@ -87,14 +62,17 @@ export function LeadForm({ onSuccess, compact = false }: LeadFormProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
+    setErrorMessage('');
     if (!form.company_name.trim() || !form.contact_person.trim() || !form.email.trim()) {
+      setErrorMessage('Fyll i företagsnamn, namn och e-post.');
       toast.error('Fyll i företagsnamn, namn och e-post');
       return;
     }
     setSubmitting(true);
     const utmParams = getUtmParams();
     const leadScore = calcLeadScore(form);
-    const { error } = await supabase.from('leads').insert({
+    const { error } = await Promise.resolve(supabase.from('leads').insert({
       company_name: form.company_name.trim(),
       contact_person: form.contact_person.trim(),
       email: form.email.trim(),
@@ -104,10 +82,11 @@ export function LeadForm({ onSuccess, compact = false }: LeadFormProps) {
       message: form.message.trim() || null,
       ...utmParams,
       lead_score: leadScore,
-    });
+    })).catch(() => ({ error: { message: 'Network request failed' } }));
     setSubmitting(false);
     if (error) {
       try { (await import('@/lib/track')).track('lead_submit_error', { message: error.message }); } catch { /* noop */ }
+      setErrorMessage('Det gick inte att skicka. Dina uppgifter finns kvar – försök igen.');
       toast.error('Något gick fel. Försök igen.');
       return;
     }
@@ -136,7 +115,6 @@ export function LeadForm({ onSuccess, compact = false }: LeadFormProps) {
   };
 
   if (submitted) {
-    const eta = getResponseEta();
     return (
       <motion.div
         initial={{ opacity: 0, scale: 0.96, y: 8 }}
@@ -161,8 +139,7 @@ export function LeadForm({ onSuccess, compact = false }: LeadFormProps) {
             Tack {form.contact_person.split(' ')[0] || 'så mycket'} — vi hörs snart!
           </h3>
           <p className="text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
-            Din intresseanmälan har landat hos oss. En riktig människa — inte en robot —
-            läser igenom den och hör av sig personligen för en kort, förutsättningslös pratstund.
+            Vi har tagit emot din intresseanmälan och återkommer för att prata om vad er verksamhet behöver.
           </p>
         </div>
 
@@ -170,31 +147,27 @@ export function LeadForm({ onSuccess, compact = false }: LeadFormProps) {
           <div className="flex items-start gap-3">
             <Clock className="h-5 w-5 text-primary shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-medium text-foreground">Beräknad återkoppling</p>
-              <p className="text-sm text-muted-foreground">{eta}</p>
+              <p className="text-sm font-medium text-foreground">Nästa steg</p>
+              <p className="text-sm text-muted-foreground">Vi återkommer via e-post eller telefon för att följa upp din förfrågan.</p>
             </div>
           </div>
           <div className="flex items-start gap-3">
             <MailIcon className="h-5 w-5 text-primary shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-medium text-foreground">Bekräftelse på väg</p>
+              <p className="text-sm font-medium text-foreground">Vi kontaktar dig här</p>
               <p className="text-sm text-muted-foreground">
-                Kolla {form.email || 'din inkorg'} (och skräpposten, för säkerhets skull).
+                {form.email}
               </p>
             </div>
           </div>
         </div>
 
-        <p className="text-xs text-muted-foreground flex items-center justify-center gap-1.5">
-          <Sparkles className="h-3.5 w-3.5 text-primary" />
-          Under tiden — luta dig tillbaka. Vi tar det härifrån.
-        </p>
       </motion.div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-4" aria-busy={submitting}>
       <div className={compact ? 'space-y-3' : 'grid sm:grid-cols-2 gap-4'}>
         <div className="space-y-1.5">
           <Label htmlFor="lead-company" className="text-sm flex items-center gap-1.5">
@@ -203,6 +176,8 @@ export function LeadForm({ onSuccess, compact = false }: LeadFormProps) {
           </Label>
           <Input
             id="lead-company"
+            autoComplete="organization"
+            maxLength={150}
             value={form.company_name}
             onChange={(e) => handleChange('company_name', e.target.value)}
             placeholder="Ert företagsnamn"
@@ -216,6 +191,8 @@ export function LeadForm({ onSuccess, compact = false }: LeadFormProps) {
           </Label>
           <Input
             id="lead-person"
+            autoComplete="name"
+            maxLength={100}
             value={form.contact_person}
             onChange={(e) => handleChange('contact_person', e.target.value)}
             placeholder="Ditt namn"
@@ -229,6 +206,8 @@ export function LeadForm({ onSuccess, compact = false }: LeadFormProps) {
           </Label>
           <Input
             id="lead-email"
+            autoComplete="email"
+            maxLength={255}
             type="email"
             value={form.email}
             onChange={(e) => handleChange('email', e.target.value)}
@@ -239,10 +218,12 @@ export function LeadForm({ onSuccess, compact = false }: LeadFormProps) {
         <div className="space-y-1.5">
           <Label htmlFor="lead-phone" className="text-sm flex items-center gap-1.5">
             <Phone className="h-3.5 w-3.5 text-muted-foreground" />
-            Telefon
+            Telefon (valfritt)
           </Label>
           <Input
             id="lead-phone"
+            autoComplete="tel"
+            maxLength={40}
             type="tel"
             value={form.phone}
             onChange={(e) => handleChange('phone', e.target.value)}
@@ -252,7 +233,7 @@ export function LeadForm({ onSuccess, compact = false }: LeadFormProps) {
         <div className="space-y-1.5">
           <Label htmlFor="lead-org" className="text-sm flex items-center gap-1.5">
             <Hash className="h-3.5 w-3.5 text-muted-foreground" />
-            Org.nummer
+            Org.nummer (valfritt)
           </Label>
           <Input
             id="lead-org"
@@ -264,7 +245,7 @@ export function LeadForm({ onSuccess, compact = false }: LeadFormProps) {
         <div className="space-y-1.5">
           <Label htmlFor="lead-fleet" className="text-sm flex items-center gap-1.5">
             <Truck className="h-3.5 w-3.5 text-muted-foreground" />
-            Antal fordon/förare
+            Antal fordon/förare (valfritt)
           </Label>
           <Input
             id="lead-fleet"
@@ -275,7 +256,7 @@ export function LeadForm({ onSuccess, compact = false }: LeadFormProps) {
         </div>
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="lead-message" className="text-sm">Meddelande</Label>
+        <Label htmlFor="lead-message" className="text-sm">Meddelande (valfritt)</Label>
         <Textarea
           id="lead-message"
           value={form.message}
@@ -284,6 +265,7 @@ export function LeadForm({ onSuccess, compact = false }: LeadFormProps) {
           rows={compact ? 2 : 3}
         />
       </div>
+      {errorMessage && <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">{errorMessage}</p>}
       <Button type="submit" className="w-full" size="lg" disabled={submitting}>
         {submitting ? 'Skickar...' : (
           <>

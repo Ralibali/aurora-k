@@ -1,3 +1,4 @@
+import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
 import { Link, useLocation } from 'react-router-dom';
 import { aurora, buyerGuide, comparisons, priceGuide } from '@/content/buyer-comparisons';
 import { TransportSystemTable } from '@/components/TransportSystemTable';
@@ -11,14 +12,9 @@ function Comparison({ system }: { system: BuyerComparison }) {
   usePageMeta({ title: system.title, description: system.description, canonical });
   useBreadcrumbJsonLd([{ name: 'Hem', url: 'https://auroratransport.se/' }, { name: system.name + '-alternativ', url: canonical }]);
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
-          <Link className="font-semibold" to="/">Aurora Transport</Link>
-          <Link className="text-sm font-semibold underline underline-offset-4" to="/boka-demo">Boka demo</Link>
-        </div>
-      </header>
-      <main className="mx-auto max-w-5xl px-5 py-12 sm:py-20">
+    <div className="marketing-page marketing-detail">
+      <MarketingHeader />
+      <main id="main-content" className="mx-auto max-w-5xl px-5 py-12 sm:py-20">
         <h1 className="max-w-3xl break-words text-4xl font-bold tracking-tight sm:text-5xl">Alternativ till {system.name} för mindre åkerier</h1>
         <section className="mt-12">
           <h2 className="text-2xl font-semibold">{system.name} eller Aurora Transport, vilket passar mitt åkeri?</h2>
@@ -52,6 +48,7 @@ function Comparison({ system }: { system: BuyerComparison }) {
           <Link to="/register">Skapa konto</Link>
         </nav>
       </main>
+      <MarketingFooter />
     </div>
   );
 }

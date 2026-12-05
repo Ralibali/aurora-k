@@ -1,3 +1,4 @@
+import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
 import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -96,14 +97,16 @@ export default function KonkurrentAlternativPage() {
   ], [canonical, page.name]));
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="marketing-page marketing-detail">
       <Navbar />
+      <main id="main-content">
       <Hero page={page} onDemo={() => setDemoOpen(true)} />
       <WhySwitch page={page} />
       <ComparisonTable page={page} />
       <p className="pb-10 text-center"><Link className="font-medium underline" to="/vad-kostar-transportledningssystem">Se pris och räkneexempel för Aurora Transport</Link></p>
       <FaqSection page={page} />
       <FinalCta page={page} onDemo={() => setDemoOpen(true)} />
+      </main>
       <Footer />
       <DemoBookingModal open={demoOpen} onOpenChange={setDemoOpen} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
@@ -119,26 +122,11 @@ export default function KonkurrentAlternativPage() {
   );
 }
 
-function Navbar() {
-  return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur border-b border-border">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center"><Truck className="h-4 w-4 text-primary-foreground" /></div>
-          <span className="font-bold text-foreground">Aurora Transport</span>
-        </Link>
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="sm" asChild className="hidden md:inline-flex"><Link to="/login">Logga in</Link></Button>
-          <Button size="sm" asChild><Link to="/register">Kom igång</Link></Button>
-        </div>
-      </div>
-    </nav>
-  );
-}
+function Navbar() { return <MarketingHeader />; }
 
 function Hero({ page, onDemo }: { page: CompetitorPage; onDemo: () => void }) {
   return (
-    <section className="pt-32 pb-20 bg-background" style={{ backgroundImage: 'radial-gradient(circle, hsl(var(--border)) 1px, transparent 1px)', backgroundSize: '20px 20px' }}>
+    <section className="pt-20 pb-20 bg-background" style={{ backgroundImage: 'radial-gradient(circle, hsl(var(--border)) 1px, transparent 1px)', backgroundSize: '20px 20px' }}>
       <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
         <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="inline-flex px-4 py-1.5 rounded-full bg-amber-500/10 text-sm font-medium text-amber-700 mb-6">
           Letar du efter alternativ till {page.name}?
@@ -253,13 +241,4 @@ function FinalCta({ page, onDemo }: { page: CompetitorPage; onDemo: () => void }
   );
 }
 
-function Footer() {
-  return (
-    <footer className="bg-[hsl(222,47%,11%)] border-t border-slate-800 py-10">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row md:items-start justify-between gap-8">
-        <div><div className="flex items-center gap-2 mb-2"><Truck className="h-4 w-4 text-slate-400" /><span className="font-semibold text-white">Aurora Transport</span></div><p className="text-sm text-slate-500">En produkt av Aurora Media AB · Org.nr 559272-0220</p></div>
-        <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400"><Link to="/" className="hover:text-white transition-colors">Hem</Link><Link to="/blogg" className="hover:text-white transition-colors">Blogg</Link><Link to="/tjanster" className="hover:text-white transition-colors">Tjänster</Link><Link to="/om-oss" className="hover:text-white transition-colors">Om oss</Link><Link to="/privacy" className="hover:text-white transition-colors">Integritetspolicy</Link><Link to="/villkor" className="hover:text-white transition-colors">Villkor</Link></div>
-      </div>
-    </footer>
-  );
-}
+function Footer() { return <MarketingFooter />; }

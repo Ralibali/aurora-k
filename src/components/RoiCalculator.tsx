@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, Clock, TrendingUp, Wallet } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
-import { Button } from '@/components/ui/button';
 import { MONTHLY_FEE_SEK } from '@/lib/transport-pricing';
 import type { LandingCopy, Lang } from '@/i18n/landing';
 
@@ -53,92 +52,37 @@ export function RoiCalculator({ t, lang, monthlyPrice = MONTHLY_FEE_SEK, onCta }
   ];
 
   return (
-    <div className="home-roi grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
-      <div className="rounded-[2rem] border border-[#1e1e5a] bg-[#141432] p-7 shadow-[0_22px_70px_rgba(0,0,0,0.4)] sm:p-9">
-        <div className="space-y-9">
-          {controls.map((control) => (
-            <div key={control.label}>
-              <div className="flex items-baseline justify-between gap-3">
-                <label className="text-sm font-bold text-slate-300">{control.label}</label>
-                <span className="rounded-full border border-[#4f46e5]/40 bg-[#4f46e5]/15 px-3 py-1 text-sm font-black text-[#a5b4fc]">
-                  {formatNumber(control.value, lang)}{control.unit ? ` ${control.unit}` : ''}
-                </span>
-              </div>
-              <Slider
-                className="mt-4"
-                trackClassName="bg-[#1e1e5a]"
-                rangeClassName="bg-[#4f46e5]"
-                thumbClassName="border-[#4f46e5] bg-white shadow-[0_0_16px_rgba(79,70,229,0.6)]"
-                value={[control.value]}
-                min={control.min}
-                max={control.max}
-                step={control.step}
-                onValueChange={(values) => control.set(values[0] ?? control.value)}
-                aria-label={control.label}
-              />
-              <div className="mt-2 flex justify-between text-xs font-semibold text-slate-500">
-                <span>{formatNumber(control.min, lang)}</span>
-                <span>{formatNumber(control.max, lang)}</span>
-              </div>
+    <div className="home-roi">
+      <p className="home-roi-assumption">{t.assumption}</p>
+      <div className="home-roi-controls">
+        {controls.map((control, index) => (
+          <div className="home-roi-control" key={control.label}>
+            <div className="home-roi-control-heading">
+              <span id={`roi-label-${index}`}>{control.label}</span>
+              <output>{formatNumber(control.value, lang)}{control.unit ? ` ${control.unit}` : ''}</output>
             </div>
-          ))}
-        </div>
-        <p className="mt-9 border-t border-[#1e1e5a] pt-5 text-xs leading-6 text-slate-500">{t.assumption}</p>
+            <Slider
+              className="home-roi-slider"
+              value={[control.value]}
+              min={control.min}
+              max={control.max}
+              step={control.step}
+              onValueChange={(values) => control.set(values[0] ?? control.value)}
+              aria-label={control.label}
+              aria-labelledby={`roi-label-${index}`}
+            />
+            <div className="home-roi-range" aria-hidden="true"><span>{formatNumber(control.min, lang)}</span><span>{formatNumber(control.max, lang)}</span></div>
+          </div>
+        ))}
       </div>
-
-      <div className="relative overflow-hidden rounded-[2rem] border border-[#1e1e5a] bg-[#141432] p-7 shadow-[0_30px_90px_rgba(79,70,229,0.25)] sm:p-9">
-        <div className="absolute right-[-5rem] top-[-5rem] h-56 w-56 rounded-full bg-[#4f46e5]/30 blur-3xl" />
-        <div className="relative space-y-7">
-          <div className="flex items-start gap-4">
-            <div className="rounded-2xl bg-[#4f46e5]/20 p-3 text-[#818cf8]">
-              <Clock className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-sm font-bold uppercase tracking-[0.16em] text-slate-400">{t.hoursSavedLabel}</p>
-              <p className="mt-1 text-4xl font-black tracking-tight text-white">
-                {formatNumber(result.hoursSaved, lang)} <span className="text-lg font-bold text-slate-400">h</span>
-              </p>
-              <p className="text-sm font-semibold text-slate-500">{t.perMonth}</p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-4">
-            <div className="rounded-2xl bg-[#4f46e5]/20 p-3 text-[#818cf8]">
-              <Wallet className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-sm font-bold uppercase tracking-[0.16em] text-slate-400">{t.moneySavedLabel}</p>
-              <p className="mt-1 text-4xl font-black tracking-tight text-white">
-                {formatNumber(result.moneySaved, lang)} <span className="text-lg font-bold text-slate-400">{lang === 'sv' ? 'kr' : 'SEK'}</span>
-              </p>
-              <p className="text-sm font-semibold text-slate-500">{t.perMonth}</p>
-            </div>
-          </div>
-
-          <div className="rounded-3xl border border-[#4f46e5]/40 bg-[#4f46e5]/15 p-5">
-            <div className="flex items-center gap-4">
-              <div className="rounded-2xl bg-[#4f46e5] p-3 text-white shadow-[0_0_24px_rgba(79,70,229,0.5)]">
-                <TrendingUp className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#a5b4fc]">{t.paybackLabel}</p>
-                <p className="mt-0.5 text-3xl font-black tracking-tight text-white">
-                  {formatNumber(result.paybackMultiple, lang)}× <span className="text-base font-bold text-slate-300">{t.paybackSuffix}</span>
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <Button
-            size="lg"
-            onClick={onCta}
-            className="w-full rounded-2xl bg-[#4f46e5] font-black text-white shadow-[0_0_30px_rgba(79,70,229,0.45)] hover:bg-[#4338ca]"
-          >
-            {t.cta}
-            <ArrowRight className="ml-2 h-4 w-4" />
-          </Button>
-        </div>
+      <div className="home-roi-results" aria-live="polite" aria-atomic="true">
+        <div><p>{t.hoursSavedLabel}</p><strong>{formatNumber(result.hoursSaved, lang)} <span>h</span></strong><p>{t.perMonth}</p></div>
+        <div><p>{t.moneySavedLabel}</p><strong>{formatNumber(result.moneySaved, lang)} <span>{lang === 'sv' ? 'kr' : 'SEK'}</span></strong><p>{t.perMonth}</p></div>
       </div>
+      <p className="home-roi-explanation">{lang === 'sv'
+        ? `Räkneexemplet motsvarar ${formatNumber(result.paybackMultiple, lang)} gånger månadsavgiften. Det är ett antagande, ingen garanterad besparing. Setupavgiften och moms ingår inte i jämförelsen.`
+        : `This example equals ${formatNumber(result.paybackMultiple, lang)} times the monthly fee. It is an assumption, not a guaranteed saving. The setup fee and VAT are not included in the comparison.`}</p>
+      <button type="button" className="marketing-button" onClick={onCta}>{t.cta}<ArrowRight size={16} aria-hidden="true" /></button>
     </div>
   );
 }

@@ -36,8 +36,10 @@ Kör hela verifieringen före merge eller produktion:
 npm run validate
 ```
 
-Det kör TypeScript-kontroll, ESLint, Vitest och produktionbuild inklusive den
-statiska SEO-genereringen.
+Det kör TypeScript-kontroll, ESLint, Vitest, PostgreSQL-regressioner och
+produktionsbygge inklusive den statiska SEO-genereringen. Databasproven körs
+sekventiellt i `test:db`, inklusive fordonskontrollernas behörigheter och historik,
+så att PGlite inte behöver startas som barnprocess inuti Vitests DOM-miljö.
 
 ## Struktur
 

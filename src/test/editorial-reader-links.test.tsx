@@ -2,6 +2,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import EditorialBlogPost from '@/pages/blog/EditorialBlogPost';
+// The shared public 404 header reads auth; this reader-link test stays offline.
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: null, role: null, isPlatformAdmin: false }) }));
 vi.mock('@/components/BlogLayout', () => ({
   BlogLayout: ({ children }: { children: React.ReactNode }) => <article>{children}</article>,
 }));

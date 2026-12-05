@@ -9,7 +9,7 @@ interface LeadFormModalProps {
 export function LeadFormModal({ open, onOpenChange }: LeadFormModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent className="marketing-dialog sm:max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Intresserad av Aurora Transport?</DialogTitle>
           <DialogDescription>

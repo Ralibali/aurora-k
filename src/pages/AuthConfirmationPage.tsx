@@ -4,6 +4,7 @@ import { MailCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { usePageMeta } from '@/lib/use-page-meta';
+import { AuthShell } from '@/components/auth/AuthShell';
 
 type Confirmation = { token_hash: string; type: 'signup' | 'recovery' };
 
@@ -76,17 +77,16 @@ export default function AuthConfirmationPage() {
   };
 
   const recovery = confirmation?.type === 'recovery';
-  return <main className="flex min-h-screen items-center justify-center bg-background p-6">
-    <div className="w-full max-w-md space-y-5 rounded-2xl border bg-card p-8 shadow-sm">
-      <MailCheck className="h-9 w-9 text-primary" aria-hidden="true" />
-      <h1 className="text-xl font-semibold">{recovery ? 'Återställ ditt lösenord' : 'Bekräfta din e-post'}</h1>
+  return <AuthShell compact title={recovery ? 'Återställ ditt lösenord' : 'Bekräfta din e-post'}>
+    <div className="space-y-5">
+      <MailCheck className="auth-success-icon" aria-hidden="true" />
       {confirmation ? <>
         <p className="text-sm text-muted-foreground">{recovery ? 'Bekräfta att du vill återställa lösenordet. Därefter kan du välja ett nytt.' : 'Bekräfta din e-postadress för att fortsätta registreringen av ditt företag.'}</p>
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <Button className="w-full" disabled={pending} onClick={() => void confirm()}>{pending ? 'Bekräftar…' : error ? 'Försök igen' : recovery ? 'Fortsätt till lösenordsbyte' : 'Bekräfta e-post och fortsätt'}</Button>
-      </> : <p role="alert" className="text-sm text-destructive">Länken saknas eller är ogiltig. Öppna hela länken i mejlet eller begär ett nytt mejl.</p>}
+        {error && <p role="alert" className="auth-error">{error}</p>}
+        <Button className="auth-submit" disabled={pending} onClick={() => void confirm()}>{pending ? 'Bekräftar…' : error ? 'Försök igen' : recovery ? 'Fortsätt till lösenordsbyte' : 'Bekräfta e-post och fortsätt'}</Button>
+      </> : <p role="alert" className="auth-error">Länken saknas eller är ogiltig. Öppna hela länken i mejlet eller begär ett nytt mejl.</p>}
       {(error || !confirmation) && <Button className="w-full" variant="outline" disabled={pending} onClick={() => navigate(recovery ? '/forgot-password' : '/register')}>Begär ett nytt mejl</Button>}
       <Button className="w-full" variant="ghost" disabled={pending} onClick={() => navigate('/login', { replace: true })}>Tillbaka till inloggning</Button>
     </div>
-  </main>;
+  </AuthShell>;
 }

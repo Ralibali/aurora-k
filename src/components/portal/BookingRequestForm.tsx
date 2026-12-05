@@ -73,21 +73,21 @@ export function BookingRequestForm({ token, bookings, onCreated }: BookingReques
   };
 
   return (
-    <div className="space-y-4">
-      <Card>
+    <div className="portal-booking space-y-4">
+      <Card className="portal-surface">
         <CardHeader>
           <CardTitle className="text-base">Ny förfrågan</CardTitle>
         </CardHeader>
         <CardContent>
           {submitted ? (
-            <div className="text-center py-6">
+            <div className="text-center py-6" role="status">
               <CheckCircle2 className="h-10 w-10 mx-auto mb-3 text-primary" />
               <p className="font-medium">Tack! Din förfrågan har skickats.</p>
               <p className="text-sm text-muted-foreground mt-1">Vi återkommer så snart som möjligt.</p><Button className="mt-4" variant="outline" onClick={() => setSubmitted(false)}>Skicka en ny förfrågan</Button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+              {error && <p role="alert" className="portal-form-error">{error}</p>}
               <div className="space-y-2">
                 <Label htmlFor="booking-title">Titel *</Label>
                 <Input
@@ -119,16 +119,16 @@ export function BookingRequestForm({ token, bookings, onCreated }: BookingReques
                   onChange={(e) => setPreferredDate(e.target.value)}
                 />
               </div>
-              <Button type="submit" disabled={submitting || !title.trim()} className="gap-2">
+              <Button type="submit" disabled={submitting || !title.trim()} className="portal-primary w-full gap-2 sm:w-auto">
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                Skicka förfrågan
+                {submitting ? 'Skickar…' : 'Skicka förfrågan'}
               </Button>
             </form>
           )}
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="portal-surface">
         <CardHeader>
           <CardTitle className="text-base">Tidigare förfrågningar</CardTitle>
         </CardHeader>
@@ -138,8 +138,9 @@ export function BookingRequestForm({ token, bookings, onCreated }: BookingReques
               <Inbox className="h-8 w-8 mx-auto mb-2 opacity-30" />
               <p className="text-sm">Inga tidigare förfrågningar</p>
             </div>
-          ) : (
-            <Table>
+          ) : (<>
+            <div className="portal-booking-mobile"><ul>{bookings.map(booking => <li key={booking.id}><div className="portal-card-top"><h3>{booking.title || 'Transportförfrågan'}</h3><Badge variant={booking.status === 'accepted' ? 'secondary' : booking.status === 'rejected' ? 'destructive' : 'outline'}>{statusLabels[booking.status] || booking.status || 'Ny'}</Badge></div><p className="mt-2 text-sm text-muted-foreground">Önskat datum: {booking.preferred_date || 'Ej angivet'}</p></li>)}</ul></div>
+            <div className="portal-booking-desktop"><Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Titel</TableHead>
@@ -160,8 +161,8 @@ export function BookingRequestForm({ token, bookings, onCreated }: BookingReques
                   </TableRow>
                 ))}
               </TableBody>
-            </Table>
-          )}
+            </Table></div>
+          </>)}
         </CardContent>
       </Card>
     </div>

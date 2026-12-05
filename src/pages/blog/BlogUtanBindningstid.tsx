@@ -29,7 +29,7 @@ export default function BlogUtanBindningstid() {
       <h2>Aurora Transport – ingen bindningstid</h2>
       <p>Aurora Transport erbjuder månadsbetalning och ingen bindningstid. Du betalar 449 kr/månad och kan avsluta när du vill. Det är vår övertygelse om att systemet ska hålla dig kvar av kvalitet – inte av kontrakt.</p>
 
-      <BlogCta text="Starta utan risk – prova Aurora Transport" />
+      <BlogCta text="Prova Aurora Transport i 14 dagar" to="/register" />
     </BlogLayout>
   );
 }

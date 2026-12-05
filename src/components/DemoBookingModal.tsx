@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { z } from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Building2, User, Mail, Phone, CalendarClock, CircleCheck as CheckCircle2, Send, Sparkles, Clock } from 'lucide-react';
+import { Building2, User, Mail, Phone, CalendarClock, CircleCheck as CheckCircle2, Send, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 import { trackLeadSubmitted } from '@/lib/analytics';
@@ -57,7 +57,7 @@ const t = {
     submit: 'Boka demo',
     submitting: 'Skickar...',
     required: '*',
-    successTitle: 'Tack — bokningen är mottagen!',
+    successTitle: 'Tack! Din förfrågan är skickad.',
     successText: 'En riktig människa läser igenom och hör av sig för att bekräfta din tid.',
     etaLabel: 'Vi bekräftar via e-post',
     etaText: 'inom kort, oftast samma vardag.',
@@ -89,7 +89,7 @@ const t = {
     submit: 'Book demo',
     submitting: 'Sending...',
     required: '*',
-    successTitle: 'Thanks — your booking is in!',
+    successTitle: 'Thanks! Your request is sent.',
     successText: 'A real person will read it and reach out to confirm your slot.',
     etaLabel: 'We confirm by email',
     etaText: 'shortly — usually the same business day.',
@@ -122,7 +122,7 @@ function buildDayOptions(lang: Lang): { value: string; label: string }[] {
     d.setDate(today.getDate() + i);
     const wd = d.getDay();
     if (wd === 0 || wd === 6) continue; // skip weekends
-    const dateStr = d.toISOString().slice(0, 10);
+    const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     let label: string;
     if (i === 0) label = copy.today;
     else if (i === 1) label = copy.tomorrow;
@@ -136,10 +136,11 @@ function buildDayOptions(lang: Lang): { value: string; label: string }[] {
 export function DemoBookingModal({ open, onOpenChange, lang = 'sv' }: DemoBookingModalProps) {
   const copy = t[lang];
   const slots = slotsCopy[lang];
-  const dayOptions = useMemo(() => buildDayOptions(lang), [lang]);
+  const dayOptions = buildDayOptions(lang);
 
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const [form, setForm] = useState({
     contact_person: '',
     company_name: '',
@@ -182,11 +183,14 @@ export function DemoBookingModal({ open, onOpenChange, lang = 'sv' }: DemoBookin
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
+    setErrorMessage('');
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
       const flat = parsed.error.flatten().fieldErrors;
-      if (flat.email?.length) toast.error(copy.invalidEmail);
-      else toast.error(copy.fillRequired);
+      const message = flat.email?.length ? copy.invalidEmail : copy.fillRequired;
+      setErrorMessage(message);
+      toast.error(message);
       return;
     }
 
@@ -194,7 +198,7 @@ export function DemoBookingModal({ open, onOpenChange, lang = 'sv' }: DemoBookin
     const message = buildMessage();
     const utm = getUtmParams();
 
-    const { error } = await supabase.from('leads').insert({
+    const { error } = await Promise.resolve(supabase.from('leads').insert({
       contact_person: parsed.data.contact_person,
       company_name: parsed.data.company_name,
       email: parsed.data.email,
@@ -202,10 +206,11 @@ export function DemoBookingModal({ open, onOpenChange, lang = 'sv' }: DemoBookin
       message,
       ...utm,
       lead_score: 25,
-    });
+    })).catch(() => ({ error: { message: 'Network request failed' } }));
 
     setSubmitting(false);
     if (error) {
+      setErrorMessage(copy.error);
       toast.error(copy.error);
       return;
     }
@@ -236,6 +241,7 @@ export function DemoBookingModal({ open, onOpenChange, lang = 'sv' }: DemoBookin
       // reset on close so reopening starts clean
       setTimeout(() => {
         setSubmitted(false);
+        setErrorMessage('');
         setForm({
           contact_person: '',
           company_name: '',
@@ -251,13 +257,13 @@ export function DemoBookingModal({ open, onOpenChange, lang = 'sv' }: DemoBookin
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-lg max-h-[92vh] overflow-y-auto">
+      <DialogContent className="marketing-dialog sm:max-w-lg max-h-[92vh] overflow-y-auto" closeLabel={copy.close} lang={lang}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <CalendarClock className="h-5 w-5 text-primary" />
             {copy.title}
           </DialogTitle>
-          <DialogDescription>{copy.description}</DialogDescription>
+          <DialogDescription className="marketing-dialog-description">{copy.description}</DialogDescription>
         </DialogHeader>
 
         {submitted ? (
@@ -294,7 +300,7 @@ export function DemoBookingModal({ open, onOpenChange, lang = 'sv' }: DemoBookin
               </div>
             </div>
             <p className="text-xs text-muted-foreground flex items-center justify-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-primary" />
+
               {form.preferred_date === FLEXIBLE ? copy.flexibleNote : ''}
             </p>
             <Button variant="outline" onClick={() => handleOpenChange(false)} className="w-full">
@@ -302,7 +308,7 @@ export function DemoBookingModal({ open, onOpenChange, lang = 'sv' }: DemoBookin
             </Button>
           </motion.div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4" aria-busy={submitting}>
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <Label htmlFor="demo-name" className="text-sm flex items-center gap-1.5">
@@ -311,6 +317,7 @@ export function DemoBookingModal({ open, onOpenChange, lang = 'sv' }: DemoBookin
                 </Label>
                 <Input
                   id="demo-name"
+                  autoComplete="name"
                   value={form.contact_person}
                   onChange={(e) => update('contact_person', e.target.value)}
                   placeholder={copy.namePh}
@@ -325,6 +332,7 @@ export function DemoBookingModal({ open, onOpenChange, lang = 'sv' }: DemoBookin
                 </Label>
                 <Input
                   id="demo-company"
+                  autoComplete="organization"
                   value={form.company_name}
                   onChange={(e) => update('company_name', e.target.value)}
                   placeholder={copy.companyPh}
@@ -339,6 +347,7 @@ export function DemoBookingModal({ open, onOpenChange, lang = 'sv' }: DemoBookin
                 </Label>
                 <Input
                   id="demo-email"
+                  autoComplete="email"
                   type="email"
                   value={form.email}
                   onChange={(e) => update('email', e.target.value)}
@@ -354,6 +363,7 @@ export function DemoBookingModal({ open, onOpenChange, lang = 'sv' }: DemoBookin
                 </Label>
                 <Input
                   id="demo-phone"
+                  autoComplete="tel"
                   type="tel"
                   value={form.phone}
                   onChange={(e) => update('phone', e.target.value)}
@@ -365,15 +375,15 @@ export function DemoBookingModal({ open, onOpenChange, lang = 'sv' }: DemoBookin
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-sm flex items-center gap-1.5">
+                <Label htmlFor="demo-day" className="text-sm flex items-center gap-1.5">
                   <CalendarClock className="h-3.5 w-3.5 text-muted-foreground" />
                   {copy.day}
                 </Label>
                 <Select value={form.preferred_date} onValueChange={(v) => update('preferred_date', v)}>
-                  <SelectTrigger>
+                  <SelectTrigger id="demo-day">
                     <SelectValue placeholder={copy.dayPlaceholder} />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="marketing-dialog-menu">
                     <SelectItem value={FLEXIBLE}>{copy.flexible}</SelectItem>
                     {dayOptions.map((d) => (
                       <SelectItem key={d.value} value={d.value}>
@@ -384,15 +394,15 @@ export function DemoBookingModal({ open, onOpenChange, lang = 'sv' }: DemoBookin
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-sm flex items-center gap-1.5">
+                <Label htmlFor="demo-slot" className="text-sm flex items-center gap-1.5">
                   <Clock className="h-3.5 w-3.5 text-muted-foreground" />
                   {copy.slot}
                 </Label>
                 <Select value={form.preferred_slot} onValueChange={(v) => update('preferred_slot', v)}>
-                  <SelectTrigger>
+                  <SelectTrigger id="demo-slot">
                     <SelectValue placeholder={copy.slotPlaceholder} />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="marketing-dialog-menu">
                     <SelectItem value={FLEXIBLE}>{copy.flexible}</SelectItem>
                     <SelectItem value="morning">{slots.morning}</SelectItem>
                     <SelectItem value="lunch">{slots.lunch}</SelectItem>
@@ -403,6 +413,7 @@ export function DemoBookingModal({ open, onOpenChange, lang = 'sv' }: DemoBookin
               </div>
             </div>
 
+            {errorMessage && <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">{errorMessage}</p>}
             <Button type="submit" className="w-full" size="lg" disabled={submitting}>
               {submitting ? (
                 copy.submitting

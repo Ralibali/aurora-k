@@ -1,3 +1,4 @@
+import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
 import { Link } from 'react-router-dom';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -38,16 +39,9 @@ export default function TransportbemanningPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
-        <div className="container mx-auto h-16 flex items-center justify-between px-4">
-          <Link to="/" className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center"><Truck className="h-4 w-4 text-primary-foreground" /></div>
-            <span className="font-semibold">Aurora Transport</span>
-          </Link>
-          <Button size="sm" onClick={() => openLead('header')}>Boka 15 min demo</Button>
-        </div>
-      </header>
+    <div className="marketing-page marketing-detail">
+      <MarketingHeader onBookDemo={() => openLead('header')} />
+      <main id="main-content">
 
       <section className="container mx-auto px-4 pt-16 pb-12 md:pt-24">
         <div className="max-w-3xl">
@@ -114,6 +108,8 @@ export default function TransportbemanningPage() {
       </section>
 
       <LeadFormModal open={open} onOpenChange={setOpen} />
+      </main>
+      <MarketingFooter />
     </div>
   );
 }

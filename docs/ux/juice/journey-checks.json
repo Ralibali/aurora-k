@@ -1,0 +1,95 @@
+[
+  {
+    "name": "login-desktop",
+    "url": "/login",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "overflow": []
+  },
+  {
+    "name": "register-desktop",
+    "url": "/register",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "overflow": []
+  },
+  {
+    "name": "portal-desktop",
+    "url": "/portal",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "overflow": []
+  },
+  {
+    "name": "portal-invoices-desktop",
+    "url": "/portal",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "overflow": []
+  },
+  {
+    "name": "driver-desktop",
+    "url": "/driver/assignments",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "overflow": []
+  },
+  {
+    "name": "login-mobile",
+    "url": "/login",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": []
+  },
+  {
+    "name": "register-mobile",
+    "url": "/register",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": []
+  },
+  {
+    "name": "portal-mobile",
+    "url": "/portal",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": [
+      "DIV.inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground",
+      "BUTTON.inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+      "BUTTON.inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+      "svg.[object SVGAnimatedString]",
+      "path.[object SVGAnimatedString]",
+      "path.[object SVGAnimatedString]",
+      "path.[object SVGAnimatedString]",
+      "BUTTON.inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+    ]
+  },
+  {
+    "name": "portal-invoices-mobile",
+    "url": "/portal",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": [
+      "DIV.inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground",
+      "BUTTON.inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+      "svg.[object SVGAnimatedString]",
+      "path.[object SVGAnimatedString]",
+      "path.[object SVGAnimatedString]",
+      "path.[object SVGAnimatedString]",
+      "BUTTON.inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+      "svg.[object SVGAnimatedString]"
+    ]
+  },
+  {
+    "name": "driver-mobile",
+    "url": "/driver/assignments",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": [
+      "BUTTON.driver-filter",
+      "SPAN.",
+      "BUTTON.driver-filter",
+      "SPAN."
+    ]
+  }
+]

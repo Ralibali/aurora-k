@@ -54,72 +54,12 @@ const STATIC_PAGES = [
   { route: "/digital-foljesedel", component: "DigitalFoljesedelPage" },
   { route: "/kororder-app", component: "KororderAppPage" },
   { route: "/transportbemanning", component: "TransportbemanningPage" },
-  {
-    route: "/om-oss",
-    title: "Om Aurora Transport — Svenskt transportledningssystem",
-    description:
-      "Aurora Transport utvecklas av Aurora Media AB (559272-0220). Läs om företaget, vår vision och varför vi bygger Sveriges smartaste transportledningssystem.",
-    h1: "Om Aurora Transport",
-    body: [
-      "Aurora Transport utvecklas av Aurora Media AB (org.nr 559272-0220). Vi bygger transportledningssystem för svenska åkerier, budfirmor och bemanningsföretag inom transport.",
-      "Vår vision är ett enkelt, prisvärt och modernt system som transportföretag faktiskt vill använda – utan långa avtal, dyra implementationer eller pris-per-användare.",
-    ],
-  },
-  {
-    route: "/kontakt",
-    title: "Kontakta oss – Aurora Transport",
-    description:
-      "Intresserad av Aurora Transport? Fyll i formuläret så kontaktar vi dig för en personlig demo och genomgång.",
-    h1: "Kontakta oss",
-    body: [
-      "Vill du veta mer om Aurora Transport eller boka en personlig demo? Fyll i formuläret så hör vi av oss inom en arbetsdag.",
-      "Du kan också mejla info@auroramedia.se direkt om du föredrar det.",
-    ],
-  },
-  {
-    route: "/blogg",
-    title: "Blogg – Aurora Transport | Guider för transportföretag",
-    description:
-      "Läs guider, jämförelser och tips om dispatchsystem, transportledning och digitalisering av budtjänst. Skrivet för svenska transportföretag.",
-    h1: "Bloggen – guider för transportföretag",
-    body: [
-      "Här samlar vi guider, jämförelser och praktiska tips för svenska åkerier, budfirmor och transportbemanning. Allt skrivet för dig som driver verksamheten.",
-      "Lär dig hur du väljer rätt dispatchsystem, vad ett TMS faktiskt bör kosta och hur du digitaliserar din budtjänst steg för steg.",
-    ],
-  },
-  {
-    route: "/privacy",
-    title: "Integritetspolicy – Aurora Transport",
-    description:
-      "Läs om hur Aurora Transport hanterar personuppgifter, cookies och datasäkerhet i enlighet med GDPR.",
-    h1: "Integritetspolicy",
-    body: [
-      "Aurora Transport hanterar personuppgifter i enlighet med GDPR. Här beskriver vi vilka uppgifter vi samlar in, varför vi gör det, hur länge vi sparar dem och vilka rättigheter du har.",
-      "Personuppgiftsansvarig är Aurora Media AB (org.nr 559272-0220). Har du frågor – kontakta info@auroramedia.se.",
-    ],
-  },
-  {
-    route: "/villkor",
-    title: "Allmänna villkor – Aurora Transport",
-    description:
-      "Allmänna villkor för Aurora Transport: provperiod, pris, betalning, uppsägning, ansvar och personuppgifter.",
-    h1: "Allmänna villkor",
-    body: [
-      "Villkoren gäller när ett företag använder Aurora Transport från Aurora Media AB (org.nr 559272-0220). Avtalet ingås när kunden registrerar ett konto och godkänner villkoren.",
-      "Aurora Transport kostar 449 kr per månad och 3 500 kr i uppstart, exkl. moms. Ingen bindningstid: prenumerationen kan sägas upp när som helst och gäller till periodens slut.",
-    ],
-  },
-  {
-    route: "/personuppgiftsbitradesavtal",
-    title: "Personuppgiftsbiträdesavtal – Aurora Transport",
-    description:
-      "Personuppgiftsbiträdesavtal (PUB-avtal) för Aurora Transport enligt artikel 28 i dataskyddsförordningen, med underbiträden och säkerhetsåtgärder.",
-    h1: "Personuppgiftsbiträdesavtal",
-    body: [
-      "Kunden är personuppgiftsansvarig och Aurora Media AB personuppgiftsbiträde för de personuppgifter som behandlas i Aurora Transport, till exempel förares positioner och leveransbevis.",
-      "Avtalet beskriver instruktioner, säkerhetsåtgärder, underbiträden, incidenthantering och radering när avtalet upphör.",
-    ],
-  },
+  { route: "/om-oss", component: "AboutPage" },
+  { route: "/kontakt", component: "ContactPage" },
+  { route: "/blogg", component: "BlogIndex" },
+  { route: "/privacy", component: "PrivacyPage" },
+  { route: "/villkor", component: "TermsPage" },
+  { route: "/personuppgiftsbitradesavtal", component: "DpaPage" },
 ];
 
 // ---------- HTML-helpers -----------------------------------------------------

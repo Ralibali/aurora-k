@@ -1,3 +1,4 @@
+import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
 import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, FileText } from 'lucide-react';
@@ -17,15 +18,10 @@ export function LegalPageLayout({ title, description, path, updated, children }:
   ], [title, path]));
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-30 border-b border-border bg-card/80 backdrop-blur">
-        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-4">
-          <Button variant="ghost" size="icon" asChild><Link to="/" aria-label="Till startsidan"><ArrowLeft className="h-5 w-5" /></Link></Button>
-          <FileText className="h-5 w-5 text-primary" />
-          <h1 className="text-lg font-semibold text-foreground">{title}</h1>
-        </div>
-      </header>
-      <main className={LEGAL_PROSE_CLASS}>
+    <div className="marketing-page marketing-detail">
+      <MarketingHeader />
+      <main id="main-content" className={LEGAL_PROSE_CLASS}>
+        <h1 className="mb-6 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
         <p className="text-sm text-muted-foreground">Gäller från {updated}. {SUPPLIER.name}, org.nr {SUPPLIER.orgNumber}.</p>
         {children}
         <hr />
@@ -34,6 +30,7 @@ export function LegalPageLayout({ title, description, path, updated, children }:
           Frågor: <a href={`mailto:${SUPPLIER.email}`}>{SUPPLIER.email}</a>.
         </p>
       </main>
+      <MarketingFooter />
     </div>
   );
 }

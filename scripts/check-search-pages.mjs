@@ -26,7 +26,8 @@ function hasLink(document, path) {
 }
 
 const home = page('/');
-assert.equal(home.querySelector('h1').textContent, 'Transportledningssystem för små åkerier');
+assert.equal(home.querySelector('h1').textContent, 'Allt ditt åkeri behöver, på ett ställe.');
+assert.match(home.querySelector('.hero-eyebrow').textContent, /Transportledningssystem för små åkerier/);
 for (const path of [time, price, invoice, '/transportplanering', '/kororder-app', ...alternatives]) hasLink(home, path);
 for (const [doc, lang] of [[home, 'sv'], [page('/en'), 'en']]) {
   assert.equal(doc.documentElement.lang, lang);

@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "base": "http://127.0.0.1:4189",
+  "fictionalApi": "https://dispatch-fixture.supabase.co",
+  "checks": [
+    {
+      "name": "english-demo",
+      "path": "/en/book",
+      "width": 390,
+      "screenshot": "/workspace/scratch/5a17dfb1582d/public-qa/final-surfaces-retry/english-demo-390.png",
+      "viewportWidth": 390,
+      "viewportHeight": 844,
+      "scrollWidth": 390,
+      "overflow": false,
+      "overflowElements": [],
+      "h1Count": 1,
+      "dialogCount": 1,
+      "dialogBackground": "rgb(255, 255, 255)",
+      "dialogFont": "Inter, -apple-system, BlinkMacSystemFont, sans-serif"
+    },
+    {
+      "name": "english-demo-reopen",
+      "path": "/en/book",
+      "width": 390,
+      "passed": true
+    }
+  ],
+  "failures": [],
+  "runtimeErrors": [],
+  "consoleErrors": [],
+  "blockedRequests": [],
+  "blockedSockets": []
+}

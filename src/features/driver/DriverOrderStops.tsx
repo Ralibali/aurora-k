@@ -82,7 +82,7 @@ export function DriverOrderStops({ order }: { order: Order }) {
           </div>
         );
       })}
-      {twoStops && !closed && confirmation.isError && <p className="text-sm" role="status">Kunde inte hämta hämtningsstatus. <button type="button" className="underline" onClick={() => void confirmation.refetch()}>Försök igen</button></p>}
+      {twoStops && !closed && confirmation.isError && <p className="text-sm" role="status">Kunde inte hämta hämtningsstatus. <button type="button" className="inline-flex min-h-11 items-center underline" onClick={() => void confirmation.refetch()}>Försök igen</button></p>}
       {confirm.isError && !confirmation.data && <p className="text-sm text-destructive" role="alert">Kunde inte bekräfta hämtningen. {typeof navigator !== 'undefined' && !navigator.onLine ? 'Anslut till internet och försök igen.' : confirm.error.message}</p>}
     </section>
   );

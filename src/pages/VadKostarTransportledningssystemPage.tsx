@@ -1,3 +1,4 @@
+import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, HelpCircle, Truck, Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -44,16 +45,9 @@ export default function VadKostarTransportledningssystemPage() {
   });
 
   return (
-    <main className="min-h-screen bg-[#f7f9fc] text-slate-950 [overflow-wrap:anywhere]">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link to="/" className="flex items-center gap-3 font-black">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#123b88] text-white"><Truck className="h-5 w-5" /></span>
-            Aurora Transport
-          </Link>
-          <Button asChild className="rounded-xl bg-[#123b88] font-bold text-white hover:bg-[#0f2f6e]"><Link to="/boka-demo">Boka demo</Link></Button>
-        </div>
-      </header>
+    <div className="marketing-page marketing-detail [overflow-wrap:anywhere]">
+      <MarketingHeader />
+      <main id="main-content">
 
       <section className="bg-[radial-gradient(circle_at_20%_0%,rgba(18,59,136,0.16),transparent_34rem),linear-gradient(180deg,#eef5ff,#fff)] py-16 sm:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_0.9fr] lg:px-8">
@@ -162,6 +156,8 @@ export default function VadKostarTransportledningssystemPage() {
           </div>
         </div>
       </section>
-    </main>
+      </main>
+      <MarketingFooter />
+    </div>
   );
 }

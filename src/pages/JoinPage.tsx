@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { usePageMeta } from '@/lib/use-page-meta';
 import { useAuth } from '@/hooks/useAuth';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Truck, Lock, Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
+import { AuthShell } from '@/components/auth/AuthShell';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -33,6 +34,7 @@ export default function JoinPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [submissionError, setSubmissionError] = useState('');
 
   useEffect(() => {
     if (!token) {
@@ -83,12 +85,15 @@ export default function JoinPage() {
     else if (password.length < 8) e.password = 'Minst 8 tecken';
     if (password !== confirmPassword) e.confirmPassword = 'Lösenorden matchar inte';
     setFormErrors(e);
+    const firstError = Object.keys(e)[0];
+    if (firstError) window.requestAnimationFrame(() => document.getElementById(`join-${firstError}`)?.focus());
     return Object.keys(e).length === 0;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate() || !invitation) return;
+    if (submitting || !validate() || !invitation) return;
+    setSubmissionError('');
     setSubmitting(true);
 
     try {
@@ -118,7 +123,9 @@ export default function JoinPage() {
       toast.success('Välkommen! Ditt konto är skapat.');
       navigate('/driver', { replace: true });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Något gick fel');
+      const message = err instanceof Error ? err.message : 'Inbjudan kunde inte accepteras. Försök igen.';
+      setSubmissionError(message);
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }
@@ -126,82 +133,55 @@ export default function JoinPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-      </div>
+      <AuthShell compact title="Din inbjudan">
+        <p role="status" className="text-sm text-[#666]">Hämtar inbjudan…</p>
+      </AuthShell>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-        <div className="bg-white rounded-2xl border shadow-sm p-8 max-w-md text-center">
-          <Truck className="h-10 w-10 text-muted-foreground mx-auto mb-4" />
-          <h2 className="text-lg font-semibold mb-2">Inbjudan ogiltig</h2>
-          <p className="text-sm text-muted-foreground">{error}</p>
-        </div>
-      </div>
+      <AuthShell compact title="Inbjudan kunde inte öppnas" footer={<Link to="/login">Till inloggningen</Link>}>
+        <p role="alert" className="auth-error">{error}</p>
+        <p className="mt-5 text-sm leading-6 text-[#666]">Be ditt åkeri att skicka en ny inbjudningslänk.</p>
+      </AuthShell>
     );
   }
 
+  const errorFor = (field: string) => ({ 'aria-invalid': Boolean(formErrors[field]), 'aria-describedby': formErrors[field] ? `join-${field}-error` : undefined });
+  const fieldError = (field: string) => formErrors[field] ? <p id={`join-${field}-error`} className="auth-field-error">{formErrors[field]}</p> : null;
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-      <div className="w-full max-w-lg">
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="mx-auto w-14 h-14 rounded-2xl bg-primary flex items-center justify-center shadow-lg shadow-primary/20 mb-3">
-            <Truck className="h-7 w-7 text-primary-foreground" />
-          </div>
+    <AuthShell compact title="Välkommen som förare" description={<>Gå med i <span className="font-medium text-[#111]">{invitation?.company_name}</span> och få dina uppdrag i mobilen.</>} footer={<Link to="/login">Till inloggningen</Link>}>
+      <p className="auth-note mb-6">Har du redan ett konto? Använd ditt befintliga lösenord. <Link to="/forgot-password">Glömt lösenord?</Link></p>
+      <form onSubmit={handleSubmit} noValidate className="space-y-5">
+        {submissionError && <p role="alert" className="auth-error">{submissionError}</p>}
+        <div className="auth-field">
+          <Label htmlFor="join-name">Ditt namn</Label>
+          <Input id="join-name" name="name" autoComplete="name" value={name} onChange={e => setName(e.target.value)} required {...errorFor('name')} className="auth-input" />
+          {fieldError('name')}
         </div>
-
-        <div className="bg-white rounded-2xl border shadow-sm p-8">
-          <div className="text-center mb-6">
-            <h2 className="text-lg font-semibold">Du har blivit inbjuden!</h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              Gå med i <span className="font-medium text-foreground">{invitation?.company_name}</span> som förare
-            </p>
-            <p className="mt-3 text-xs text-muted-foreground">Har du redan ett konto? Använd ditt befintliga lösenord. Du kan återställa det via inloggningssidan.</p>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-1.5">
-              <Label className="text-sm font-medium">Ditt namn</Label>
-              <Input value={name} onChange={e => setName(e.target.value)} className="h-11" />
-              {formErrors.name && <p className="text-xs text-destructive">{formErrors.name}</p>}
-            </div>
-
-            <div className="space-y-1.5">
-              <Label className="text-sm font-medium">E-post</Label>
-              <Input value={invitation?.email || ''} readOnly className="h-11 bg-slate-50 text-muted-foreground" />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label className="text-sm font-medium">Lösenord</Label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/50" />
-                <Input type={showPassword ? 'text' : 'password'} placeholder="Minst 8 tecken" value={password} onChange={e => setPassword(e.target.value)} className="pl-10 pr-10 h-11" />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-muted-foreground">
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-              {formErrors.password && <p className="text-xs text-destructive">{formErrors.password}</p>}
-            </div>
-
-            <div className="space-y-1.5">
-              <Label className="text-sm font-medium">Bekräfta lösenord</Label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/50" />
-                <Input type="password" placeholder="Upprepa lösenord" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} className="pl-10 h-11" />
-              </div>
-              {formErrors.confirmPassword && <p className="text-xs text-destructive">{formErrors.confirmPassword}</p>}
-            </div>
-
-            <Button type="submit" className="w-full h-12 rounded-xl font-semibold" disabled={submitting}>
-              {submitting ? 'Skapar konto...' : 'Skapa konto och logga in'}
-            </Button>
-          </form>
+        <div className="auth-field">
+          <Label htmlFor="join-email">E-post</Label>
+          <Input id="join-email" name="email" type="email" autoComplete="email" value={invitation?.email || ''} readOnly className="auth-input" />
         </div>
-      </div>
-    </div>
+        <div className="auth-field">
+          <Label htmlFor="join-password">Lösenord</Label>
+          <div className="auth-password">
+            <Input id="join-password" name="password" autoComplete="new-password" type={showPassword ? 'text' : 'password'} placeholder="Minst 8 tecken" value={password} onChange={e => setPassword(e.target.value)} required {...errorFor('password')} className="auth-input" />
+            <button type="button" aria-label={showPassword ? 'Dölj lösenord' : 'Visa lösenord'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}</button>
+          </div>
+          {fieldError('password')}
+        </div>
+        <div className="auth-field">
+          <Label htmlFor="join-confirmPassword">Bekräfta lösenord</Label>
+          <Input id="join-confirmPassword" name="confirmPassword" autoComplete="new-password" type={showPassword ? 'text' : 'password'} placeholder="Upprepa lösenord" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required {...errorFor('confirmPassword')} className="auth-input" />
+          {fieldError('confirmPassword')}
+        </div>
+        <Button type="submit" className="auth-submit" disabled={submitting}>
+          {submitting ? 'Skapar konto…' : submissionError ? 'Försök igen' : 'Skapa konto och logga in'}
+        </Button>
+      </form>
+    </AuthShell>
   );
 }

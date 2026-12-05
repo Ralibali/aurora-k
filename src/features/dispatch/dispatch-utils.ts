@@ -41,6 +41,17 @@ export function getStockholmDateKey(date: string | Date = new Date()): string {
   return Number.isFinite(value.getTime()) ? stockholmDate.format(value) : '';
 }
 
+/** Monday through Sunday as Swedish calendar dates, including when viewed abroad. */
+export function getStockholmWeekKeys(date: string | Date = new Date()): { start: string; end: string } {
+  const day = getStockholmDateKey(date);
+  if (!day) return { start: '', end: '' };
+  const monday = new Date(`${day}T12:00:00Z`);
+  monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7);
+  const sunday = new Date(monday);
+  sunday.setUTCDate(sunday.getUTCDate() + 6);
+  return { start: getStockholmDateKey(monday), end: getStockholmDateKey(sunday) };
+}
+
 export function formatStockholmTime(date: string | Date): string {
   const value = typeof date === 'string' ? new Date(date) : date;
   return Number.isFinite(value.getTime()) ? stockholmTime.format(value) : '–';
