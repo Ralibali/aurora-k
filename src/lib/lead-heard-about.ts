@@ -46,7 +46,7 @@ function isMissingHeardAboutColumn(error: { code?: string; message?: string } | 
 
 /**
  * Sparar en lead med svaret på "Hur hittade du oss?" i kolumnen heard_about
- * (migration drizzle/migrations/0005_lead_heard_about.sql). Publiceras
+ * (migration drizzle/migrations/0006_lead_heard_about.sql). Publiceras
  * frontend innan migrationen är deployad sparas svaret i meddelandet i
  * stället, så att ingen lead går förlorad.
  */

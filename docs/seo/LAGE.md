@@ -1,0 +1,47 @@
+# SEO-läge Aurora Transport
+
+Ögonblicksbild 2026-12-02, uppföljd 2026-12-05. Märkning: **V** = kontrollerad 2026-12-02, **T** = tidigare uppgift som inte är kontrollerad i dag, **?** = okänd.
+
+## Projektregister
+
+| Uppgift | Värde | Status |
+|---|---|---|
+| Publik domän | https://auroratransport.se. Startsidan: titel "Transportledningssystem för små åkerier", canonical till startsidan, `index, follow`, text i HTML. | V |
+| Repo | Ralibali/aurora-k | V |
+| Produktion | Main och publicerad Lovable-version är separata steg. Backend deployas från Lovable. Repot har inga GitHub-deployments. | V (AGENTS.md) |
+| Analys | Ingen åtkomst till Search Console eller GA4 i denna omgång. | V |
+| Viktigaste konvertering | Konto (`/register`) eller demo (`/boka-demo`) → fungerande uppsättning → betalande kund | T |
+| Pris enligt startsidans metabeskrivning | 449 kr/mån och 3 500 kr i startavgift, exklusive moms | V |
+
+## Uppföljning 2026-12-05
+
+[#67](https://github.com/Ralibali/aurora-k/pull/67) är en separat ändring för crawlbar HTML, korrekt tidrapporttext och den valfria frågan ”Hur hittade du oss?”. Vid kontroll 2026-12-05 var konflikten löst på `7267477d`. Lokalt passerade 478 tester och ett webbläsartest med simulerad backend. Migration, publicerad frontend och det verkliga demoflödet är ännu inte verifierade i produktion. Nio produktsidor förrenderades redan av #70. Bevara den funktionaliteten och verifiera vad #67 tillför, särskilt `/om-oss`, `/kontakt` och berörda blogginlägg.
+
+Granskningen den 5 december pekade på överlapp i `scripts/generate-static-pages.mjs`, saknade kontroller i `check-search-pages.mjs`, föråldrad text om stämpling på tre sidor och text som gav intryck av automatisk löneintegration. Beskriv exporten som en nedladdningsbar PAXml-fil om det är vad dagens flöde gör.
+
+Databasändringen `drizzle/migrations/0006_lead_heard_about.sql` och frontend behöver verifieras i rätt ordning vid en senare publicering. Kontrollera att en testförfrågan sparar källan i leadraden, och att exporten och meddelandet visar samma värde.
+
+Den äldre #51 överlappar delvis. Bedöm adminrättelserna separat när #67 har verifierats. En 90-dagarsplan nämns i #67 men saknades i repot vid kontrollen den 2 december.
+
+## Prioriterade åtgärder
+
+1. **Slutför och verifiera #67 mot senaste `main`.** Vid godkänd publicering: kör migrationen före frontend och kontrollera både HTML utan JavaScript och demoflödet.
+2. **Ge åtkomst till Search Console** för auroratransport.se, så att effekten av #67 går att mäta. Baslinjen behöver hämtas före publiceringen.
+3. Kontrollera registrering, betalning och aktivering i ett testflöde innan sidorna marknadsförs mer. Beskriv bara funktioner, integrationer, exportformat och priser som finns.
+
+## Portföljregister 2026-12-02 (historisk ögonblicksbild)
+
+Tabellen återger läget den 2 december. Se den daterade uppföljningen ovan för senare förändringar.
+
+| Projekt | Domän | Repo | Publicering | Data | Läge |
+|---|---|---|---|---|---|
+| Hönsgården | honsgarden.se (V) | honsgarden-85030ffc (V) | main → Vercel (V) | GSC via ChatSEO (V) | Arbetsomgång 1 (vinterartikeln) klar för granskning |
+| Odlingsdagboken | odlingsdagboken.com (V) | garden-magic-bloom (V) | Lovable-hosting (T) | Ingen GSC-åtkomst | Såkalender 2027 live med innehåll i HTML (V). PR #44 öppen sedan 2026-11-11. |
+| Updro | updro.se (V) | updro (V) | main → Vercel (V) | Ingen GSC-åtkomst | Stor SEO-omläggning 2026-11-30 |
+| Aurora Transport | auroratransport.se (V) | aurora-k (V) | main och Lovable-publicering är separata steg (V) | Ingen GSC-åtkomst | Se ovan |
+| Aurora Media | auroramedia.se (repo) | aurora-media-lead-generation (V) | vercel.json finns (T) | ? | Inte kontrollerad live |
+| Bergs Slussar Glamping | goglampingsweden.se (repo) | g-ta-kanal-glamping (V) | ? | ? | Bokningsflödet ändras just nu; inga SEO-ändringar |
+| StayBoost | stayboost.se (repo) | stayboost-guest-flow (V) | Dockerfile, DEPLOY.md (T) | ? | Aktiv utveckling; inga SEO-ändringar |
+| Cykelhjälpen | cykelhjalpen.se (repo) | cykelhjalpen (V) | vercel.json (T) | ? | Affärsmodellen ska kontrolleras först |
+
+"repo" betyder att domänen kommer från canonical i repot men inte är kontrollerad live i dag.

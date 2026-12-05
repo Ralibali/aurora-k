@@ -22,7 +22,7 @@ for (const filename of ['20260408203419_21a68a18-1ff8-4943-8e4c-38cef62255f7.sql
 }
 await db.exec('grant all on public.leads to anon, authenticated');
 
-const migration = await readFile('drizzle/migrations/0005_lead_heard_about.sql', 'utf8');
+const migration = await readFile('drizzle/migrations/0006_lead_heard_about.sql', 'utf8');
 await db.exec(migration);
 
 const admin = '00000000-0000-4000-8000-000000000001';
