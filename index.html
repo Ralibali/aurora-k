@@ -146,9 +146,31 @@
             "publisher": { "@id": "https://auroratransport.se/#organization" },
             "offers": {
               "@type": "Offer",
-              "price": "449",
-              "priceCurrency": "SEK",
-              "description": "Fast pris per månad för Aurora Transport."
+              "@id": "https://auroratransport.se/#offer",
+              "url": "https://auroratransport.se/vad-kostar-transportledningssystem",
+              "description": "449 kr per månad för hela åkeriet plus 3 500 kr i engångsavgift vid uppstart. Båda beloppen är exklusive moms.",
+              "priceSpecification": {
+                "@type": "CompoundPriceSpecification",
+                "priceComponent": [
+                  {
+                    "@type": "UnitPriceSpecification",
+                    "name": "Månadsavgift",
+                    "priceComponentType": "https://schema.org/Subscription",
+                    "price": 449,
+                    "priceCurrency": "SEK",
+                    "unitCode": "MON",
+                    "valueAddedTaxIncluded": false
+                  },
+                  {
+                    "@type": "UnitPriceSpecification",
+                    "name": "Engångsavgift vid uppstart",
+                    "priceComponentType": "https://schema.org/ActivationFee",
+                    "price": 3500,
+                    "priceCurrency": "SEK",
+                    "valueAddedTaxIncluded": false
+                  }
+                ]
+              }
             }
           }
         ]

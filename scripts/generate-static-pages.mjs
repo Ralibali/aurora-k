@@ -223,7 +223,7 @@ function buildBlogPostingJsonLd(post, canonical) {
     inLanguage: "sv-SE",
     author: {
       "@type": "Person",
-      name: "Christoffer Holstenson",
+      name: "Christoffer Holstensson",
     },
     publisher: {
       "@type": "Organization",

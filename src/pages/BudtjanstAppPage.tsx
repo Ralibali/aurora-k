@@ -45,7 +45,7 @@ export default function BudtjanstAppPage() {
             applicationCategory: 'BusinessApplication',
             operatingSystem: 'Web',
             description: 'App för budtjänst och budföretag. Tilldela uppdrag, spåra förare i realtid och få signerade leveranskvitton digitalt.',
-            offers: { '@type': 'Offer', price: '449', priceCurrency: 'SEK' },
+            offers: { '@id': 'https://auroratransport.se/#offer' },
           }),
         }}
       />

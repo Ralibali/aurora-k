@@ -47,7 +47,7 @@ export default function TransportledningssystemPage() {
             applicationCategory: 'BusinessApplication',
             operatingSystem: 'Web',
             description: 'Transportledningssystem för små och medelstora företag. Samlar uppdrag, förare och tidrapporter.',
-            offers: { '@type': 'Offer', price: '449', priceCurrency: 'SEK' },
+            offers: { '@id': 'https://auroratransport.se/#offer' },
           }),
         }}
       />

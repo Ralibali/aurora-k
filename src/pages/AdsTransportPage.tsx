@@ -284,7 +284,7 @@ export default function AdsTransportPage() {
         '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Aurora Transport',
         applicationCategory: 'BusinessApplication', operatingSystem: 'Web',
         description: 'Transportledningssystem med uppdragsplanering, GPS-spårning, kundportal och fakturering.',
-        offers: { '@type': 'Offer', price: '449', priceCurrency: 'SEK' },
+        offers: { '@id': 'https://auroratransport.se/#offer' },
       })}} />
     </div>
   );

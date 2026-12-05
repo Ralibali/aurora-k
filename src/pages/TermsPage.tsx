@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { LegalPageLayout } from '@/components/LegalPageLayout';
 import { DPA_PATH, SUPPLIER, TERMS_PATH } from '@/lib/legal';
+import { formatSek, MONTHLY_FEE_SEK, SETUP_FEE_SEK } from '@/lib/transport-pricing';
 
 export default function TermsPage() {
   return (
@@ -33,8 +34,8 @@ export default function TermsPage() {
 
       <h2>4. Pris och betalning</h2>
       <ul>
-        <li>Månadsavgift: 449 kr exkl. moms per företag, med obegränsat antal förare.</li>
-        <li>Uppstart: 3 500 kr exkl. moms, en gång, för konfiguration och genomgång.</li>
+        <li>Månadsavgift: {formatSek(MONTHLY_FEE_SEK)} exkl. moms per företag, med obegränsat antal förare.</li>
+        <li>Uppstart: {formatSek(SETUP_FEE_SEK)} exkl. moms, en gång, för konfiguration och genomgång.</li>
         <li>Moms tillkommer enligt lag.</li>
       </ul>
       <p>
