@@ -29,6 +29,8 @@ create table public.booking_requests(id uuid primary key default gen_random_uuid
 create table public.notification_outbox(id uuid primary key default gen_random_uuid(),company_id uuid,payload jsonb,event_key text,recipient_email text,recipient_user_id uuid,channel text,type text,status text default 'pending',attempts integer default 0,last_error text,created_at timestamptz default now(),sent_at timestamptz);
 create table public.settings(company_id uuid primary key,email text);
 create table public.assignments(id uuid primary key default gen_random_uuid(),company_id uuid,customer_id uuid,assigned_driver_id uuid,title text,address text,scheduled_start timestamptz,scheduled_end timestamptz,actual_start timestamptz,actual_stop timestamptz,status text default 'pending',require_photo boolean default false,require_signature boolean default false,consignment_photo_url text,signature_url text,driver_comment text,priority text,instructions text,admin_comment text,tracking_token uuid default gen_random_uuid(),tracking_enabled boolean default true);
+alter table public.assignments add column pickup_address text, add column delivery_address text;
+create table public.assignment_logs(id uuid primary key default gen_random_uuid(), assignment_id uuid references public.assignments, company_id uuid, user_id uuid, action text, new_value text);
 create table public.assignment_protocols(id uuid primary key default gen_random_uuid(),assignment_id uuid,company_id uuid,created_by uuid,protocol_type text,title text,signature_url text,content text);
 create table public.driver_sync_operations(idempotency_key uuid primary key,company_id uuid,assignment_id uuid,user_id uuid,operation_type text,status text,result jsonb,error_message text,completed_at timestamptz,updated_at timestamptz default now());
 create table public.driver_documents(id uuid primary key default gen_random_uuid(),company_id uuid,driver_id uuid,notes text);
@@ -92,6 +94,7 @@ for (const filename of ['20260908120643_driver_workflow_atomicity.sql','20260908
   await db.exec(await readFile(`supabase/migrations/${filename}`,'utf8'));
 }
 await db.exec(await readFile('drizzle/migrations/0002_company_registration_terms.sql','utf8'));
+await db.exec(await readFile('drizzle/migrations/0005_driver_pickup_confirmation.sql','utf8'));
 let checks=0;
 async function actor(role,id,fn) {
   await db.exec('begin');
@@ -286,6 +289,24 @@ await check('cron verifier returns false after the named secret or Vault table i
  await db.exec('drop table vault.decrypted_secrets');
  assert.equal((await verifyCronSecret(cronSecret)).rows[0].valid,false);
 });
+const pickupJob = uuid(830);
+await db.query("insert into assignments(id,company_id,customer_id,assigned_driver_id,title,address,pickup_address,delivery_address,status,scheduled_start) values ($1,$2,$3,$4,'Test','A till B','A','B','pending',now())", [pickupJob,A,customerA,driver]);
+const pickupSql = 'select confirm_driver_pickup($1,$2)';
+await denied('anonymous pickup','anon',null,pickupSql,[pickupJob,'A']);
+await denied('other driver pickup','authenticated',otherDriver,pickupSql,[pickupJob,'A']);
+await denied('other tenant pickup','authenticated',outsider,pickupSql,[pickupJob,'A']);
+await denied('pickup before start','authenticated',driver,pickupSql,[pickupJob,'A']);
+await db.query("update assignments set actual_start=now(),status='delayed' where id=$1",[pickupJob]);
+await denied('old pickup address','authenticated',driver,pickupSql,[pickupJob,'Old']);
+await check('pickup retries keep one history entry and leave delivery open',async()=>{
+  await actor('authenticated',driver,()=>db.query(pickupSql,[pickupJob,'A']));
+  await actor('authenticated',driver,()=>db.query(pickupSql,[pickupJob,'A']));
+  const logs = await db.query("select new_value,user_id from assignment_logs where assignment_id=$1 and action='Hämtning bekräftad'",[pickupJob]);
+  assert.deepEqual(logs.rows,[{new_value:'A',user_id:driver}]);
+  assert.equal((await db.query('select status from assignments where id=$1',[pickupJob])).rows[0].status,'delayed');
+});
+await db.query("update assignments set pickup_address='C',status='cancelled' where id=$1",[pickupJob]);
+await denied('new pickup on cancelled run','authenticated',driver,pickupSql,[pickupJob,'C']);
 const { default: driverChecks }=await import('./driver-integration.mjs');
 checks+=await driverChecks(db);
 await db.close();

@@ -11,6 +11,7 @@ type Assignment = {
   id: string;
   title: string;
   status: string;
+  actual_start?: string | null;
   scheduled_start: string;
   pickup_address?: string | null;
   delivery_address?: string | null;
@@ -54,7 +55,7 @@ export function DriverHomeAssignmentCard({ assignment, primary = false, sequence
         <ShipmentInline details={shipmentFromRow(assignment)} className="text-blue-100" />
         {assignment.customer?.name && <p className="text-xs text-blue-200">{assignment.customer.name}</p>}
         <div className="rounded-lg bg-white py-3 text-center font-semibold text-blue-700">
-          {['active', 'delayed'].includes(assignment.status) ? 'Fortsätt körning' : 'Öppna och starta körning'}
+          {assignment.actual_start ? 'Fortsätt körning' : 'Öppna och starta körning'}
         </div>
       </div>
     </Link>

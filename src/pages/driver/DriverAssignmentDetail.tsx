@@ -12,6 +12,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { formatSwedishDateTime, calculateDuration } from '@/lib/format';
 import { toast } from 'sonner';
 import { driverAssignmentPath } from '@/features/driver/assignment-flow';
+import { DriverOrderStops } from '@/features/driver/DriverOrderStops';
+import { googleDirectionsUrl } from '@/features/routes/google-route';
 import { StatusBadge } from '@/components/StatusBadge';
 import DriverExtraWorkCard from '@/features/driver/DriverExtraWorkCard';
 import { ShipmentSummary } from '@/features/shipment/ShipmentSummary';
@@ -24,7 +26,6 @@ import {
   Clock,
   FileText,
   MessageSquare,
-  Navigation,
   Package,
   Route,
   Send,
@@ -32,19 +33,6 @@ import {
   User,
   type LucideIcon,
 } from 'lucide-react';
-
-function openMaps(address: string) {
-  const encoded = encodeURIComponent(address);
-  const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
-  window.open(isIos ? `maps://maps.apple.com/?q=${encoded}` : `https://www.google.com/maps/search/?api=1&query=${encoded}`, '_blank');
-}
-
-function openRoute(pickup: string, delivery?: string) {
-  if (!delivery) return openMaps(pickup);
-  const origin = encodeURIComponent(pickup);
-  const destination = encodeURIComponent(delivery);
-  window.open(`https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}`, '_blank');
-}
 
 function appendEvent(existing: string | null | undefined, label: string, details?: string) {
   const timestamp = new Date().toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' });
@@ -63,15 +51,6 @@ function InfoRow({ icon: Icon, label, children }: { icon: LucideIcon; label: str
         <div className="mt-0.5 text-sm font-medium text-foreground">{children}</div>
       </div>
     </div>
-  );
-}
-
-function AddressButton({ address, label }: { address: string; label: string }) {
-  return (
-    <button onClick={() => openMaps(address)} className="flex w-full items-start justify-between gap-3 rounded-xl border bg-card p-3 text-left active:scale-[0.99]">
-      <span><span className="block text-xs font-semibold uppercase text-muted-foreground">{label}</span><span className="mt-1 block text-sm font-medium text-foreground">{address}</span></span>
-      <Navigation className="mt-4 h-4 w-4 shrink-0 text-primary" />
-    </button>
   );
 }
 
@@ -104,8 +83,6 @@ export default function DriverAssignmentDetail() {
   if (!assignment) return <div className="p-8 text-center text-muted-foreground">Uppdraget hittades inte</div>;
 
   const a = assignment;
-  const pickupAddress = a.pickup_address || assignment.address;
-  const deliveryAddress = a.delivery_address || '';
   const isCompleted = assignment.status === 'completed';
   const isClosed = isCompleted || assignment.status === 'cancelled';
 
@@ -135,7 +112,6 @@ export default function DriverAssignmentDetail() {
       </div>
 
       <main className="space-y-5 p-5">
-        <DriverVehicleCheck key={`${assignment.id}:${a.vehicle_id ?? ''}`} assignmentId={assignment.id} vehicleId={a.vehicle_id} vehicleName={[a.vehicle?.name, a.vehicle?.registration_number].filter(Boolean).join(' · ')} canReport={!isClosed} />
         <Card className="overflow-hidden">
           <CardHeader className="bg-slate-950 text-white">
             <div className="flex items-start justify-between gap-3">
@@ -147,13 +123,10 @@ export default function DriverAssignmentDetail() {
             </div>
           </CardHeader>
           <CardContent className="space-y-4 px-4 py-4">
+            <DriverOrderStops key={assignment.id} order={assignment} />
             <InfoRow icon={User} label="Kund">{assignment.customer?.name || 'Ej angiven'}</InfoRow>
             <div className="space-y-2">
-              <AddressButton label="Hämta" address={pickupAddress} />
-              {deliveryAddress && <AddressButton label="Lämna" address={deliveryAddress} />}
-              <Button type="button" variant="outline" onClick={() => openRoute(pickupAddress, deliveryAddress)} className="h-12 w-full">
-                <Route className="mr-2 h-4 w-4" /> Öppna rutt i karta
-              </Button>
+              {a.pickup_address?.trim() && a.delivery_address?.trim() && <Button asChild variant="outline" className="h-12 w-full"><a href={googleDirectionsUrl(a)} target="_blank" rel="noopener noreferrer"><Route className="mr-2 h-4 w-4" /> Visa hela rutten</a></Button>}
               <TransportDocumentButton assignments={[assignment]} size="default" className="h-12 w-full" label="Visa fraktsedel (PDF)" />
             </div>
             <ShipmentSummary details={shipmentFromRow(assignment)} variant="driver" className="border-b pb-4" />
@@ -163,6 +136,8 @@ export default function DriverAssignmentDetail() {
             {assignment.actual_start && assignment.actual_stop && <InfoRow icon={CheckCircle2} label="Varaktighet">{calculateDuration(assignment.actual_start, assignment.actual_stop)}</InfoRow>}
           </CardContent>
         </Card>
+
+        <DriverVehicleCheck key={`${assignment.id}:${a.vehicle_id ?? ''}`} assignmentId={assignment.id} vehicleId={a.vehicle_id} vehicleName={[a.vehicle?.name, a.vehicle?.registration_number].filter(Boolean).join(' · ')} canReport={!isClosed} />
 
         {assignment.admin_comment && (
           <Card className="border-blue-200 bg-blue-50"><CardContent className="p-4"><p className="text-xs font-semibold uppercase text-blue-700">Meddelande från admin</p><p className="mt-1 whitespace-pre-wrap text-sm text-slate-900">{assignment.admin_comment}</p></CardContent></Card>
