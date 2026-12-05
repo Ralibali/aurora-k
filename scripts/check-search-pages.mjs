@@ -48,7 +48,8 @@ for (const path of [
   assert.ok(doc.querySelectorAll('#root h2').length >= 2, path + ' missing the full guide');
   hasLink(doc, '/');
 }
-const graph = [...page(price).querySelectorAll('script[type="application/ld+json"]')]
+const priceGuide = page(price);
+const graph = [...priceGuide.querySelectorAll('script[type="application/ld+json"]')]
   .map(script => JSON.parse(script.textContent))
   .find(node => node['@graph'])['@graph'];
 const offer = graph.find(node => node['@type'] === 'SoftwareApplication').offers;
@@ -58,6 +59,20 @@ assert.deepEqual(components.map(item => [item.price, item.priceCurrency, item.va
 ]);
 assert.equal(components[0].unitCode, 'MON');
 assert.equal(components[1].priceComponentType, 'https://schema.org/ActivationFee');
+const monthlyFee = components[0].price;
+const setupFee = components[1].price;
+const sek = amount => amount.toLocaleString('sv-SE').replaceAll('\u00a0', ' ') + ' kr';
+const costs = priceGuide.querySelector('table[aria-labelledby="arskostnad"]');
+assert.ok(costs && priceGuide.getElementById('arskostnad'));
+assert.deepEqual([...costs.querySelectorAll('thead th')].map(cell => cell.textContent), ['Kostnad exkl. moms', 'Första året', 'Följande år']);
+assert.match(costs.querySelector('tbody th').textContent, new RegExp('12 × ' + sek(monthlyFee)));
+assert.deepEqual([...costs.querySelectorAll('tbody tr, tfoot tr')].map(row => [...row.querySelectorAll('td')].map(cell => cell.textContent)), [
+  [sek(12 * monthlyFee), sek(12 * monthlyFee)],
+  [sek(setupFee), sek(0)],
+  [sek(12 * monthlyFee + setupFee), sek(12 * monthlyFee)],
+]);
+assert.match(priceGuide.querySelector('#arskostnad + p').textContent, /14 dagar.*tolv betalda månader/i);
+for (const path of ['/boka-demo', '/kororder-app', '/villkor']) hasLink(priceGuide, path);
 const report = page(time);
 assert.equal(report.querySelector('h1').textContent, 'Tidrapportering för åkerier');
 assert.ok(report.title.length <= 60);
@@ -75,7 +90,7 @@ for (const path of [guide, ...alternatives]) {
 }
 for (const path of ['/opter-alternativ', '/workify-alternativ', '/coredination-alternativ']) hasLink(page(path), price);
 assert.match(page(invoice).querySelector('h1').textContent, /Fakturaunderlag/);
-assert.match(page(price).querySelector('h1 + p').textContent, /449 kr.*3 500 kr/);
+assert.match(priceGuide.querySelector('h1 + p').textContent, /449 kr.*3 500 kr/);
 const booking = page('/boka-demo');
 assert.match(booking.querySelector('h1').textContent, /15 minuter/);
 assert.ok(booking.querySelector('a[href^="mailto:info@auroramedia.se?subject="]'));

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowRight, Clock, TrendingUp, Wallet } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
+import { MONTHLY_FEE_SEK } from '@/lib/transport-pricing';
 import type { LandingCopy, Lang } from '@/i18n/landing';
 
 type RoiCopy = LandingCopy['roi'];
@@ -24,7 +25,7 @@ function formatNumber(value: number, lang: Lang) {
   }).format(value);
 }
 
-export function RoiCalculator({ t, lang, monthlyPrice = 449, onCta }: RoiCalculatorProps) {
+export function RoiCalculator({ t, lang, monthlyPrice = MONTHLY_FEE_SEK, onCta }: RoiCalculatorProps) {
   const [drivers, setDrivers] = useState(5);
   const [jobsPerDriver, setJobsPerDriver] = useState(12);
   const [hourlyCost, setHourlyCost] = useState(350);
