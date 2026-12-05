@@ -82,27 +82,12 @@ export default function PublicBookingPage() {
   const [form, setForm] = useState<FormState>(initialForm);
   const [files, setFiles] = useState<File[]>([]);
   const [website, setWebsite] = useState('');
+  const [uploadNonce] = useState(() => crypto.randomUUID());
   const [requestId] = useState(() => crypto.randomUUID());
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderNumber, setOrderNumber] = useState('');
 
   const update = (key: keyof FormState, value: string | boolean) => setForm(prev => ({ ...prev, [key]: value }));
-
-  const uploadFiles = async () => {
-    validateFiles(files);
-    const uploaded: string[] = [];
-    for (const [index, file] of files.entries()) {
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
-      const path = `public/${requestId}/${index}-${safeName}`;
-      const { error } = await supabase.storage.from('booking-attachments').upload(path, file, {
-        upsert: true,
-        contentType: file.type,
-      });
-      if (error) throw error;
-      uploaded.push(path);
-    }
-    return uploaded;
-  };
 
   const handleFiles = (selected: File[]) => {
     try {
@@ -123,13 +108,18 @@ export default function PublicBookingPage() {
 
     setIsSubmitting(true);
     try {
-      const attachmentPaths = await uploadFiles();
+      validateFiles(files);
+      const attachmentPaths = files.map((file,index) => {
+        const name = file.name.replace(/[^a-zA-Z0-9._-]/g,'-').replace(/\.{2,}/g,'-').slice(-150) || 'bilaga';
+        return `public/${requestId}/${index}-${name}`;
+      });
       const title = `${form.serviceType} - ${form.pickupAddress}`;
       const description = buildDescription(form, attachmentPaths, brand.name);
       const preferredDate = `${form.preferredDate}${form.preferredTime ? ` ${form.preferredTime}` : ''}`;
       const { data, error } = await supabase.functions.invoke('public-booking', {
         body: {
           request_id: requestId,
+          upload_nonce: uploadNonce,
           website,
           slug: slug ?? 'aurora-transport',
           customer_name: form.company || form.contactName,
@@ -144,6 +134,17 @@ export default function PublicBookingPage() {
       if (error) throw error;
       if (!data?.order_number) throw new Error('Bokningen saknar ordernummer. Försök igen.');
 
+      if (files.length) {
+        const grants = Array.isArray(data.uploads) ? data.uploads : [];
+        if (grants.length !== files.length) throw Error(`Förfrågan ${data.order_number} är mottagen. Bilagorna kunde inte sparas. Behåll filvalet och försök igen.`);
+        for (const [index,file] of files.entries()) {
+          const grant = grants.find((item: {path:string}) => item.path === attachmentPaths[index]);
+          if (!grant) throw Error(`Förfrågan ${data.order_number} är mottagen. Behåll ursprungligt filval och försök igen.`);
+          if (!grant.token) continue;
+          const upload = await supabase.storage.from('booking-attachments').uploadToSignedUrl(grant.path, grant.token, file, {contentType:file.type});
+          if (upload.error) throw Error(`Förfrågan ${data.order_number} är mottagen. Bilagan kunde inte sparas. Försök igen.`);
+        }
+      }
       setOrderNumber(data.order_number);
       toast.success(data.duplicate ? 'Förfrågan var redan mottagen.' : 'Förfrågan skickad!');
     } catch (error: unknown) {

@@ -31,6 +31,7 @@ const BookingSchema = z.object({
   preferred_date: z.string().trim().min(1).max(80),
   title: z.string().trim().min(2).max(220),
   description: z.string().trim().max(6000).optional(),
+  upload_nonce: z.string().uuid().optional(),
   attachment_paths: z.array(z.string().trim().max(500)).max(5).default([]),
 });
 
@@ -54,6 +55,25 @@ function getClientFingerprint(req: Request) {
   const userAgent = req.headers.get("user-agent") || "unknown";
   return `${ip}|${userAgent.slice(0, 200)}`;
 }
+
+type UploadGrant = {path: string; token: string | null};
+type SavedRequest = {id: string; public_order_number: string | null; upload_paths?: string[] | null; upload_secret_hash?: string | null; created_at?: string};
+async function uploadGrants(admin: SupabaseClient, booking: SavedRequest, requestId: string, nonce?: string): Promise<UploadGrant[]> {
+  const paths = booking.upload_paths ?? [];
+  if (!paths.length || !nonce || !booking.upload_secret_hash || await sha256(nonce) !== booking.upload_secret_hash) return [];
+  if (!booking.created_at || Date.parse(booking.created_at) < Date.now() - 2 * 3600_000) throw Error("Upload period expired");
+  const bucket = admin.storage.from("booking-attachments");
+  const list = await bucket.list(`public/${requestId}`,{limit:10});
+  if (list.error) throw list.error;
+  const already = new Set(list.data.map(obj => obj.name));
+  return await Promise.all(paths.map(async path => {
+    if (already.has(path.split("/").at(-1)!)) return {path,token:null};
+    const signed = await bucket.createSignedUploadUrl(path,{upsert:false});
+    if (signed.error) throw signed.error;
+    return {path,token:signed.data.token};
+  }));
+}
+const bookingFields = "id, public_order_number, company_id, upload_paths, upload_secret_hash, created_at";
 
 function makeOrderNumber(requestId: string) {
   return `AT-${requestId.replace(/-/g, "").slice(0, 10).toUpperCase()}`;
@@ -84,7 +104,7 @@ Deno.serve(async (req) => {
 
     const { data: existing, error: existingError } = await admin
       .from("booking_requests")
-      .select("id, public_order_number, company_id")
+      .select(bookingFields)
       .eq("public_request_id", parsed.data.request_id)
       .maybeSingle();
 
@@ -95,7 +115,7 @@ Deno.serve(async (req) => {
     if (existing && existing.company_id !== company.id)
       return json({ error: "Bokningsreferensen används redan. Ladda om formuläret." }, 409);
     if (existing) {
-      return json({ booking: existing, order_number: existing.public_order_number, duplicate: true }, 200);
+      return json({ booking:{id:existing.id}, order_number:existing.public_order_number, duplicate:true, uploads:await uploadGrants(admin,existing,parsed.data.request_id,parsed.data.upload_nonce) },200);
     }
 
     const fingerprint = await sha256(getClientFingerprint(req));
@@ -117,12 +137,13 @@ Deno.serve(async (req) => {
         (path) =>
           !path.startsWith(attachmentPrefix) ||
           path.includes("..") ||
-          path.slice(attachmentPrefix.length).includes("/"),
+          !/^([0-4])-[A-Za-z0-9._-]{1,150}$/i.test(path.slice(attachmentPrefix.length)),
       )
     ) {
       return json({ error: "Ogiltig bilagereferens" }, 400);
     }
 
+    if (new Set(parsed.data.attachment_paths).size !== parsed.data.attachment_paths.length) return json({error:"Dubbla filnamn"},400);
     const orderNumber = makeOrderNumber(parsed.data.request_id);
     const description = [`Ordernummer: ${orderNumber}`, parsed.data.description || ""].filter(Boolean).join("\n");
 
@@ -138,22 +159,24 @@ Deno.serve(async (req) => {
         description,
         status: "pending",
         public_request_id: parsed.data.request_id,
+        upload_paths: parsed.data.upload_nonce ? parsed.data.attachment_paths : [],
+        upload_secret_hash: parsed.data.upload_nonce ? await sha256(parsed.data.upload_nonce) : null,
         public_order_number: orderNumber,
       })
-      .select("id, public_order_number")
+      .select(bookingFields)
       .single();
 
     if (bookingError) {
       if (bookingError.code === "23505") {
         const { data: duplicate } = await admin
           .from("booking_requests")
-          .select("id, public_order_number")
+          .select(bookingFields)
           .eq("company_id", company.id)
           .eq("public_request_id", parsed.data.request_id)
           .maybeSingle();
         if (duplicate) {
           notifyAfterBooking(admin, company.id);
-          return json({ booking: duplicate, order_number: duplicate.public_order_number, duplicate: true }, 200);
+          return json({ booking:{id:duplicate.id}, order_number:duplicate.public_order_number, duplicate:true, uploads:await uploadGrants(admin,duplicate,parsed.data.request_id,parsed.data.upload_nonce) },200);
         }
       }
       throw bookingError;
@@ -162,7 +185,7 @@ Deno.serve(async (req) => {
     // Booking and notification events commit together through the database trigger.
     notifyAfterBooking(admin, company.id);
 
-    return json({ booking, order_number: orderNumber }, 201);
+    return json({ booking:{id:booking.id}, order_number:orderNumber, uploads:await uploadGrants(admin,booking,parsed.data.request_id,parsed.data.upload_nonce) },201);
   } catch (error: unknown) {
     console.error("[public-booking] unexpected error", error);
     return json({ error: "Kunde inte skapa transportförfrågan" }, 500);

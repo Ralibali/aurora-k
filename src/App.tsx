@@ -1,3 +1,4 @@
+import PublicDemoPage from './pages/PublicDemoPage';
 import { lazy, Suspense, useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
@@ -162,6 +163,7 @@ const App = () => (
               <Suspense fallback={<PageLoader />}>
                 <Routes>
                   <Route path="/" element={<LandingPage />} />
+                  <Route path="/demo" element={<PublicDemoPage />} />
                   <Route path="/boka-demo" element={<StandaloneDemoPage />} />
                   <Route path="/boka" element={<PublicBookingPage />} />
                   <Route path="/boka/:slug" element={<PublicBookingPage />} />

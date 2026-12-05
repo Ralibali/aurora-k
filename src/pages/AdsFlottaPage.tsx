@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Truck, Clock, MapPin, Smartphone, Zap, FileText,
@@ -7,8 +7,6 @@ import {
   Gauge, Shield, BarChart3,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
 import { usePageMeta } from '@/lib/use-page-meta';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 
@@ -33,7 +31,7 @@ const glowPulse = {
 
 export default function AdsFlottaPage() {
   const navigate = useNavigate();
-  const [demoLoading, setDemoLoading] = useState(false);
+  const [demoLoading, startDemoTransition] = useTransition();
 
   usePageMeta({
     title: 'Fordonshantering & Flottaöversikt — GPS & service | Aurora Transport',
@@ -52,20 +50,7 @@ export default function AdsFlottaPage() {
     return () => { document.documentElement.style.removeProperty('color-scheme'); };
   }, []);
 
-  const handleDemo = async () => {
-    setDemoLoading(true);
-    try {
-      const { data, error } = await supabase.functions.invoke('demo-login', { body: { type: 'akeri' } });
-      if (error || !data?.email) throw new Error(data?.error || 'Kunde inte skapa demo');
-      const { error: signInError } = await supabase.auth.signInWithPassword({ email: data.email, password: data.password });
-      if (signInError) throw signInError;
-      toast.success(`Inloggad som ${data.companyName}`);
-      setTimeout(() => navigate('/admin'), 500);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Demo-inloggning misslyckades');
-      setDemoLoading(false);
-    }
-  };
+  const handleDemo = () => startDemoTransition(() => navigate("/demo"));
 
   return (
     <div className="min-h-screen bg-[#050510] text-white overflow-hidden" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>

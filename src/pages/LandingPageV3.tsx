@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, useTransition } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetClose } from '@/components/ui/sheet';
 import { buyerGuide, comparisons, invoiceGuide, priceGuide } from '@/content/buyer-comparisons';
@@ -10,8 +10,6 @@ import { useJsonLd } from '@/lib/use-json-ld';
 import { usePageMeta } from '@/lib/use-page-meta';
 import { useHreflang } from '@/lib/use-hreflang';
 import { landingCopy, type Lang } from '@/i18n/landing';
-import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
 
 const LeadFormModal = lazy(() => import('@/components/LeadFormModal').then(module => ({ default: module.LeadFormModal })));
 const DemoBookingModal = lazy(() => import('@/components/DemoBookingModal').then(module => ({ default: module.DemoBookingModal })));
@@ -25,7 +23,7 @@ export default function LandingPageV3() {
   const location = useLocation();
   const [leadModalOpen, setLeadModalOpen] = useState(false);
   const [demoModalOpen, setDemoModalOpen] = useState(false);
-  const [demoLoading, setDemoLoading] = useState(false);
+  const [demoLoading, startDemoTransition] = useTransition();
   const [roiOpen, setRoiOpen] = useState(false);
 
   const lang: Lang = location.pathname.startsWith('/en') ? 'en' : 'sv';
@@ -66,26 +64,7 @@ export default function LandingPageV3() {
 
   const copy = (sv: string, en: string) => lang === 'en' ? en : sv;
 
-  const handleDemo = async () => {
-    setDemoLoading(true);
-    try {
-      const { data, error } = await supabase.functions.invoke('demo-login', { body: { type: 'akeri' } });
-      if (error || !data?.email) throw new Error(data?.error || t.toasts.demoError);
-
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: data.email,
-        password: data.password,
-      });
-      if (signInError) throw signInError;
-
-      toast.success(t.toasts.demoSuccess(data.companyName));
-      setTimeout(() => navigate('/admin'), 500);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : t.toasts.demoError);
-    } finally {
-      setDemoLoading(false);
-    }
-  };
+  const handleDemo = () => startDemoTransition(() => navigate("/demo"));
 
   return (
     <div className="home-page home-transport">
@@ -197,7 +176,7 @@ export default function LandingPageV3() {
         <section className="home-section home-existing">
           <div className="home-container">
             <div className="home-existing-actions">
-              <button className="home-text-link" onClick={handleDemo} disabled={demoLoading}>{demoLoading ? t.hero.ctaSecondaryLoading : copy('Prova själv i demokontot', 'Try the demo account')}</button>
+              <button className="home-text-link" onClick={handleDemo} disabled={demoLoading}>{demoLoading ? t.hero.ctaSecondaryLoading : copy('Utforska demon', 'Explore the demo')}</button>
               <Link className="home-text-link" to="/register">{copy('Skapa konto', 'Create an account')}</Link>
             </div>
             <details className="home-extra" id="roi" onToggle={event => { if (event.currentTarget.open) setRoiOpen(true); }}><summary>{copy('Räkna på er tid', 'Estimate your time')}</summary><div className="home-extra-body"><p className="home-muted">{t.roi.sub}</p><Suspense fallback={<p>{copy('Laddar kalkylatorn…', 'Loading the calculator…')}</p>}>{roiOpen && <RoiCalculator t={t.roi} lang={lang} onCta={() => setDemoModalOpen(true)} />}</Suspense></div></details>
