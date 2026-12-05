@@ -1,39 +1,38 @@
 import { Suspense } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useEffectiveDriverSettings } from '@/hooks/useDriverSettings';
-import { Outlet } from 'react-router-dom';
-import { Briefcase, Clock, FileText, User, Truck } from 'lucide-react';
+import { Outlet, Link } from 'react-router-dom';
+import { Briefcase, Clock, FileText, User } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
+import { AuroraBrand } from '@/components/AuroraBrand';
 import { DriverLocationRuntime } from '@/components/DriverLocationRuntime';
 import { DriverNotificationCenter } from '@/components/DriverNotificationCenter';
 import { DriverDeliveryProofRuntime } from '@/components/DriverDeliveryProofRuntime';
 import { DriverOfflineSyncRuntime } from '@/components/DriverOfflineSyncRuntime';
 import { DriverStatusOfflineRuntime } from '@/components/DriverStatusOfflineRuntime';
+import './driver-workspace.css';
 
 export function DriverLayout() {
   const { user } = useAuth();
   const { data: driverSettings } = useEffectiveDriverSettings(user?.id);
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="driver-workspace min-h-screen flex flex-col">
+      <a href="#driver-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:p-4">Till innehållet</a>
       <DriverLocationRuntime />
       <DriverStatusOfflineRuntime />
       <DriverDeliveryProofRuntime />
-      <header className="min-h-[calc(3.5rem+env(safe-area-inset-top,0px))] pt-safe flex items-center justify-between border-b border-border bg-card px-4 shrink-0 sticky top-0 z-30">
-        <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center"><Truck className="h-3.5 w-3.5 text-white" /></div>
-          <h1 className="text-sm font-semibold text-foreground">Aurora Transport</h1>
-        </div>
-        <DriverNotificationCenter />
+      <header className="driver-topbar pt-safe">
+        <div className="driver-topbar-inner"><Link to="/driver/assignments" aria-label="Aurora Transport, mina uppdrag"><AuroraBrand /></Link><div className="flex items-center gap-3"><span className="driver-role">Förarvy</span><DriverNotificationCenter /></div></div>
       </header>
       <DriverOfflineSyncRuntime />
-      <main className="flex-1 overflow-auto pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
-        <Suspense fallback={<div className="flex-1 flex items-center justify-center py-20"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" /></div>}><Outlet /></Suspense>
+      <main id="driver-content" className="driver-content flex-1" tabIndex={-1}>
+        <Suspense fallback={<div className="flex items-center justify-center gap-3 py-20 text-sm text-muted-foreground" role="status"><div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-primary" />Hämtar din arbetsdag…</div>}><Outlet /></Suspense>
       </main>
-      <nav className="fixed bottom-0 left-0 right-0 bg-card border-t border-border flex z-40" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
-        <NavLink to="/driver/assignments" className="flex-1 flex flex-col items-center justify-center py-2.5 text-muted-foreground min-h-[48px]" activeClassName="!text-primary"><Briefcase className="h-5 w-5" /><span className="text-[10px] mt-0.5 font-medium">Mina uppdrag</span></NavLink>
-        {(driverSettings?.show_time_report ?? true) && (<NavLink to="/driver/time-report" className="flex-1 flex flex-col items-center justify-center py-2.5 text-muted-foreground min-h-[48px]" activeClassName="!text-primary"><Clock className="h-5 w-5" /><span className="text-[10px] mt-0.5 font-medium">Tidrapport</span></NavLink>)}
-        <NavLink to="/driver/invoices" className="flex-1 flex flex-col items-center justify-center py-2.5 text-muted-foreground min-h-[48px]" activeClassName="!text-primary"><FileText className="h-5 w-5" /><span className="text-[10px] mt-0.5 font-medium">Fakturor</span></NavLink>
-        <NavLink to="/driver/profile" className="flex-1 flex flex-col items-center justify-center py-2.5 text-muted-foreground min-h-[48px]" activeClassName="!text-primary"><User className="h-5 w-5" /><span className="text-[10px] mt-0.5 font-medium">Profil</span></NavLink>
+      <nav className="driver-bottom-nav" aria-label="Förarnavigation">
+        <NavLink to="/driver/assignments" className="driver-nav-item" activeClassName="driver-nav-active"><Briefcase aria-hidden="true" /><span>Uppdrag</span></NavLink>
+        {(driverSettings?.show_time_report ?? true) && <NavLink to="/driver/time-report" className="driver-nav-item" activeClassName="driver-nav-active"><Clock aria-hidden="true" /><span>Tidrapport</span></NavLink>}
+        <NavLink to="/driver/invoices" className="driver-nav-item" activeClassName="driver-nav-active"><FileText aria-hidden="true" /><span>Fakturor</span></NavLink>
+        <NavLink to="/driver/profile" className="driver-nav-item" activeClassName="driver-nav-active"><User aria-hidden="true" /><span>Profil</span></NavLink>
       </nav>
     </div>
   );

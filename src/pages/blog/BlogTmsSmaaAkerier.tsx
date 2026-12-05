@@ -32,7 +32,7 @@ export default function BlogTmsSmaaAkerier() {
       <h2>Aurora Transport passar lika bra för ett fordon som för tjugo</h2>
       <p>Priset är detsamma oavsett hur du växer. Onboardingen tar en dag, inte en månad. Och du behöver ingen konsult – du kan sätta upp allt själv via självbetjäningsportalen.</p>
 
-      <BlogCta text="Kom igång med Aurora Transport idag" />
+      <BlogCta text="Kom igång med Aurora Transport idag" to="/register" />
     </BlogLayout>
   );
 }

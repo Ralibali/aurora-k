@@ -45,4 +45,24 @@ describe('login recovery', () => {
     render(app('/login'));
     expect(await screen.findByRole('heading', { name: 'Plattform' })).toBeInTheDocument();
   });
+  it('lets the user check the password without submitting the form', () => {
+    render(app('/login'));
+    const password = screen.getByLabelText('Lösenord');
+    fireEvent.change(password, { target: { value: 'a-private-password' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Visa lösenord' }));
+    expect(password).toHaveAttribute('type', 'text');
+    expect(password).toHaveValue('a-private-password');
+    expect(mocks.signIn).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Dölj lösenord' }));
+    expect(password).toHaveAttribute('type', 'password');
+  });
+  it('keeps an authentication error next to the form and offers a demo without a shared sign-in', async () => {
+    mocks.signIn.mockResolvedValueOnce({ error: new Error('Invalid login credentials') });
+    render(app('/login'));
+    fireEvent.change(screen.getByLabelText('E-post'), { target: { value: 'driver@example.test' } });
+    fireEvent.change(screen.getByLabelText('Lösenord'), { target: { value: 'wrong-password' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Logga in' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Fel e-post eller lösenord');
+    expect(screen.getByRole('link', { name: 'Boka en genomgång' })).toHaveAttribute('href', '/boka-demo');
+  });
 });

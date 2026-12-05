@@ -1,101 +1,83 @@
 import { Link } from 'react-router-dom';
-import { useMemo } from 'react';
-import { Truck, ArrowRight } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { useMemo, useState } from 'react';
+import { ArrowUpRight, Search, X } from 'lucide-react';
 import { usePageMeta } from '@/lib/use-page-meta';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
-import { blogPosts } from '@/lib/blog-data';
-import { Badge } from '@/components/ui/badge';
+import { blogPosts, type BlogPost } from '@/lib/blog-data';
+import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.06, duration: 0.5, ease: 'easeOut' as const } }),
-};
+const topics = [
+  { id: 'all', label: 'Alla guider', matches: () => true },
+  { id: 'planning', label: 'Planering', matches: (post: BlogPost) => /planer|körorder|bokning|uppdrag|stopp|leverans/i.test(post.title + ' ' + post.tags.join(' ')) },
+  { id: 'drivers', label: 'Förare & tid', matches: (post: BlogPost) => /förare|chaufför|tidrapport|arbetstid|väntetid|pass|bemanning/i.test(post.title + ' ' + post.tags.join(' ')) },
+  { id: 'finance', label: 'Ekonomi', matches: (post: BlogPost) => /faktura|pris|kost|underlag|ekonomi/i.test(post.title + ' ' + post.tags.join(' ')) },
+  { id: 'systems', label: 'Välja system', matches: (post: BlogPost) => /system|jämför|digitaliser|bindningstid|byta/i.test(post.title + ' ' + post.tags.join(' ')) },
+];
+
+const formatDate = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', year: 'numeric' });
 
 export default function BlogIndex() {
+  const [query, setQuery] = useState('');
+  const [topic, setTopic] = useState('all');
   usePageMeta({
     title: 'Blogg – Aurora Transport | Guider för transportföretag',
     description: 'Läs guider, jämförelser och tips om dispatchsystem, transportledning och digitalisering av budtjänst. Skrivet för svenska transportföretag.',
     canonical: 'https://auroratransport.se/blogg',
     ogImage: 'https://auroratransport.se/og-image.png',
   });
-
   useBreadcrumbJsonLd(useMemo(() => [
     { name: 'Hem', url: 'https://auroratransport.se/' },
     { name: 'Blogg', url: 'https://auroratransport.se/blogg' },
   ], []));
 
+  const filteredPosts = useMemo(() => {
+    const normalizedQuery = query.trim().toLocaleLowerCase('sv-SE');
+    const selectedTopic = topics.find(item => item.id === topic) ?? topics[0];
+    return [...blogPosts]
+      .sort((a, b) => b.publishDate.localeCompare(a.publishDate))
+      .filter(post => selectedTopic.matches(post) && (!normalizedQuery || `${post.title} ${post.excerpt} ${post.tags.join(' ')}`.toLocaleLowerCase('sv-SE').includes(normalizedQuery)));
+  }, [query, topic]);
+
   return (
-    <div className="min-h-screen bg-background">
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur border-b border-border">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <Truck className="h-5 w-5 text-primary" />
-            <span className="font-bold text-lg">Aurora Transport</span>
-          </Link>
-          <div className="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
-            <Link to="/blogg" className="text-foreground font-medium">Blogg</Link>
-            <Link to="/tjanster" className="hover:text-foreground transition-colors">Tjänster</Link>
-            <Link to="/om-oss" className="hover:text-foreground transition-colors">Om oss</Link>
-            <Link to="/kontakt" className="hover:text-foreground transition-colors">Kontakt</Link>
+    <div className="marketing-page">
+      <MarketingHeader />
+      <main id="main-content" className="marketing-container journal-main">
+        <header className="journal-heading">
+          <p className="marketing-eyebrow">Kunskapsbanken</p>
+          <h1>En enklare vardag<br /><span>börjar med rätt kunskap.</span></h1>
+          <p>Guider, jämförelser och konkreta råd för dig som driver ett transportföretag.</p>
+        </header>
+
+        <div className="journal-controls">
+          <div className="journal-search">
+            <Search size={19} aria-hidden="true" />
+            <label htmlFor="guide-search" className="sr-only">Sök bland guider</label>
+            <input id="guide-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Vad vill du läsa om?" autoComplete="off" />
+            {query && <button type="button" onClick={() => setQuery('')} aria-label="Rensa sökningen"><X size={18} aria-hidden="true" /></button>}
+          </div>
+          <div className="journal-topics" role="group" aria-label="Filtrera guider efter ämne">
+            {topics.map(item => <button key={item.id} type="button" aria-pressed={topic === item.id} onClick={() => setTopic(item.id)}>{item.label}</button>)}
           </div>
         </div>
-      </nav>
 
-      <main className="pt-24 pb-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6">
-          <motion.div initial="hidden" animate="visible" custom={0} variants={fadeUp} className="mb-12">
-            <h1 className="text-3xl sm:text-4xl font-bold mb-3">Blogg & Kunskapsbank</h1>
-            <p className="text-lg text-muted-foreground">Guider, jämförelser och tips för svenska transportföretag.</p>
-          </motion.div>
-
-          <div className="space-y-6">
-            {blogPosts.map((post, i) => (
-              <motion.div key={post.slug} initial="hidden" whileInView="visible" viewport={{ once: true }} custom={i} variants={fadeUp}>
-                <Link
-                  to={`/blogg/${post.slug}`}
-                  className="block group p-6 rounded-xl border border-border bg-card hover:border-primary/40 hover:shadow-md transition-all"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-                    <div className="flex-1">
-                      <p className="text-xs text-muted-foreground mb-1">{post.publishDate} · {post.readTime} läsning</p>
-                      <h2 className="text-xl font-semibold mb-2 group-hover:text-primary transition-colors">{post.title}</h2>
-                      <p className="text-muted-foreground text-sm mb-3">{post.excerpt}</p>
-                      <div className="flex flex-wrap gap-2">
-                        {post.tags.map(tag => (
-                          <Badge key={tag} variant="secondary" className="text-xs">{tag}</Badge>
-                        ))}
-                      </div>
-                    </div>
-                    <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors shrink-0 mt-1" />
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
-          </div>
+        <p className="journal-result-count" role="status" aria-live="polite">{filteredPosts.length} {filteredPosts.length === 1 ? 'guide' : 'guider'}{query.trim() ? ` för ”${query.trim()}”` : ''}</p>
+        <div className="journal-grid">
+          {filteredPosts.map((post, index) => (
+            <article key={post.slug} className={`journal-card ${index === 0 && !query && topic === 'all' ? 'journal-card-featured' : ''}`}>
+              <Link to={`/blogg/${post.slug}`}>
+                <div className="journal-card-top"><span>{post.tags[0]}</span><ArrowUpRight size={22} aria-hidden="true" /></div>
+                <h2>{post.title}</h2>
+                <p>{post.excerpt}</p>
+                <div className="journal-card-meta"><time dateTime={post.modifiedDate ?? post.publishDate}>{post.modifiedDate ? 'Uppdaterad ' : ''}{formatDate(post.modifiedDate ?? post.publishDate)}</time><span>{post.readTime} läsning</span></div>
+              </Link>
+            </article>
+          ))}
         </div>
+        {filteredPosts.length === 0 && <div className="journal-empty"><h2>Ingen guide matchar just nu.</h2><p>Prova ett annat sökord eller visa alla ämnen.</p><button className="marketing-button marketing-button-outline" onClick={() => { setQuery(''); setTopic('all'); }}>Visa alla guider</button></div>}
+
+        <aside className="journal-cta"><div><p className="marketing-eyebrow">Från läsning till arbetsdag</p><h2>Se hur det fungerar för ert åkeri.</h2><p>Vi går igenom planering, förarapp och fakturaunderlag tillsammans.</p></div><Link to="/boka-demo" className="marketing-button">Boka en demo <ArrowUpRight size={18} aria-hidden="true" /></Link></aside>
       </main>
-
-      <footer className="bg-[hsl(222,47%,11%)] border-t border-slate-800 py-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row md:items-start justify-between gap-8">
-          <div>
-            <div className="flex items-center gap-2 mb-2"><Truck className="h-4 w-4 text-slate-400" /><span className="font-semibold text-white">Aurora Transport</span></div>
-            <p className="text-sm text-slate-500">En produkt av Aurora Media AB · Org.nr 559272-0220</p>
-          </div>
-          <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400">
-            <Link to="/" className="hover:text-white transition-colors">Hem</Link>
-            <Link to="/blogg" className="hover:text-white transition-colors">Blogg</Link>
-            <Link to="/tjanster" className="hover:text-white transition-colors">Tjänster</Link>
-            <Link to="/om-oss" className="hover:text-white transition-colors">Om oss</Link>
-            <Link to="/kontakt" className="hover:text-white transition-colors">Kontakt</Link>
-            <Link to="/privacy" className="hover:text-white transition-colors">Integritetspolicy</Link>
-            <Link to="/villkor" className="hover:text-white transition-colors">Villkor</Link>
-          </div>
-        </div>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-8 pt-6 border-t border-slate-800 text-center">
-          <p className="text-xs text-slate-500">© 2026 Aurora Media AB</p>
-        </div>
-      </footer>
+      <MarketingFooter />
     </div>
   );
 }

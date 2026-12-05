@@ -118,7 +118,7 @@ function PortalChatSession({ token, customerName }: PortalChatProps) {
   };
 
   return (
-    <div className="flex flex-col h-[500px] bg-card rounded-xl border">
+    <div className="portal-surface flex h-[500px] max-h-[75dvh] flex-col bg-card border">
       {/* Header */}
       <div className="flex items-center gap-2 px-4 py-3 border-b">
         <MessageCircle className="h-4 w-4 text-primary" />
@@ -128,7 +128,7 @@ function PortalChatSession({ token, customerName }: PortalChatProps) {
       {loadError && <div role="alert" className="border-b px-4 py-2 text-sm text-destructive">{loadError} <Button size="sm" variant="ghost" onClick={() => void load()}>Försök igen</Button></div>}
       {sendError && <p role="alert" className="px-4 py-2 text-sm text-destructive">{sendError}</p>}
       {/* Messages */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
+      <div ref={scrollRef} role="log" aria-label="Meddelanden" aria-live="polite" className="min-h-0 flex-1 overflow-y-auto px-4 py-3 space-y-3">
         {loading ? (
           <div className="flex items-center justify-center h-full text-muted-foreground text-sm">Laddar...</div>
         ) : messages.length === 0 ? (
@@ -142,7 +142,7 @@ function PortalChatSession({ token, customerName }: PortalChatProps) {
               className={`flex flex-col max-w-[80%] ${msg.sender_type === 'customer' ? 'ml-auto items-end' : 'mr-auto items-start'}`}
             >
               <div
-                className={`rounded-2xl px-3.5 py-2 text-sm ${
+                className={`break-words rounded-lg px-3.5 py-2 text-sm ${
                   msg.sender_type === 'customer'
                     ? 'bg-primary text-primary-foreground rounded-br-md'
                     : 'bg-muted text-foreground rounded-bl-md'
@@ -166,7 +166,7 @@ function PortalChatSession({ token, customerName }: PortalChatProps) {
           value={newMessage}
           onChange={(e) => setNewMessage(e.target.value)}
           placeholder="Skriv ett meddelande..."
-          className="flex-1"
+          className="min-w-0 flex-1"
           disabled={sending}
         />
         <Button aria-label="Skicka meddelande" type="submit" size="icon" disabled={sending || !newMessage.trim()}>

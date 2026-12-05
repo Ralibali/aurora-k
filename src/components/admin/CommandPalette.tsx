@@ -9,42 +9,16 @@ import {
   CommandList,
   CommandSeparator,
 } from '@/components/ui/command';
-import {
-  Plus, Briefcase, Building, Users, FileText, LayoutDashboard,
-  Calendar, Map, Navigation, ShoppingCart, Package, BarChart,
-  Bell, Settings, Smartphone, Inbox, Star, Leaf, TrendingUp,
-  Sparkles,
-} from 'lucide-react';
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { Briefcase, Building, Users, FileText, CircleOff, ArrowUpRight } from 'lucide-react';
 import { useDemoMode } from '@/hooks/useDemoMode';
+import { adminNavigation, OPEN_ADMIN_COMMAND_EVENT } from '@/lib/admin-navigation';
 
 const quickActions = [
-  { label: 'Nytt uppdrag', href: '/admin/assignments/new', icon: Briefcase, kbd: 'N' },
+  { label: 'Nytt uppdrag', href: '/admin/assignments/new', icon: Briefcase },
   { label: 'Lägg till kund', href: '/admin/customers/new', icon: Building },
   { label: 'Lägg till förare', href: '/admin/drivers', icon: Users },
   { label: 'Skapa faktura', href: '/admin/invoices/new', icon: FileText },
-];
-
-const navigationItems = [
-  { label: 'Översikt', href: '/admin', icon: LayoutDashboard },
-  { label: 'Uppdrag', href: '/admin/assignments', icon: Briefcase },
-  { label: 'Kalender', href: '/admin/calendar', icon: Calendar },
-  { label: 'Karta', href: '/admin/live-map', icon: Map },
-  { label: 'Ruttoptimering', href: '/admin/routes', icon: Navigation },
-  { label: 'Förare', href: '/admin/drivers', icon: Users },
-  { label: 'Kunder', href: '/admin/customers', icon: Building },
-  { label: 'Ordrar', href: '/admin/orders', icon: ShoppingCart },
-  { label: 'Bokningsförfrågningar', href: '/admin/booking-requests', icon: Inbox },
-  { label: 'Fakturaunderlag', href: '/admin/invoice-basis', icon: FileText },
-  { label: 'OB & traktamente', href: '/admin/compensation', icon: FileText },
-  { label: 'Fakturor', href: '/admin/invoices', icon: FileText },
-  { label: 'Artiklar', href: '/admin/articles', icon: Package },
-  { label: 'Tidrapporter', href: '/admin/reports', icon: BarChart },
-  { label: 'Statistik', href: '/admin/statistics', icon: TrendingUp },
-  { label: 'Miljöuppföljning', href: '/admin/environment', icon: Leaf },
-  { label: 'Kundnöjdhet', href: '/admin/satisfaction', icon: Star },
-  { label: 'Notifieringar', href: '/admin/notifications', icon: Bell },
-  { label: 'Förarapp-inställningar', href: '/admin/driver-settings', icon: Smartphone },
-  { label: 'Inställningar', href: '/admin/settings', icon: Settings },
 ];
 
 export function CommandPalette() {
@@ -53,14 +27,19 @@ export function CommandPalette() {
   const { enabled: demoOn, disable: disableDemo } = useDemoMode();
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        setOpen((v) => !v);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        setOpen(value => !value);
       }
     };
+    const openPalette = () => setOpen(true);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener(OPEN_ADMIN_COMMAND_EVENT, openPalette);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener(OPEN_ADMIN_COMMAND_EVENT, openPalette);
+    };
   }, []);
 
   const go = (href: string) => {
@@ -70,36 +49,41 @@ export function CommandPalette() {
 
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
-      <CommandInput placeholder="Sök sidor, åtgärder…" />
-      <CommandList>
-        <CommandEmpty>Inga träffar.</CommandEmpty>
-
+      <DialogTitle className="sr-only">Sök funktioner</DialogTitle>
+      <DialogDescription className="sr-only">Hitta en sida eller välj en snabbåtgärd. Använd piltangenterna och Enter för att välja.</DialogDescription>
+      <CommandInput aria-label="Sök funktioner" placeholder="Vad vill du göra?" />
+      <CommandList className="max-h-[min(60dvh,480px)]">
+        <CommandEmpty>Ingen funktion matchar. Prova till exempel faktura, förare eller kalender.</CommandEmpty>
         <CommandGroup heading="Snabbåtgärder">
-          {quickActions.map((a) => (
-            <CommandItem key={a.href} onSelect={() => go(a.href)} className="gap-2">
-              <Plus className="h-4 w-4 text-primary" />
-              <span>{a.label}</span>
+          {quickActions.map(action => (
+            <CommandItem key={action.href} value={`åtgärd ${action.label}`} onSelect={() => go(action.href)} className="gap-3">
+              <action.icon className="h-4 w-4 text-primary" />
+              <span className="flex-1">{action.label}</span>
+              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
             </CommandItem>
           ))}
           {demoOn && (
-            <CommandItem onSelect={() => { disableDemo(); setOpen(false); }} className="gap-2">
-              <Sparkles className="h-4 w-4 text-amber-500" />
+            <CommandItem onSelect={() => { disableDemo(); setOpen(false); }} className="gap-3">
+              <CircleOff className="h-4 w-4 text-muted-foreground" />
               <span>Ta bort exempeldata</span>
             </CommandItem>
           )}
         </CommandGroup>
-
         <CommandSeparator />
-
-        <CommandGroup heading="Navigera">
-          {navigationItems.map((n) => (
-            <CommandItem key={n.href} onSelect={() => go(n.href)} className="gap-2">
-              <n.icon className="h-4 w-4 text-muted-foreground" />
-              <span>{n.label}</span>
-            </CommandItem>
-          ))}
-        </CommandGroup>
+        {adminNavigation.map(section => (
+          <CommandGroup key={section.label} heading={section.label}>
+            {section.items.map(item => (
+              <CommandItem key={item.url} value={`${section.label} ${item.title}`} onSelect={() => go(item.url)} className="gap-3">
+                <item.icon className="h-4 w-4 text-muted-foreground" />
+                <span>{item.title}</span>
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        ))}
       </CommandList>
+      <div className="flex items-center justify-between border-t px-4 py-3 text-xs text-muted-foreground" aria-hidden="true">
+        <span>↑ ↓ Välj · Enter Öppna</span><span>Esc Stäng</span>
+      </div>
     </CommandDialog>
   );
 }

@@ -1,3 +1,4 @@
+import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '@/lib/use-page-meta';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
@@ -20,26 +21,11 @@ export default function ContactPage() {
   ], []));
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
+    <div className="marketing-page marketing-detail">
       {/* Simple navbar */}
-      <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-              <Truck className="h-4 w-4 text-primary-foreground" />
-            </div>
-            <span className="font-bold text-foreground">Aurora Transport</span>
-          </Link>
-          <Button variant="ghost" size="sm" asChild>
-            <Link to="/">
-              <ArrowLeft className="h-4 w-4 mr-1" />
-              Tillbaka
-            </Link>
-          </Button>
-        </div>
-      </nav>
+      <MarketingHeader />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 md:py-20">
+      <main id="main-content" className="max-w-5xl mx-auto px-4 sm:px-6 py-12 md:py-20">
         <div className="grid md:grid-cols-5 gap-12">
           {/* Left column — info */}
           <div className="md:col-span-2 space-y-6">
@@ -89,7 +75,8 @@ export default function ContactPage() {
             </div>
           </div>
         </div>
-      </div>
+      </main>
+      <MarketingFooter />
     </div>
   );
 }

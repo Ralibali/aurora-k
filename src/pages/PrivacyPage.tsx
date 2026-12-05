@@ -1,3 +1,4 @@
+import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
 import { Link } from "react-router-dom";
 import { useEffect, useMemo } from "react";
 import { ArrowLeft, Shield } from "lucide-react";
@@ -18,18 +19,11 @@ const PrivacyPage = () => {
   ], []));
 
   return (
-  <div className="min-h-screen bg-background">
-    <header className="border-b border-border bg-card/80 backdrop-blur sticky top-0 z-30">
-      <div className="max-w-3xl mx-auto px-4 py-4 flex items-center gap-3">
-        <Button variant="ghost" size="icon" asChild>
-          <Link to="/"><ArrowLeft className="h-5 w-5" /></Link>
-        </Button>
-        <Shield className="h-5 w-5 text-primary" />
-        <h1 className="text-lg font-semibold text-foreground">Integritetspolicy</h1>
-      </div>
-    </header>
+  <div className="marketing-page marketing-detail">
+    <MarketingHeader />
 
-    <main className={LEGAL_PROSE_CLASS}>
+    <main id="main-content" className={LEGAL_PROSE_CLASS}>
+      <h1 className="mb-6 text-3xl font-semibold tracking-tight sm:text-4xl">Integritetspolicy</h1>
       <p className="text-muted-foreground text-sm">Senast uppdaterad: 1 december 2026</p>
 
       <h2>1. Vilka vi är</h2>
@@ -116,6 +110,7 @@ const PrivacyPage = () => {
         </a>.
       </p>
     </main>
+    <MarketingFooter />
   </div>
   );
 };

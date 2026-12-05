@@ -7,6 +7,7 @@ import { useAssignment, useDriverUpdateAssignment } from '@/hooks/useData';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatSwedishDateTime, calculateDuration } from '@/lib/format';
@@ -43,7 +44,7 @@ function appendEvent(existing: string | null | undefined, label: string, details
 function InfoRow({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: React.ReactNode }) {
   return (
     <div className="flex gap-3 border-b py-3 last:border-0">
-      <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted">
+      <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted">
         <Icon className="h-4 w-4 text-muted-foreground" />
       </div>
       <div className="min-w-0 flex-1">
@@ -59,9 +60,10 @@ export default function DriverAssignmentDetail() {
   const navigate = useNavigate();
   const { companyId } = useAuth();
   const location = useLocation();
-  const { data: assignment, isLoading } = useAssignment(id);
+  const { data: assignment, isLoading, isError, refetch } = useAssignment(id);
   const updateAssignment = useDriverUpdateAssignment();
   const [driverComment, setDriverComment] = useState('');
+  const [commentError, setCommentError] = useState('');
   useEffect(() => {
     if (id && location.pathname.startsWith('/driver/assignment/')) navigate(`${driverAssignmentPath(id)}${location.search}${location.hash}`, { replace: true });
   }, [id, location.pathname, location.search, location.hash, navigate]);
@@ -72,7 +74,8 @@ export default function DriverAssignmentDetail() {
 
   if (isLoading) {
     return (
-      <div className="space-y-4 p-5">
+      <div className="driver-page space-y-4" role="status">
+        <span className="sr-only">Hämtar uppdraget…</span>
         <Skeleton className="h-9 w-36" />
         <Skeleton className="h-64 w-full rounded-2xl" />
         <Skeleton className="h-40 w-full rounded-2xl" />
@@ -80,14 +83,19 @@ export default function DriverAssignmentDetail() {
     );
   }
 
-  if (!assignment) return <div className="p-8 text-center text-muted-foreground">Uppdraget hittades inte</div>;
+  if (isError && !assignment) return <div className="driver-page"><div role="alert" className="driver-form-error"><h1 className="mb-2 text-lg font-medium">Uppdraget kunde inte hämtas</h1><p>Kontrollera anslutningen och försök igen.</p><Button variant="outline" className="mt-4" onClick={() => void refetch()}>Försök igen</Button></div></div>;
+  if (!assignment) return <div className="driver-page"><h1 className="text-xl font-medium">Uppdraget hittades inte</h1><Button variant="outline" className="mt-4" onClick={() => navigate('/driver/assignments')}>Till mina uppdrag</Button></div>;
 
   const a = assignment;
   const isCompleted = assignment.status === 'completed';
   const isClosed = isCompleted || assignment.status === 'cancelled';
 
   const saveDriverComment = (nextComment: string, successText: string) => {
-    updateAssignment.mutate({ id: assignment.id, driver_comment: nextComment }, { onSuccess: () => toast.success(successText) });
+    setCommentError('');
+    updateAssignment.mutate({ id: assignment.id, driver_comment: nextComment }, {
+      onSuccess: () => toast.success(successText),
+      onError: () => setCommentError('Kommentaren kunde inte sparas. Texten finns kvar så att du kan försöka igen.'),
+    });
   };
 
   const handleQuickEvent = (label: string) => {
@@ -99,25 +107,25 @@ export default function DriverAssignmentDetail() {
   const handleSaveComment = () => saveDriverComment(driverComment, 'Kommentar sparad');
 
   return (
-    <div className="min-h-screen bg-background pb-28">
-      <div className="sticky top-0 z-20 border-b bg-background/95 px-5 py-4 backdrop-blur">
+    <div className="driver-detail">
+      <header className="driver-detail-header">
         <div className="flex items-center gap-3">
-          <button onClick={() => navigate('/driver/assignments')} aria-label="Tillbaka" className="flex h-11 w-11 items-center justify-center rounded-full bg-muted active:scale-95"><ArrowLeft className="h-5 w-5" /></button>
+          <button type="button" onClick={() => navigate('/driver/assignments')} aria-label="Tillbaka till mina uppdrag" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border bg-white"><ArrowLeft className="h-5 w-5" /></button>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-lg font-bold">{assignment.title}</p>
-            <p className="font-mono text-xs text-muted-foreground">#{assignment.id.slice(0, 8).toUpperCase()}</p>
+            <h1 className="break-words text-lg font-medium leading-snug">{assignment.title}</h1>
+            <p className="mt-1 text-xs text-muted-foreground">#{assignment.id.slice(0, 8).toUpperCase()}</p>
           </div>
           <StatusBadge status={assignment.status} />
         </div>
-      </div>
+      </header>
 
-      <main className="space-y-5 p-5">
+      <div className="driver-page space-y-5">
         <Card className="overflow-hidden">
-          <CardHeader className="bg-slate-950 text-white">
-            <div className="flex items-start justify-between gap-3">
+          <CardHeader className="bg-[#111] text-white">
+            <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <CardTitle className="flex items-center gap-2 text-xl"><Truck className="h-5 w-5" /> Ditt uppdrag</CardTitle>
-                <p className="mt-1 text-sm text-slate-300">{formatSwedishDateTime(assignment.scheduled_start)}{assignment.scheduled_end ? ` – ${formatSwedishDateTime(assignment.scheduled_end)}` : ''}</p>
+                <CardTitle className="flex items-center gap-2 text-xl font-medium"><Truck className="h-5 w-5" /> Ditt uppdrag</CardTitle>
+                <p className="mt-2 text-sm text-white/75">{formatSwedishDateTime(assignment.scheduled_start)}{assignment.scheduled_end ? ` – ${formatSwedishDateTime(assignment.scheduled_end)}` : ''}</p>
               </div>
               {a.service_type && <Badge className="bg-white/15 text-white hover:bg-white/15">{a.service_type}</Badge>}
             </div>
@@ -160,7 +168,7 @@ export default function DriverAssignmentDetail() {
 
         <Card>
           <CardHeader><CardTitle className="flex items-center gap-2 text-base"><MessageSquare className="h-4 w-4" /> Förarkommentar</CardTitle></CardHeader>
-          <CardContent className="space-y-3"><Textarea rows={6} value={driverComment} onChange={e => setDriverComment(e.target.value)} placeholder="Skriv anteckning, status eller information till admin..." /><Button variant="outline" onClick={handleSaveComment} disabled={updateAssignment.isPending} className="w-full"><Send className="mr-2 h-4 w-4" /> Spara kommentar</Button></CardContent>
+          <CardContent className="space-y-3"><Label htmlFor="driver-assignment-comment">Anteckning till transportledningen</Label>{commentError && <p id="driver-comment-error" role="alert" className="driver-form-error">{commentError}</p>}<Textarea id="driver-assignment-comment" rows={6} value={driverComment} onChange={e => setDriverComment(e.target.value)} aria-describedby={commentError ? 'driver-comment-error' : undefined} placeholder="Skriv anteckning, status eller information till admin…" /><Button variant="outline" onClick={handleSaveComment} disabled={updateAssignment.isPending} className="w-full"><Send className="mr-2 h-4 w-4" /> Spara kommentar</Button></CardContent>
         </Card>
 
         <DriverExtraWorkCard assignmentId={assignment.id} companyId={companyId} customerId={assignment.customer_id} readOnly={isClosed} />
@@ -168,7 +176,7 @@ export default function DriverAssignmentDetail() {
         {isCompleted && (
           <Card className="border-green-200 bg-green-50"><CardContent className="space-y-3 p-5 text-center"><CheckCircle2 className="mx-auto h-12 w-12 text-green-600" /><p className="text-lg font-bold text-green-900">Uppdraget är slutfört</p>{assignment.actual_start && assignment.actual_stop && <p className="text-sm text-green-800">Tid: {calculateDuration(assignment.actual_start, assignment.actual_stop)}</p>}{a.consignment_photo_url && <img src={a.consignment_photo_url} alt="Fraktsedel" className="mx-auto mt-3 max-w-xs rounded-xl border bg-white" />}{a.signature_url && <img src={a.signature_url} alt="Mottagarsignatur" className="mx-auto mt-3 max-w-xs rounded-xl border bg-white p-3" />}</CardContent></Card>
         )}
-      </main>
+      </div>
     </div>
   );
 }

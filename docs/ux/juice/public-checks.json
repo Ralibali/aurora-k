@@ -1,0 +1,153 @@
+{
+  "checks": [
+    {
+      "name": "landing-desktop",
+      "path": "/",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "h1": 1,
+      "overflow": [
+        "line.[object SVGAnimatedString]",
+        "DIV.finance-glow-1",
+        "ARTICLE.sector-card",
+        "P.sector-step",
+        "H3.sector-quote"
+      ]
+    },
+    {
+      "name": "guides-desktop",
+      "path": "/blogg",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "h1": 1,
+      "overflow": []
+    },
+    {
+      "name": "demo-desktop",
+      "path": "/boka-demo",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "h1": 1,
+      "overflow": []
+    },
+    {
+      "name": "booking-desktop",
+      "path": "/boka",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "h1": 1,
+      "overflow": []
+    },
+    {
+      "name": "tracking-desktop",
+      "path": "/track/fictional-tracking-token",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "h1": 1,
+      "overflow": []
+    },
+    {
+      "name": "pricing-guide-desktop",
+      "path": "/vad-kostar-transportledningssystem",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "h1": 1,
+      "overflow": []
+    },
+    {
+      "name": "contact-desktop",
+      "path": "/kontakt",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "h1": 1,
+      "overflow": []
+    },
+    {
+      "name": "platform-desktop",
+      "path": "/platform",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "h1": 1,
+      "overflow": []
+    },
+    {
+      "name": "landing-mobile",
+      "path": "/",
+      "width": 390,
+      "scrollWidth": 390,
+      "h1": 1,
+      "overflow": [
+        "line.[object SVGAnimatedString]",
+        "line.[object SVGAnimatedString]",
+        "DIV.finance-glow-1",
+        "ARTICLE.sector-card",
+        "P.sector-step"
+      ]
+    },
+    {
+      "name": "guides-mobile",
+      "path": "/blogg",
+      "width": 390,
+      "scrollWidth": 390,
+      "h1": 1,
+      "overflow": []
+    },
+    {
+      "name": "demo-mobile",
+      "path": "/boka-demo",
+      "width": 390,
+      "scrollWidth": 390,
+      "h1": 1,
+      "overflow": []
+    },
+    {
+      "name": "booking-mobile",
+      "path": "/boka",
+      "width": 390,
+      "scrollWidth": 390,
+      "h1": 1,
+      "overflow": []
+    },
+    {
+      "name": "tracking-mobile",
+      "path": "/track/fictional-tracking-token",
+      "width": 390,
+      "scrollWidth": 390,
+      "h1": 1,
+      "overflow": []
+    },
+    {
+      "name": "pricing-guide-mobile",
+      "path": "/vad-kostar-transportledningssystem",
+      "width": 390,
+      "scrollWidth": 390,
+      "h1": 1,
+      "overflow": []
+    },
+    {
+      "name": "contact-mobile",
+      "path": "/kontakt",
+      "width": 390,
+      "scrollWidth": 390,
+      "h1": 1,
+      "overflow": []
+    },
+    {
+      "name": "platform-mobile",
+      "path": "/platform",
+      "width": 390,
+      "scrollWidth": 390,
+      "h1": 1,
+      "overflow": []
+    },
+    {
+      "name": "platform-menu-mobile",
+      "path": "/platform",
+      "width": 390,
+      "scrollWidth": 390,
+      "h1": 1,
+      "overflow": []
+    }
+  ],
+  "errors": []
+}

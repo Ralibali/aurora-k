@@ -1,0 +1,86 @@
+{
+  "checks": [
+    {
+      "name": "driver-profile-mobile",
+      "path": "/driver/profile",
+      "width": 390,
+      "scrollWidth": 390,
+      "overflowingElements": [],
+      "errorBoundary": false,
+      "runtimeErrors": [],
+      "consoleErrors": [],
+      "passed": true
+    },
+    {
+      "name": "driver-detail-mobile",
+      "path": "/driver/assignments/30000000-0000-4000-8000-000000000001",
+      "width": 390,
+      "scrollWidth": 390,
+      "overflowingElements": [],
+      "errorBoundary": false,
+      "runtimeErrors": [],
+      "consoleErrors": [],
+      "passed": true
+    },
+    {
+      "name": "driver-time-report-mobile",
+      "path": "/driver/time-report",
+      "width": 390,
+      "scrollWidth": 390,
+      "overflowingElements": [],
+      "errorBoundary": false,
+      "runtimeErrors": [],
+      "consoleErrors": [],
+      "passed": true
+    },
+    {
+      "name": "driver-invoices-mobile",
+      "path": "/driver/invoices",
+      "width": 390,
+      "scrollWidth": 390,
+      "overflowingElements": [],
+      "errorBoundary": false,
+      "runtimeErrors": [],
+      "consoleErrors": [],
+      "passed": true
+    },
+    {
+      "name": "portal-booking-mobile",
+      "path": "/portal?token=fictional-customer-token",
+      "width": 390,
+      "scrollWidth": 390,
+      "overflowingElements": [],
+      "errorBoundary": false,
+      "runtimeErrors": [],
+      "consoleErrors": [],
+      "passed": true
+    },
+    {
+      "name": "portal-proof-mobile",
+      "path": "/portal?token=fictional-customer-token",
+      "width": 390,
+      "scrollWidth": 390,
+      "overflowingElements": [
+        "DIV.inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground",
+        "BUTTON.inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+        "BUTTON.inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+        "svg.lucide lucide-calendar-plus",
+        "path.",
+        "path.",
+        "path.",
+        "BUTTON.inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+        "svg.lucide lucide-message-circle",
+        "path."
+      ],
+      "errorBoundary": false,
+      "runtimeErrors": [],
+      "consoleErrors": [],
+      "passed": true
+    }
+  ],
+  "blockedExternal": [
+    "wss://journey-fixture.supabase.co/realtime/v1/websocket"
+  ],
+  "unspecifiedFixtureReads": [],
+  "forbiddenWrites": []
+}

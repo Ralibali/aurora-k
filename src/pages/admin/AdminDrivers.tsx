@@ -1,6 +1,5 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useVehicles } from '@/hooks/useNewFeatures';
-import { startOfWeek, endOfWeek } from 'date-fns';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { AdminLayout } from '@/components/AdminLayout';
 import { Button } from '@/components/ui/button';
@@ -9,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useDrivers, useAssignments, useDriverCompensations, useUpsertDriverCompensation } from '@/hooks/useData';
-import { Plus, DollarSign, Save, Search, Briefcase, Users, Mail, Calendar, Send, Clock, CheckCircle2, RefreshCw } from 'lucide-react';
+import { Plus, DollarSign, Save, Search, Briefcase, Users, Mail, Calendar, Send, Clock, CheckCircle2, RefreshCw, Eye, EyeOff, AlertTriangle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
@@ -21,6 +20,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Badge } from '@/components/ui/badge';
 import { Link } from 'react-router-dom';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { getStockholmDateKey, getStockholmWeekKeys } from '@/features/dispatch/dispatch-utils';
 
 import { format } from 'date-fns';
 import { sv } from 'date-fns/locale';
@@ -135,6 +135,7 @@ function CreateDriverModal({ companyId }: { companyId: string }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const qc = useQueryClient();
 
@@ -179,16 +180,19 @@ function CreateDriverModal({ companyId }: { companyId: string }) {
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground">Skapa ett konto åt föraren direkt. De kan logga in med uppgifterna du anger.</p>
           <div className="space-y-2">
-            <Label>Namn</Label>
-            <Input placeholder="Förnamn Efternamn" value={name} onChange={e => setName(e.target.value)} />
+            <Label htmlFor="create-driver-name">Namn</Label>
+            <Input id="create-driver-name" autoComplete="name" placeholder="Förnamn Efternamn" value={name} onChange={e => setName(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label>E-post</Label>
-            <Input type="email" placeholder="forare@exempel.se" value={email} onChange={e => setEmail(e.target.value)} />
+            <Label htmlFor="create-driver-email">E-post</Label>
+            <Input id="create-driver-email" autoComplete="email" type="email" placeholder="forare@exempel.se" value={email} onChange={e => setEmail(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label>Lösenord</Label>
-            <Input type="text" placeholder="Minst 6 tecken" value={password} onChange={e => setPassword(e.target.value)} />
+            <Label htmlFor="create-driver-password">Lösenord</Label>
+            <div className="relative">
+              <Input id="create-driver-password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" placeholder="Minst 6 tecken" value={password} onChange={e => setPassword(e.target.value)} className="pr-12" />
+              <Button type="button" variant="ghost" size="icon" className="absolute right-0 top-0" aria-label={showPassword ? 'Dölj lösenord' : 'Visa lösenord'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</Button>
+            </div>
           </div>
           <Button onClick={handleSubmit} className="w-full" disabled={submitting}>
             <Plus className="h-4 w-4 mr-1" /> {submitting ? 'Skapar...' : 'Skapa förarkonto'}
@@ -272,12 +276,12 @@ function InviteDriverModal({ companyId, onCreated }: { companyId: string; onCrea
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground">Skicka en inbjudningslänk via e-post. Föraren skapar sitt eget konto.</p>
           <div className="space-y-2">
-            <Label>Namn (valfritt)</Label>
-            <Input placeholder="Förnamn Efternamn" value={name} onChange={e => setName(e.target.value)} />
+            <Label htmlFor="invite-driver-name">Namn (valfritt)</Label>
+            <Input id="invite-driver-name" autoComplete="name" placeholder="Förnamn Efternamn" value={name} onChange={e => setName(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label>E-post</Label>
-            <Input type="email" placeholder="forare@exempel.se" value={email} onChange={e => setEmail(e.target.value)} />
+            <Label htmlFor="invite-driver-email">E-post</Label>
+            <Input id="invite-driver-email" autoComplete="email" type="email" placeholder="forare@exempel.se" value={email} onChange={e => setEmail(e.target.value)} />
           </div>
           <Button onClick={handleSubmit} className="w-full" disabled={submitting}>
             <Send className="h-4 w-4 mr-1" /> {submitting ? 'Skickar...' : 'Skicka inbjudan'}
@@ -290,28 +294,27 @@ function InviteDriverModal({ companyId, onCreated }: { companyId: string; onCrea
 
 /* ── Driver Detail Sheet ── */
 function DriverDetailSheet({
-  driver, assignments: allAssignments, onClose
+  driver, assignments: allAssignments, assignmentsAvailable, onClose
 }: {
   driver: DriverRow | (typeof demoDriversFull)[number];
   assignments: AssignmentRow[];
+  assignmentsAvailable: boolean;
   onClose: () => void;
 }) {
-  const today = new Date().toISOString().split('T')[0];
-  const weekStart = new Date();
-  weekStart.setDate(weekStart.getDate() - weekStart.getDay() + 1);
-  const weekStartStr = weekStart.toISOString().split('T')[0];
+  const today = getStockholmDateKey();
+  const week = getStockholmWeekKeys();
 
   const todayAssignments = (allAssignments ?? []).filter(
-    a => a.assigned_driver_id === driver.id && a.scheduled_start.startsWith(today)
+    a => a.assigned_driver_id === driver.id && getStockholmDateKey(a.scheduled_start) === today
   );
 
   const weekAssignments = (allAssignments ?? []).filter(
-    a => a.assigned_driver_id === driver.id && a.scheduled_start >= weekStartStr
+    a => a.assigned_driver_id === driver.id && Boolean(a.actual_start) && getStockholmDateKey(a.actual_start!) >= week.start && getStockholmDateKey(a.actual_start!) <= week.end
   );
 
   const weekHours = weekAssignments.reduce((sum, a) => {
     if (a.actual_start && a.actual_stop) {
-      return sum + (new Date(a.actual_stop).getTime() - new Date(a.actual_start).getTime()) / 3600000;
+      return sum + Math.max(0, (new Date(a.actual_stop).getTime() - new Date(a.actual_start).getTime()) / 3600000);
     }
     return sum;
   }, 0);
@@ -320,15 +323,16 @@ function DriverDetailSheet({
   const qc = useQueryClient();
 
   const handleDeactivate = async () => {
-    if (!confirm(`Är du säker på att du vill inaktivera ${driver.full_name}?`)) return;
+    if (!confirm(`Markera ${driver.full_name} som ej tillgänglig för nya uppdrag?`)) return;
     setDeactivating(true);
     try {
-      await supabase.from('profiles').update({ is_available: false }).eq('id', driver.id);
-      toast.success(`${driver.full_name} har inaktiverats`);
+      const { error } = await supabase.from('profiles').update({ is_available: false }).eq('id', driver.id);
+      if (error) throw error;
+      toast.success(`${driver.full_name} är markerad som ej tillgänglig`);
       qc.invalidateQueries({ queryKey: ['drivers'] });
       onClose();
     } catch {
-      toast.error('Kunde inte inaktivera');
+      toast.error('Kunde inte ändra tillgängligheten. Försök igen.');
     } finally {
       setDeactivating(false);
     }
@@ -351,7 +355,7 @@ function DriverDetailSheet({
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-sm">
               <Mail className="h-4 w-4 text-muted-foreground" />
-              <span>{driver.email}</span>
+              <span className="min-w-0 break-all">{driver.email}</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
               <Calendar className="h-4 w-4 text-muted-foreground" />
@@ -366,13 +370,15 @@ function DriverDetailSheet({
           {/* Week hours */}
           <div className="bg-muted/50 rounded-lg p-4">
             <p className="text-xs text-muted-foreground mb-1">Denna veckas timmar</p>
-            <p className="text-2xl font-mono font-bold">{weekHours.toFixed(1)}h</p>
+            <p className="text-2xl font-mono font-bold">{assignmentsAvailable ? `${weekHours.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} h` : '–'}</p>
           </div>
 
           {/* Today's assignments */}
           <div>
-            <h4 className="text-sm font-semibold mb-3">Dagens uppdrag ({todayAssignments.length})</h4>
-            {todayAssignments.length === 0 ? (
+            <h4 className="text-sm font-semibold mb-3">Dagens uppdrag{assignmentsAvailable ? ` (${todayAssignments.length})` : ''}</h4>
+            {!assignmentsAvailable ? (
+              <p className="text-sm text-muted-foreground">Uppdragsuppgifterna är inte tillgängliga just nu.</p>
+            ) : todayAssignments.length === 0 ? (
               <p className="text-sm text-muted-foreground">Inga uppdrag idag</p>
             ) : (
               <div className="space-y-2">
@@ -391,8 +397,8 @@ function DriverDetailSheet({
 
           {/* Deactivate */}
           <div className="pt-4 border-t">
-            <Button variant="destructive" className="w-full" onClick={handleDeactivate} disabled={deactivating}>
-              {deactivating ? 'Inaktiverar...' : 'Inaktivera konto'}
+            <Button variant="outline" className="w-full" onClick={handleDeactivate} disabled={deactivating}>
+              {deactivating ? 'Sparar…' : 'Markera som ej tillgänglig'}
             </Button>
           </div>
         </div>
@@ -406,7 +412,7 @@ const filters = [
   { key: 'all', label: 'Alla' },
   { key: 'available', label: 'Lediga' },
   { key: 'active', label: 'Aktiva' },
-  { key: 'inactive', label: 'Ej inloggad idag' },
+  { key: 'inactive', label: 'Utan uppdrag idag' },
 ] as const;
 
 /* ── Invitations List ── */
@@ -553,12 +559,16 @@ export default function AdminDrivers() {
   const [invitationRevision, setInvitationRevision] = useState(0);
 
   const { companyId } = useAuth();
-  const { data: drivers, isLoading } = useDrivers();
-  const { data: assignments } = useAssignments();
+  const { data: drivers, isLoading, isError, isFetching, refetch } = useDrivers();
+  const { data: assignments, isSuccess: assignmentsAvailable, isError: assignmentsError, isFetching: assignmentsFetching, refetch: refetchAssignments } = useAssignments();
   const { data: vehicles } = useVehicles();
   const { data: compensations } = useDriverCompensations();
   const qc = useQueryClient();
   const { enabled: demoEnabled } = useDemoMode();
+
+  useEffect(() => {
+    if (!assignmentsAvailable && ['active', 'inactive'].includes(filter)) setFilter('all');
+  }, [assignmentsAvailable, filter]);
 
   const effectiveDrivers = useMemo(
     () => (demoEnabled && (drivers?.length ?? 0) === 0 ? demoDriversFull : (drivers ?? [])),
@@ -566,11 +576,11 @@ export default function AdminDrivers() {
   );
   const showingDemo = demoEnabled && (drivers?.length ?? 0) === 0;
 
-  const today = new Date().toISOString().split('T')[0];
-  const weekStart = startOfWeek(new Date(), {weekStartsOn: 1});
-  const weekEnd = endOfWeek(new Date(), {weekStartsOn: 1});
-  const weekHours = (driverId: string) => (assignments ?? []).filter(a => a.assigned_driver_id === driverId && a.actual_start && a.actual_stop && new Date(a.actual_start) >= weekStart && new Date(a.actual_start) <= weekEnd).reduce((sum,a) => sum + Math.max(0,(new Date(a.actual_stop!).getTime()-new Date(a.actual_start!).getTime())/3600000),0);
+  const today = getStockholmDateKey();
+  const week = getStockholmWeekKeys();
+  const weekHours = (driverId: string) => (assignments ?? []).filter(a => a.assigned_driver_id === driverId && a.actual_start && a.actual_stop && getStockholmDateKey(a.actual_start) >= week.start && getStockholmDateKey(a.actual_start) <= week.end).reduce((sum,a) => sum + Math.max(0,(new Date(a.actual_stop!).getTime()-new Date(a.actual_start!).getTime())/3600000),0);
   const vehicleLabel = (driverId: string) => {
+    if (!assignmentsAvailable) return '–';
     const job = (assignments ?? []).find(a => a.assigned_driver_id === driverId && a.status === 'active' && a.vehicle_id);
     const vehicle = vehicles?.find(v => v.id === job?.vehicle_id);
     return vehicle ? `${vehicle.name}${vehicle.registration_number ? ' · '+vehicle.registration_number : ''}` : 'Ej tilldelat';
@@ -579,7 +589,7 @@ export default function AdminDrivers() {
   const driverStats = useMemo(() => {
     const map = new Map<string, { todayHours: number; activeToday: boolean; todayCount: number }>();
     (assignments ?? []).forEach(a => {
-      if (!a.scheduled_start.startsWith(today)) return;
+      if (getStockholmDateKey(a.scheduled_start) !== today || a.status === 'cancelled') return;
       const id = a.assigned_driver_id;
       const prev = map.get(id) || { todayHours: 0, activeToday: false, todayCount: 0 };
       prev.todayCount++;
@@ -599,10 +609,10 @@ export default function AdminDrivers() {
       list = list.filter((d) => d.full_name.toLowerCase().includes(q) || d.email.toLowerCase().includes(q));
     }
     if (filter === 'available') list = list.filter((d) => d.is_available);
-    else if (filter === 'active') list = list.filter((d) => driverStats.get(d.id)?.activeToday);
-    else if (filter === 'inactive') list = list.filter((d) => !driverStats.get(d.id)?.todayCount);
+    else if (filter === 'active' && assignmentsAvailable) list = list.filter((d) => driverStats.get(d.id)?.activeToday);
+    else if (filter === 'inactive' && assignmentsAvailable) list = list.filter((d) => !driverStats.get(d.id)?.todayCount);
     return list;
-  }, [effectiveDrivers, search, filter, driverStats]);
+  }, [effectiveDrivers, search, filter, driverStats, assignmentsAvailable]);
 
   const getCompensation = (driverId: string) => (compensations ?? []).find(c => c.driver_id === driverId);
 
@@ -621,7 +631,7 @@ export default function AdminDrivers() {
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Sök förare..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 w-[200px]" />
+              <Input aria-label="Sök förare" placeholder="Sök förare…" value={search} onChange={e => setSearch(e.target.value)} className="w-full pl-9 sm:w-[200px]" />
             </div>
             {companyId ? (
               <>
@@ -633,6 +643,8 @@ export default function AdminDrivers() {
             )}
           </div>
         </div>
+
+        {assignmentsError && !showingDemo && <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><AlertTriangle className="h-4 w-4 shrink-0" /><p className="min-w-0 flex-1">Uppdragsläget och timmarna kunde inte hämtas.</p><Button variant="outline" size="sm" disabled={assignmentsFetching} onClick={() => void refetchAssignments()}>Försök igen</Button></div>}
 
         {/* Tabs: Drivers / Invitations */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -652,7 +664,9 @@ export default function AdminDrivers() {
                 <button
                   key={f.key}
                   onClick={() => setFilter(f.key)}
-                  className={`px-3 py-1 text-sm rounded-full transition-colors ${
+                  aria-pressed={filter === f.key}
+                  disabled={!assignmentsAvailable && ['active', 'inactive'].includes(f.key)}
+                  className={`px-3 py-1 text-sm rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                     filter === f.key
                       ? 'bg-foreground text-background'
                       : 'bg-muted text-muted-foreground hover:bg-muted/80'
@@ -668,17 +682,24 @@ export default function AdminDrivers() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {[1, 2, 3, 4, 5, 6].map(i => <Skeleton key={i} className="h-48 rounded-lg" />)}
           </div>
+        ) : isError && !showingDemo ? (
+          <div role="alert" className="rounded-xl border border-destructive/20 bg-card p-6 text-center">
+            <AlertTriangle className="mx-auto mb-3 h-6 w-6 text-destructive" />
+            <p className="text-sm font-medium">Förarna kunde inte hämtas.</p>
+            <Button className="mt-4" variant="outline" disabled={isFetching} onClick={() => void refetch()}>Försök igen</Button>
+          </div>
         ) : filtered.length === 0 ? (
-          <div className="bg-card rounded-lg border border-dashed border-border p-16 text-center">
-            <Users className="h-12 w-12 text-muted-foreground/30 mx-auto mb-3" />
-            <p className="text-sm font-medium text-muted-foreground">Inga förare här ännu.</p><div className="mt-4">{companyId && <CreateDriverModal companyId={companyId} />}</div>
+          <div className="bg-card rounded-lg border border-dashed border-border px-6 py-12 text-center">
+            <Users className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
+            <p className="text-sm font-medium">{search || filter !== 'all' ? 'Inga förare matchar urvalet.' : 'Lägg till din första förare.'}</p>
+            <div className="mt-4">{search || filter !== 'all' ? <Button variant="outline" onClick={() => { setSearch(''); setFilter('all'); }}>Rensa filter</Button> : companyId && <CreateDriverModal companyId={companyId} />}</div>
           </div>
         ) : (
           <div className="rounded-2xl border overflow-hidden"><Table><TableHeader><TableRow><TableHead>Namn</TableHead><TableHead>Telefon</TableHead><TableHead>Fordon</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Timmar denna vecka</TableHead><TableHead>Åtgärder</TableHead></TableRow></TableHeader><TableBody>{filtered.map(driver => {
             const stats = driverStats.get(driver.id);const comp = getCompensation(driver.id);const isActive = stats?.activeToday;
-            return <TableRow key={driver.id}><TableCell><button className="text-left" onClick={() => !showingDemo && setSelectedDriver(driver)}><span className="block font-medium">{driver.full_name}</span><span className="block text-xs text-muted-foreground">{driver.email}</span></button></TableCell>
-             <TableCell className="text-muted-foreground">Ej registrerad</TableCell><TableCell>{vehicleLabel(driver.id)}</TableCell><TableCell><span className="admin-status" data-tone={isActive ? 'green' : 'gray'}>{isActive ? 'På uppdrag' : driver.is_available ? 'Ledig' : 'Ej tillgänglig'}</span></TableCell>
-             <TableCell className="text-right">{weekHours(driver.id).toLocaleString('sv-SE',{maximumFractionDigits:1})} h</TableCell>
+            return <TableRow key={driver.id}><TableCell><button className="text-left" onClick={() => !showingDemo && setSelectedDriver(driver)}><span className="block font-medium">{driver.full_name}</span><span className="block break-all text-xs text-muted-foreground">{driver.email}</span></button></TableCell>
+             <TableCell className="text-muted-foreground">Ej registrerad</TableCell><TableCell>{vehicleLabel(driver.id)}</TableCell><TableCell><span className="admin-status" data-tone={assignmentsAvailable && isActive ? 'green' : 'gray'}>{!assignmentsAvailable ? 'Uppdragsläge okänt' : isActive ? 'På uppdrag' : driver.is_available ? 'Ledig' : 'Ej tillgänglig'}</span></TableCell>
+             <TableCell className="text-right">{assignmentsAvailable ? `${weekHours(driver.id).toLocaleString('sv-SE',{maximumFractionDigits:1})} h` : '–'}</TableCell>
              <TableCell><div className="flex flex-wrap gap-1"><Button variant="ghost" size="sm" asChild><Link to={`/admin/assignments?driver=${driver.id}`}><Briefcase className="h-4 w-4 mr-1" />Uppdrag</Link></Button><CompensationDialog driverId={driver.id} driverName={driver.full_name} existing={comp} /></div></TableCell>
             </TableRow>;
           })}</TableBody></Table></div>
@@ -700,6 +721,7 @@ export default function AdminDrivers() {
         <DriverDetailSheet
           driver={selectedDriver}
           assignments={assignments ?? []}
+          assignmentsAvailable={assignmentsAvailable}
           onClose={() => setSelectedDriver(null)}
         />
       )}

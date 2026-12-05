@@ -28,16 +28,26 @@ export default function ReportsPage() {
   const [monthOffset, setMonthOffset] = useState(0);
   const [driverFilter, setDriverFilter] = useState('all');
   const [customerFilter, setCustomerFilter] = useState('all');
-  const { data: assignments, isLoading: assignmentsLoading, isError: assignmentsError } = useAssignments();
+  const assignmentQuery = useAssignments();
+  const { data: assignments, isLoading: assignmentsLoading, isError: assignmentsError } = assignmentQuery;
   const approvalQuery = useApprovals();
   const updateApproval = useUpdateApproval();
   const { user } = useAuth();
   const [attesting,setAttesting] = useState(false);
-  const { data: drivers } = useDrivers();
+  const driverQuery = useDrivers();
+  const { data: drivers } = driverQuery;
   const { data: customers } = useCustomers();
-  const { data: compensations } = useDriverCompensations();
-  const { data: obRates } = useObRates();
-  const { data: perDiemRates } = usePerDiemRates();
+  const compensationQuery = useDriverCompensations();
+  const { data: compensations } = compensationQuery;
+  const obRateQuery = useObRates();
+  const { data: obRates } = obRateQuery;
+  const perDiemQuery = usePerDiemRates();
+  const { data: perDiemRates } = perDiemQuery;
+  const payrollQueries = [assignmentQuery, driverQuery, compensationQuery, obRateQuery, perDiemQuery];
+  const payrollReady = payrollQueries.every(query => query.isSuccess);
+  const payrollFailed = payrollQueries.some(query => query.isError);
+  const payrollFetching = payrollQueries.some(query => query.isFetching);
+  const retryPayroll = () => { payrollQueries.forEach(query => { void query.refetch(); }); };
 
   const weekStart = startOfWeek(addWeeks(new Date(), weekOffset), { weekStartsOn: 1 });
   const weekEnd = endOfWeek(weekStart, { weekStartsOn: 1 });
@@ -80,6 +90,7 @@ export default function ReportsPage() {
   const attestAll=async()=>{if(attesting||!user)return;setAttesting(true);try{for(const a of pendingApprovals) await updateApproval.mutateAsync({id:a.id,status:'approved',approved_by:user.id});}catch{toast.error('Alla rader kunde inte attesteras. Kontrollera status och försök igen.');}finally{setAttesting(false);}};
 
   const exportExcel = () => {
+    if (!payrollReady) return;
     const workbook = XLSX.utils.book_new();
     const timeRows = periodAssignments.map(item => ({
       Förare: item.driver?.full_name ?? '',
@@ -108,6 +119,7 @@ export default function ReportsPage() {
   };
 
   const exportPdf = () => {
+    if (!payrollReady) return;
     const document = new jsPDF({ unit: 'mm', format: 'a4' });
     document.setFontSize(16);
     document.text('Tid- och lönerapport', 20, 20);
@@ -144,11 +156,12 @@ export default function ReportsPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center gap-3">
           <Tabs value={viewMode} onValueChange={value => setViewMode(value as SalaryPeriodMode)}><TabsList><TabsTrigger value="week"><CalendarDays className="mr-1 h-4 w-4" /> Vecka</TabsTrigger><TabsTrigger value="month"><CalendarRange className="mr-1 h-4 w-4" /> Månad</TabsTrigger></TabsList></Tabs>
-          <div className="flex items-center rounded-lg border bg-card"><button aria-label="Föregående period" className="p-2" onClick={() => viewMode === 'week' ? setWeekOffset(value => value - 1) : setMonthOffset(value => value - 1)}><ChevronLeft className="h-4 w-4" /></button><span className="min-w-[190px] px-3 text-center text-sm font-medium capitalize">{periodLabel}</span><button aria-label="Nästa period" className="p-2" onClick={() => viewMode === 'week' ? setWeekOffset(value => value + 1) : setMonthOffset(value => value + 1)}><ChevronRight className="h-4 w-4" /></button></div>
-          <Select value={driverFilter} onValueChange={setDriverFilter}><SelectTrigger className="w-[180px]"><SelectValue placeholder="Förare" /></SelectTrigger><SelectContent><SelectItem value="all">Alla förare</SelectItem>{(drivers ?? []).map(driver => <SelectItem key={driver.id} value={driver.id}>{driver.full_name}</SelectItem>)}</SelectContent></Select>
-          <Select value={customerFilter} onValueChange={setCustomerFilter}><SelectTrigger className="w-[180px]"><SelectValue placeholder="Kund" /></SelectTrigger><SelectContent><SelectItem value="all">Alla kunder</SelectItem>{(customers ?? []).map(customer => <SelectItem key={customer.id} value={customer.id}>{customer.name}</SelectItem>)}</SelectContent></Select>
-          <div className="ml-auto flex gap-2"><Button variant="outline" onClick={exportPdf}><FileText className="mr-1 h-4 w-4" /> PDF</Button><Button variant="outline" onClick={exportExcel}><FileSpreadsheet className="mr-1 h-4 w-4" /> Excel</Button></div>
+          <div className="flex w-full min-w-0 items-center rounded-lg border bg-card sm:w-auto"><button aria-label="Föregående period" className="p-2" onClick={() => viewMode === 'week' ? setWeekOffset(value => value - 1) : setMonthOffset(value => value - 1)}><ChevronLeft className="h-4 w-4" /></button><span className="min-w-0 flex-1 px-2 py-2 text-center text-sm font-medium capitalize sm:min-w-[190px]">{periodLabel}</span><button aria-label="Nästa period" className="p-2" onClick={() => viewMode === 'week' ? setWeekOffset(value => value + 1) : setMonthOffset(value => value + 1)}><ChevronRight className="h-4 w-4" /></button></div>
+          <Select value={driverFilter} onValueChange={setDriverFilter}><SelectTrigger aria-label="Filtrera förare" className="w-full sm:w-[180px]"><SelectValue placeholder="Förare" /></SelectTrigger><SelectContent><SelectItem value="all">Alla förare</SelectItem>{(drivers ?? []).map(driver => <SelectItem key={driver.id} value={driver.id}>{driver.full_name}</SelectItem>)}</SelectContent></Select>
+          <Select value={customerFilter} onValueChange={setCustomerFilter}><SelectTrigger aria-label="Filtrera kund" className="w-full sm:w-[180px]"><SelectValue placeholder="Kund" /></SelectTrigger><SelectContent><SelectItem value="all">Alla kunder</SelectItem>{(customers ?? []).map(customer => <SelectItem key={customer.id} value={customer.id}>{customer.name}</SelectItem>)}</SelectContent></Select>
+          <div className="ml-auto flex gap-2"><Button variant="outline" disabled={!payrollReady} onClick={exportPdf}><FileText className="mr-1 h-4 w-4" /> PDF</Button><Button variant="outline" disabled={!payrollReady} onClick={exportExcel}><FileSpreadsheet className="mr-1 h-4 w-4" /> Excel</Button></div>
         </div>
+        {!payrollReady && <div role={payrollFailed ? 'alert' : 'status'} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-4 text-sm"><p className="min-w-0 flex-1">{payrollFailed ? 'Löneunderlaget är inte komplett. Alla uppgifter måste hämtas före export.' : 'Hämtar uppgifterna till löneunderlaget…'}</p>{payrollFailed && <Button variant="outline" disabled={payrollFetching} onClick={retryPayroll}>Försök igen</Button>}</div>}
 
         <section className="overflow-hidden rounded-2xl border"><div className="flex flex-wrap items-center justify-between gap-3 border-b p-5"><h2 className="text-lg">Tid per förare och dag</h2><Button disabled={attesting || approvalQuery.isLoading || !pendingApprovals.length} onClick={()=>void attestAll()}>{attesting ? 'Attesterar…' : 'Attestera alla'}{pendingApprovals.length ? ` (${pendingApprovals.length})` : ''}</Button></div>
           {assignmentsError || approvalQuery.isError ? <p role="alert" className="p-5 text-sm">Alla tidsuppgifter kunde inte hämtas. <Link className="underline" to="/admin/approvals">Öppna attestering</Link></p> : assignmentsLoading ? <p role="status" className="p-5">Hämtar tidrapporter…</p> : <Table><TableHeader><TableRow><TableHead>Förare</TableHead><TableHead>Dag</TableHead><TableHead>In</TableHead><TableHead>Ut</TableHead><TableHead>Rast</TableHead><TableHead className="text-right">Totalt</TableHead><TableHead>Status</TableHead></TableRow></TableHeader><TableBody>{Array.from(daily.entries()).map(([key,row])=>{
@@ -157,7 +170,7 @@ export default function ReportsPage() {
           })}{!daily.size&&<TableRow><TableCell colSpan={7} className="py-10 text-center"><p>Ingen rapporterad tid under perioden.</p><Button className="mt-4" variant="outline" asChild><Link to="/admin/assignments">Visa uppdrag</Link></Button></TableCell></TableRow>}</TableBody></Table>}
          <p className="border-t p-4 text-xs text-muted-foreground">In och ut visar första start och sista stopp. Totalt summerar registrerad uppdragstid. Raster registreras inte separat.</p>
         </section>
-        <details><summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">Löneunderlag och uppdragsdetaljer</summary><div className="space-y-6 pt-4">
+        {payrollReady && <details><summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">Löneunderlag och uppdragsdetaljer</summary><div className="space-y-6 pt-4">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Arbetstid</p><p className="mt-1 text-2xl font-bold">{totalHours.toFixed(1)} h</p></CardContent></Card>
           <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Grundlön</p><p className="mt-1 text-2xl font-bold">{Math.round(salary.totalGross).toLocaleString('sv-SE')} kr</p></CardContent></Card>
@@ -169,7 +182,7 @@ export default function ReportsPage() {
         <Card><CardHeader><CardTitle className="text-base">Löneunderlag per förare</CardTitle></CardHeader><CardContent className="p-0"><Table><TableHeader><TableRow><TableHead>Förare</TableHead><TableHead>Ersättning</TableHead><TableHead className="text-right">Timmar</TableHead><TableHead className="text-right">Grundlön</TableHead><TableHead className="text-right">OB</TableHead><TableHead className="text-right">Traktamente</TableHead><TableHead className="text-right">Totalt</TableHead></TableRow></TableHeader><TableBody>{salary.rows.length === 0 && <TableRow><TableCell colSpan={7} className="py-8 text-center text-muted-foreground">Ingen lönedata för perioden</TableCell></TableRow>}{salary.rows.map(row => <TableRow key={row.driverId}><TableCell className="font-medium">{row.name}</TableCell><TableCell>{row.payType}</TableCell><TableCell className="text-right">{row.hours.toFixed(2)}</TableCell><TableCell className="text-right">{Math.round(row.grossPay).toLocaleString('sv-SE')} kr</TableCell><TableCell className="text-right">{Math.round(row.obTotal).toLocaleString('sv-SE')} kr</TableCell><TableCell className="text-right">{Math.round(row.perDiemTot).toLocaleString('sv-SE')} kr</TableCell><TableCell className="text-right font-bold">{Math.round(row.total).toLocaleString('sv-SE')} kr</TableCell></TableRow>)}</TableBody></Table></CardContent></Card>
 
         <Card><CardHeader><CardTitle className="text-base">Rapporterade uppdrag</CardTitle></CardHeader><CardContent className="p-0"><Table><TableHeader><TableRow><TableHead>Datum</TableHead><TableHead>Förare</TableHead><TableHead>Kund</TableHead><TableHead>Uppdrag</TableHead><TableHead>Start–stopp</TableHead><TableHead className="text-right">Timmar</TableHead></TableRow></TableHeader><TableBody>{periodAssignments.length === 0 && <TableRow><TableCell colSpan={6} className="py-8 text-center text-muted-foreground">Inga slutförda uppdrag</TableCell></TableRow>}{periodAssignments.map(item => <TableRow key={item.id}><TableCell>{formatSwedishDate(item.actual_start)}</TableCell><TableCell>{item.driver?.full_name}</TableCell><TableCell>{item.customer?.name}</TableCell><TableCell>{item.title}</TableCell><TableCell>{formatSwedishTime(item.actual_start)}–{formatSwedishTime(item.actual_stop)}</TableCell><TableCell className="text-right">{workedHours([item]).toFixed(2)}</TableCell></TableRow>)}</TableBody></Table></CardContent></Card>
-        </div></details>
+        </div></details>}
       </div>
     </AdminLayout>
   );

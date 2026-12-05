@@ -1,109 +1,175 @@
-@font-face{font-family:Geist;src:url('/fonts/geist-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:Geist;src:url('/fonts/geist-500.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
-@font-face{font-family:Geist;src:url('/fonts/geist-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
-.aurora-admin{--background:0 0% 100%;--foreground:240.000 3.333% 11.765%;--card:0 0% 100%;--card-foreground:240.000 3.333% 11.765%;--popover:0 0% 100%;--popover-foreground:240.000 3.333% 11.765%;--primary:224.571 44.304% 15.490%;--primary-foreground:0 0% 100%;--secondary:240.000 4.545% 91.373%;--secondary-foreground:240.000 3.333% 11.765%;--muted:240.000 4.545% 91.373%;--muted-foreground:240.000 1.493% 39.412%;--accent:240 5% 96%;--accent-foreground:240.000 3.333% 11.765%;--destructive:357.895 69.796% 51.961%;--success:156.506 100.000% 32.549%;--warning:18.118 100.000% 50.000%;--border:240.000 3.333% 11.765% / .14;--input:240.000 3.333% 11.765% / .14;--ring:224.571 44.304% 15.490%;--radius:1rem;background:#fff;color:#1d1d1f;font-family:Geist,sans-serif;font-synthesis:none}
-.aurora-admin *{font-family:Geist,sans-serif}
-.aurora-admin :is(.font-bold,.font-extrabold){font-weight:600}
-.aurora-admin :is(.font-mono,.font-mono-ui,.tabular-nums,td){font-variant-numeric:tabular-nums}
-.aurora-admin :is(button,[role=button],input:not([type=radio]):not([type=checkbox]),select){min-height:44px}
-.aurora-admin :is(button[role=checkbox],button[role=switch]){min-width:44px}
-.aurora-admin button[role=checkbox]{position:relative;width:20px;height:20px;min-width:20px;min-height:20px;overflow:visible;border-radius:6px}
-.aurora-admin button[role=checkbox]::after{content:'';position:absolute;inset:-12px}
-.aurora-admin button[role=switch]{min-height:28px;position:relative}
-.aurora-admin button[role=switch]::after{content:'';position:absolute;inset:-8px 0}
-.aurora-admin :is(input,textarea,[role=combobox]){border-radius:12px;box-shadow:none;font-size:14px;background:#fff}
-.aurora-admin :is(button,a).rounded-md,.aurora-admin button:not([role=checkbox]):not([role=switch]){border-radius:999px}
-.aurora-admin :is(.rounded-lg,.rounded-xl,.rounded-2xl,.admin-table-card){border-radius:16px}
-.aurora-admin :is(.shadow-sm,.shadow-md,.shadow-lg){box-shadow:none}
-.aurora-admin :is([role=dialog],[role=alertdialog]){border-radius:24px;box-shadow:0 8px 40px rgba(29,29,31,.12)}
-.aurora-admin :is(h1,h2,h3){letter-spacing:-.025em;font-weight:600}
-.aurora-admin .admin-main{font-size:16px}
-.aurora-admin :is(.text-xs,.text-\[10px\],.text-\[11px\]){font-size:12px;line-height:1.5}
-.aurora-admin :is(label,th,td,.text-sm){font-size:14px;line-height:1.5}
-.aurora-admin .admin-sidebar{background:#fff}
-.aurora-admin .admin-sidebar nav{padding-top:0}
-.aurora-admin .admin-sidebar nav a{font-size:14px;min-height:44px}
-.aurora-admin .admin-sidebar nav>div>p{font-size:11px;margin-top:16px;letter-spacing:.08em}
-.aurora-admin .admin-topbar{min-height:84px}
-.aurora-admin .admin-search-trigger{background:#f7f7f8;border:1px solid transparent;box-shadow:none;font-size:14px}
-.aurora-admin .admin-new-job{gap:8px;min-height:44px;padding:0 18px;box-shadow:none}
-.aurora-admin .admin-main>div{max-width:1450px}
-.aurora-admin .admin-kpi{border:0;background:#f7f7f8;border-radius:16px;padding:24px}
-.aurora-admin .admin-kpi p:first-child{font-size:14px}
-.aurora-admin .admin-kpi-value{font-size:36px;line-height:1.2;margin-top:20px;letter-spacing:-.04em}
-.aurora-admin .admin-greeting{padding:0 0 4px;background:none;border:0}
-.aurora-admin .admin-greeting h2{font-size:clamp(26px,3vw,32px);line-height:1.25}
-.aurora-admin .admin-attention{border:1px solid rgba(29,29,31,.14);border-radius:16px;overflow:hidden}
-.aurora-admin .admin-attention-row{display:flex;align-items:center;gap:14px;padding:18px 20px;min-height:76px;border-bottom:1px solid rgba(29,29,31,.08)}
-.aurora-admin .admin-attention-row:last-child{border-bottom:0}
-.aurora-admin .admin-attention-row:hover{background:#fafafa}
-.aurora-admin .admin-attention-count{margin-left:auto;padding:4px 10px;background:#f5f5f6;border-radius:999px;font-variant-numeric:tabular-nums;font-size:14px}
-.aurora-admin table{font-size:14px}
-.aurora-admin th{font-weight:500;color:#636366;height:52px;background:#fafafa}
-.aurora-admin td{padding-top:20px;padding-bottom:20px}
-.aurora-admin td.text-right,.aurora-admin th.text-right{text-align:right;font-variant-numeric:tabular-nums}
-.aurora-admin .admin-status{display:inline-flex;align-items:center;gap:7px;border-radius:999px;font-size:12px;font-weight:500;line-height:22px;white-space:nowrap;padding:3px 11px;border:0;background:#f0f0f2;color:#636366}
-.aurora-admin .admin-status::before{content:'';width:6px;height:6px;border-radius:50%;background:#8b8b91}
-.aurora-admin .admin-status[data-tone=green]{background:#edf8f2;color:#067a4d}
-.aurora-admin .admin-status[data-tone=green]::before{background:#00a665}
-.aurora-admin .admin-status[data-tone=orange]{background:#fff3ee;color:#b53600}
-.aurora-admin .admin-status[data-tone=orange]::before{background:#ff4d00}
-.aurora-admin .admin-status[data-tone=red]{background:#fff0f1;color:#b9242a}
-.aurora-admin .admin-status[data-tone=red]::before{background:#da2f35}
-.aurora-admin .admin-status>*{display:none}
-.aurora-admin .admin-panel{width:100%;max-width:640px!important;height:100dvh;border:0;border-radius:24px 0 0 24px!important;padding:28px;overflow-y:auto;box-shadow:0 8px 40px rgba(29,29,31,.12)}
-.aurora-admin .admin-panel form>div{background:#fff;border-color:rgba(29,29,31,.14)}
-.aurora-admin .admin-panel [class*=violet]{color:#636366}
-.aurora-admin .admin-panel .bg-card{box-shadow:none}
-.aurora-admin .admin-filter-row{display:flex;flex-wrap:wrap;gap:6px}
-.aurora-admin .admin-filter-row button{background:#f5f5f6;color:#636366;border:0;padding:0 16px}
-.aurora-admin .admin-filter-row button[aria-pressed=true]{background:#161f39;color:#fff}
-.aurora-admin .admin-calendar-grid{display:grid;grid-template-columns:170px repeat(7,minmax(110px,1fr));min-width:1000px}
-.aurora-admin .admin-calendar-grid>div{padding:12px;border-right:1px solid rgba(29,29,31,.08);border-bottom:1px solid rgba(29,29,31,.08)}
-.aurora-admin .admin-calendar-job{display:block;width:100%;border-radius:12px!important;padding:10px;margin:4px 0;background:#f4f4f5;text-align:left;border-left:3px solid #a4a4a8;color:#1d1d1f;font-size:12px}
-.aurora-admin .admin-calendar-job[data-status=completed],.aurora-admin .admin-calendar-job[data-status=active]{border-left-color:#00a665;background:#f1f8f4}
-.aurora-admin .admin-calendar-job[data-status=delayed]{border-left-color:#da2f35;background:#fff4f4}
-.aurora-admin .admin-calendar-job[data-unassigned=true]{border-left-color:#ff4d00;background:#fff5f0}
-.aurora-admin .admin-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
-@media(max-width:767px){
- .aurora-admin .admin-topbar{min-height:78px;padding:16px 20px}
- .aurora-admin .admin-topbar h1{font-size:18px}
- .aurora-admin .admin-topbar p{display:none}
- .aurora-admin .admin-search-trigger{width:44px;padding:0;justify-content:center}
- .aurora-admin .admin-main{padding:24px 20px 110px}
- .aurora-admin .admin-kpi{padding:18px 16px}
- .aurora-admin .admin-kpi-value{font-size:30px;margin-top:14px}
- .aurora-admin .admin-kpi svg{display:none}
- .aurora-admin .admin-kpi p:last-child:not(.font-semibold){font-size:12px}
- .aurora-admin .admin-panel{border-radius:0!important;padding:24px 20px}
- .aurora-admin table:not([data-keep-grid]){display:block;width:100%}
- .aurora-admin table:not([data-keep-grid]) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
- .aurora-admin table:not([data-keep-grid]) tbody{display:block}
- .aurora-admin table:not([data-keep-grid]) tbody tr{display:block;padding:18px 16px;border-bottom:1px solid rgba(29,29,31,.14)}
- .aurora-admin table:not([data-keep-grid]) tbody td{display:flex!important;align-items:flex-start;justify-content:space-between;gap:16px;width:100%;padding:6px 0!important;min-height:32px;white-space:normal;text-align:right}
- .aurora-admin table:not([data-keep-grid]) tbody td::before{content:attr(data-label);font-size:12px;color:#636366;text-align:left;flex-shrink:0;max-width:38%}
- .aurora-admin table:not([data-keep-grid]) tbody td[colspan]{display:block!important;text-align:center}
- .aurora-admin table:not([data-keep-grid]) tbody td[colspan]::before{display:none}
- .aurora-admin table:not([data-keep-grid]) tbody td>div{min-width:0}
- .aurora-admin [role=tablist]{height:auto;max-width:100%;flex-wrap:wrap;justify-content:flex-start}
- .aurora-admin .admin-filter-row{gap:6px}
- .aurora-admin .admin-filter-row button{font-size:13px;padding:0 13px}
- .aurora-admin .admin-attention-row{padding:16px;gap:10px}
- .aurora-admin .admin-attention-row .admin-attention-action{display:none}
+/* Aurora workspace, adapted from the Juice product panels.
+   Keep data, navigation and native controls readable at full application scale. */
+.aurora-admin {
+  /* Inherit the shared light/dark palette so the saved theme also reaches portals. */
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  color-scheme: light;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-synthesis: none;
 }
-.aurora-admin button[role=checkbox]{min-height:20px!important;min-width:20px!important;flex-shrink:0}
-.aurora-admin .admin-kpi{box-shadow:none}
-.aurora-admin .admin-main article .border-t{flex-wrap:wrap}
-.aurora-admin .admin-main article .tabular-nums{white-space:nowrap}
-.aurora-admin .admin-main article button{white-space:normal}
-.aurora-admin button:not([role=checkbox]):not([role=switch]){min-width:44px}
-.aurora-admin [data-radix-popper-content-wrapper] button{min-width:44px}
-.aurora-admin nav[aria-label=Huvudnavigation] button{border-radius:0!important}
-.aurora-admin [data-state=open].bg-black\/80{background:rgba(29,29,31,.28)}
 
-.aurora-admin :is(th,td)[data-numeric=true]{text-align:right;font-variant-numeric:tabular-nums}
+.dark .aurora-admin { color-scheme: dark; }
+.aurora-admin * { font-family: inherit; }
+.aurora-admin :is(.font-bold, .font-extrabold) { font-weight: 600; }
+.aurora-admin :is(.font-mono, .font-mono-ui, .tabular-nums, td) { font-variant-numeric: tabular-nums; }
+.aurora-admin :is(.font-mono, .font-mono-ui) { font-family: inherit; }
+.aurora-admin :is(button, [role=button], input:not([type=radio]):not([type=checkbox]), select) { min-height: 44px; }
+.aurora-admin button:not([role=checkbox]):not([role=switch]) { min-width: 44px; border-radius: 6px; }
+.aurora-admin :is(button, a).rounded-md { border-radius: 6px; }
+.aurora-admin :is(input, textarea, [role=combobox]) { border-radius: 7px; box-shadow: none; font-size: 14px; background: hsl(var(--card)); }
+.aurora-admin :is(.rounded-lg, .rounded-xl, .rounded-2xl, .admin-table-card) { border-radius: 10px; }
+.aurora-admin :is(.shadow-sm, .shadow-md, .shadow-lg) { box-shadow: none; }
+.aurora-admin :is([role=dialog], [role=alertdialog]) { border-radius: 12px; box-shadow: 0 12px 60px rgb(0 0 0 / 14%); }
+.aurora-admin :is(h1, h2, h3) { letter-spacing: -.025em; font-weight: 600; }
+.aurora-admin :is(.text-xs, .text-\[10px\], .text-\[11px\]) { font-size: 12px; line-height: 1.5; }
+.aurora-admin :is(label, th, td, .text-sm) { font-size: 14px; line-height: 1.5; }
+.aurora-admin :is([role=menuitem], [role=option]) { min-height: 44px; }
+.aurora-admin [data-state=open].bg-black\/80 { background: rgb(17 17 17 / 30%); }
+.aurora-admin summary:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 3px; border-radius: 6px; }
 
-.aurora-admin main td a{display:inline-flex;min-height:44px;min-width:44px;align-items:center}
-.aurora-admin :is([role=menuitem],[role=option]){min-height:44px}
-.aurora-admin :is(.font-mono,.font-mono-ui){font-family:Geist,sans-serif}
-.aurora-admin summary:focus-visible{outline:2px solid #161f39;outline-offset:3px;border-radius:12px}
+.aurora-admin button[role=checkbox] {
+  position: relative; width: 18px; height: 18px; min-width: 18px !important;
+  min-height: 18px !important; overflow: visible; border-radius: 4px; flex-shrink: 0;
+}
+.aurora-admin button[role=checkbox]::after { content: ''; position: absolute; inset: -13px; }
+.aurora-admin button[role=switch] { min-width: 44px; min-height: 26px; position: relative; }
+.aurora-admin button[role=switch]::after { content: ''; position: absolute; inset: -9px 0; }
+
+.aurora-admin .admin-skip-link {
+  position: fixed; top: 12px; left: 12px; z-index: 100; transform: translateY(-160%);
+  padding: 12px 18px; border-radius: 6px; background: #111; color: #fff;
+}
+.aurora-admin .admin-skip-link:focus { transform: translateY(0); }
+.aurora-admin .admin-sidebar {
+  --foreground: 0 0% 98%; --muted-foreground: 0 0% 67%; --muted: 120 4% 9%;
+  --border: 0 0% 14%; background: #080908; border-color: #222; color: #fff; width: 244px;
+}
+.aurora-admin .admin-sidebar-brand { display: block; min-height: 84px; padding: 18px 20px; }
+.aurora-admin .admin-sidebar-brand .aurora-brand { font-size: 25px; letter-spacing: -.8px; }
+.aurora-admin .admin-sidebar nav { padding-top: 6px; padding-bottom: 20px; }
+.aurora-admin .admin-sidebar nav a { min-height: 44px; font-size: 14px; }
+.aurora-admin .admin-sidebar nav > div > p { font-size: 10px; margin-top: 18px; letter-spacing: .1em; color: #8c8c8c; }
+.aurora-admin .admin-nav-item { border-radius: 6px; }
+.aurora-admin .admin-nav-item.admin-nav-active { background: #181b18; color: #fff; box-shadow: inset 0 0 0 1px #262926; }
+.aurora-admin .admin-nav-active svg { color: #fff; }
+.aurora-admin .admin-user-avatar { background: #161716; border: 1px solid #222; color: #fff; }
+.aurora-admin .admin-topbar { min-height: 76px; padding-top: 14px; padding-bottom: 14px; background: hsl(var(--card)); border-color: hsl(var(--border)); }
+.aurora-admin .admin-topbar h1 { font-size: 16px; font-weight: 500; letter-spacing: -.015em; }
+.aurora-admin .admin-search-trigger { background: hsl(var(--muted)); border-color: hsl(var(--border)); border-radius: 6px; box-shadow: none; }
+.aurora-admin .admin-search-trigger:hover { border-color: hsl(var(--input)); }
+.aurora-admin .admin-new-job { gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 6px; box-shadow: none; }
+.aurora-admin .admin-main { font-size: 16px; padding-top: 32px; }
+.aurora-admin .admin-main > div { max-width: 1280px; }
+.aurora-admin .admin-main:focus { outline: none; }
+.aurora-admin .admin-greeting { padding: 0 0 4px; background: none; border: 0; }
+.aurora-admin .admin-greeting h2 { font-size: clamp(28px, 3vw, 36px); line-height: 1.2; letter-spacing: -.04em; font-weight: 500; }
+.aurora-admin .admin-greeting > div > p { font-size: 13px; }
+
+.aurora-admin .admin-kpi {
+  border: 1px solid hsl(var(--border)); background: hsl(var(--card)); border-radius: 10px; padding: 20px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 2%); transition: border-color 150ms ease, background 150ms ease;
+}
+.aurora-admin a:hover .admin-kpi { border-color: hsl(var(--primary) / .4); background: hsl(var(--card)); }
+.aurora-admin .admin-kpi p:first-child { font-size: 13px; }
+.aurora-admin .admin-kpi-icon { display: inline-flex; }
+.aurora-admin .admin-kpi-value { font-size: 36px; line-height: 1.2; margin-top: 18px; letter-spacing: -.045em; font-weight: 500; }
+.aurora-admin .admin-kpi p:last-child { margin-top: 10px; font-size: 12px; }
+.aurora-admin .admin-overview-grid { display: flex; flex-direction: column; align-items: stretch; gap: 18px; }
+.aurora-admin .admin-overview-aside { display: contents; }
+.aurora-admin .admin-overview-aside > * { margin-top: 0 !important; }
+.aurora-admin .admin-attention-section { order: -1; }
+.aurora-admin .admin-dashboard-card { border: 1px solid hsl(var(--border)); background: hsl(var(--card)); border-radius: 10px; }
+.aurora-admin .admin-section-heading h2 { font-size: 15px; letter-spacing: -.02em; }
+.aurora-admin .admin-day-percentage { letter-spacing: -.05em; }
+.aurora-admin .admin-today-row { min-height: 112px; }
+.aurora-admin .admin-attention-heading { font-size: 14px; }
+.aurora-admin .admin-attention { overflow: hidden; background: hsl(var(--card)); }
+.aurora-admin .admin-attention-row { display: flex; align-items: center; gap: 10px; padding: 14px 16px; min-height: 68px; border-bottom: 1px solid hsl(var(--border)); }
+.aurora-admin .admin-attention-row:last-child { border-bottom: 0; }
+.aurora-admin a.admin-attention-row:hover { background: hsl(var(--muted)); }
+.aurora-admin .admin-attention-row:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: -2px; }
+.aurora-admin .admin-attention-count { margin-left: auto; padding: 3px 9px; background: hsl(var(--muted)); border-radius: 5px; font-variant-numeric: tabular-nums; font-size: 13px; }
+.aurora-admin .admin-attention-indicator { display: inline-flex; align-self: flex-start; margin-top: 3px; flex-shrink: 0; }
+
+.aurora-admin .admin-table-card { overflow: hidden; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); }
+.aurora-admin table { font-size: 14px; }
+.aurora-admin th { font-weight: 500; color: hsl(var(--muted-foreground)); height: 48px; background: hsl(var(--muted)); text-transform: none; letter-spacing: 0; }
+.aurora-admin td { padding-top: 16px; padding-bottom: 16px; background: transparent; }
+.aurora-admin tr { border-color: hsl(var(--border)); }
+.aurora-admin tbody { background: hsl(var(--card)); }
+.aurora-admin :is(th, td)[data-numeric=true], .aurora-admin td.text-right, .aurora-admin th.text-right { text-align: right; font-variant-numeric: tabular-nums; }
+.aurora-admin main td a { display: inline-flex; min-height: 44px; min-width: 44px; align-items: center; }
+.aurora-admin .admin-status { display: inline-flex; align-items: center; gap: 6px; border-radius: 5px; font-size: 12px; font-weight: 500; line-height: 20px; white-space: nowrap; padding: 3px 8px; border: 0; background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
+.aurora-admin .admin-status::before { content: ''; width: 5px; height: 5px; flex-shrink: 0; border-radius: 50%; background: currentColor; }
+.aurora-admin .admin-status[data-tone=green] { background: hsl(var(--success) / .12); color: hsl(var(--success)); }
+.aurora-admin .admin-status[data-tone=green]::before { background: currentColor; }
+.aurora-admin .admin-status[data-tone=orange] { background: hsl(var(--warning) / .12); color: hsl(var(--warning)); }
+.aurora-admin .admin-status[data-tone=orange]::before { background: currentColor; }
+.aurora-admin .admin-status[data-tone=red] { background: hsl(var(--destructive) / .12); color: hsl(var(--destructive)); }
+.aurora-admin .admin-status[data-tone=red]::before { background: currentColor; }
+.aurora-admin .admin-status > * { display: none; }
+.aurora-admin .admin-panel { width: 100%; max-width: 640px !important; height: 100dvh; border: 0; border-radius: 12px 0 0 12px !important; padding: 28px; overflow-y: auto; box-shadow: 0 8px 40px rgb(0 0 0 / 12%); }
+.aurora-admin .admin-panel form > div { background: hsl(var(--card)); border-color: hsl(var(--border)); }
+.aurora-admin .admin-panel [class*=violet] { color: hsl(var(--muted-foreground)); }
+.aurora-admin .admin-panel .bg-card { box-shadow: none; }
+.aurora-admin .admin-filter-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.aurora-admin .admin-filter-row button { background: hsl(var(--card)); color: hsl(var(--muted-foreground)); border: 1px solid hsl(var(--border)); padding: 0 13px; }
+.aurora-admin .admin-filter-row button[aria-pressed=true] { background: hsl(var(--foreground)); border-color: hsl(var(--foreground)); color: hsl(var(--background)); }
+.aurora-admin .admin-active-filters { background: hsl(var(--muted)); }
+.aurora-admin .admin-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.aurora-admin .admin-calendar-grid { display: grid; grid-template-columns: 170px repeat(7, minmax(110px, 1fr)); min-width: 1000px; }
+.aurora-admin .admin-calendar-grid > div { padding: 12px; border-right: 1px solid hsl(var(--border)); border-bottom: 1px solid hsl(var(--border)); }
+.aurora-admin .admin-calendar-job { display: block; width: 100%; border-radius: 6px !important; padding: 10px; margin: 4px 0; background: hsl(var(--muted)); text-align: left; border-left: 3px solid hsl(var(--muted-foreground)); color: hsl(var(--foreground)); font-size: 12px; }
+.aurora-admin .admin-calendar-job[data-status=completed], .aurora-admin .admin-calendar-job[data-status=active] { border-left-color: hsl(var(--success)); background: hsl(var(--success) / .1); }
+.aurora-admin .admin-calendar-job[data-status=delayed] { border-left-color: hsl(var(--destructive)); background: hsl(var(--destructive) / .1); }
+.aurora-admin .admin-calendar-job[data-unassigned=true] { border-left-color: hsl(var(--warning)); background: hsl(var(--warning) / .1); }
+.aurora-admin .admin-main article .border-t { flex-wrap: wrap; }
+.aurora-admin .admin-main article .tabular-nums { white-space: nowrap; }
+.aurora-admin .admin-main article button { white-space: normal; }
+
+@media (min-width: 768px) {
+  .aurora-admin .admin-content-wrap { margin-left: 244px; }
+}
+@media (min-width: 1200px) {
+  .aurora-admin .admin-overview-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); align-items: start; }
+  .aurora-admin .admin-overview-aside { display: flex; flex-direction: column; gap: 18px; }
+}
+
+@media (max-width: 767px) {
+  .aurora-admin .admin-topbar { min-height: 72px; padding: 12px 16px; }
+  .aurora-admin .admin-topbar h1 { font-size: 16px; }
+  .aurora-admin .admin-topbar p { display: none; }
+  .aurora-admin .admin-search-trigger { width: 44px; padding: 0; justify-content: center; }
+  .aurora-admin .admin-new-job { padding: 0 13px; }
+  .aurora-admin .admin-main { padding: 24px 16px calc(100px + env(safe-area-inset-bottom, 0px)); }
+  .aurora-admin .admin-greeting h2 { font-size: 28px; }
+  .aurora-admin .admin-kpi { padding: 16px; }
+  .aurora-admin .admin-kpi-value { font-size: 30px; margin-top: 14px; }
+  .aurora-admin .admin-kpi-icon { display: none; }
+  .aurora-admin .admin-kpi p:last-child { font-size: 12px; }
+  .aurora-admin .admin-kpi p:last-child svg { display: none; }
+  .aurora-admin .admin-panel { border-radius: 0 !important; padding: 24px 16px; }
+  .aurora-admin :is(input, textarea, select, [role=combobox]) { font-size: 16px; }
+  .aurora-admin table:not([data-keep-grid]) { display: block; width: 100%; }
+  .aurora-admin table:not([data-keep-grid]) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .aurora-admin table:not([data-keep-grid]) tbody { display: block; }
+  .aurora-admin table:not([data-keep-grid]) tbody tr { display: block; padding: 18px 16px; border-bottom: 1px solid hsl(var(--border)); }
+  .aurora-admin table:not([data-keep-grid]) tbody td { display: flex !important; align-items: flex-start; justify-content: space-between; gap: 14px; width: 100%; padding: 6px 0 !important; min-height: 32px; white-space: normal; text-align: right; overflow-wrap: anywhere; }
+  .aurora-admin table:not([data-keep-grid]) tbody td::before { content: attr(data-label); font-size: 12px; color: hsl(var(--muted-foreground)); text-align: left; flex-shrink: 0; max-width: 38%; }
+  .aurora-admin table:not([data-keep-grid]) tbody td[colspan] { display: block !important; text-align: center; }
+  .aurora-admin table:not([data-keep-grid]) tbody td[colspan]::before { display: none; }
+  .aurora-admin table:not([data-keep-grid]) tbody td > div { min-width: 0; }
+  .aurora-admin [role=tablist] { height: auto; max-width: 100%; flex-wrap: wrap; justify-content: flex-start; }
+  .aurora-admin .admin-filter-row button { font-size: 13px; padding: 0 10px; }
+  .aurora-admin .admin-attention-row { padding: 14px 16px; gap: 10px; }
+  .aurora-admin .admin-attention-row .admin-attention-action { display: none; }
+  .aurora-admin .admin-mobile-tabs { background: hsl(var(--card)); border-color: hsl(var(--border)); }
+  .aurora-admin .admin-mobile-tab-icon { display: flex; width: 42px; height: 28px; align-items: center; justify-content: center; border-radius: 6px; }
+  .aurora-admin .admin-mobile-tab-icon.is-active { background: hsl(var(--accent)); }
+  .aurora-admin .admin-mobile-tabs button { border-radius: 0 !important; }
+}
+
+/* Remaining document and map surfaces share the workspace theme; signatures keep paper white. */
+.aurora-admin .bg-white:not(img):not(canvas):not(.admin-sidebar) { background-color: hsl(var(--card)); }
+.aurora-admin .bg-slate-50 { background-color: hsl(var(--muted)); }

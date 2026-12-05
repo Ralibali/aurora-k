@@ -49,7 +49,7 @@ export default function BlogVadKostarTms() {
       <h2>Aurora Transport – prisvärt och transparent</h2>
       <p>Aurora Transport är byggt för att ge dig det du faktiskt behöver – utan att betala för det du aldrig använder. Fast pris, ingen bindningstid och onboarding du klarar själv.</p>
 
-      <BlogCta text="Räkna på vad Aurora Transport kostar för ditt företag" />
+      <BlogCta text="Räkna på vad Aurora Transport kostar för ditt företag" to="/vad-kostar-transportledningssystem" />
     </BlogLayout>
   );
 }

@@ -66,6 +66,22 @@ describe.each(cases)('confirmed lead analytics: $source', (testCase) => {
     expect(trackEvent).not.toHaveBeenCalled();
     expect(invoke).not.toHaveBeenCalled();
   });
+
+  it('preserves the form and allows a retry after a network failure', async () => {
+    insert.mockRejectedValueOnce(new Error('Network unavailable'));
+    const form = fillForm(testCase);
+    await act(async () => fireEvent.submit(form));
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(document.getElementById(testCase.ids[2])).toHaveValue('test@example.com');
+    expect(form.querySelector('button[type="submit"]')).not.toBeDisabled();
+    expect(trackEvent).not.toHaveBeenCalled();
+    expect(invoke).not.toHaveBeenCalled();
+
+    insert.mockResolvedValueOnce({ error: null });
+    await act(async () => fireEvent.submit(form));
+    await waitFor(() => expect(trackEvent).toHaveBeenCalledWith('Generate Lead', { props: { lead_source: testCase.source } }));
+    expect(invoke).toHaveBeenCalledTimes(1);
+  });
 });
 
 it('does not infer a new lead from thank-you text appearing on a page', async () => {

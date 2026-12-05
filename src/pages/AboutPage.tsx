@@ -1,6 +1,6 @@
+import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { useTheme } from 'next-themes';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -28,12 +28,8 @@ const values = [
 ];
 
 export default function AboutPage() {
-  const { setTheme, theme } = useTheme();
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    if (theme !== 'light') setTheme('light');
-  }, [theme, setTheme]);
   usePageMeta({
     title: 'Om Aurora Transport — Svenskt transportledningssystem',
     description: 'Aurora Transport utvecklas av Aurora Media AB (559272-0220). Läs om företaget, vår vision och varför vi bygger Sveriges smartaste transportledningssystem.',
@@ -90,19 +86,10 @@ export default function AboutPage() {
   ]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="marketing-page marketing-detail">
       {/* Nav */}
-      <header className="sticky top-0 z-50 bg-background/80 backdrop-blur border-b border-border">
-        <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
-          <Link to="/" className="font-bold text-lg text-primary">Aurora Transport</Link>
-          <div className="flex items-center gap-3">
-            <Link to="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Hem</Link>
-            <Link to="/login">
-              <Button size="sm" variant="outline">Logga in</Button>
-            </Link>
-          </div>
-        </div>
-      </header>
+      <MarketingHeader />
+      <main id="main-content">
 
       {/* Hero */}
       <section className="py-20 md:py-28">
@@ -312,17 +299,8 @@ export default function AboutPage() {
       </section>
 
       {/* Footer */}
-      <footer className="py-8 border-t border-border">
-        <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-          <span>© {new Date().getFullYear()} Aurora Media AB</span>
-          <div className="flex gap-4">
-            <Link to="/" className="hover:text-foreground transition-colors">Hem</Link>
-            <Link to="/transportledningssystem" className="hover:text-foreground transition-colors">Transportledningssystem</Link>
-            <Link to="/privacy" className="hover:text-foreground transition-colors">Integritetspolicy</Link>
-            <Link to="/villkor" className="hover:text-foreground transition-colors">Villkor</Link>
-          </div>
-        </div>
-      </footer>
+      </main>
+      <MarketingFooter />
     </div>
   );
 }

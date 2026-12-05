@@ -27,7 +27,7 @@ export default function BlogDigitaltKororder() {
       <h2>Hur snabbt ser du resultat?</h2>
       <p>De flesta transportföretag upplever märkbar tidsvinst inom de första två veckorna. Onboardingen är snabb, och förarna vänjer sig fort när appen är enkel.</p>
 
-      <BlogCta text="Kom igång med Aurora Transport – onboarding på under en dag" />
+      <BlogCta text="Prova Aurora Transport i 14 dagar" to="/register" />
     </BlogLayout>
   );
 }

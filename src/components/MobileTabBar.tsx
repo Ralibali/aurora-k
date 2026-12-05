@@ -1,4 +1,4 @@
-import { LayoutDashboard, Briefcase, Calendar, Users, Menu, Plus, ChevronRight, LogOut, Sparkles, Shield } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Calendar, Users, Menu, ChevronRight, LogOut, CircleOff, Shield } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -24,7 +24,6 @@ export function MobileTabBar() {
   const { signOut, isPlatformAdmin } = useAuth();
   const { enabled: demoEnabled, disable: disableDemo } = useDemoMode();
   const isActive = (to: string, exact = false) => exact ? pathname === to : pathname === to || pathname.startsWith(`${to}/`);
-  const showFab = false;
   const moreActive = !tabs.some(tab => isActive(tab.to, tab.exact));
   const sections = adminNavigation.map(section => ({
     ...section,
@@ -43,21 +42,15 @@ export function MobileTabBar() {
 
   return (
     <>
-      {showFab && !menuOpen && <button
-        onClick={() => navigate('/admin/assignments/new')}
-        className="md:hidden fixed bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] right-4 z-40 h-14 w-14 rounded-full bg-primary shadow-lg flex items-center justify-center active:scale-95 transition-transform"
-        aria-label="Nytt uppdrag"
-      ><Plus className="h-6 w-6 text-primary-foreground" /></button>}
-
       <Sheet open={menuOpen} onOpenChange={open => { setMenuOpen(open); if (!open) setSearch(''); }}>
-        <nav aria-label="Huvudnavigation" className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-card border-t border-border flex items-center justify-around pb-safe">
+        <nav aria-label="Huvudnavigation" className="admin-mobile-tabs md:hidden fixed bottom-0 inset-x-0 z-40 bg-card border-t border-border flex items-center justify-around pb-safe">
           {tabs.map(tab => <Link key={tab.to} to={tab.to} aria-current={isActive(tab.to, tab.exact) ? 'page' : undefined}
-            className={`flex min-h-16 min-w-[56px] flex-col items-center justify-center gap-1 border-t-2 px-2 transition-colors ${isActive(tab.to, tab.exact) ? 'border-primary text-primary' : 'border-transparent text-muted-foreground'}`}>
-            <tab.icon className="h-5 w-5" /><span className="text-xs font-medium">{tab.label}</span>
+            className={`flex min-h-16 min-w-[56px] flex-col items-center justify-center gap-1 px-2 transition-colors ${isActive(tab.to, tab.exact) ? 'text-primary' : 'text-muted-foreground'}`}>
+            <span className={`admin-mobile-tab-icon ${isActive(tab.to, tab.exact) ? 'is-active' : ''}`}><tab.icon className="h-5 w-5" /></span><span className="text-xs font-medium">{tab.label}</span>
           </Link>)}
           <SheetTrigger asChild><button aria-label="Öppna mer-meny"
-            className={`flex min-h-16 min-w-[56px] flex-col items-center justify-center gap-1 border-t-2 px-2 ${moreActive ? 'border-primary text-primary' : 'border-transparent text-muted-foreground'}`}>
-            <Menu className="h-5 w-5" /><span className="text-xs font-medium">Mer</span>
+            className={`flex min-h-16 min-w-[56px] flex-col items-center justify-center gap-1 px-2 ${moreActive ? 'text-primary' : 'text-muted-foreground'}`}>
+            <span className={`admin-mobile-tab-icon ${moreActive ? 'is-active' : ''}`}><Menu className="h-5 w-5" /></span><span className="text-xs font-medium">Mer</span>
           </button></SheetTrigger>
         </nav>
         <SheetContent side="bottom" className="flex max-h-[85dvh] flex-col gap-0 rounded-t-2xl p-0 pb-safe">
@@ -80,7 +73,7 @@ export function MobileTabBar() {
             </nav>
             <div className="space-y-1 border-t px-3 pt-3">
               {isPlatformAdmin && <SheetClose asChild><Link to="/platform" className="flex min-h-12 items-center gap-3 text-sm"><Shield className="h-4 w-4" />Plattformsadmin</Link></SheetClose>}
-              {demoEnabled && <button onClick={() => { disableDemo(); setMenuOpen(false); toast('Exempeldata borttagen', { description: 'Du ser nu din riktiga data.' }); }} className="flex min-h-12 w-full items-center gap-3 text-sm"><Sparkles className="h-4 w-4" />Ta bort exempeldata</button>}
+              {demoEnabled && <button onClick={() => { disableDemo(); setMenuOpen(false); toast('Exempeldata borttagen', { description: 'Du ser nu din riktiga data.' }); }} className="flex min-h-12 w-full items-center gap-3 text-sm"><CircleOff className="h-4 w-4" />Ta bort exempeldata</button>}
               <button onClick={() => void handleLogout()} disabled={signingOut} className="flex min-h-12 w-full items-center gap-3 text-sm text-destructive disabled:opacity-50"><LogOut className="h-4 w-4" />{signingOut ? 'Loggar ut…' : 'Logga ut'}</button>
             </div>
           </div>

@@ -58,7 +58,7 @@ describe('company registration lifecycle', () => {
     renderRegistration('/register?confirmed=1');
     await screen.findByRole('alert');
     expect(screen.queryByLabelText(/Jag godkänner/)).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Starta gratis provperiod' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Slutför registreringen' }));
     await screen.findByText('Onboarding ready');
   });
 
@@ -75,10 +75,10 @@ describe('company registration lifecycle', () => {
     mocks.auth.mockReturnValue({ session, role: null, companyId: null, loading: false, refreshProfile: mocks.refreshProfile });
     renderRegistration('/register?confirmed=1');
     expect(await screen.findByDisplayValue(draft.companyName)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Starta gratis provperiod' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Slutför registreringen' }));
     expect(mocks.invoke).not.toHaveBeenCalled();
     fireEvent.click(screen.getByLabelText(/Jag godkänner/));
-    fireEvent.click(screen.getByRole('button', { name: 'Starta gratis provperiod' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Slutför registreringen' }));
     await screen.findByText('Onboarding ready');
     expect(mocks.invoke).toHaveBeenCalledExactlyOnceWith('register-company', { headers: { Authorization: 'Bearer confirmed-user-token' }, body: { ...draft, termsVersion: '2026-12-01' } });
   });

@@ -60,7 +60,7 @@ export default function BlogBastaDispatch() {
       <h2>Slutsats</h2>
       <p>Det bästa dispatchsystemet för åkeri 2026 är det som faktiskt används. Välj ett system som är enkelt att komma igång med, transparent i pris och anpassat till svenska förhållanden.</p>
 
-      <BlogCta text="Testa Aurora Transport gratis i 14 dagar" />
+      <BlogCta text="Testa Aurora Transport gratis i 14 dagar" to="/register" />
     </BlogLayout>
   );
 }

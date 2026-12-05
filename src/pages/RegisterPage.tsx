@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { usePageMeta } from '@/lib/use-page-meta';
-import { useNavigate, Link, useSearchParams } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Truck, Building2, User, Mail, Lock, Eye, EyeOff, AlertCircle, Phone, BadgeCheck } from 'lucide-react';
+import { Mail, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { AuthShell } from '@/components/auth/AuthShell';
+import { MONTHLY_FEE_SEK, SETUP_FEE_SEK, formatSek } from '@/lib/transport-pricing';
 import { toast } from 'sonner';
 import { requestAuthEmail } from '@/lib/auth-email';
 import { trackEventOnce } from '@/lib/analytics';
@@ -29,6 +31,7 @@ function getPasswordStrength(pw: string): { label: string; pct: number; color: s
 
 export default function RegisterPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const cancelled = searchParams.get('cancelled');
   const { session, companyId, role, loading: authLoading, refreshProfile } = useAuth();
@@ -44,7 +47,10 @@ export default function RegisterPage() {
   const [orgNumber, setOrgNumber] = useState('');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => {
+    const suggested = typeof location.state?.email === 'string' ? location.state.email.trim() : '';
+    return suggested.length <= 254 ? suggested : '';
+  });
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -100,14 +106,18 @@ export default function RegisterPage() {
     if (!session && password !== confirmPassword) e.confirmPassword = 'Lösenorden matchar inte';
     if (!acceptedTerms && !termsAlreadyAccepted) e.terms = 'Godkänn villkoren och personuppgiftsbiträdesavtalet för att skapa kontot';
     setErrors(e);
+    const firstError = Object.keys(e)[0];
+    if (firstError) window.requestAnimationFrame(() => document.getElementById(firstError === 'terms' ? 'acceptTerms' : firstError)?.focus());
     return Object.keys(e).length === 0;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     if (!validate()) return;
     const draft = { companyName: companyName.trim(), orgNr: orgNumber.trim(), fullName: fullName.trim(), phone: phone.trim() };
     if (session) { await finishRegistration(session, draft, acceptedTerms ? TERMS_VERSION : undefined); return; }
+    setRegistrationError('');
     setSubmitting(true);
 
     try {
@@ -116,7 +126,9 @@ export default function RegisterPage() {
       setPassword('');
       setConfirmPassword('');
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Något gick fel');
+      const message = err instanceof Error ? err.message : 'Registreringen kunde inte skickas. Försök igen.';
+      setRegistrationError(message);
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }
@@ -125,160 +137,50 @@ export default function RegisterPage() {
   const strength = getPasswordStrength(password);
 
   const resendConfirmation = async () => {
+    if (submitting) return;
+    setRegistrationError('');
     setSubmitting(true);
     try {
       await requestAuthEmail({ type: 'resend', email: confirmationEmail });
       toast.success('Om registreringen väntar på bekräftelse skickas ett nytt mejl.');
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Mejlet kunde inte begäras.');
+      const message = error instanceof Error ? error.message : 'Mejlet kunde inte begäras.';
+      setRegistrationError(message);
+      toast.error(message);
     } finally { setSubmitting(false); }
   };
 
-  if (confirmationEmail && !session) return <div className="flex min-h-screen items-center justify-center bg-background p-6"><div className="w-full max-w-md space-y-5 rounded-2xl border bg-card p-8"><Mail className="h-9 w-9 text-primary" /><h1 className="text-xl font-semibold">Bekräfta din e-post</h1><p className="text-sm text-muted-foreground">Om adressen kan registreras skickas en bekräftelselänk till <strong>{confirmationEmail}</strong>. Öppna länken för att slutföra registreringen. Provperioden börjar när företaget har skapats.</p><p className="text-sm text-muted-foreground">Har du redan ett konto? Logga in eller återställ ditt lösenord.</p><Button className="w-full" disabled={submitting} onClick={() => void resendConfirmation()}>Skicka mejlet igen</Button><Button asChild variant="outline" className="w-full"><Link to="/login">Jag har bekräftat — logga in</Link></Button><Link className="block text-center text-sm text-primary underline" to="/forgot-password">Återställ lösenord</Link></div></div>;
+  if (confirmationEmail && !session) return <AuthShell compact title="Bekräfta din e-post" footer={<Link to="/forgot-password">Återställ lösenord</Link>}>
+    <Mail className="auth-success-icon" aria-hidden="true" />
+    {registrationError && <p role="alert" className="auth-error mb-5">{registrationError}</p>}
+    <div className="space-y-5"><p className="text-sm leading-7 text-[#555]">Om adressen kan registreras skickas en bekräftelselänk till <strong className="break-all text-[#111]">{confirmationEmail}</strong>. Öppna länken för att slutföra registreringen. Provperioden börjar när företaget har skapats.</p><p className="text-sm leading-6 text-[#666]">Har du redan ett konto? Logga in eller återställ ditt lösenord.</p><Button className="auth-submit" disabled={submitting} onClick={() => void resendConfirmation()}>{submitting ? 'Skickar…' : 'Skicka mejlet igen'}</Button><Button asChild variant="outline" className="w-full"><Link to="/login">Jag har bekräftat — logga in</Link></Button></div>
+  </AuthShell>;
 
-  const inputCls = "h-11 border-[#1e1e5a] bg-[#0f0f2a] text-white placeholder:text-slate-600 focus-visible:ring-[#4f46e5]";
-  const iconCls = "absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500";
+  const errorFor = (field: string) => ({ 'aria-invalid': Boolean(errors[field]), 'aria-describedby': errors[field] ? `${field}-error` : undefined });
+  const fieldError = (field: string) => errors[field] ? <p id={`${field}-error`} className="auth-field-error">{errors[field]}</p> : null;
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#0a0a1a] px-4 py-8 text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(79,70,229,0.25),transparent_40rem)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(79,70,229,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(79,70,229,0.08)_1px,transparent_1px)] bg-[size:72px_72px] [mask-image:linear-gradient(to_bottom,black,transparent_80%)]" />
-      <div className="relative z-10 mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-lg items-center justify-center">
-       <div className="w-full">
-        <div className="text-center mb-8">
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#4f46e5] shadow-xl shadow-[#4f46e5]/30">
-            <Truck className="h-7 w-7 text-white" />
-          </div>
-          <h1 className="text-xl font-black text-white">Aurora Transport</h1>
-        </div>
-
-        {cancelled && (
-          <div className="mb-4 flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">
-            <AlertCircle className="h-4 w-4 shrink-0" />
-            <p>Betalningen avbröts. Du kan försöka igen.</p>
-          </div>
-        )}
-
-        <div className="rounded-[2rem] border border-[#1e1e5a] bg-[#141432]/90 p-8 shadow-[0_30px_100px_rgba(0,0,0,0.35)] backdrop-blur">
-          <h2 className="mb-1 text-lg font-bold text-white">Starta din gratis provperiod</h2>
-          <p className="mb-6 text-sm text-slate-400">14 dagar gratis — inget betalkort krävs. Kontot pausas automatiskt efter provperioden om du väljer att inte fortsätta.</p>
-
-          {registrationError && <div role="alert" className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200">{registrationError}</div>}
-          {session && <p className="mb-4 text-sm text-slate-300">Slutför företagsregistreringen för {session.user.email}.</p>}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Company Name */}
-            <div className="space-y-1.5">
-              <Label htmlFor="companyName" className="text-sm font-bold text-slate-200">Företagsnamn *</Label>
-              <div className="relative">
-                <Building2 className={iconCls} />
-                <Input id="companyName" placeholder="AB Transport" value={companyName} onChange={e => setCompanyName(e.target.value)} className={`pl-10 ${inputCls}`} />
-              </div>
-              {errors.companyName && <p className="text-xs text-red-400">{errors.companyName}</p>}
-            </div>
-
-            {/* Org Number */}
-            <div className="space-y-1.5">
-              <Label htmlFor="orgNumber" className="text-sm font-bold text-slate-200">Organisationsnummer *</Label>
-              <Input id="orgNumber" placeholder="556XXX-XXXX" value={orgNumber} onChange={e => setOrgNumber(e.target.value)} className={inputCls} />
-              {errors.orgNumber && <p className="text-xs text-red-400">{errors.orgNumber}</p>}
-            </div>
-
-            {/* Name */}
-            <div className="space-y-1.5">
-              <Label htmlFor="fullName" className="text-sm font-bold text-slate-200">Ditt namn *</Label>
-              <div className="relative">
-                <User className={iconCls} />
-                <Input id="fullName" placeholder="Anna Andersson" value={fullName} onChange={e => setFullName(e.target.value)} className={`pl-10 ${inputCls}`} />
-              </div>
-              {errors.fullName && <p className="text-xs text-red-400">{errors.fullName}</p>}
-            </div>
-
-            {/* Phone */}
-            <div className="space-y-1.5">
-              <Label htmlFor="phone" className="text-sm font-bold text-slate-200">Telefonnummer *</Label>
-              <div className="relative">
-                <Phone className={iconCls} />
-                <Input id="phone" type="tel" placeholder="070-123 45 67" value={phone} onChange={e => setPhone(e.target.value)} className={`pl-10 ${inputCls}`} />
-              </div>
-              {errors.phone && <p className="text-xs text-red-400">{errors.phone}</p>}
-            </div>
-
-            {!session && <>
-            {/* Email */}
-            <div className="space-y-1.5">
-              <Label htmlFor="email" className="text-sm font-bold text-slate-200">E-postadress *</Label>
-              <div className="relative">
-                <Mail className={iconCls} />
-                <Input id="email" type="email" placeholder="anna@foretag.se" value={email} onChange={e => setEmail(e.target.value)} className={`pl-10 ${inputCls}`} />
-              </div>
-              {errors.email && <p className="text-xs text-red-400">{errors.email}</p>}
-            </div>
-
-            {/* Password */}
-            <div className="space-y-1.5">
-              <Label htmlFor="password" className="text-sm font-bold text-slate-200">Lösenord *</Label>
-              <div className="relative">
-                <Lock className={iconCls} />
-                <Input id="password" type={showPassword ? 'text' : 'password'} placeholder="Minst 10 tecken" value={password} onChange={e => setPassword(e.target.value)} className={`pl-10 pr-10 ${inputCls}`} />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white">
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-              {password && (
-                <div className="flex items-center gap-2">
-                  <div className="flex-1 h-1.5 bg-[#0f0f2a] rounded-full overflow-hidden">
-                    <div className={`h-full ${strength.color} rounded-full transition-all`} style={{ width: `${strength.pct}%` }} />
-                  </div>
-                  <span className="text-xs text-slate-400">{strength.label}</span>
-                </div>
-              )}
-              {errors.password && <p className="text-xs text-red-400">{errors.password}</p>}
-            </div>
-
-            {/* Confirm Password */}
-            <div className="space-y-1.5">
-              <Label htmlFor="confirmPassword" className="text-sm font-bold text-slate-200">Bekräfta lösenord *</Label>
-              <div className="relative">
-                <Lock className={iconCls} />
-                <Input id="confirmPassword" type="password" placeholder="Upprepa lösenord" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} className={`pl-10 ${inputCls}`} />
-              </div>
-              {errors.confirmPassword && <p className="text-xs text-red-400">{errors.confirmPassword}</p>}
-            </div>
-            </>}
-
-            {!termsAlreadyAccepted && <div className="space-y-1.5">
-              <label htmlFor="acceptTerms" className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#1e1e5a] bg-[#0f0f2a] p-3 text-sm text-slate-300">
-                <input id="acceptTerms" type="checkbox" checked={acceptedTerms} onChange={event => setAcceptedTerms(event.target.checked)} aria-describedby={errors.terms ? 'acceptTerms-error' : undefined} className="mt-0.5 h-4 w-4 shrink-0 accent-[#4f46e5]" />
-                <span>
-                  Jag godkänner Aurora Transports{' '}
-                  <a href={TERMS_PATH} target="_blank" rel="noopener" className="font-semibold text-[#a5b4fc] underline underline-offset-2">allmänna villkor</a> och{' '}
-                  <a href={DPA_PATH} target="_blank" rel="noopener" className="font-semibold text-[#a5b4fc] underline underline-offset-2">personuppgiftsbiträdesavtal</a>{' '}
-                  för företaget och har rätt att ingå avtalet.
-                </span>
-              </label>
-              {errors.terms && <p id="acceptTerms-error" className="text-xs text-red-400">{errors.terms}</p>}
-            </div>}
-
-            <Button type="submit" className="mt-2 h-12 w-full rounded-2xl bg-[#4f46e5] text-sm font-black text-white shadow-lg shadow-[#4f46e5]/25 hover:bg-[#4338ca]" disabled={submitting}>
-              {submitting ? 'Skapar konto...' : 'Starta gratis provperiod'}
-            </Button>
-
-            <div className="flex items-start gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-xs text-emerald-200">
-              <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0" />
-              <p>
-                Full tillgång till allt i 14 dagar. Inget kort, ingen bindningstid — du betalar först om du väljer att fortsätta efteråt (449 kr/mån).
-                {' '}<a href="/#pris" className="font-semibold underline underline-offset-2">Se hela prislistan, inklusive uppstart och onboarding.</a>
-              </p>
-            </div>
-          </form>
-        </div>
-
-        <p className="mt-6 text-center text-sm text-slate-500">
-          Har du redan ett konto?{' '}
-          <Link to="/login" className="font-bold text-[#818cf8] hover:text-white">Logga in</Link>
-        </p>
-       </div>
-      </div>
-    </div>
+    <AuthShell wide title={session ? 'Slutför ditt konto' : 'Testa Aurora i 14 dagar'} description="Inget betalkort behövs. Kontot pausas efter provperioden om du väljer att inte fortsätta." footer={<>Har du redan ett konto? <Link to="/login">Logga in</Link></>}>
+      {cancelled && <p className="auth-note mb-5">Betalningen avbröts. Du kan försöka igen.</p>}
+      {registrationError && <p role="alert" className="auth-error mb-5">{registrationError}</p>}
+      {session && <p className="mb-5 break-all text-sm text-[#666]">Slutför företagsregistreringen för {session.user.email}.</p>}
+      <form onSubmit={handleSubmit} noValidate className="space-y-6">
+        {Object.keys(errors).length > 0 && <p role="alert" className="auth-error">Kontrollera de markerade uppgifterna nedan.</p>}
+        <fieldset className="auth-group" disabled={submitting}><legend>Företaget</legend><div className="auth-field-grid">
+          <div className="auth-field"><Label htmlFor="companyName">Företagsnamn *</Label><Input id="companyName" name="organization" autoComplete="organization" required {...errorFor('companyName')} placeholder="Företagets namn" value={companyName} onChange={e => setCompanyName(e.target.value)} className="auth-input" />{fieldError('companyName')}</div>
+          <div className="auth-field"><Label htmlFor="orgNumber">Organisationsnummer *</Label><Input id="orgNumber" name="orgNumber" inputMode="numeric" required {...errorFor('orgNumber')} placeholder="556000-0000" value={orgNumber} onChange={e => setOrgNumber(e.target.value)} className="auth-input" />{fieldError('orgNumber')}</div>
+          <div className="auth-field"><Label htmlFor="fullName">Ditt namn *</Label><Input id="fullName" name="name" autoComplete="name" required {...errorFor('fullName')} placeholder="För- och efternamn" value={fullName} onChange={e => setFullName(e.target.value)} className="auth-input" />{fieldError('fullName')}</div>
+          <div className="auth-field"><Label htmlFor="phone">Telefonnummer *</Label><Input id="phone" name="tel" type="tel" autoComplete="tel" required {...errorFor('phone')} placeholder="070-123 45 67" value={phone} onChange={e => setPhone(e.target.value)} className="auth-input" />{fieldError('phone')}</div>
+        </div></fieldset>
+        {!session && <fieldset className="auth-group" disabled={submitting}><legend>Dina inloggningsuppgifter</legend><div className="auth-field-grid">
+          <div className="auth-field auth-field-full"><Label htmlFor="email">E-postadress *</Label><Input id="email" name="email" type="email" maxLength={254} inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} required {...errorFor('email')} placeholder="namn@foretag.se" value={email} onChange={e => setEmail(e.target.value)} className="auth-input" />{fieldError('email')}</div>
+          <div className="auth-field"><Label htmlFor="password">Lösenord *</Label><div className="auth-password"><Input id="password" name="password" autoComplete="new-password" type={showPassword ? 'text' : 'password'} required {...errorFor('password')} placeholder="Minst 10 tecken" value={password} onChange={e => setPassword(e.target.value)} className="auth-input" /><button type="button" aria-label={showPassword ? 'Dölj lösenord' : 'Visa lösenord'} aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff /> : <Eye />}</button></div>{password && <div className="auth-strength"><div className="auth-strength-track"><div className={strength.color} style={{ width: `${strength.pct}%` }} /></div><span>{strength.label}</span></div>}{fieldError('password')}</div>
+          <div className="auth-field"><Label htmlFor="confirmPassword">Bekräfta lösenord *</Label><Input id="confirmPassword" name="confirmPassword" autoComplete="new-password" type={showPassword ? 'text' : 'password'} required {...errorFor('confirmPassword')} placeholder="Upprepa lösenord" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} className="auth-input" />{fieldError('confirmPassword')}</div>
+        </div></fieldset>}
+        {!termsAlreadyAccepted && <div className="space-y-2"><label htmlFor="acceptTerms" className="auth-agreement"><input id="acceptTerms" type="checkbox" checked={acceptedTerms} onChange={event => setAcceptedTerms(event.target.checked)} required aria-invalid={Boolean(errors.terms)} aria-describedby={errors.terms ? 'acceptTerms-error' : undefined} /><span>Jag godkänner Aurora Transports <a href={TERMS_PATH} target="_blank" rel="noopener">allmänna villkor</a> och <a href={DPA_PATH} target="_blank" rel="noopener">personuppgiftsbiträdesavtal</a> för företaget och har rätt att ingå avtalet.</span></label>{errors.terms && <p id="acceptTerms-error" className="auth-field-error">{errors.terms}</p>}</div>}
+        <Button type="submit" className="auth-submit" disabled={submitting}>{submitting ? 'Skapar konto…' : session ? 'Slutför registreringen' : 'Starta gratis provperiod'}<ArrowRight size={16} aria-hidden="true" /></Button>
+        <p className="auth-note">Efter provperioden: {formatSek(MONTHLY_FEE_SEK)}/mån. Uppstart och onboarding: {formatSek(SETUP_FEE_SEK)}. Alla priser exkl. moms. Ingen bindningstid. <Link to="/#pris">Se hela prislistan.</Link></p>
+      </form>
+    </AuthShell>
   );
 }

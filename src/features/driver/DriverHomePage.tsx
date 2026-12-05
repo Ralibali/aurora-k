@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Clock, Inbox, Phone, User } from 'lucide-react';
+import { Clock, Inbox, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,13 @@ const filters = [
   { key: 'cancelled', label: 'Avbokade' },
 ] as const;
 type Filter = typeof filters[number]['key'];
+const emptyMessages: Record<Filter, string> = {
+  current: 'Inga fler körningar att ta hand om i dag.',
+  upcoming: 'Du har inga kommande uppdrag ännu.',
+  open: 'Alla dina uppdrag är omhändertagna.',
+  completed: 'Dina slutförda uppdrag kommer att visas här.',
+  cancelled: 'Du har inga avbokade uppdrag.',
+};
 
 export default function DriverHomePage() {
   const { user } = useAuth();
@@ -33,29 +40,27 @@ export default function DriverHomePage() {
     return () => window.clearInterval(interval);
   }, []);
   const groups = useMemo(() => driverAssignmentGroups(assignments ?? [], now), [assignments, now]);
-  const rows = filter === 'open' ? [...groups.current, ...groups.upcoming] : groups[filter];
+  const matchingRows = filter === 'open' ? [...groups.current, ...groups.upcoming] : groups[filter];
   const nextAssignment = groups.current[0] ?? groups.upcoming[0];
-  const greeting = profile?.full_name ? `Hej, ${String(profile.full_name).split(' ')[0]}!` : 'Hej!';
+  const showNext = Boolean(nextAssignment) && (filter === 'current' || filter === 'open');
+  const rows = showNext ? matchingRows.filter(assignment => assignment.id !== nextAssignment.id) : matchingRows;
+  const greeting = profile?.full_name ? `Hej, ${String(profile.full_name).split(' ')[0]}` : 'Din arbetsdag';
   const officePhone = settings?.phone?.trim();
 
   return (
-    <div className="space-y-6 px-5 pb-8 pt-6">
-      <div>
-        <h1 className="text-xl font-semibold">{greeting}</h1>
-        <div className="mt-1 flex flex-wrap gap-3 text-sm text-muted-foreground"><span className="font-mono">{formatStockholmTime(now)}</span><span>{now.toLocaleDateString('sv-SE', { timeZone: 'Europe/Stockholm', weekday: 'long', day: 'numeric', month: 'long' })}</span></div>
-      </div>
-      {isError && <Alert variant="destructive"><AlertDescription>Kunde inte hämta dina uppdrag. <Button variant="outline" size="sm" onClick={() => void refetch()}>Försök igen</Button></AlertDescription></Alert>}
-      {isLoading ? <Skeleton className="h-[240px] w-full rounded-xl" /> : nextAssignment && <div><h2 className="mb-2 text-sm font-semibold">Nästa körning</h2><DriverHomeAssignmentCard assignment={nextAssignment} primary /></div>}
-      <div className="grid grid-cols-2 gap-3">
-        {(driverSettings?.show_time_report ?? true) && <Link to="/driver/time-report" className="flex flex-col items-center gap-2 rounded-xl bg-green-50 p-4 text-sm font-medium"><Clock className="h-6 w-6 text-green-600" />Tidrapport</Link>}
-        {officePhone ? <a href={`tel:${officePhone.replace(/\s/g, '')}`} className="flex flex-col items-center gap-2 rounded-xl bg-blue-50 p-4 text-sm font-medium"><Phone className="h-6 w-6 text-blue-600" />Kontakta kontoret</a> : <div className="flex flex-col items-center gap-2 rounded-xl bg-muted/50 p-4 text-sm text-muted-foreground"><Phone className="h-6 w-6" />Telefon saknas</div>}
-        <Link to="/driver/profile" className="flex flex-col items-center gap-2 rounded-xl bg-slate-50 p-4 text-sm font-medium"><User className="h-6 w-6" />Profil</Link>
-      </div>
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Mina uppdrag</h2>
-        <div className="flex gap-1 overflow-x-auto pb-2" aria-label="Filtrera mina uppdrag">{filters.map(item => <Button key={item.key} size="sm" variant={filter === item.key ? 'default' : 'outline'} aria-pressed={filter === item.key} onClick={() => setFilter(item.key)} className="shrink-0">{item.label} <span className="ml-1 font-mono">{item.key === 'open' ? groups.current.length + groups.upcoming.length : groups[item.key].length}</span></Button>)}</div>
-        {!isLoading && !isError && rows.length === 0 && <div className="space-y-3 rounded-xl border bg-card p-8 text-center"><Inbox className="mx-auto h-8 w-8 text-muted-foreground" /><p className="text-sm text-muted-foreground">Inga uppdrag i detta urval.</p></div>}
-        {rows.map(assignment => <DriverHomeAssignmentCard key={assignment.id} assignment={assignment} />)}
+    <div className="driver-home">
+      <div className="driver-greeting"><div><h1>{greeting}</h1><p>{now.toLocaleDateString('sv-SE', { timeZone: 'Europe/Stockholm', weekday: 'long', day: 'numeric', month: 'long' })}</p></div><time dateTime={now.toISOString()} className="driver-clock">{formatStockholmTime(now)}</time></div>
+      {isError && <Alert variant="destructive"><AlertDescription>{assignments?.length ? 'Kunde inte uppdatera dina uppdrag. Senast hämtade uppgifter visas.' : 'Kunde inte hämta dina uppdrag.'} <Button variant="outline" size="sm" onClick={() => void refetch()}>Försök igen</Button></AlertDescription></Alert>}
+      {isLoading ? <div role="status"><span className="sr-only">Hämtar dina uppdrag…</span><Skeleton className="h-[320px] w-full rounded-lg" /></div> : showNext && <section aria-labelledby="driver-next-heading"><h2 id="driver-next-heading" className="driver-section-heading">{nextAssignment.actual_start ? 'Pågående körning' : groups.current.length ? 'Nästa körning' : 'Nästa planerade körning'}</h2><DriverHomeAssignmentCard assignment={nextAssignment} primary /></section>}
+      {((driverSettings?.show_time_report ?? true) || officePhone) && <div className="driver-quick-links">
+        {(driverSettings?.show_time_report ?? true) && <Link to="/driver/time-report"><Clock aria-hidden="true" />Tidrapport</Link>}
+        {officePhone && <a href={`tel:${officePhone.replace(/\s/g, '')}`}><Phone aria-hidden="true" />Kontakta kontoret</a>}
+      </div>}
+      <section aria-labelledby="driver-assignment-heading">
+        <h2 id="driver-assignment-heading" className="driver-list-heading">Mina uppdrag</h2>
+        <div className="driver-filters" role="group" aria-label="Filtrera mina uppdrag">{filters.map(item => <button key={item.key} type="button" className="driver-filter" aria-pressed={filter === item.key} onClick={() => setFilter(item.key)}>{item.label}<span>{item.key === 'open' ? groups.current.length + groups.upcoming.length : groups[item.key].length}</span></button>)}</div>
+        {!isLoading && !isError && rows.length === 0 && <div className="driver-empty"><Inbox aria-hidden="true" /><p>{showNext && matchingRows.length > 0 ? 'Inga fler uppdrag i det här urvalet.' : emptyMessages[filter]}</p>{filter === 'current' && groups.upcoming.length > 0 && <Button variant="link" className="mt-2" onClick={() => setFilter('upcoming')}>Visa kommande uppdrag</Button>}</div>}
+        <div className="driver-assignment-list">{rows.map(assignment => <DriverHomeAssignmentCard key={assignment.id} assignment={assignment} />)}</div>
       </section>
     </div>
   );

@@ -10,4 +10,6 @@ Original upstream family: https://fonts.google.com/specimen/JetBrains+Mono
 
 Both families use the SIL Open Font License; complete license texts are bundled as `inter-OFL.txt` and `jetbrainsmono-OFL.txt`.
 
-Plus Jakarta Sans was replaced in Tailwind's sans family by Inter to use an existing licensed local asset. Requests for weight 800 use browser weight matching or synthesis. Existing body CSS font choices are unchanged. No visitor font request uses Google's domains.
+Plus Jakarta Sans was replaced in Tailwind's sans family by Inter to use an existing licensed local asset. Requests for weight 800 use browser weight matching or synthesis. The Juice refresh also applies Inter to the public site and main workspaces. No visitor font request uses Google's domains.
+
+For the Juice interface refresh, the existing licensed Inter TrueType files were losslessly compressed to WOFF2 with fontTools. The original source files and license remain in this folder; site-fonts.css serves the smaller WOFF2 files. No external font request is added.

@@ -272,7 +272,7 @@ test('public hero has usable touch targets and permanent support links', async (
   const demoButton = hero.getByRole('button', { name: 'Boka en demo på 15 minuter', exact: true });
   await expect(demoButton).toBeVisible();
   expect((await demoButton.boundingBox())?.height).toBeGreaterThanOrEqual(48);
-  const footer = page.getByRole('navigation', { name: 'Sidfot' });
+  const footer = page.getByRole('navigation', { name: 'Avtal och integritet' });
   await expect(footer.getByRole('link', { name: 'Integritetspolicy' })).toHaveAttribute('href', '/privacy');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('landing-mobile.png'), fullPage: false });

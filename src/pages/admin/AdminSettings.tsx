@@ -38,6 +38,7 @@ function AppearanceTab() {
           <button
             key={opt.value}
             onClick={() => setTheme(opt.value)}
+            aria-pressed={theme === opt.value}
             className={`w-full flex items-center gap-3 rounded-lg px-4 py-3 text-left text-sm transition-colors ${
               theme === opt.value ? 'bg-primary/10 text-primary font-medium' : 'hover:bg-muted text-foreground'
             }`}
@@ -67,7 +68,7 @@ const settingsMenu = [
 
 export default function AdminSettings() {
   const { companyId, user, loading: authLoading } = useAuth();
-  const { data: settings, isLoading } = useSettings();
+  const { data: settings, isLoading, isError, isFetching, refetch } = useSettings();
   const updateSettings = useUpdateSettings();
   const createSettings = useCreateSettings();
   const [form, setForm] = useState<TablesUpdate<'settings'> | null>(null);
@@ -82,6 +83,8 @@ export default function AdminSettings() {
   if (authLoading || isLoading) {
     return <AdminLayout title="Inställningar"><div className="max-w-2xl space-y-6"><Skeleton className="h-64 w-full" /></div></AdminLayout>;
   }
+
+  if (isError) return <AdminLayout title="Inställningar"><div role="alert" className="space-y-3 rounded-lg border bg-card p-6"><p>Företagsinställningarna kunde inte hämtas.</p><Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>Försök igen</Button></div></AdminLayout>;
 
   if (!companyId) {
     return (
@@ -118,6 +121,7 @@ export default function AdminSettings() {
   const isSavingSettings = updateSettings.isPending || createSettings.isPending;
 
   const handleSave = () => {
+    if (isSavingSettings) return;
     if (settings?.id) {
       updateSettings.mutate({ id: settings.id, ...settingsPayload });
       return;
@@ -128,16 +132,18 @@ export default function AdminSettings() {
 
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (!file || uploading) return;
     setUploading(true);
-    const ext = file.name.split('.').pop();
-    const path = `logo.${ext}`;
-    const { error } = await supabase.storage.from('company-assets').upload(path, file, { upsert: true });
-    if (error) { toast.error('Kunde inte ladda upp: ' + error.message); setUploading(false); return; }
-    const { data: urlData } = supabase.storage.from('company-assets').getPublicUrl(path);
-    setField('logo_url', urlData.publicUrl);
-    setUploading(false);
-    toast.success('Logotyp uppladdad!');
+    try {
+      const ext = file.name.split('.').pop();
+      const path = `logo.${ext}`;
+      const { error } = await supabase.storage.from('company-assets').upload(path, file, { upsert: true });
+      if (error) throw error;
+      const { data: urlData } = supabase.storage.from('company-assets').getPublicUrl(path);
+      setField('logo_url', urlData.publicUrl);
+      toast.success('Logotyp uppladdad!');
+    } catch { toast.error('Logotypen kunde inte laddas upp. Försök igen.'); }
+    finally { setUploading(false); }
   };
 
   const grouped = (features ?? []).reduce<Record<string, typeof features>>((acc, feat) => {
@@ -158,12 +164,12 @@ export default function AdminSettings() {
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">Dessa uppgifter används i fakturor och PDF-exporter.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2"><Label>Företagsnamn</Label><Input value={f.company_name || ''} onChange={e => setField('company_name', e.target.value)} /></div>
-            <div className="space-y-2"><Label>Organisationsnummer</Label><Input value={f.org_number || ''} onChange={e => setField('org_number', e.target.value || null)} /></div>
-            <div className="space-y-2"><Label>Adress</Label><Input value={f.address || ''} onChange={e => setField('address', e.target.value || null)} /></div>
-            <div className="space-y-2"><Label>Postnummer & ort</Label><Input value={f.zip_city || ''} onChange={e => setField('zip_city', e.target.value || null)} /></div>
-            <div className="space-y-2"><Label>E-post</Label><Input value={f.email || ''} onChange={e => setField('email', e.target.value || null)} /></div>
-            <div className="space-y-2"><Label>Telefon</Label><Input value={f.phone || ''} onChange={e => setField('phone', e.target.value || null)} /></div>
+            <div className="space-y-2"><Label htmlFor="settings-company_name">Företagsnamn</Label><Input id="settings-company_name" value={f.company_name || ''} onChange={e => setField('company_name', e.target.value)} /></div>
+            <div className="space-y-2"><Label htmlFor="settings-org_number">Organisationsnummer</Label><Input id="settings-org_number" value={f.org_number || ''} onChange={e => setField('org_number', e.target.value || null)} /></div>
+            <div className="space-y-2"><Label htmlFor="settings-address">Adress</Label><Input id="settings-address" value={f.address || ''} onChange={e => setField('address', e.target.value || null)} /></div>
+            <div className="space-y-2"><Label htmlFor="settings-zip_city">Postnummer & ort</Label><Input id="settings-zip_city" value={f.zip_city || ''} onChange={e => setField('zip_city', e.target.value || null)} /></div>
+            <div className="space-y-2"><Label htmlFor="settings-email">E-post</Label><Input id="settings-email" value={f.email || ''} onChange={e => setField('email', e.target.value || null)} /></div>
+            <div className="space-y-2"><Label htmlFor="settings-phone">Telefon</Label><Input id="settings-phone" value={f.phone || ''} onChange={e => setField('phone', e.target.value || null)} /></div>
           </div>
         </CardContent>
       </Card>
@@ -171,9 +177,9 @@ export default function AdminSettings() {
         <CardHeader><CardTitle>Betalningsuppgifter</CardTitle></CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2"><Label>Bankgiro</Label><Input value={f.bankgiro || ''} onChange={e => setField('bankgiro', e.target.value || null)} placeholder="123-4567" /></div>
-            <div className="space-y-2"><Label>Plusgiro</Label><Input value={f.plusgiro || ''} onChange={e => setField('plusgiro', e.target.value || null)} placeholder="12 34 56-7" /></div>
-            <div className="space-y-2"><Label>Momsregistreringsnummer</Label><Input value={f.vat_number || ''} onChange={e => setField('vat_number', e.target.value || null)} placeholder="SE559000123401" /></div>
+            <div className="space-y-2"><Label htmlFor="settings-bankgiro">Bankgiro</Label><Input id="settings-bankgiro" value={f.bankgiro || ''} onChange={e => setField('bankgiro', e.target.value || null)} placeholder="123-4567" /></div>
+            <div className="space-y-2"><Label htmlFor="settings-plusgiro">Plusgiro</Label><Input id="settings-plusgiro" value={f.plusgiro || ''} onChange={e => setField('plusgiro', e.target.value || null)} placeholder="12 34 56-7" /></div>
+            <div className="space-y-2"><Label htmlFor="settings-vat_number">Momsregistreringsnummer</Label><Input id="settings-vat_number" value={f.vat_number || ''} onChange={e => setField('vat_number', e.target.value || null)} placeholder="SE559000123401" /></div>
           </div>
         </CardContent>
       </Card>
@@ -182,7 +188,7 @@ export default function AdminSettings() {
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">Välj om systemet ska skapa fullständiga fakturor eller enbart fakturaunderlag.</p>
           <Select value={f.invoice_mode || 'invoice'} onValueChange={v => setField('invoice_mode', v)}>
-            <SelectTrigger className="w-full max-w-xs"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Faktureringsläge" className="w-full max-w-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="invoice">Faktura (fullständig)</SelectItem>
               <SelectItem value="basis">Fakturaunderlag (specifikation)</SelectItem>
@@ -194,7 +200,7 @@ export default function AdminSettings() {
         <CardHeader><CardTitle>Logotyp</CardTitle></CardHeader>
         <CardContent className="space-y-4">
           {f.logo_url ? (
-            <div className="border rounded-lg p-4 bg-muted/30 flex items-center gap-4">
+            <div className="border rounded-lg p-4 bg-muted/30 flex flex-wrap items-center gap-4">
               <img src={f.logo_url} alt="Logotyp" className="h-16 max-w-[200px] object-contain" />
               <Button variant="outline" size="sm" onClick={() => setField('logo_url', null)}>Ta bort</Button>
             </div>
@@ -202,10 +208,9 @@ export default function AdminSettings() {
             <div className="border-2 border-dashed rounded-lg p-8 text-center">
               <Upload className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
               <p className="text-sm text-muted-foreground mb-3">Ladda upp företagets logotyp</p>
-              <label className="cursor-pointer">
-                <Button variant="outline" size="sm" asChild><span>{uploading ? 'Laddar upp...' : 'Välj fil'}</span></Button>
-                <input type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} disabled={uploading} />
-              </label>
+              <Label htmlFor="settings-logo" className="sr-only">Välj logotyp</Label>
+              <Input id="settings-logo" type="file" accept="image/*" onChange={handleLogoUpload} disabled={uploading} />
+              {uploading && <p role="status" className="mt-2 text-sm text-muted-foreground">Laddar upp logotyp…</p>}
             </div>
           )}
         </CardContent>
@@ -249,6 +254,7 @@ export default function AdminSettings() {
                       {feat.description && <p className="text-xs text-muted-foreground mt-0.5">{feat.description}</p>}
                     </div>
                     <Switch
+                      aria-label={feat.label.replace(/Chaufförer/g, 'Förare')}
                       checked={feat.enabled}
                       onCheckedChange={(checked) => toggleFeature.mutate({
                         id: feat.id, enabled: checked, featureKey: feat.feature_key,

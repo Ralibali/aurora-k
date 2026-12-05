@@ -16,6 +16,7 @@ import { buildInvoicePdfData, getInvoiceDocumentLines } from '@/features/invoici
 import { InvoicePreviewDialog } from '@/features/invoicing/InvoicePreviewDialog';
 import { useDemoMode } from '@/hooks/useDemoMode';
 import { demoInvoices } from '@/lib/demo-data';
+import { getStockholmDateKey } from '@/features/dispatch/dispatch-utils';
 
 type InvoiceRecord = Record<string, unknown> & {
   id: string;
@@ -34,7 +35,7 @@ export default function InvoicesPage() {
   const [customerFilter, setCustomerFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [preview, setPreview] = useState<InvoiceRecord | null>(null);
-  const { data: invoices, isLoading } = useInvoices();
+  const { data: invoices, isLoading, isError, isFetching, refetch } = useInvoices();
   const { data: customers } = useCustomers();
   const { data: assignments } = useAssignments();
   const { data: settings } = useSettings();
@@ -45,7 +46,8 @@ export default function InvoicesPage() {
     () => (showingDemo ? demoInvoices : (invoices ?? [])) as InvoiceRecord[],
     [showingDemo, invoices]
   );
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getStockholmDateKey();
+  const hasFilters = statusFilter !== 'all' || customerFilter !== 'all' || Boolean(search);
 
   const filtered: InvoiceRecord[] = useMemo(() => source
     .map(invoice => ({ ...invoice, status: invoice.status === 'sent' && invoice.due_date < today ? 'overdue' : invoice.status }))
@@ -67,19 +69,20 @@ export default function InvoicesPage() {
       <div className="max-w-6xl space-y-5">
         {showingDemo && <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">Demo-läge — statusändringar är avstängda.</div>}
         <div className="flex flex-wrap gap-3">
-          <div className="relative min-w-[210px] flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input className="pl-9" placeholder="Sök fakturanr eller kund" value={search} onChange={event => setSearch(event.target.value)} /></div>
-          <Select value={statusFilter} onValueChange={setStatusFilter}><SelectTrigger className="w-[160px]"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Alla statusar</SelectItem><SelectItem value="draft">Utkast</SelectItem><SelectItem value="sent">Skickad</SelectItem><SelectItem value="paid">Betald</SelectItem><SelectItem value="overdue">Förfallen</SelectItem></SelectContent></Select>
-          <Select value={customerFilter} onValueChange={setCustomerFilter}><SelectTrigger className="w-[200px]"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Alla kunder</SelectItem>{(customers ?? []).map(customer => <SelectItem key={customer.id} value={customer.id}>{customer.name}</SelectItem>)}</SelectContent></Select>
+          <div className="relative min-w-0 basis-full flex-1 sm:basis-auto"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input aria-label="Sök fakturanummer eller kund" className="pl-9" placeholder="Sök fakturanr eller kund" value={search} onChange={event => setSearch(event.target.value)} /></div>
+          <Select value={statusFilter} onValueChange={setStatusFilter}><SelectTrigger aria-label="Filtrera fakturastatus" className="w-full sm:w-[160px]"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Alla statusar</SelectItem><SelectItem value="draft">Utkast</SelectItem><SelectItem value="sent">Skickad</SelectItem><SelectItem value="paid">Betald</SelectItem><SelectItem value="overdue">Förfallen</SelectItem></SelectContent></Select>
+          <Select value={customerFilter} onValueChange={setCustomerFilter}><SelectTrigger aria-label="Filtrera fakturakund" className="w-full sm:w-[200px]"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Alla kunder</SelectItem>{(customers ?? []).map(customer => <SelectItem key={customer.id} value={customer.id}>{customer.name}</SelectItem>)}</SelectContent></Select>
           <Button asChild><Link to="/admin/invoices/new"><Plus className="mr-1 h-4 w-4" /> Skapa faktura</Link></Button>
         </div>
         <div className="rounded-xl border bg-card">
           <Table><TableHeader><TableRow><TableHead>#</TableHead><TableHead>Kund</TableHead><TableHead>Datum</TableHead><TableHead>Förfaller</TableHead><TableHead className="text-right">Belopp</TableHead><TableHead>Status</TableHead><TableHead className="w-[190px]">Åtgärd</TableHead></TableRow></TableHeader>
             <TableBody>
               {isLoading && [1,2,3].map(item => <TableRow key={item}>{Array.from({ length: 7 }).map((_, index) => <TableCell key={index}><Skeleton className="h-4 w-20" /></TableCell>)}</TableRow>)}
-              {!isLoading && filtered.length === 0 && <TableRow><TableCell colSpan={7} className="py-10 text-center text-muted-foreground"><p>Inga fakturor här ännu.</p><Button className="mt-4" asChild><Link to="/admin/invoices/new">Skapa faktura</Link></Button></TableCell></TableRow>}
-              {!isLoading && filtered.map(invoice => <TableRow key={invoice.id}>
+              {!isLoading && isError && !showingDemo && <TableRow><TableCell colSpan={7} className="py-10 text-center"><div role="alert"><p>Fakturorna kunde inte hämtas.</p><Button variant="outline" className="mt-4" disabled={isFetching} onClick={() => void refetch()}>Försök igen</Button></div></TableCell></TableRow>}
+              {!isLoading && (!isError || showingDemo) && filtered.length === 0 && <TableRow><TableCell colSpan={7} className="py-10 text-center text-muted-foreground"><p>{hasFilters ? 'Inga fakturor matchar dina filter.' : 'Inga fakturor här ännu.'}</p>{hasFilters ? <Button className="mt-4" variant="outline" onClick={() => { setSearch(''); setStatusFilter('all'); setCustomerFilter('all'); }}>Rensa filter</Button> : <Button className="mt-4" asChild><Link to="/admin/invoices/new">Skapa faktura</Link></Button>}</TableCell></TableRow>}
+              {!isLoading && (!isError || showingDemo) && filtered.map(invoice => <TableRow key={invoice.id}>
                 <TableCell className="font-mono">#{invoice.invoice_number}</TableCell><TableCell>{invoice.customer?.name}</TableCell><TableCell>{invoice.invoice_date}</TableCell><TableCell className={invoice.status === 'overdue' ? 'text-destructive' : undefined}>{invoice.due_date}</TableCell><TableCell className="text-right font-mono">{Number(invoice.total_inc_vat).toLocaleString('sv-SE')} kr</TableCell><TableCell><InvoiceStatusBadge status={invoice.status} /></TableCell>
-                <TableCell><div className="flex flex-wrap gap-1">{invoice.status === 'draft' && <Button variant="outline" size="sm" disabled={showingDemo} onClick={() => setExportInvoice(invoice)}>Fortnox</Button>}<Button variant="ghost" size="icon" aria-label={`Förhandsvisa faktura ${invoice.invoice_number}`} onClick={() => setPreview(invoice)}><Eye className="h-4 w-4" /></Button><Button variant="ghost" size="icon" aria-label={`Ladda ned faktura ${invoice.invoice_number}`} onClick={() => downloadPdf(invoice)}><Download className="h-4 w-4" /></Button>{invoice.status === 'draft' && <Button variant="ghost" size="sm" disabled={showingDemo} onClick={() => updateStatus.mutate({ id: invoice.id, status: 'sent' })}>Skicka</Button>}{['sent','overdue'].includes(invoice.status) && <Button variant="ghost" size="sm" disabled={showingDemo} onClick={() => updateStatus.mutate({ id: invoice.id, status: 'paid' })}>Betald</Button>}</div></TableCell>
+                <TableCell><div className="flex flex-wrap gap-1">{invoice.status === 'draft' && <Button variant="outline" size="sm" disabled={showingDemo} onClick={() => setExportInvoice(invoice)}>Fortnox</Button>}<Button variant="ghost" size="icon" aria-label={`Förhandsvisa faktura ${invoice.invoice_number}`} onClick={() => setPreview(invoice)}><Eye className="h-4 w-4" /></Button><Button variant="ghost" size="icon" aria-label={`Ladda ned faktura ${invoice.invoice_number}`} onClick={() => downloadPdf(invoice)}><Download className="h-4 w-4" /></Button>{invoice.status === 'draft' && <Button variant="ghost" size="sm" disabled={showingDemo || updateStatus.isPending} onClick={() => updateStatus.mutate({ id: invoice.id, status: 'sent' })}>Skicka</Button>}{['sent','overdue'].includes(invoice.status) && <Button variant="ghost" size="sm" disabled={showingDemo || updateStatus.isPending} onClick={() => updateStatus.mutate({ id: invoice.id, status: 'paid' })}>Betald</Button>}</div></TableCell>
               </TableRow>)}
             </TableBody>
           </Table>

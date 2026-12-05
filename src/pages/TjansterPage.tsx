@@ -1,3 +1,4 @@
+import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
 import { Link } from 'react-router-dom';
 import { useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
@@ -83,7 +84,7 @@ const steps = [
 
 const advantages = [
   'Fast, låg månadskostnad utan per-användare-prissättning',
-  'Snabb onboarding — klart på 5 minuter, inte 5 veckor',
+  'Personlig hjälp att lägga upp företaget och komma igång',
   'Modern mobilupplevelse för förare (PWA, ingen app att ladda ner)',
   'Svensk support, svenskt gränssnitt, svenska fakturor',
   'Inga dolda avgifter, ingen bindningstid',
@@ -103,8 +104,9 @@ export default function TjansterPage() {
   ], []));
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="marketing-page marketing-detail">
       <Navbar />
+      <main id="main-content">
       <Hero />
       <ServicesGrid />
       <PricingSection />
@@ -113,6 +115,7 @@ export default function TjansterPage() {
       <FaqSection />
       <DemoSection />
       <FinalCta />
+      </main>
       <Footer />
 
       {/* JSON-LD SoftwareApplication */}
@@ -153,32 +156,11 @@ export default function TjansterPage() {
   );
 }
 
-function Navbar() {
-  return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur border-b border-border">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-            <Truck className="h-4 w-4 text-primary-foreground" />
-          </div>
-          <span className="font-bold text-foreground">Aurora Transport</span>
-        </Link>
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="sm" asChild className="hidden md:inline-flex">
-            <Link to="/login">Logga in</Link>
-          </Button>
-          <Button size="sm" asChild>
-            <Link to="/kontakt">Kom igång</Link>
-          </Button>
-        </div>
-      </div>
-    </nav>
-  );
-}
+function Navbar() { return <MarketingHeader />; }
 
 function Hero() {
   return (
-    <section className="pt-32 pb-20 bg-background" style={{ backgroundImage: 'radial-gradient(circle, hsl(var(--border)) 1px, transparent 1px)', backgroundSize: '20px 20px' }}>
+    <section className="pt-20 pb-20 bg-background" style={{ backgroundImage: 'radial-gradient(circle, hsl(var(--border)) 1px, transparent 1px)', backgroundSize: '20px 20px' }}>
       <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
         <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="inline-flex px-4 py-1.5 rounded-full bg-primary/10 text-sm font-medium text-primary mb-6">
           Alla funktioner · Fast pris · Obegränsat
@@ -187,14 +169,14 @@ function Hero() {
           Allt du behöver för att driva ditt åkeri — i ett system.
         </motion.h1>
         <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="text-xl text-muted-foreground leading-relaxed mb-8 max-w-2xl mx-auto">
-          Aurora Transport digitaliserar hela kedjan från order till faktura. Webbaserat, mobiloptimerat och designat för att minska administrationen med upp till 70 %.
+          Aurora Transport digitaliserar hela kedjan från order till faktura. Planera på kontoret, följ upp körningen i mobilen och samla underlaget till fakturan.
         </motion.p>
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="flex flex-col sm:flex-row gap-3 justify-center">
           <Button size="lg" asChild className="rounded-xl px-8 py-6 text-base font-semibold">
             <Link to="/kontakt">Kom igång idag — 449 kr/mån</Link>
           </Button>
           <Button size="lg" variant="outline" asChild className="rounded-xl px-8 py-6 text-base font-semibold">
-            <Link to="/login">Testa demo</Link>
+            <Link to="/boka-demo">Boka en genomgång</Link>
           </Button>
         </motion.div>
       </div>
@@ -440,33 +422,4 @@ function FinalCta() {
   );
 }
 
-function Footer() {
-  return (
-    <footer className="bg-[hsl(222,47%,11%)] border-t border-slate-800 py-10">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row md:items-start justify-between gap-8">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <Truck className="h-4 w-4 text-slate-400" />
-            <span className="font-semibold text-white">Aurora Transport</span>
-          </div>
-          <p className="text-sm text-slate-500">En produkt av Aurora Media AB · Org.nr 559272-0220</p>
-        </div>
-        <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400">
-          <Link to="/" className="hover:text-white transition-colors">Hem</Link>
-          <Link to="/akeri-system" className="hover:text-white transition-colors">Åkerisystem</Link>
-          <Link to="/budtjanst-app" className="hover:text-white transition-colors">Budtjänst-app</Link>
-          <Link to="/dispatch-system" className="hover:text-white transition-colors">Dispatch-system</Link>
-          <Link to="/transportledningssystem" className="hover:text-white transition-colors">Transportledningssystem</Link>
-          <Link to="/coredination-alternativ" className="hover:text-white transition-colors">Coredination-alternativ</Link>
-          <Link to="/om-oss" className="hover:text-white transition-colors">Om oss</Link>
-          <Link to="/privacy" className="hover:text-white transition-colors">Integritetspolicy</Link>
-          <Link to="/villkor" className="hover:text-white transition-colors">Villkor</Link>
-          <a href="mailto:info@auroramedia.se" className="hover:text-white transition-colors">Kontakt</a>
-        </div>
-      </div>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-8 pt-6 border-t border-slate-800 text-center">
-        <p className="text-xs text-slate-500">© 2026 Aurora Media AB</p>
-      </div>
-    </footer>
-  );
-}
+function Footer() { return <MarketingFooter />; }
