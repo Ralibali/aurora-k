@@ -15,7 +15,7 @@
 
 ## Uppföljning 2026-12-05
 
-[#67](https://github.com/Ralibali/aurora-k/pull/67) är en separat ändring för crawlbar HTML, korrekt tidrapporttext och den valfria frågan ”Hur hittade du oss?”. PR:en tas upp mot senaste `main`; den är inte bekräftad publicerad. Nio produktsidor förrenderades redan av #70. Bevara den funktionaliteten och verifiera vad #67 tillför, särskilt `/om-oss`, `/kontakt` och berörda blogginlägg.
+[#67](https://github.com/Ralibali/aurora-k/pull/67) är en separat ändring för crawlbar HTML, korrekt tidrapporttext och den valfria frågan ”Hur hittade du oss?”. Vid kontroll 2026-12-05 var konflikten löst på `7267477d`. Lokalt passerade 478 tester och ett webbläsartest med simulerad backend. Migration, publicerad frontend och det verkliga demoflödet är ännu inte verifierade i produktion. Nio produktsidor förrenderades redan av #70. Bevara den funktionaliteten och verifiera vad #67 tillför, särskilt `/om-oss`, `/kontakt` och berörda blogginlägg.
 
 Granskningen den 5 december pekade på överlapp i `scripts/generate-static-pages.mjs`, saknade kontroller i `check-search-pages.mjs`, föråldrad text om stämpling på tre sidor och text som gav intryck av automatisk löneintegration. Beskriv exporten som en nedladdningsbar PAXml-fil om det är vad dagens flöde gör.
 
