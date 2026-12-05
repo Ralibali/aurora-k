@@ -19,11 +19,16 @@ PR #67 *SEO vecka 1: crawlbara sidor, korrekt tidrapportcopy och "Hur hittade du
 
 Den här filen ändrar inget i den PR:en. PR #67 nämner en 90-dagarsplan som inte finns i repot; lägg den här när den finns, så att nästa vecka kan bygga vidare på den.
 
+**Granskning 2026-12-05** (kommentar i PR #67): Databasändringen är additiv och säker, och publiceringslistan stämmer (Edge Functions: inga, migration: `0005_lead_heard_about.sql`). PR:en krockar sedan 2026-12-05 med main i `scripts/generate-static-pages.mjs`. Orsaken är att #70 förrenderade samma nio produktsidor. Kvar att rätta före merge:
+- kontroller i `check-search-pages.mjs` för `/om-oss`, `/kontakt` och de tio bloggposterna
+- texten om stämpling på tre sidor, bland dem `/akeri-system`
+- att löneexporten är en PAXml-fil som laddas ner, inte en automatisk överföring
+
 PR #51 (2026-10-08, *Rätta adminfel och ersätt dold förrendering med riktiga sidor*) gör delvis samma sak som #67. Stäng den eller bryt ut adminrättelserna när #67 är mergad.
 
 ## Prioriterade åtgärder
 
-1. **Granska och merga PR #67**, deploya migrationen, publicera i Lovable och kontrollera att till exempel `/akeri-system` visar hela texten utan JavaScript.
+1. **Lös konflikten i PR #67 och rätta punkterna i granskningen**, merga, deploya migrationen, publicera i Lovable och kontrollera att `/om-oss`, `/kontakt` och bloggposterna visar hela texten utan JavaScript. De nio produktsidorna kom med i #70.
 2. **Ge åtkomst till Search Console** för auroratransport.se, så att effekten av #67 går att mäta. Baslinjen behöver hämtas före publiceringen.
 3. Kontrollera registrering, betalning och aktivering i ett testflöde innan sidorna marknadsförs mer. Beskriv bara funktioner, integrationer, exportformat och priser som finns.
 
