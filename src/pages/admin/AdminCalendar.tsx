@@ -5,7 +5,7 @@ import { useAssignments, useDrivers } from '@/hooks/useData';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { formatStockholmTime, getStockholmDateKey } from '@/features/dispatch/dispatch-utils';
+import { formatStockholmTime, getStockholmDateKey, sentenceCaseDateLabel } from '@/features/dispatch/dispatch-utils';
 import { AlertTriangle, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import {
   format,
@@ -132,7 +132,7 @@ export default function AdminCalendar() {
             <Button variant="outline" size="icon" aria-label="Nästa period" onClick={() => navigate_period(1)}>
               <ChevronRight className="h-4 w-4" />
             </Button>
-            <h2 className="text-lg font-semibold capitalize ml-2">{headerLabel}</h2>
+            <h2 className="text-lg font-semibold ml-2">{sentenceCaseDateLabel(headerLabel)}</h2>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Select value={driverFilter} onValueChange={setDriverFilter}>
@@ -187,7 +187,7 @@ export default function AdminCalendar() {
 
         {viewMode === 'week' && <>
          <div className="hidden md:block overflow-x-auto rounded-2xl border" role="region" aria-label="Veckoplanering per förare" tabIndex={0}>
-          <div className="admin-calendar-grid"><div className="bg-muted/30 text-sm font-medium">Förare</div>{days.map(day => <div key={day.toISOString()} className={cn('text-sm', format(day,'yyyy-MM-dd') === today && 'bg-muted/60')}><p className="text-xs text-muted-foreground capitalize">{format(day,'EEE',{locale:sv})}</p><p className="mt-1 font-semibold">{format(day,'d MMM',{locale:sv})}</p></div>)}
+          <div className="admin-calendar-grid"><div className="bg-muted/30 text-sm font-medium">Förare</div>{days.map(day => <div key={day.toISOString()} className={cn('text-sm', format(day,'yyyy-MM-dd') === today && 'bg-muted/60')}><p className="text-xs text-muted-foreground">{sentenceCaseDateLabel(format(day,'EEE',{locale:sv}))}</p><p className="mt-1 font-semibold">{format(day,'d MMM',{locale:sv})}</p></div>)}
            {[{id:'unassigned',full_name:'Ej tilldelade'},...effectiveDrivers].filter(driver => driverFilter === 'all' || driver.id === driverFilter).map(driver => <Fragment key={driver.id}><div className="text-sm font-medium">{driver.full_name}</div>{days.map(day => {
             const key=format(day,'yyyy-MM-dd');const jobs=(assignmentsByDay.get(key)||[]).filter(a=>driver.id === 'unassigned' ? !a.assigned_driver_id : a.assigned_driver_id === driver.id);
             return <div key={key} className="min-h-28">{jobs.map(a=><button key={a.id} className="admin-calendar-job" data-status={a.status} data-unassigned={!a.assigned_driver_id} onClick={()=>navigate(a.id.startsWith('demo-') ? `/admin/assignments?date=${key}` : `/admin/assignments/${a.id}`)}><span className="block font-medium tabular-nums">{formatStockholmTime(a.scheduled_start)}</span><span className="mt-1 block">{a.title}</span></button>)}</div>;
@@ -196,7 +196,7 @@ export default function AdminCalendar() {
          </div>
          <div className="space-y-4 md:hidden">{[{id:'unassigned',full_name:'Ej tilldelade'},...effectiveDrivers].filter(driver => driverFilter === 'all' || driver.id === driverFilter).map(driver => {
           const jobs=days.flatMap(day=>(assignmentsByDay.get(format(day,'yyyy-MM-dd'))||[])).filter(a=>driver.id==='unassigned' ? !a.assigned_driver_id : a.assigned_driver_id===driver.id);
-          return <section key={driver.id} className="rounded-2xl border p-4"><h2 className="mb-3 text-sm font-semibold">{driver.full_name}</h2>{jobs.length ? jobs.map(a=><button key={a.id} className="admin-calendar-job" data-status={a.status} data-unassigned={!a.assigned_driver_id} onClick={()=>navigate(a.id.startsWith('demo-') ? `/admin/assignments?date=${getStockholmDateKey(a.scheduled_start)}` : `/admin/assignments/${a.id}`)}><span className="block text-xs text-muted-foreground">{format(new Date(a.scheduled_start),'EEE d MMM',{locale:sv})} · {formatStockholmTime(a.scheduled_start)}</span><span className="mt-1 block font-medium">{a.title}</span></button>) : <p className="text-sm text-muted-foreground">Inga uppdrag den här veckan.</p>}</section>;
+          return <section key={driver.id} className="rounded-2xl border p-4"><h2 className="mb-3 text-sm font-semibold">{driver.full_name}</h2>{jobs.length ? jobs.map(a=><button key={a.id} className="admin-calendar-job" data-status={a.status} data-unassigned={!a.assigned_driver_id} onClick={()=>navigate(a.id.startsWith('demo-') ? `/admin/assignments?date=${getStockholmDateKey(a.scheduled_start)}` : `/admin/assignments/${a.id}`)}><span className="block text-xs text-muted-foreground">{sentenceCaseDateLabel(format(new Date(a.scheduled_start),'EEE d MMM',{locale:sv}))} · {formatStockholmTime(a.scheduled_start)}</span><span className="mt-1 block font-medium">{a.title}</span></button>) : <p className="text-sm text-muted-foreground">Inga uppdrag den här veckan.</p>}</section>;
          })}</div>
         </>}
         {viewMode === 'month' && <>

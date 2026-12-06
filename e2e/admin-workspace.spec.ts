@@ -71,13 +71,36 @@ test('the planned KPI opens exactly the assignments counted in the overview', as
   await page.goto('/admin');
   const planned = page.getByRole('link').filter({ hasText: 'Planerade idag' });
   await expect(planned).toContainText('1');
+  const progress = page.getByText('Ej startade', { exact: true });
+  await expect(progress).toBeVisible();
+  await expect(progress.locator('xpath=following-sibling::dd')).toHaveText('3');
+  const greetingDate = page.getByText('Tisdag 8 september', { exact: true });
+  await expect(greetingDate).toBeVisible();
+  await expect(greetingDate).toHaveCSS('text-transform', 'none');
   await page.screenshot({ path: testInfo.outputPath('workspace-desktop.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('workspace-mobile.png'), fullPage: true });
   await planned.click();
+  const assignmentDate = page.getByRole('heading', { name: 'Tisdag 8 september', exact: true });
+  await expect(assignmentDate).toHaveCSS('text-transform', 'none');
   await expect(page.getByRole('button', { name: 'Butiksrunda City', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Pallgods Solna', exact: true })).toBeHidden();
+});
+
+test('calendar date labels keep Swedish sentence case across views', async ({ page }) => {
+  await page.goto('/admin/calendar');
+  const week = page.getByRole('heading', { name: /^7 sep\.? – 13 sep\.? 2026$/ });
+  await expect(week).toBeVisible();
+  await expect(week).toHaveCSS('text-transform', 'none');
+  await page.getByRole('combobox', { name: 'Kalendervy' }).click();
+  await page.getByRole('option', { name: 'Månad', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'September 2026', exact: true })).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('combobox', { name: 'Kalendervy' }).click();
+  await page.getByRole('option', { name: 'Vecka', exact: true }).click();
+  await expect(page.getByText(/^Tis\.? 8 sep\.? ·/).first()).toBeVisible();
 });
 
 test('missing assignment data never makes the driver page claim zero hours or no work', async ({ page }) => {

@@ -15,8 +15,8 @@ export function HomeHero({ lang = 'sv', onBookDemo }: { lang?: 'sv' | 'en'; onBo
     <section className="hero home-hero" aria-labelledby="home-title">
       <div className="juice-container">
         <div className="hero-center">
-          <p className="hero-eyebrow">{copy('Transportledningssystem för små åkerier', 'Transport management for small Swedish hauliers')}</p>
-          <h1 className="hero-title" id="home-title"><span className="hero-line">{copy('Allt ditt åkeri behöver,', 'Your transport business,')}{' '}</span><span className="hero-line">{copy('på ett ställe.', 'in one place.')}</span></h1>
+          <h1 className="hero-eyebrow" id="home-title">{copy('Transportledningssystem för små åkerier', 'Transport management for small Swedish hauliers')}</h1>
+          <p className="hero-title"><span className="hero-line">{copy('Allt ditt åkeri behöver,', 'Your transport business,')}{' '}</span><span className="hero-line">{copy('på ett ställe.', 'in one place.')}</span></p>
           <p className="hero-sub">{copy('Körorder, förare och fakturaunderlag. Samlat, enkelt och alltid nära.', 'Jobs, drivers and invoice records. Connected, clear and always close.')}</p>
           <form className="email-bar" action="/register" onSubmit={event => { event.preventDefault(); navigate('/register', { state: { email: email.trim() } }); }}>
             <label htmlFor="home-trial-email" className="sr-only">{copy('Din e-postadress', 'Your email address')}</label>
