@@ -21,6 +21,7 @@ import AuthConfirmationPage from "@/pages/AuthConfirmationPage";
 import { StandaloneDemoPage } from './components/MobileConversionShell';
 import LandingPage from "./pages/LandingPageV3";
 const PublicBookingPage = lazy(() => import("./pages/PublicBookingPage"));
+const PublicDemoPage = lazy(() => import("./pages/PublicDemoPage"));
 const PublicTrackingPage = lazy(() => import("./pages/PublicTrackingPage"));
 const TransportledningssystemPage = lazy(() => import("./pages/TransportledningssystemPage"));
 const TidrapporteringTransportPage = lazy(() => import("./pages/TidrapporteringTransportPage"));
@@ -168,6 +169,7 @@ const App = () => (
               <Suspense fallback={<PageLoader />}>
                 <Routes>
                   <Route path="/" element={<LandingPage />} />
+                  <Route path="/demo" element={<PublicDemoPage />} />
                   <Route path="/boka-demo" element={<StandaloneDemoPage />} />
                   <Route path="/boka" element={<PublicBookingPage />} />
                   <Route path="/boka/:slug" element={<PublicBookingPage />} />

@@ -153,3 +153,62 @@ test('a transport request validates accessibly and retries with the same booking
   });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
+
+test('the example demo displays fictional orders without asking for a shared login', async ({ page }) => {
+  let sharedLogins = 0;
+  await page.route('**/functions/v1/demo-login', route => {
+    sharedLogins++;
+    return route.abort();
+  });
+  await page.goto('/demo');
+  await expect(page.getByRole('heading', { name: 'Åkeridemo', exact: true })).toBeVisible();
+  await expect(page.getByText('Alla uppgifter i demon är fiktiva.', { exact: false })).toBeVisible();
+  const options = page.getByRole('region', { name: 'Exempeluppdrag' }).getByRole('button');
+  await expect(options.first()).toHaveAttribute('aria-pressed', 'true');
+  await options.nth(1).click();
+  await expect(options.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  expect(sharedLogins).toBe(0);
+});
+
+test('a PDF attachment uploads only after the accepted booking returns a signed grant', async ({ page }) => {
+  const events: string[] = [];
+  let attachmentPath: string | undefined;
+  const headers = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST, PUT, OPTIONS', 'access-control-allow-headers': '*' };
+  await page.route('https://dispatch-fixture.supabase.co/**', route => {
+    const req = route.request();
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    const path = new URL(req.url()).pathname;
+    if (path === '/functions/v1/public-booking') {
+      events.push('booking');
+      const body = req.postDataJSON();
+      expect(body.upload_nonce).toEqual(expect.any(String));
+      expect(body.upload_nonce).not.toBe(body.request_id);
+      expect(body.attachment_paths).toEqual([`public/${body.request_id}/0-underlag.pdf`]);
+      attachmentPath = body.attachment_paths[0];
+      return route.fulfill({ status: 201, headers, json: {
+        order_number: 'AT-PDF123456', uploads: [{ path: attachmentPath, token: 'test-grant' }],
+      } });
+    }
+    if (path.startsWith('/storage/v1/object/')) {
+      events.push('upload');
+      expect(path).toBe('/storage/v1/object/upload/sign/booking-attachments/' + attachmentPath);
+      return route.fulfill({ status: 200, headers, json: { Key: attachmentPath } });
+    }
+    return route.abort();
+  });
+  await page.goto('/boka/kranbilsakarna');
+  await page.getByRole('button', { name: 'Budbil', exact: true }).click();
+  await page.getByLabel('Hämtningsadress *').fill('Testgatan 1, Stockholm');
+  await page.getByLabel('Önskat datum *').fill('2027-01-15');
+  await page.getByLabel('Vad ska transporteras? *').fill('Testgods');
+  await page.getByLabel('Kontaktperson *').fill('Testperson');
+  await page.getByLabel('Telefon *').fill('0700000000');
+  await page.getByLabel('E-post *').fill('booking@example.test');
+  await page.getByLabel('Bilagor', { exact: true }).setInputFiles({
+    name: 'underlag.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF'),
+  });
+  expect(events).toHaveLength(0);
+  await page.getByRole('button', { name: 'Skicka transportförfrågan', exact: true }).click();
+  await expect(page.getByText('AT-PDF123456', { exact: true })).toBeVisible();
+  expect(events).toEqual(['booking', 'upload']);
+});

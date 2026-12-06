@@ -71,7 +71,7 @@ export default function LoginPage() {
         </div>
         <Button type="submit" disabled={submitting} className="auth-submit">{submitting ? 'Loggar in…' : 'Logga in'}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>
       </form>
-      <p className="mt-7 text-center text-sm text-[#666]">Vill du se hur det fungerar?<br /><Link className="auth-link mt-2 inline-flex min-h-11 items-center" to="/boka-demo">Boka en genomgång</Link></p>
+      <p className="mt-7 text-center text-sm text-[#666]">Vill du se hur det fungerar?<br /><Link className="auth-link mt-2 inline-flex min-h-11 items-center" to="/boka-demo">Boka en genomgång</Link><span aria-hidden="true"> · </span><Link className="auth-link mt-2 inline-flex min-h-11 items-center" to="/demo">Testa med exempeluppdrag</Link></p>
     </AuthShell>
   );
 }
