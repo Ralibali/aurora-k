@@ -2,27 +2,30 @@ import { test, expect } from './dispatch-fixture';
 import type { Locator } from '@playwright/test';
 
 async function expectReadableSurface(locator: Locator, mode: 'light' | 'dark') {
-  const colors = await locator.evaluate(element => {
-    const style = getComputedStyle(element);
-    const rgb = (color: string) => (color.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
-    const background = rgb(style.backgroundColor);
-    const foreground = rgb(style.color);
-    const luminance = (channels: number[]) => channels.map(value => {
-      const channel = value / 255;
-      return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
-    }).reduce((total, value, index) => total + value * [.2126, .7152, .0722][index], 0);
-    const bg = luminance(background);
-    const fg = luminance(foreground);
-    return { background: bg, foreground: fg, contrast: (Math.max(bg, fg) + .05) / (Math.min(bg, fg) + .05) };
-  });
-  expect(colors.contrast).toBeGreaterThanOrEqual(7);
-  if (mode === 'dark') {
-    expect(colors.background).toBeLessThan(.05);
-    expect(colors.foreground).toBeGreaterThan(.7);
-  } else {
-    expect(colors.background).toBeGreaterThan(.85);
-    expect(colors.foreground).toBeLessThan(.05);
-  }
+  // The root theme class can change a frame before the surface colors settle.
+  await expect(async () => {
+    const colors = await locator.evaluate(element => {
+      const style = getComputedStyle(element);
+      const rgb = (color: string) => (color.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+      const background = rgb(style.backgroundColor);
+      const foreground = rgb(style.color);
+      const luminance = (channels: number[]) => channels.map(value => {
+        const channel = value / 255;
+        return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+      }).reduce((total, value, index) => total + value * [.2126, .7152, .0722][index], 0);
+      const bg = luminance(background);
+      const fg = luminance(foreground);
+      return { background: bg, foreground: fg, contrast: (Math.max(bg, fg) + .05) / (Math.min(bg, fg) + .05) };
+    });
+    expect(colors.contrast).toBeGreaterThanOrEqual(7);
+    if (mode === 'dark') {
+      expect(colors.background).toBeLessThan(.05);
+      expect(colors.foreground).toBeGreaterThan(.7);
+    } else {
+      expect(colors.background).toBeGreaterThan(.85);
+      expect(colors.foreground).toBeLessThan(.05);
+    }
+  }).toPass({ timeout: 1_000, intervals: [16, 33, 66, 100] });
 }
 
 test('function search includes secondary modules and opens the destination', async ({ page, dispatchApi }) => {
