@@ -91,3 +91,29 @@ it('does not infer a new lead from thank-you text appearing on a page', async ()
   expect(track).not.toHaveBeenCalled();
   expect(trackEvent).not.toHaveBeenCalled();
 });
+
+describe.each(cases.filter(({ source }) => source === 'standalone_demo' || source === 'mobile_demo'))('optional lead source: $source', (testCase) => {
+  it.each([null, 'tips'] as const)('submits with source %s', async (value) => {
+    insert.mockResolvedValueOnce({ error: null });
+    const form = fillForm(testCase);
+    const field = screen.getByLabelText('Hur hittade du oss? (valfritt)', { exact: true });
+    expect(field).toHaveValue('');
+    expect(field).not.toBeRequired();
+    if (value) fireEvent.change(field, { target: { value } });
+    await act(async () => fireEvent.submit(form));
+
+    expect(insert).toHaveBeenCalledTimes(1);
+    expect(invoke).toHaveBeenCalledTimes(1);
+    const [payload] = insert.mock.calls[0];
+    const [, notification] = invoke.mock.calls[0];
+    if (value) {
+      expect(payload.heard_about).toBe(value);
+      expect(notification.body.templateData.message).toContain('Hittade oss via: Tips från någon');
+    } else {
+      expect(payload).not.toHaveProperty('heard_about');
+      expect(notification.body.templateData.message).not.toContain('Hittade oss via:');
+    }
+    expect(payload.message).not.toContain('Hittade oss via:');
+    expect(trackEvent.mock.calls.flatMap(([, event]) => Object.values(event.props))).not.toContain(value);
+  });
+});

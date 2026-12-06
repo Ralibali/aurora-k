@@ -3,6 +3,7 @@ import { PlatformLayout } from '@/components/PlatformAdminLayout';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Tables } from '@/integrations/supabase/types';
+import { heardAboutLabel } from '@/lib/lead-heard-about';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -138,7 +139,7 @@ export default function PlatformLeads() {
     }
     const headers = [
       'Datum', 'Företag', 'Kontaktperson', 'E-post', 'Telefon', 'Org.nr',
-      'Flottstorlek', 'Poäng', 'Status', 'UTM Källa', 'UTM Medium', 'UTM Kampanj', 'Meddelande', 'Anteckningar'
+      'Flottstorlek', 'Poäng', 'Status', 'UTM Källa', 'UTM Medium', 'UTM Kampanj', 'Hittade oss via', 'Meddelande', 'Anteckningar'
     ];
     const escape = (v) => {
       const s = v == null ? '' : String(v);
@@ -150,6 +151,7 @@ export default function PlatformLeads() {
       l.fleet_size || '', l.lead_score ?? 0,
       statusMap[l.status]?.label || l.status,
       l.utm_source || '', l.utm_medium || '', l.utm_campaign || '',
+      heardAboutLabel(l.heard_about) ?? '',
       (l.message || '').replace(/\n/g, ' '), (l.admin_notes || '').replace(/\n/g, ' '),
     ].map(escape).join(';'));
     const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
@@ -294,6 +296,13 @@ export default function PlatformLeads() {
                   </div>
                 )}
               </div>
+
+              {heardAboutLabel(selectedLead.heard_about) && (
+                <div className="flex items-center gap-2 text-sm">
+                  <span className="text-muted-foreground">Hittade oss via:</span>
+                  <span>{heardAboutLabel(selectedLead.heard_about)}</span>
+                </div>
+              )}
 
               {selectedLead.message && (
                 <div className="rounded-lg bg-muted/50 p-3">

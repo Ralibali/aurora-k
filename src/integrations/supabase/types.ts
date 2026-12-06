@@ -2241,6 +2241,7 @@ export type Database = {
           created_at: string
           email: string
           fleet_size: string | null
+          heard_about: string | null
           id: string
           lead_score: number
           message: string | null
@@ -2260,6 +2261,7 @@ export type Database = {
           created_at?: string
           email: string
           fleet_size?: string | null
+          heard_about?: string | null
           id?: string
           lead_score?: number
           message?: string | null
@@ -2279,6 +2281,7 @@ export type Database = {
           created_at?: string
           email?: string
           fleet_size?: string | null
+          heard_about?: string | null
           id?: string
           lead_score?: number
           message?: string | null
