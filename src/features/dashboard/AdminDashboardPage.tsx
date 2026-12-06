@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { StatusBadge } from '@/components/StatusBadge';
 import { AttentionQueue } from '@/features/dashboard/AttentionQueue';
 import { buildAttentionItems } from '@/features/dashboard/attention-items';
-import { formatStockholmTime, getStockholmDateKey, matchesDispatchFilter } from '@/features/dispatch/dispatch-utils';
+import { formatStockholmLongDate, formatStockholmTime, getStockholmDateKey, matchesDispatchFilter } from '@/features/dispatch/dispatch-utils';
 import { useAssignments, useDrivers, useInvoices } from '@/hooks/useData';
 import { useDemoMode } from '@/hooks/useDemoMode';
 import { demoAssignments, demoDrivers, demoInvoices, type DemoAssignment } from '@/lib/demo-data';
@@ -22,7 +22,6 @@ import { useRunningWaits } from '@/features/waiting-time/use-waiting-times';
 type AssignmentRow = NonNullable<ReturnType<typeof useAssignments>['data']>[number];
 type ActivityItem = { key: string; title: string; driver: string; timestamp: string; completed: boolean; assignmentId: string };
 
-const dateLabel = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Stockholm', weekday: 'long', day: 'numeric', month: 'long' });
 const demoRows = demoAssignments.map(item => ({
   ...item,
   assigned_driver_id: item.assigned_driver_id ?? demoDrivers.find(driver => driver.full_name === item.driver?.full_name)?.id ?? null,
@@ -84,7 +83,7 @@ export default function AdminDashboardPage() {
   if (pendingApprovals.length) attentionItems.push({ id: 'approvals', tone: 'amber', title: 'Tid att attestera', description: 'Utförda uppdrag väntar på ditt godkännande.', count: pendingApprovals.length, href: '/admin/approvals', action: 'Granska' });
   const activeCount = todayAssignments.filter(item => item.status === 'active').length;
   const completedCount = todayAssignments.filter(item => item.status === 'completed').length;
-  const plannedCount = todayAssignments.filter(item => ['pending', 'unassigned'].includes(item.status)).length;
+  const notStartedCount = todayAssignments.filter(item => ['pending', 'unassigned'].includes(item.status)).length;
   const assignedPlannedCount = todayAssignments.filter(item => matchesDispatchFilter(item, 'pending', now)).length;
   const delayedCount = todayAssignments.filter(item => item.status === 'delayed').length;
   const dayTotal = todayAssignments.filter(item => item.status !== 'cancelled').length;
@@ -125,7 +124,7 @@ export default function AdminDashboardPage() {
       <div className="space-y-6">
         <section className="admin-greeting flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mb-2 text-sm capitalize text-muted-foreground">{dateLabel.format(now)}</p>
+            <p className="mb-2 text-sm text-muted-foreground">{formatStockholmLongDate(now)}</p>
             <h2>Hej, {user?.user_metadata?.full_name?.split(' ')[0] || 'där'}.</h2>
             {demoOn && <p className="mt-2 text-sm text-muted-foreground">Du tittar på exempeldata.</p>}
           </div>
@@ -186,7 +185,7 @@ export default function AdminDashboardPage() {
                 <>
                   <div className="mt-5 flex items-end justify-between gap-2"><span className="admin-day-percentage text-4xl font-semibold tabular-nums">{completionPercent}<span className="ml-0.5 text-2xl text-muted-foreground">%</span></span><p className="pb-1 text-xs text-muted-foreground">{completedCount} av {dayTotal} slutförda</p></div>
                   <div role="progressbar" aria-label="Slutförda transporter idag" aria-valuenow={completionPercent} aria-valuemin={0} aria-valuemax={100} className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${completionPercent}%` }} /></div>
-                  <dl className="mt-5 grid grid-cols-3 gap-3 border-t pt-4"><div><dt className="text-xs text-muted-foreground">Planerade</dt><dd className="mt-1 text-lg font-medium tabular-nums">{plannedCount}</dd></div><div><dt className="text-xs text-muted-foreground">Pågående</dt><dd className="mt-1 text-lg font-medium tabular-nums">{activeCount}</dd></div><div><dt className="text-xs text-muted-foreground">Försenade</dt><dd className={cn('mt-1 text-lg font-medium tabular-nums', delayedCount > 0 && 'text-destructive')}>{delayedCount}</dd></div></dl>
+                  <dl className="mt-5 grid grid-cols-3 gap-3 border-t pt-4"><div><dt className="text-xs text-muted-foreground">Ej startade</dt><dd className="mt-1 text-lg font-medium tabular-nums">{notStartedCount}</dd></div><div><dt className="text-xs text-muted-foreground">Pågående</dt><dd className="mt-1 text-lg font-medium tabular-nums">{activeCount}</dd></div><div><dt className="text-xs text-muted-foreground">Försenade</dt><dd className={cn('mt-1 text-lg font-medium tabular-nums', delayedCount > 0 && 'text-destructive')}>{delayedCount}</dd></div></dl>
                 </>
               )}
               <Link to="/admin/reports" className="mt-5 flex min-h-11 items-center gap-2 border-t pt-4 text-xs text-muted-foreground hover:text-primary"><Clock3 className="h-4 w-4 shrink-0" /><span className="flex-1">Senaste 7 dagarna</span><strong className="font-medium text-foreground">{loading || failed ? '–' : `${reportedHours.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} h`}</strong><ArrowRight className="h-3.5 w-3.5" /></Link>

@@ -26,6 +26,12 @@ const stockholmDate = new Intl.DateTimeFormat('sv-SE', {
   month: '2-digit',
   day: '2-digit',
 });
+const stockholmLongDate = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Europe/Stockholm',
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+});
 const stockholmTime = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Europe/Stockholm',
   hour: '2-digit',
@@ -50,6 +56,16 @@ export function getStockholmWeekKeys(date: string | Date = new Date()): { start:
   const sunday = new Date(monday);
   sunday.setUTCDate(sunday.getUTCDate() + 6);
   return { start: getStockholmDateKey(monday), end: getStockholmDateKey(sunday) };
+}
+
+/** Sentence case for a Swedish date label without capitalizing its month or range. */
+export function sentenceCaseDateLabel(label: string): string {
+  return label.charAt(0).toLocaleUpperCase('sv-SE') + label.slice(1);
+}
+
+export function formatStockholmLongDate(date: string | Date): string {
+  const value = typeof date === 'string' ? new Date(date) : date;
+  return Number.isFinite(value.getTime()) ? sentenceCaseDateLabel(stockholmLongDate.format(value)) : '–';
 }
 
 export function formatStockholmTime(date: string | Date): string {

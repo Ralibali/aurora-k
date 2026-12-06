@@ -26,11 +26,13 @@ function hasLink(document, path) {
 }
 
 const home = page('/');
-assert.equal(home.querySelector('h1').textContent, 'Allt ditt åkeri behöver, på ett ställe.');
-assert.match(home.querySelector('.hero-eyebrow').textContent, /Transportledningssystem för små åkerier/);
 for (const path of [time, price, invoice, '/transportplanering', '/kororder-app', ...alternatives]) hasLink(home, path);
 for (const [doc, lang] of [[home, 'sv'], [page('/en'), 'en']]) {
   assert.equal(doc.documentElement.lang, lang);
+  const title = doc.querySelector('h1#home-title.hero-eyebrow');
+  assert.equal(title?.textContent, lang === 'sv' ? 'Transportledningssystem för små åkerier' : 'Transport management for small Swedish hauliers');
+  assert.equal(title.nextElementSibling?.matches('p.hero-title'), true);
+  assert.equal(title.nextElementSibling.textContent, lang === 'sv' ? 'Allt ditt åkeri behöver, på ett ställe.' : 'Your transport business, in one place.');
   const demoLink = doc.querySelector('.home-hero a')?.getAttribute('href');
   if (lang === 'sv') assert.equal(demoLink, '/boka-demo');
   else assert.match(demoLink, /^mailto:info@auroramedia\.se\?subject=/);

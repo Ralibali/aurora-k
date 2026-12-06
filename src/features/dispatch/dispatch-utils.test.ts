@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   filterDispatchAssignments,
+  formatStockholmLongDate,
   formatStockholmTime,
   getAssignmentDelayMinutes,
   getDriverConflicts,
@@ -9,6 +10,7 @@ import {
   isOpenAssignment,
   isOverdueAssignment,
   matchesDispatchFilter,
+  sentenceCaseDateLabel,
   type DispatchAssignment,
   type DispatchFilterOptions,
 } from './dispatch-utils';
@@ -27,6 +29,13 @@ const assignment = (updates: Partial<DispatchAssignment> = {}): DispatchAssignme
 const options: DispatchFilterOptions = { date: 'all', filter: 'all', driverId: 'all', search: '', now };
 
 describe('Swedish dispatch dates', () => {
+  it('uses sentence case and the Stockholm date without title-casing months', () => {
+    expect(formatStockholmLongDate('2026-09-07T22:30:00Z')).toBe('Tisdag 8 september');
+    expect(formatStockholmLongDate('invalid')).toBe('–');
+    expect(sentenceCaseDateLabel('september 2026')).toBe('September 2026');
+    expect(sentenceCaseDateLabel('7 sep. – 13 sep. 2026')).toBe('7 sep. – 13 sep. 2026');
+  });
+
   it('includes jobs after Swedish midnight in their Swedish day in summer and winter', () => {
     expect(getStockholmDateKey('2026-09-07T22:30:00Z')).toBe('2026-09-08');
     expect(getStockholmDateKey(new Date('2026-01-07T23:30:00Z'))).toBe('2026-01-08');
