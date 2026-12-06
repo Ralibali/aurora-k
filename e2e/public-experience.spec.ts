@@ -83,6 +83,8 @@ test('the English demo can be closed and reopened from its route without duplica
 test('a failed demo request preserves the form, retries once and only then confirms', async ({ page }) => {
   let attempts = 0;
   let notifications = 0;
+  const answers: string[] = [];
+  let notificationMessage = '';
   await page.route('https://dispatch-fixture.supabase.co/**', route => {
     const request = route.request();
     const url = new URL(request.url());
@@ -90,10 +92,12 @@ test('a failed demo request preserves the form, retries once and only then confi
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
     if (url.pathname === '/rest/v1/leads' && request.method() === 'POST') {
       attempts++;
+      answers.push(request.postDataJSON().heard_about);
       return route.fulfill({ status: attempts === 1 ? 503 : 201, headers, contentType: 'application/json', body: JSON.stringify(attempts === 1 ? { message: 'Test failure' } : []) });
     }
     if (url.pathname === '/functions/v1/send-email' && request.method() === 'POST') {
       notifications++;
+      notificationMessage = request.postDataJSON().templateData.message;
       return route.fulfill({ status: 200, headers, contentType: 'application/json', body: '{}' });
     }
     return route.abort();
@@ -102,16 +106,22 @@ test('a failed demo request preserves the form, retries once and only then confi
   await page.getByLabel('Ditt namn *').fill('Testperson');
   await page.getByLabel('Företag *').fill('Teståkeriet');
   await page.getByLabel('E-post *').fill('test@example.test');
+  const referral = page.getByLabel('Hur hittade du oss? (valfritt)', { exact: true });
+  await expect(referral).toHaveValue('');
+  await referral.selectOption('chatgpt_ai');
   const submit = page.getByRole('button', { name: 'Boka kostnadsfri demo', exact: true });
   await submit.click();
   await expect(page.getByRole('alert')).toContainText('Något gick fel');
   await expect(page.getByLabel('Företag *')).toHaveValue('Teståkeriet');
   await expect(submit).toBeEnabled();
+  await expect(referral).toHaveValue('chatgpt_ai');
   expect(notifications).toBe(0);
   await submit.click();
   await expect(page.getByRole('heading', { name: 'Tack! Vi har fått din förfrågan.' })).toBeVisible();
   await expect.poll(() => notifications).toBe(1);
   expect(attempts).toBe(2);
+  expect(answers).toEqual(['chatgpt_ai', 'chatgpt_ai']);
+  expect(notificationMessage).toContain('Hittade oss via: ChatGPT eller annan AI');
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 

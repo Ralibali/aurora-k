@@ -10,6 +10,7 @@ import { trackLeadSubmitted, type EventSource } from '@/lib/analytics';
 import { CookieConsent } from '@/components/CookieConsent';
 import { AuroraBrand } from '@/components/AuroraBrand';
 import { MONTHLY_FEE_SEK, SETUP_FEE_SEK, formatSek } from '@/lib/transport-pricing';
+import { HEARD_ABOUT_OPTIONS, heardAboutLabel, isHeardAbout, type HeardAbout } from '@/lib/lead-heard-about';
 import '@/styles/public-workflows.css';
 
 type DemoFormState = { contactPerson: string; companyName: string; email: string; phone: string };
@@ -33,6 +34,7 @@ function utmParams() {
 
 function DemoLeadForm({ source }: { source: Extract<EventSource, 'standalone_demo' | 'mobile_demo'> }) {
   const [form, setForm] = useState(EMPTY_FORM);
+  const [heardAbout, setHeardAbout] = useState<HeardAbout | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -74,15 +76,18 @@ function DemoLeadForm({ source }: { source: Extract<EventSource, 'standalone_dem
         contact_person: form.contactPerson.trim(), company_name: form.companyName.trim(),
         email: form.email.trim(), phone: form.phone.trim() || null, message,
         ...utmParams(), lead_score: 25,
+        ...(heardAbout ? { heard_about: heardAbout } : {}),
       });
       if (error) throw error;
 
       trackLeadSubmitted(source);
 
+      const referralLabel = heardAboutLabel(heardAbout);
       void supabase.functions.invoke('send-email', {
         body: { to: 'info@auroramedia.se', templateName: 'new-lead-notification', templateData: {
           companyName: form.companyName.trim(), contactPerson: form.contactPerson.trim(),
-          email: form.email.trim(), phone: form.phone.trim() || null, message,
+          email: form.email.trim(), phone: form.phone.trim() || null,
+          message: referralLabel ? `${message}\n\nHittade oss via: ${referralLabel}` : message,
         } },
       }).catch(() => { /* The lead is saved; notification retries must not resubmit it. */ });
 
@@ -123,6 +128,15 @@ function DemoLeadForm({ source }: { source: Extract<EventSource, 'standalone_dem
               onChange={(event) => update(key, event.target.value)} maxLength={key === 'email' ? 255 : key === 'companyName' ? 150 : 100} />
           </div>
         ))}
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor={`${source}-heard-about`}>Hur hittade du oss? <span className="font-normal text-muted-foreground">(valfritt)</span></Label>
+        <select id={`${source}-heard-about`} name="heard_about" value={heardAbout ?? ''}
+          className="flex min-h-12 w-full rounded-md border border-input bg-background px-3 py-2 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+          onChange={({ target }) => setHeardAbout(isHeardAbout(target.value) ? target.value : null)}>
+          <option value="">Välj ett alternativ</option>
+          {HEARD_ABOUT_OPTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+        </select>
       </div>
       {errorMessage && <p id={`${source}-error`} className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700" role="alert">{errorMessage}</p>}
       <Button type="submit" size="lg" disabled={submitting} className="h-12 w-full rounded-xl bg-[#123b88] text-base font-black text-white hover:bg-[#0f2f6e]">
@@ -209,7 +223,7 @@ export function MobileConversionShell() {
       </div>
       {demoOpen && <div className="fixed inset-0 z-[200] overflow-y-auto bg-slate-950/70 p-4 backdrop-blur-sm md:hidden" role="dialog" aria-modal="true" aria-labelledby="mobile-demo-title">
         <div className="mx-auto mt-8 max-w-lg rounded-[2rem] bg-white p-6 shadow-2xl">
-          <div className="flex items-start justify-between gap-4"><div><h2 id="mobile-demo-title" className="text-2xl font-black text-slate-950">Boka 15 min demo</h2><p className="mt-2 text-sm leading-6 text-slate-600">Fyra korta fält. Vi återkommer och bekräftar en tid.</p></div>
+          <div className="flex items-start justify-between gap-4"><div><h2 id="mobile-demo-title" className="text-2xl font-black text-slate-950">Boka 15 min demo</h2><p className="mt-2 text-sm leading-6 text-slate-600">Tre obligatoriska fält. Vi återkommer och bekräftar en tid.</p></div>
             <button onClick={() => setDemoOpen(false)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Stäng demoformulär"><X className="h-5 w-5" /></button></div>
           <div className="mt-6"><DemoLeadForm source="mobile_demo" /></div>
         </div>
