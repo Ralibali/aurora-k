@@ -8,8 +8,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, CheckCircle2, Loader2, Package, Route, Send, Truck, UploadCloud } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Loader2, Send, UploadCloud } from 'lucide-react';
+import { AuroraBrand } from '@/components/AuroraBrand';
+import '@/styles/public-workflows.css';
 
 const serviceTypes = ['Kranbil', 'Budbil', 'Tippbil', 'Krokbil', 'TMA-skydd', 'Byggsäck', 'Maskintransport', 'Annat uppdrag'];
 const MAX_FILES = 5;
@@ -82,10 +83,12 @@ export default function PublicBookingPage() {
   const [form, setForm] = useState<FormState>(initialForm);
   const [files, setFiles] = useState<File[]>([]);
   const [website, setWebsite] = useState('');
-  const [uploadNonce] = useState(() => crypto.randomUUID());
   const [requestId] = useState(() => crypto.randomUUID());
+  const [uploadNonce] = useState(() => crypto.randomUUID());
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderNumber, setOrderNumber] = useState('');
+  const [formError, setFormError] = useState('');
+  const [invalidField, setInvalidField] = useState<keyof FormState | null>(null);
 
   const update = (key: keyof FormState, value: string | boolean) => setForm(prev => ({ ...prev, [key]: value }));
 
@@ -101,8 +104,29 @@ export default function PublicBookingPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.serviceType || !form.pickupAddress || !form.preferredDate || !form.contactName || !form.phone || !form.email || !form.cargo) {
-      toast.error('Fyll i alla obligatoriska fält');
+    if (isSubmitting) return;
+    setFormError('');
+    setInvalidField(null);
+    const requiredFields = [
+      ['serviceType', 'Välj typ av uppdrag.'],
+      ['pickupAddress', 'Ange hämtningsadress.'],
+      ['preferredDate', 'Välj önskat datum.'],
+      ['cargo', 'Beskriv vad som ska transporteras.'],
+      ['contactName', 'Ange kontaktperson.'],
+      ['phone', 'Ange telefonnummer.'],
+      ['email', 'Ange e-postadress.'],
+    ] as const;
+    const missing = requiredFields.find(([field]) => !form[field].trim());
+    if (missing) {
+      setFormError(missing[1]);
+      setInvalidField(missing[0]);
+      document.getElementById(`booking-${missing[0]}`)?.focus();
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setFormError('Ange en giltig e-postadress.');
+      setInvalidField('email');
+      document.getElementById('booking-email')?.focus();
       return;
     }
 
@@ -131,7 +155,14 @@ export default function PublicBookingPage() {
           attachment_paths: attachmentPaths,
         },
       });
-      if (error) throw error;
+      if (error) {
+        const detail = error.context instanceof Response
+          ? await error.context.json().catch(() => null)
+          : null;
+        throw new Error(typeof detail?.error === 'string'
+          ? detail.error
+          : 'Kunde inte skicka förfrågan. Kontrollera anslutningen och försök igen.');
+      }
       if (!data?.order_number) throw new Error('Bokningen saknar ordernummer. Försök igen.');
 
       if (files.length) {
@@ -140,7 +171,10 @@ export default function PublicBookingPage() {
         for (const [index,file] of files.entries()) {
           const grant = grants.find((item: {path:string}) => item.path === attachmentPaths[index]);
           if (!grant) throw Error(`Förfrågan ${data.order_number} är mottagen. Behåll ursprungligt filval och försök igen.`);
-          if (!grant.token) continue;
+          if (grant.token === null) continue;
+          if (typeof grant.token !== 'string' || !grant.token) {
+            throw Error(`Förfrågan ${data.order_number} är mottagen. Bilagan kunde inte sparas. Försök igen.`);
+          }
           const upload = await supabase.storage.from('booking-attachments').uploadToSignedUrl(grant.path, grant.token, file, {contentType:file.type});
           if (upload.error) throw Error(`Förfrågan ${data.order_number} är mottagen. Bilagan kunde inte sparas. Försök igen.`);
         }
@@ -148,7 +182,7 @@ export default function PublicBookingPage() {
       setOrderNumber(data.order_number);
       toast.success(data.duplicate ? 'Förfrågan var redan mottagen.' : 'Förfrågan skickad!');
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Kunde inte skicka förfrågan');
+      setFormError(error instanceof Error ? error.message : 'Kunde inte skicka förfrågan. Försök igen.');
     } finally {
       setIsSubmitting(false);
     }
@@ -156,10 +190,10 @@ export default function PublicBookingPage() {
 
   if (orderNumber) {
     return (
-      <main className="min-h-screen bg-slate-950 px-4 py-10 text-white">
-        <Card className="mx-auto max-w-xl border-white/10 bg-white text-slate-950 shadow-2xl">
+      <main className="aurora-public-workflow workflow-success">
+        <Card className="mx-auto max-w-xl border-border bg-card text-foreground">
           <CardContent className="p-8 text-center">
-            <CheckCircle2 className="mx-auto mb-4 h-14 w-14 text-green-600" />
+            <CheckCircle2 className="mx-auto mb-5 h-12 w-12 text-success" aria-hidden="true" />
             <h1 className="text-3xl font-bold">Tack! Vi har tagit emot din förfrågan.</h1>
             <p className="mt-3 text-muted-foreground">Ordernummer: <span className="font-mono font-semibold text-foreground">{orderNumber}</span></p>
             <p className="mt-4 text-muted-foreground">Vi granskar uppdraget och återkommer med bekräftelse, pris eller kompletterande frågor.</p>
@@ -171,76 +205,73 @@ export default function PublicBookingPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-50">
-      <section className="border-b border-white/10 bg-[radial-gradient(circle_at_top_left,_rgba(59,130,246,0.32),_transparent_34%)]">
-        <div className="mx-auto max-w-6xl px-4 py-10">
-          <Link to="/" className="inline-flex items-center gap-2 text-sm text-slate-300 hover:text-white"><ArrowLeft className="h-4 w-4" /> Tillbaka</Link>
-          <div className="mt-8 max-w-3xl">
-            <Badge className="mb-4 bg-blue-500/20 text-blue-100 hover:bg-blue-500/20">{brand.name}</Badge>
-            <h1 className="text-4xl font-bold tracking-tight md:text-6xl">Boka transport på under 60 sekunder</h1>
-            <p className="mt-5 text-lg text-slate-300">{brand.description} Fyll i uppdraget så återkommer vi snabbt.</p>
-            {!slug && <Link className="mt-4 inline-block text-sm underline underline-offset-4" to="/boka-demo">Vill du boka en demo av systemet?</Link>}
-          </div>
-        </div>
+    <main className="aurora-public-workflow workflow-booking-page" id="main-content">
+      <header className="workflow-header"><Link to="/" aria-label="Aurora Transport – startsida"><AuroraBrand /></Link><Link to="/" className="workflow-back-link"><ArrowLeft size={16} aria-hidden="true" /> Till startsidan</Link></header>
+      <section className="workflow-booking-intro">
+        <p className="workflow-eyebrow">{brand.name} · Transportförfrågan</p>
+        <h1>Boka transport.<br /><span>Vi börjar med uppdraget.</span></h1>
+        <p>Beskriv vad som behöver transporteras, var och när. Transportören återkommer med pris och bekräftelse.</p>
+        {!slug && <Link className="workflow-demo-link" to="/boka-demo">Söker du ett system för ditt åkeri? Boka en demo.</Link>}
       </section>
 
-      <form onSubmit={handleSubmit} className="mx-auto max-w-5xl space-y-5 px-4 py-8">
+      <form onSubmit={handleSubmit} noValidate aria-describedby={formError ? "booking-error" : undefined} className="workflow-booking-form">
         <div className="absolute left-[-10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
           <Label htmlFor="website">Webbplats</Label>
           <Input id="website" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={e => setWebsite(e.target.value)} />
         </div>
 
-        <Card className="bg-white text-slate-950">
-          <CardHeader><CardTitle className="flex items-center gap-2"><Truck className="h-5 w-5" /> Typ av uppdrag</CardTitle></CardHeader>
+        <Card className="workflow-booking-section workflow-booking-services">
+          <CardHeader><CardTitle className="workflow-section-title"><span>01</span> Typ av uppdrag</CardTitle></CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {serviceTypes.map(type => (
-              <button key={type} type="button" onClick={() => update('serviceType', type)} className={`rounded-xl border p-4 text-left transition ${form.serviceType === type ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-100' : 'hover:border-blue-300'}`}>
-                <Package className="mb-2 h-5 w-5 text-blue-600" />
-                <span className="font-semibold">{type}</span>
+            {serviceTypes.map((type, index) => (
+              <button key={type} id={index === 0 ? "booking-serviceType" : undefined} type="button" aria-pressed={form.serviceType === type} aria-describedby={invalidField === 'serviceType' ? 'booking-error' : undefined} onClick={() => update('serviceType', type)} className="workflow-service-choice">
+                <span>{type}</span>{form.serviceType === type && <CheckCircle2 size={17} aria-hidden="true" />}
               </button>
             ))}
           </CardContent>
         </Card>
 
-        <Card className="bg-white text-slate-950">
-          <CardHeader><CardTitle className="flex items-center gap-2"><Route className="h-5 w-5" /> Var och när?</CardTitle></CardHeader>
+        <Card className="workflow-booking-section">
+          <CardHeader><CardTitle className="workflow-section-title"><span>02</span> Var och när?</CardTitle></CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2"><Label>Hämtningsadress *</Label><Input value={form.pickupAddress} onChange={e => update('pickupAddress', e.target.value)} /></div>
-            <div className="space-y-2"><Label>Leveransadress</Label><Input value={form.deliveryAddress} onChange={e => update('deliveryAddress', e.target.value)} /></div>
-            <div className="space-y-2"><Label>Önskat datum *</Label><Input type="date" value={form.preferredDate} onChange={e => update('preferredDate', e.target.value)} /></div>
-            <div className="space-y-2"><Label>Önskad tid</Label><Input type="time" value={form.preferredTime} onChange={e => update('preferredTime', e.target.value)} /></div>
+            <div className="space-y-2"><Label htmlFor="booking-pickupAddress">Hämtningsadress *</Label><Input id="booking-pickupAddress" name="pickupAddress" aria-invalid={invalidField === 'pickupAddress'} aria-describedby={invalidField === 'pickupAddress' ? 'booking-error' : undefined} autoComplete="street-address" aria-required="true" value={form.pickupAddress} onChange={e => update('pickupAddress', e.target.value)} /></div>
+            <div className="space-y-2"><Label htmlFor="booking-deliveryAddress">Leveransadress</Label><Input id="booking-deliveryAddress" name="deliveryAddress" autoComplete="off" value={form.deliveryAddress} onChange={e => update('deliveryAddress', e.target.value)} /></div>
+            <div className="space-y-2"><Label htmlFor="booking-preferredDate">Önskat datum *</Label><Input type="date" id="booking-preferredDate" name="preferredDate" aria-invalid={invalidField === 'preferredDate'} aria-describedby={invalidField === 'preferredDate' ? 'booking-error' : undefined} aria-required="true" value={form.preferredDate} onChange={e => update('preferredDate', e.target.value)} /></div>
+            <div className="space-y-2"><Label htmlFor="booking-preferredTime">Önskad tid</Label><Input type="time" id="booking-preferredTime" name="preferredTime" value={form.preferredTime} onChange={e => update('preferredTime', e.target.value)} /></div>
             <label className="flex items-center gap-2 rounded-xl border p-3 text-sm"><input type="checkbox" checked={form.urgent} onChange={e => update('urgent', e.target.checked)} /> Brådskande uppdrag</label>
           </CardContent>
         </Card>
 
-        <Card className="bg-white text-slate-950">
-          <CardHeader><CardTitle>Uppdragsinformation</CardTitle></CardHeader>
+        <Card className="workflow-booking-section">
+          <CardHeader><CardTitle className="workflow-section-title"><span>03</span> Uppdragsinformation</CardTitle></CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2 md:col-span-2"><Label>Vad ska transporteras? *</Label><Textarea value={form.cargo} onChange={e => update('cargo', e.target.value)} /></div>
-            <div className="space-y-2"><Label>Vikt/volym</Label><Input value={form.weight} onChange={e => update('weight', e.target.value)} /></div>
-            <div className="space-y-2"><Label>Behövs lyft?</Label><Input value={form.liftNeeded} onChange={e => update('liftNeeded', e.target.value)} /></div>
-            <div className="space-y-2 md:col-span-2"><Label>Hinder på plats</Label><Textarea value={form.obstacles} onChange={e => update('obstacles', e.target.value)} /></div>
+            <div className="space-y-2 md:col-span-2"><Label htmlFor="booking-cargo">Vad ska transporteras? *</Label><Textarea id="booking-cargo" name="cargo" aria-invalid={invalidField === 'cargo'} aria-describedby={invalidField === 'cargo' ? 'booking-error' : undefined} aria-required="true" value={form.cargo} onChange={e => update('cargo', e.target.value)} /></div>
+            <div className="space-y-2"><Label htmlFor="booking-weight">Vikt/volym</Label><Input id="booking-weight" name="weight" value={form.weight} onChange={e => update('weight', e.target.value)} /></div>
+            <div className="space-y-2"><Label htmlFor="booking-liftNeeded">Behövs lyft?</Label><Input id="booking-liftNeeded" name="liftNeeded" value={form.liftNeeded} onChange={e => update('liftNeeded', e.target.value)} /></div>
+            <div className="space-y-2 md:col-span-2"><Label htmlFor="booking-obstacles">Hinder på plats</Label><Textarea id="booking-obstacles" name="obstacles" value={form.obstacles} onChange={e => update('obstacles', e.target.value)} /></div>
           </CardContent>
         </Card>
 
-        <Card className="bg-white text-slate-950">
-          <CardHeader><CardTitle>Kontakt och filer</CardTitle></CardHeader>
+        <Card className="workflow-booking-section workflow-booking-contact">
+          <CardHeader><CardTitle className="workflow-section-title"><span>04</span> Kontakt och filer</CardTitle></CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2"><Label>Företag</Label><Input value={form.company} onChange={e => update('company', e.target.value)} /></div>
-            <div className="space-y-2"><Label>Kontaktperson *</Label><Input value={form.contactName} onChange={e => update('contactName', e.target.value)} /></div>
-            <div className="space-y-2"><Label>Telefon *</Label><Input value={form.phone} onChange={e => update('phone', e.target.value)} /></div>
-            <div className="space-y-2"><Label>E-post *</Label><Input type="email" value={form.email} onChange={e => update('email', e.target.value)} /></div>
-            <div className="space-y-2"><Label>Organisationsnummer</Label><Input value={form.orgNumber} onChange={e => update('orgNumber', e.target.value)} /></div>
-            <div className="space-y-2"><Label>Bilagor</Label><Input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple onChange={e => handleFiles(Array.from(e.target.files || []))} /></div>
-            <p className="text-xs text-muted-foreground md:col-span-2">Högst 5 filer och 10 MB per fil. JPG, PNG, WebP eller PDF.</p>
-            <div className="space-y-2 md:col-span-2"><Label>Övrigt</Label><Textarea value={form.notes} onChange={e => update('notes', e.target.value)} /></div>
+            <div className="space-y-2"><Label htmlFor="booking-company">Företag</Label><Input id="booking-company" name="company" autoComplete="organization" value={form.company} onChange={e => update('company', e.target.value)} /></div>
+            <div className="space-y-2"><Label htmlFor="booking-contactName">Kontaktperson *</Label><Input id="booking-contactName" name="contactName" aria-invalid={invalidField === 'contactName'} aria-describedby={invalidField === 'contactName' ? 'booking-error' : undefined} autoComplete="name" aria-required="true" value={form.contactName} onChange={e => update('contactName', e.target.value)} /></div>
+            <div className="space-y-2"><Label htmlFor="booking-phone">Telefon *</Label><Input id="booking-phone" name="phone" aria-invalid={invalidField === 'phone'} aria-describedby={invalidField === 'phone' ? 'booking-error' : undefined} autoComplete="tel" type="tel" aria-required="true" value={form.phone} onChange={e => update('phone', e.target.value)} /></div>
+            <div className="space-y-2"><Label htmlFor="booking-email">E-post *</Label><Input type="email" id="booking-email" name="email" aria-invalid={invalidField === 'email'} aria-describedby={invalidField === 'email' ? 'booking-error' : undefined} autoComplete="email" aria-required="true" value={form.email} onChange={e => update('email', e.target.value)} /></div>
+            <div className="space-y-2"><Label htmlFor="booking-orgNumber">Organisationsnummer</Label><Input id="booking-orgNumber" name="orgNumber" value={form.orgNumber} onChange={e => update('orgNumber', e.target.value)} /></div>
+            <div className="space-y-2"><Label htmlFor="booking-files">Bilagor</Label><Input id="booking-files" type="file" aria-describedby="booking-file-help" accept="image/jpeg,image/png,image/webp,application/pdf" multiple onChange={e => handleFiles(Array.from(e.target.files || []))} /></div>
+            <p id="booking-file-help" className="text-xs text-muted-foreground md:col-span-2">Högst 5 filer och 10 MB per fil. JPG, PNG, WebP eller PDF.</p>
+            <div className="space-y-2 md:col-span-2"><Label htmlFor="booking-notes">Övrigt</Label><Textarea id="booking-notes" name="notes" value={form.notes} onChange={e => update('notes', e.target.value)} /></div>
             {files.length > 0 && <div className="md:col-span-2 rounded-xl bg-slate-50 p-3 text-sm"><UploadCloud className="mr-2 inline h-4 w-4" /> {files.length} fil(er) valda</div>}
           </CardContent>
         </Card>
 
-        <Button type="submit" size="lg" disabled={isSubmitting} className="h-14 w-full text-base">
+        {formError && <p id="booking-error" role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{formError}</p>}
+        <p className="workflow-submit-note">Detta är en förfrågan. Transporten bokas först när ni har fått en bekräftelse.</p>
+        <Button type="submit" size="lg" disabled={isSubmitting} className="workflow-submit h-14 w-full text-base">
           {isSubmitting ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Send className="mr-2 h-5 w-5" />}
-          Skicka transportförfrågan
+          {isSubmitting ? 'Skickar förfrågan…' : 'Skicka transportförfrågan'}
         </Button>
       </form>
     </main>

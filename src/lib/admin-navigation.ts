@@ -109,3 +109,5 @@ export const adminNavigation = primarySections.map(section => ({
   ...section,
   items: [...section.items, ...(secondarySections.find(extra => extra.label === section.label)?.items ?? [])],
 }));
+
+export const OPEN_ADMIN_COMMAND_EVENT = 'aurora:open-admin-command';

@@ -1,14 +1,17 @@
-import { ReactNode, Suspense } from 'react';
+import { ReactNode, Suspense, useLayoutEffect } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { PageTransition } from '@/components/PageTransition';
 import {
-  LayoutDashboard, Building2, HeadphonesIcon, Megaphone, LogOut, Truck, TrendingUp, UserPlus,
+  LayoutDashboard, Building2, HeadphonesIcon, Megaphone, LogOut, TrendingUp, UserPlus, Menu,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
+import { AuroraBrand } from '@/components/AuroraBrand';
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import '@/styles/admin-geist.css';
 
 const navItems = [
-  { to: '/platform', icon: LayoutDashboard, label: 'Dashboard' },
+  { to: '/platform', icon: LayoutDashboard, label: 'Översikt' },
   { to: '/platform/leads', icon: UserPlus, label: 'Leads' },
   { to: '/platform/companies', icon: Building2, label: 'Företag' },
   { to: '/platform/support', icon: HeadphonesIcon, label: 'Support' },
@@ -16,107 +19,57 @@ const navItems = [
   { to: '/platform/revenue', icon: TrendingUp, label: 'Intäkter' },
 ];
 
+function PlatformNavigation({ mobile = false }: { mobile?: boolean }) {
+  const { pathname } = useLocation();
+  return <nav className="space-y-1 px-3 py-5" aria-label="Plattformsnavigation">{navItems.map(item => {
+    const active = item.to === '/platform' ? pathname === item.to : pathname.startsWith(item.to);
+    const link = <Link key={item.to} to={item.to} aria-current={active ? 'page' : undefined} className={cn('admin-nav-item flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors', active ? 'admin-nav-active bg-accent text-accent-foreground font-medium' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}><item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />{item.label}</Link>;
+    return mobile ? <SheetClose asChild key={item.to}>{link}</SheetClose> : link;
+  })}</nav>;
+}
+
 export function PlatformAdminShell() {
   const { signOut } = useAuth();
-  const location = useLocation();
-
-  const isActive = (path: string) =>
-    path === '/platform'
-      ? location.pathname === '/platform'
-      : location.pathname.startsWith(path);
-
+  useLayoutEffect(() => {
+    document.body.classList.add('aurora-admin', 'aurora-platform');
+    return () => document.body.classList.remove('aurora-admin', 'aurora-platform');
+  }, []);
   return (
-    <div className="min-h-screen bg-background">
-      {/* Sidebar */}
-      <aside className="hidden md:flex fixed inset-y-0 left-0 w-60 flex-col border-r border-border bg-card z-40">
-        <div className="h-14 flex items-center gap-2 px-4 border-b border-border">
-          <div className="w-8 h-8 rounded-lg bg-amber-500 flex items-center justify-center">
-            <Truck className="h-4 w-4 text-white" />
-          </div>
-          <div>
-            <span className="font-bold text-sm text-foreground">Aurora Media</span>
-            <p className="text-[10px] text-muted-foreground leading-none">Platform Admin</p>
-          </div>
-        </div>
-
-        <nav className="flex-1 py-3 px-2 space-y-1">
-          {navItems.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className={cn(
-                'flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors',
-                isActive(item.to)
-                  ? 'bg-primary text-primary-foreground font-medium'
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-              )}
-            >
-              <item.icon className="h-4 w-4 shrink-0" />
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="p-2 border-t border-border">
-          <Link
-            to="/admin"
-            className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-          >
-            <LayoutDashboard className="h-4 w-4" />
-            Företagsadmin
-          </Link>
-          <button
-            onClick={signOut}
-            className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors w-full"
-          >
-            <LogOut className="h-4 w-4" />
-            Logga ut
-          </button>
+    <div className="admin-geist-shell min-h-screen text-foreground">
+      <a href="#platform-main" className="admin-skip-link">Hoppa till innehållet</a>
+      <aside className="admin-sidebar fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-border bg-card md:flex">
+        <div className="flex min-h-[84px] flex-col justify-center gap-2 border-b border-border px-6"><Link to="/platform" aria-label="Aurora Transport – plattformsöversikt"><AuroraBrand compact tone="inverse" /></Link><p className="text-[11px] text-muted-foreground">Plattformsadministration</p></div>
+        <div className="flex-1 overflow-y-auto"><PlatformNavigation /></div>
+        <div className="space-y-1 border-t border-border p-3">
+          <Link to="/admin" className="flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"><LayoutDashboard className="h-4 w-4" aria-hidden="true" />Företagsadmin</Link>
+          <button onClick={signOut} className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"><LogOut className="h-4 w-4" aria-hidden="true" />Logga ut</button>
         </div>
       </aside>
-
-      {/* Main content */}
-      <div className="md:ml-60 flex flex-col min-h-screen">
-        <Suspense
-          fallback={
-            <div className="flex-1 flex items-center justify-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-            </div>
-          }
-        >
-          <Outlet />
-        </Suspense>
+      <div className="admin-content-wrap flex min-h-screen min-w-0 flex-col md:ml-60">
+        <Suspense fallback={<div role="status" className="flex flex-1 items-center justify-center gap-3 p-8 text-sm text-muted-foreground"><span className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-primary" />Laddar arbetsytan…</div>}><Outlet /></Suspense>
       </div>
     </div>
   );
 }
 
-interface PlatformLayoutProps {
-  children: ReactNode;
-  title: string;
-  description?: string;
-}
+interface PlatformLayoutProps { children: ReactNode; title: string; description?: string }
 
 export function PlatformLayout({ children, title, description }: PlatformLayoutProps) {
+  const { signOut } = useAuth();
   return (
     <>
-      <header className="h-14 flex items-center gap-3 border-b border-border px-4 md:px-6 bg-card shrink-0 sticky top-0 z-30">
-        {/* Mobile nav */}
-        <div className="flex md:hidden items-center gap-2">
-          {navItems.map((item) => (
-            <Link key={item.to} to={item.to} className="p-2 rounded-lg hover:bg-muted">
-              <item.icon className="h-4 w-4 text-muted-foreground" />
-            </Link>
-          ))}
-        </div>
-        <div className="min-w-0">
-          <h1 className="text-sm font-semibold text-foreground truncate leading-tight">{title}</h1>
-          {description && <p className="text-[11px] text-muted-foreground truncate">{description}</p>}
-        </div>
+      <header className="admin-topbar sticky top-0 z-30 flex min-h-[84px] shrink-0 items-center gap-3 border-b border-border bg-card px-5 py-4 md:px-9">
+        <Sheet>
+          <SheetTrigger asChild><button type="button" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border md:hidden" aria-label="Öppna plattformsmeny"><Menu className="h-5 w-5" aria-hidden="true" /></button></SheetTrigger>
+          <SheetContent side="left" className="w-[min(320px,90vw)] overflow-y-auto p-0">
+            <SheetHeader className="border-b border-border px-6 py-6 text-left"><SheetTitle><AuroraBrand compact /></SheetTitle><SheetDescription>Plattformsadministration</SheetDescription></SheetHeader>
+            <PlatformNavigation mobile />
+            <div className="space-y-1 border-t border-border p-3"><SheetClose asChild><Link to="/admin" className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm"><LayoutDashboard size={16} aria-hidden="true" />Företagsadmin</Link></SheetClose><button onClick={signOut} className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-sm text-muted-foreground"><LogOut size={16} aria-hidden="true" />Logga ut</button></div>
+          </SheetContent>
+        </Sheet>
+        <div className="min-w-0"><h1 className="truncate text-lg font-semibold leading-tight tracking-tight md:text-xl">{title}</h1>{description && <p className="mt-1 truncate text-sm text-muted-foreground">{description}</p>}</div>
       </header>
-      <main className="flex-1 p-4 md:p-6 overflow-auto">
-        <PageTransition>{children}</PageTransition>
-      </main>
+      <main id="platform-main" tabIndex={-1} className="admin-main min-w-0 flex-1 px-5 py-7 md:px-9 md:py-9"><div className="mx-auto max-w-[1600px]"><PageTransition>{children}</PageTransition></div></main>
     </>
   );
 }

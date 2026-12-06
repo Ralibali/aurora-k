@@ -83,8 +83,10 @@ export default function AdminLiveMap() {
           supabase.from('profiles').select('id, full_name, email').in('id', driverIds),
           assignmentIds.length > 0
             ? supabase.from('assignments').select('id, title, address').in('id', assignmentIds)
-            : Promise.resolve({ data: [] }),
+            : Promise.resolve({ data: [], error: null }),
         ]);
+        if (profilesRes.error) throw profilesRes.error;
+        if (assignmentsRes.error) throw assignmentsRes.error;
 
         const profilesMap = Object.fromEntries(
           (profilesRes.data ?? []).map((p) => [p.id, p])
@@ -129,13 +131,13 @@ export default function AdminLiveMap() {
   return (
     <AdminLayout title="Karta">
       <div className="space-y-4">{loadError && <div role="alert" className="rounded-2xl border p-4 text-sm"><p>Förarnas positioner kunde inte hämtas. Kontrollera anslutningen och försök igen.</p><Button variant="outline" className="mt-3" onClick={() => void fetchLocations()}>Försök igen</Button></div>}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <Badge variant="outline" className="gap-1.5">
-            <span className="relative flex h-2 w-2">
+            {!loadError && !loading && <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
-            </span>
-            {effectiveLocations.length} aktiv{effectiveLocations.length !== 1 ? 'a' : ''}
+            </span>}
+            {loadError ? 'Positioner kunde inte hämtas' : loading ? 'Hämtar positioner…' : `${effectiveLocations.length} aktiv${effectiveLocations.length !== 1 ? 'a' : ''}`}
           </Badge>
           <Button size="sm" variant="outline" asChild>
             <Link to="/admin/assignments/new"><Plus className="h-3.5 w-3.5 mr-1" /> Skapa uppdrag</Link>
@@ -143,13 +145,13 @@ export default function AdminLiveMap() {
         </div>
         <p className="text-xs text-muted-foreground">Positioner visas när förarna har ett aktivt uppdrag.</p>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-4">
           {/* Map */}
           <Card className="overflow-hidden">
             <CardContent className="p-0">
               <div className="h-[calc(100vh-260px)] min-h-[420px] relative">
                 {loading ? (
-                  <div className="h-full flex items-center justify-center text-muted-foreground">
+                  <div role="status" aria-label="Hämtar positioner" className="h-full flex items-center justify-center text-muted-foreground">
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
                   </div>
                 ) : (
@@ -194,7 +196,7 @@ export default function AdminLiveMap() {
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Aktiva förare</p>
             </div>
             <div className="divide-y divide-border max-h-[calc(100vh-300px)] overflow-y-auto">
-              {effectiveLocations.length === 0 ? (
+              {loading ? <p role="status" className="p-6 text-sm text-muted-foreground">Hämtar förarnas positioner…</p> : loadError ? <p className="p-6 text-sm text-muted-foreground">Förarlistan visas när positionerna har hämtats.</p> : effectiveLocations.length === 0 ? (
                 <div className="p-6 text-center text-sm text-muted-foreground">
                   <Truck className="h-8 w-8 mx-auto mb-2 opacity-30" />
                   <p>Inga aktiva förare just nu.</p><Button className="mt-4" variant="outline" asChild><Link to="/admin/drivers">Visa förare</Link></Button>

@@ -32,7 +32,7 @@ export default function BlogBytaDispatch() {
       <h2>Hur lång tid tar ett byte till Aurora Transport?</h2>
       <p>Med Aurora Transports självbetjäning kan du vara igång samma dag. Registrera företaget, bjud in förare och börja skapa uppdrag.</p>
 
-      <BlogCta text="Boka ett kostnadsfritt genomgångsmöte med Aurora Transport" />
+      <BlogCta text="Boka ett kostnadsfritt genomgångsmöte med Aurora Transport" to="/boka-demo" />
     </BlogLayout>
   );
 }

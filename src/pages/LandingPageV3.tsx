@@ -1,198 +1,74 @@
-import { lazy, Suspense, useEffect, useMemo, useState, useTransition } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetClose } from '@/components/ui/sheet';
-import { buyerGuide, comparisons, invoiceGuide, priceGuide } from '@/content/buyer-comparisons';
+import { ArrowRight, ArrowUpRight, Check, ClipboardList, FileText, Truck, Users } from 'lucide-react';
+import { buyerGuide, comparisons, priceGuide } from '@/content/buyer-comparisons';
 import { HomeHero } from '@/components/HomeHero';
-import { HomeReveal } from '@/components/HomeReveal';
-import { useAuth } from '@/hooks/useAuth';
+import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
+import { BookingProductPreview, DispatchProductPreview, FinanceProductPreview, RouteProductPreview } from '@/components/JuiceProductPreviews';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 import { useJsonLd } from '@/lib/use-json-ld';
 import { usePageMeta } from '@/lib/use-page-meta';
 import { useHreflang } from '@/lib/use-hreflang';
 import { landingCopy, type Lang } from '@/i18n/landing';
+import { MONTHLY_FEE_SEK, SETUP_FEE_SEK, formatSek } from '@/lib/transport-pricing';
+import { TRIAL_DAYS } from '@/lib/trial';
 
-const LeadFormModal = lazy(() => import('@/components/LeadFormModal').then(module => ({ default: module.LeadFormModal })));
 const DemoBookingModal = lazy(() => import('@/components/DemoBookingModal').then(module => ({ default: module.DemoBookingModal })));
 const RoiCalculator = lazy(() => import('@/components/RoiCalculator').then(module => ({ default: module.RoiCalculator })));
 
 export default function LandingPageV3() {
-  const auth = useAuth();
-  const { user, role } = auth;
-  const isPlatformAdmin = auth.isPlatformAdmin;
-  const navigate = useNavigate();
   const location = useLocation();
-  const [leadModalOpen, setLeadModalOpen] = useState(false);
+  const navigate = useNavigate();
   const [demoModalOpen, setDemoModalOpen] = useState(false);
-  const [demoLoading, startDemoTransition] = useTransition();
   const [roiOpen, setRoiOpen] = useState(false);
-
   const lang: Lang = location.pathname.startsWith('/en') ? 'en' : 'sv';
   const t = landingCopy[lang];
   const canonical = lang === 'en' ? t.hreflang.en : t.hreflang.sv;
-  const otherLang: Lang = lang === 'sv' ? 'en' : 'sv';
-  const otherPath = otherLang === 'en' ? '/en' : '/';
+  const copy = (sv: string, en: string) => lang === 'en' ? en : sv;
+  const demoPath = lang === 'en' ? '/en/book' : '/boka-demo';
+  const monthly = lang === 'sv' ? formatSek(MONTHLY_FEE_SEK) : `SEK ${MONTHLY_FEE_SEK}`;
+  const setup = lang === 'sv' ? formatSek(SETUP_FEE_SEK) : `SEK ${SETUP_FEE_SEK.toLocaleString('en-GB')}`;
 
   useBreadcrumbJsonLd(useMemo(() => [{ name: t.nav.breadcrumbHome, url: canonical }], [t, canonical]));
-  usePageMeta({
-    title: t.meta.title,
-    description: t.meta.description,
-    canonical,
-    ogImage: 'https://auroratransport.se/og-image.png',
-  });
+  usePageMeta({ title: t.meta.title, description: t.meta.description, canonical, ogImage: 'https://auroratransport.se/og-image.png' });
   useHreflang(useMemo(() => ({ sv: t.hreflang.sv, en: t.hreflang.en }), [t]), t.htmlLang);
-  useJsonLd('faqpage', useMemo(() => ({
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: t.faq.items.map((item) => ({
-      '@type': 'Question',
-      name: item.q,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: item.a,
-      },
-    })),
-  }), [t.faq.items]));
+  useJsonLd('faqpage', useMemo(() => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: t.faq.items.map(item => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) }), [t.faq.items]));
+  useEffect(() => { if (location.pathname === '/en/book') setDemoModalOpen(true); }, [location.pathname]);
 
-  useEffect(() => {
-    if (location.pathname === '/en/book') {
-      setDemoModalOpen(true);
-    }
-  }, [location.pathname]);
-
-  const dashboardHref = user ? (isPlatformAdmin ? '/platform' : role === 'driver' ? '/driver' : '/admin') : '/login';
-  const dashboardLabel = user ? t.nav.dashboard : t.nav.login;
-
-  const copy = (sv: string, en: string) => lang === 'en' ? en : sv;
-
-  const handleDemo = () => startDemoTransition(() => navigate("/demo"));
+  const steps = [
+    { icon: ClipboardList, title: copy('Skapa företaget', 'Set up your business'), body: copy('Lägg in företagets uppgifter. Du får en egen arbetsyta att prova i lugn och ro.', 'Add your company details and explore your own workspace at your own pace.') },
+    { icon: Users, title: copy('Bjud in förarna', 'Invite your drivers'), body: copy('Förarna får en inbjudan och loggar in med sina egna konton i mobilen.', 'Drivers receive an invitation and use their own accounts on their phones.') },
+    { icon: Truck, title: copy('Planera första körningen', 'Plan the first job'), body: copy('Skapa ett uppdrag, välj förare och samla adresser, tider och instruktioner.', 'Create a job, assign a driver and keep addresses, times and instructions together.') },
+    { icon: FileText, title: copy('Stäm av och fakturera', 'Review and invoice'), body: copy('Följ upp utförda körningar och granska tider, priser och tillägg inför fakturering.', 'Follow up completed jobs and review times, prices and extras before invoicing.') },
+  ];
 
   return (
-    <div className="home-page home-transport">
-      <header className="home-header">
-        <div className="home-container home-header-row">
-          <Link to={lang === 'en' ? '/en' : '/'} className="home-brand">Aurora Transport</Link>
-          <nav className="home-desktop-nav" aria-label={copy('Huvudmeny', 'Main navigation')}>
-            <a href="#funktioner">{t.nav.features}</a>
-            {lang === 'sv' && <Link to="/tidrapportering-transport">Tidrapportering</Link>}
-            <a href="#flode">{copy('Kom igång', 'Get started')}</a><a href="#pris">{t.nav.pricing}</a>
-          </nav>
-          <div className="home-header-actions">
-            <Link to={otherPath} hrefLang={otherLang} aria-label={`${otherLang.toUpperCase()} – ${t.langSwitch.aria}`}>{otherLang.toUpperCase()}</Link>
-            <Link to={dashboardHref}>{dashboardLabel}</Link>
-            <button className="home-button" onClick={() => setDemoModalOpen(true)}>{copy('Boka demo', 'Book a demo')}</button>
-          </div>
-          <Sheet>
-            <SheetTrigger asChild><button className="home-menu-trigger" aria-label={copy('Öppna meny', 'Open menu')}>{copy('Meny', 'Menu')}</button></SheetTrigger>
-            <SheetContent side="right" className="home-mobile-menu w-[min(360px,100vw)]">
-              <SheetHeader><SheetTitle>{t.nav.menu}</SheetTitle></SheetHeader>
-              <nav aria-label={copy('Mobilmeny', 'Mobile navigation')}>
-                {[[t.nav.features, 'funktioner'], [copy('Kom igång', 'Get started'), 'flode'], [t.nav.pricing, 'pris'], [t.nav.faq, 'faq']].map(([label, id]) => <SheetClose asChild key={id}><a href={`#${id}`}>{label}</a></SheetClose>)}
-                {lang === 'sv' && <SheetClose asChild><Link to="/tidrapportering-transport">Tidrapportering</Link></SheetClose>}
-                <SheetClose asChild><Link to={dashboardHref}>{dashboardLabel}</Link></SheetClose>
-                <SheetClose asChild><Link to={otherPath} hrefLang={otherLang}>{copy('English', 'Svenska')}</Link></SheetClose>
-                <SheetClose asChild><button onClick={() => setDemoModalOpen(true)}>{copy('Boka demo', 'Book a demo')}</button></SheetClose>
-              </nav>
-            </SheetContent>
-          </Sheet>
-        </div>
-      </header>
-
-      <main id="home-main">
+    <div className="marketing-page juice-landing home-transport">
+      <MarketingHeader lang={lang} onBookDemo={() => setDemoModalOpen(true)} />
+      <main id="main-content">
         <HomeHero lang={lang} onBookDemo={() => setDemoModalOpen(true)} />
+        <section className="intro" id="funktioner"><div className="juice-container"><h2 className="section-heading">{copy('Från första förfrågan', 'From the first request')}<br />{copy('till färdigt fakturaunderlag.', 'to complete invoice records.')}</h2><p className="intro-body">{copy('Slipp leta efter körorder i ett Excel-ark, ändringar i en chatt och tidrapporter på papper. Aurora Transport samlar arbetsdagen för kontoret och förarna.', 'Stop searching spreadsheets for job orders, chats for changes and paperwork for timesheets. Aurora Transport brings the working day together for the office and the drivers.')}</p><div className="promise-card"><p className="promise-quote">{copy('Ett uppdrag. Samma information, hela vägen.', 'One assignment. The same information, all the way.')}</p><div className="promise-meta"><span className="app-icon promise-icon"><Check size={23} aria-hidden="true" /></span><div><div className="promise-name">{copy('Kontoret, föraren och kunden', 'The office, the driver and the customer')}</div><div className="promise-role">{copy('Tydliga steg från planering till uppföljning', 'Clear steps from planning to follow-up')}</div></div></div></div></div></section>
 
-        <div className="home-container home-stats">
-          <div className="home-stat"><strong>{copy('449 kr/mån', 'SEK 449/month')}</strong><span>{copy('Exkl. moms · Samma pris oavsett antal förare. Startavgift 3 500 kr exkl. moms.', 'Excl. VAT · Same price, any number of drivers. Setup: SEK 3,500 excl. VAT.')}</span></div>
-          <div className="home-stat"><strong>{copy('Obegränsat', 'Unlimited')}</strong><span>{copy('Antal förare', 'Number of drivers')}</span></div>
-          <div className="home-stat"><strong>{copy('Ingen bindningstid', 'No lock-in')}</strong><span>{copy('Sluta när du vill', 'Cancel whenever you want')}</span></div>
-        </div>
+        <section className="chapters" aria-label={copy('Så fungerar Aurora Transport', 'How Aurora Transport works')}><div className="juice-container">
+          <section className="chapter" id="bokning"><div className="chapter-text"><p className="chapter-eyebrow">01 / {copy('Bokningsförfrågningar', 'Booking requests')}</p><h2 className="chapter-heading">{copy('Gör det enkelt att bli er kund.', 'Make it easy to become your customer.')}</h2><p className="chapter-body">{copy('Ta emot önskemål om transporter via bokningsformuläret eller kundportalen. Kontaktuppgifter, adresser och gods samlas i en förfrågan som kontoret kan granska.', 'Receive transport requests through the booking form or customer portal. Contact details, addresses and cargo come together in a request for the office to review.')}</p><div className="chapter-cta"><Link to="/tjanster" className="marketing-text-link">{copy('Se bokningsflödet', 'Explore booking')} <ArrowRight size={16} aria-hidden="true" /></Link></div></div><BookingProductPreview lang={lang} /></section>
+          <section className="chapter" id="dispatch"><div className="chapter-text"><p className="chapter-eyebrow">02 / {copy('Transportledning', 'Dispatch')}</p><h2 className="chapter-heading">{copy('Få grepp om dagen. Direkt.', 'Get a clear view of the day.')}</h2><p className="chapter-body">{copy('Fördela uppdrag mellan förare och fordon. Se vad som är planerat, vad som pågår och vad som behöver din uppmärksamhet, utan att hoppa mellan olika system.', 'Assign jobs to drivers and vehicles. See what is planned, what is in progress and what needs your attention without switching between systems.')}</p><div className="chapter-cta"><Link to="/transportplanering" className="btn btn-blue">{copy('Utforska planeringen', 'Explore planning')} <ArrowUpRight size={15} aria-hidden="true" /></Link></div></div><DispatchProductPreview lang={lang} /></section>
+          <section className="chapter" id="korplan"><div className="chapter-text"><p className="chapter-eyebrow">03 / {copy('Körorder i mobilen', 'Mobile job orders')}</p><h2 className="chapter-heading">{copy('Nästa stopp. Nästa steg. Helt tydligt.', 'The next stop. The next step. Clear.')}</h2><p className="chapter-body">{copy('Föraren har adresser, tider och instruktioner nära till hands. Start och stopp registreras på rätt uppdrag, och leveransbeviset följer med tillbaka till kontoret.', 'Drivers have addresses, times and instructions at hand. Start and finish times are recorded against the right job, and delivery proof follows the assignment back to the office.')}</p><div className="chapter-cta"><Link to="/kororder-app" className="btn btn-blue">{copy('Se förarappen', 'Explore the driver app')} <ArrowUpRight size={15} aria-hidden="true" /></Link><Link to="/tidrapportering-transport" className="marketing-text-link">{copy('Så fungerar tidrapporteringen', 'How time reporting works')} <ArrowRight size={15} aria-hidden="true" /></Link></div></div><RouteProductPreview lang={lang} /></section>
+        </div></section>
 
-        <section className="home-section">
-          <HomeReveal className="home-container">
-            <h2 className="home-section-heading">{copy('Hur ser din måndag ut?', 'What does your Monday look like?')}</h2>
-            <div className="home-before-after">
-              <div className="home-comparison"><h3>{copy('Före', 'Before')}</h3><p>{copy('Körordern i ett Excel-ark. Ändringarna i WhatsApp. Whiteboarden som ingen har fotat. Tidlappar som ska tydas på fredag.', 'The job in an Excel sheet. Changes on WhatsApp. The whiteboard nobody photographed. Timesheets to decipher on Friday.')}</p></div>
-              <div className="home-comparison home-after"><h3>{copy('Efter', 'After')}</h3><p>{copy('Uppdragen ligger på ett ställe. Förarna ser sina jobb. Tiderna är redan inlagda. Underlaget till fakturan är klart.', 'The assignments are in one place. Drivers see their jobs. Hours are already entered. The invoice records are ready.')}</p></div>
-            </div>
-          </HomeReveal>
-        </section>
+        <section className="finance-band" id="ekonomi"><img src="/juice/finance-night-road.jpg" alt="" className="finance-bg-img" width="1536" height="1024" loading="lazy" /><div className="finance-glow-1" aria-hidden="true" /><div className="finance-glow-2" aria-hidden="true" /><div className="juice-container finance-inner"><h2 className="finance-heading">{copy('Låt underlaget följa med jobbet.', 'Let the records follow the job.')}</h2><p className="finance-body">{copy('Samla kundreferens, tider, priser och tillägg på ett ställe. Stäm av det som behöver kontrolleras och ta fram fakturaunderlaget från de utförda uppdragen.', 'Keep the customer reference, time, price and extras together. Review what needs checking and prepare invoice records from completed jobs.')}</p><FinanceProductPreview lang={lang} /></div></section>
 
-        <section id="funktioner" className="home-section home-soft">
-          <HomeReveal className="home-container">
-            <div id="ingar" className="home-grid home-features">
-              {[
-                { title: copy('Transportplanering', 'Transport planning'), path: '/transportplanering', body: copy('Fördela körningar mellan förare och fordon. När en tid ändras ser kontoret vilken körning som berörs.', 'Assign jobs to drivers and vehicles. See which job is affected when a time changes.') },
-                { title: copy('Körorder i appen', 'Mobile job orders'), path: '/kororder-app', body: copy('Skicka adresser, tider och instruktioner till chaufförens mobil. Föraren kan öppna uppdraget direkt vid hämtning.', 'Send addresses, times and instructions to the driver’s phone. The driver can open the job at pickup.') },
-                { title: copy('Tidrapportering', 'Driver time reporting'), path: '/tidrapportering-transport', body: copy('Föraren registrerar start och stopp på uppdraget. Kontoret kan sedan stämma av veckan inför lön.', 'Drivers record start and finish times against the job. The office can review their hours for payroll.') },
-                { title: copy('Fakturering', 'Invoicing'), path: invoiceGuide, body: copy('Samla kundreferens, körning och tillägg i fakturaunderlaget. Följ upp oklarheter innan fakturan går iväg.', 'Keep the customer reference, job and extras together. Resolve any open questions before issuing the invoice.') },
-              ].map(feature => (
-                <section className="home-card home-feature" key={feature.path}>
-                  <h2><Link className="home-feature-link" to={feature.path} hrefLang="sv">{feature.title}</Link></h2>
-                  <p>{feature.body}</p>
-                </section>
-              ))}
-            </div>
-            <div className="home-audience" aria-label={copy('För åkerier, budfirmor och transportbemanning', 'For hauliers, couriers and transport staffing')}>
-              <p>{copy('Gjort för', 'Made for')}</p><span className="home-chip">{copy('Åkerier', 'Hauliers')}</span><span className="home-chip">{copy('Budfirmor', 'Couriers')}</span><span className="home-chip">{copy('Transportbemanning', 'Transport staffing')}</span>
-            </div>
-          </HomeReveal>
-        </section>
+        <section className="reviews-band" id="flode"><div className="juice-container reviews-head"><p className="reviews-badge">{copy('Från start till första körningen', 'From getting started to your first job')}</p><h2 className="reviews-title">{copy('En tydlig väg in. En enklare vardag.', 'A clear way in. An easier working day.')}</h2><div className="reviews-cta"><Link to="/register" className="btn btn-blue">{copy(`Prova gratis i ${TRIAL_DAYS} dagar`, `Try free for ${TRIAL_DAYS} days`)} <ArrowUpRight size={15} aria-hidden="true" /></Link></div></div><div className="cards-scroller" tabIndex={0} role="region" aria-label={copy('Stegen för att komma igång', 'Steps to get started')}>{steps.map((step, index) => <article className="sector-card" key={step.title}><p className="sector-step">0{index + 1}</p><h3 className="sector-quote">{step.title}</h3><p className="sector-description">{step.body}</p><div className="sector-meta"><span className="sector-icon"><step.icon size={16} aria-hidden="true" /></span><span className="sector-sub">Aurora Transport</span></div></article>)}</div></section>
 
-        <section id="pris" className="home-section">
-          <HomeReveal className="home-container">
-            <div className="home-price">
-              <h2>{copy('Pris för hela åkeriet', 'Pricing for your team')}</h2><p><strong>{copy('449 kr i månaden', 'SEK 449 a month')}</strong></p><small>{copy('Exkl. moms', 'Excluding VAT')}</small><p>{copy('Startavgift: 3 500 kr exkl. moms. Betalas en gång för setup och onboarding.', 'Setup and onboarding: SEK 3,500 excluding VAT. Paid once.')}</p><p>{copy('Alla förare ingår. Ingen bindningstid.', 'Every driver included. No lock-in.')}</p>
-              <div><button className="home-button" onClick={() => setDemoModalOpen(true)}>{copy('Boka demo', 'Book a demo')}</button></div>
-              <Link className="home-text-link" to={priceGuide} hrefLang="sv">{copy('Se pris och räkneexempel', 'See pricing and examples in Swedish')}</Link>
-            </div>
-          </HomeReveal>
-        </section>
+        <section className="clients-section" id="pris"><div className="juice-container"><p className="chapter-eyebrow">{copy('Ett pris. Hela åkeriet.', 'One price. Your whole team.')}</p><h2 className="section-heading">{copy('Väx med fler förare.', 'Grow your team.')}<br />{copy('Behåll samma månadspris.', 'Keep the same monthly price.')}</h2><div className="home-pricing-plan"><div className="home-pricing-main"><p className="home-pricing-amount">{monthly}<span>/{copy('mån', 'month')}</span></p><p>{copy('exkl. moms · obegränsat antal förare', 'excl. VAT · unlimited drivers')}</p><div className="home-pricing-setup"><strong>{setup}</strong><span>{copy('i engångsavgift för setup och onboarding, exkl. moms.', 'one-time setup and onboarding fee, excl. VAT.')}</span></div><Link to="/register" className="btn btn-blue">{copy(`Prova gratis i ${TRIAL_DAYS} dagar`, `Try free for ${TRIAL_DAYS} days`)} <ArrowUpRight size={16} aria-hidden="true" /></Link><p className="home-pricing-trial">{copy('Inget betalkort under provperioden. Ingen bindningstid.', 'No credit card during the trial. No lock-in.')}</p></div><div className="home-pricing-included"><h3>{copy('Det här ingår', 'Included')}</h3>{[copy('Planering och körorder', 'Planning and job orders'),copy('Förarapp och tidrapportering', 'Driver app and time reporting'),copy('Fakturaunderlag och rapporter', 'Invoice records and reporting'),copy('Kundportal och bokningsförfrågningar', 'Customer portal and booking requests'),copy('Support på svenska', 'Support in Swedish')].map(feature => <p key={feature}><Check size={17} aria-hidden="true" />{feature}</p>)}<Link to={priceGuide} className="marketing-text-link">{copy('Se hela priset och räkneexempel', 'See full pricing and examples')} <ArrowRight size={15} aria-hidden="true" /></Link></div></div>{lang === 'sv' && <nav className="home-comparison-links" aria-label="Jämför transportledningssystem">{comparisons.map(system => <Link key={system.path} to={system.path}>{system.name} eller Aurora?</Link>)}<Link to={buyerGuide}>Jämför alla fyra systemen <ArrowUpRight size={14} aria-hidden="true" /></Link></nav>}</div></section>
 
-        {lang === 'sv' && (
-          <section className="home-section home-soft">
-            <div className="home-container">
-              <h2 className="home-section-heading">Jämför med andra transportledningssystem</h2>
-              <nav className="home-comparison-links" aria-label="Jämför med">
-                {comparisons.map(system => <Link key={system.path} to={system.path}>{system.name} eller Aurora Transport?</Link>)}
-                <Link to={buyerGuide}>Jämför alla fyra systemen</Link>
-              </nav>
-            </div>
-          </section>
-        )}
+        <section className="home-faq-section" id="faq"><div className="juice-container home-faq-grid"><div><p className="chapter-eyebrow">{copy('Bra att veta', 'Good to know')}</p><h2 className="section-heading">{copy('Några vanliga frågor.', 'A few common questions.')}</h2><Link to="/kontakt" className="marketing-text-link">{copy('Fråga oss om något annat', 'Ask us something else')} <ArrowUpRight size={16} aria-hidden="true" /></Link></div><div className="home-faq">{t.faq.items.map(item => <details key={item.q}><summary>{item.q}</summary><p>{item.a}</p></details>)}<details onToggle={event => { if (event.currentTarget.open) setRoiOpen(true); }}><summary>{copy('Räkna på er tid', 'Estimate your time')}</summary><p>{t.roi.sub}</p><Suspense fallback={<p role="status">{copy('Laddar kalkylatorn…', 'Loading the calculator…')}</p>}>{roiOpen && <RoiCalculator t={t.roi} lang={lang} onCta={() => setDemoModalOpen(true)} />}</Suspense></details></div></div></section>
 
-        <section id="flode" className="home-section">
-          <HomeReveal className="home-container">
-            <h2 className="home-section-heading">{copy('Kom igång', 'Get started')}</h2>
-            <div className="home-grid home-steps">
-              {[
-                copy('Boka en demo. Det tar 15 minuter.', 'Book a demo. It takes 15 minutes.'),
-                copy('Vi visar hur ni kan komma igång redan i dag.', 'We show you how to get started today.'),
-                copy('Lägg in förarna och de första uppdragen.', 'Add your drivers and first assignments.'),
-              ].map((step, index) => <div className="home-step" key={step}><span className="home-number">{index + 1}</span><h3>{step}</h3></div>)}
-            </div>
-          </HomeReveal>
-        </section>
+        <section className="banner-section" id="kom-igang"><div className="juice-container"><div className="signup-banner"><div className="banner-glow" aria-hidden="true" /><span className="app-icon banner-app-icon"><Truck size={29} aria-hidden="true" /></span><h2 className="banner-title">{copy('Börja med nästa uppdrag.', 'Start with your next assignment.')}</h2><p className="banner-sub">{copy(`Prova Aurora Transport i ${TRIAL_DAYS} dagar, eller låt oss visa hur det kan fungera i just er verksamhet.`, `Try Aurora Transport for ${TRIAL_DAYS} days, or let us show you how it can work for your business.`)}</p><div className="banner-actions"><Link to={demoPath} className="btn btn-dark">{copy('Boka demo', 'Book a demo')}</Link><Link to="/register" className="btn btn-white">{copy('Skapa konto', 'Create an account')} <ArrowUpRight size={15} aria-hidden="true" /></Link></div></div></div></section>
 
-        {/* Existing interactive tools, FAQ/schema content and entry points remain available. */}
-        <section className="home-section home-existing">
-          <div className="home-container">
-            <div className="home-existing-actions">
-              <button className="home-text-link" onClick={handleDemo} disabled={demoLoading}>{demoLoading ? t.hero.ctaSecondaryLoading : copy('Utforska demon', 'Explore the demo')}</button>
-              <Link className="home-text-link" to="/register">{copy('Skapa konto', 'Create an account')}</Link>
-            </div>
-            <details className="home-extra" id="roi" onToggle={event => { if (event.currentTarget.open) setRoiOpen(true); }}><summary>{copy('Räkna på er tid', 'Estimate your time')}</summary><div className="home-extra-body"><p className="home-muted">{t.roi.sub}</p><Suspense fallback={<p>{copy('Laddar kalkylatorn…', 'Loading the calculator…')}</p>}>{roiOpen && <RoiCalculator t={t.roi} lang={lang} onCta={() => setDemoModalOpen(true)} />}</Suspense></div></details>
-            <details className="home-extra" id="mejla-in-order"><summary>{t.emailOrder.h2}</summary><div className="home-extra-body"><p className="home-muted">{t.emailOrder.sub}</p><div className="home-grid home-steps" style={{ marginTop: 24 }}>{t.emailOrder.steps.map((step, index) => <div className="home-step" key={step.title}><span className="home-number">{index + 1}</span><h3>{step.title}</h3><p>{step.text}</p></div>)}</div></div></details>
-            <details className="home-extra" id="faq"><summary>{t.faq.h2}</summary><div className="home-faq home-extra-body">{t.faq.items.map(item => <details key={item.q}><summary>{item.q}</summary><p>{item.a}</p></details>)}</div></details>
-          </div>
-        </section>
+        <section className="closing" id="om-aurora"><div className="juice-container"><h2 className="about-title">{copy('Byggt i Sverige, för er arbetsdag.', 'Built in Sweden, for your working day.')}</h2><p className="about-body">{copy('Aurora Transport utvecklas av Aurora Media AB. Vi bygger ett sammanhängande transportledningssystem för små åkerier, budföretag och transportbemanning.', 'Aurora Transport is developed by Aurora Media AB. We build a connected transport management system for small hauliers, courier businesses and transport staffing teams.')}</p><div className="closing-cta"><Link to="/om-oss" className="marketing-text-link">{copy('Lär känna Aurora', 'Get to know Aurora')} <ArrowUpRight size={15} aria-hidden="true" /></Link></div></div></section>
       </main>
-
-      <footer className="home-footer">
-        <div className="home-container"><div><Link to={lang === 'en' ? '/en' : '/'} className="home-brand">Aurora Transport</Link><p>{copy('Aurora Transport görs av Aurora Media AB.', 'Aurora Transport is made by Aurora Media AB.')}</p></div><nav aria-label={copy('Sidfot', 'Footer')}><Link to="/kontakt">{copy('Kontakt', 'Contact')}</Link><Link to="/privacy">{copy('Integritetspolicy', 'Privacy policy')}</Link><Link to="/villkor">{copy('Villkor', 'Terms')}</Link><Link to="/om-oss">{copy('Om oss', 'About us')}</Link><a href="#faq">{copy('Vanliga frågor', 'FAQ')}</a></nav></div>
-      </footer>
-      <Suspense fallback={<p role="status" className="home-modal-loading">{copy('Öppnar formuläret…', 'Opening the form…')}</p>}>
-        {leadModalOpen && <LeadFormModal open={leadModalOpen} onOpenChange={setLeadModalOpen} />}
-        {demoModalOpen && <DemoBookingModal open={demoModalOpen} onOpenChange={setDemoModalOpen} lang={lang} />}
-      </Suspense>
+      <MarketingFooter lang={lang} />
+      <Suspense fallback={<p role="status" className="home-modal-loading">{copy('Öppnar formuläret…', 'Opening the form…')}</p>}>{demoModalOpen && <DemoBookingModal open={demoModalOpen} onOpenChange={open => { setDemoModalOpen(open); if (!open && location.pathname === '/en/book') navigate('/en', { replace: true }); }} lang={lang} />}</Suspense>
     </div>
   );
 }

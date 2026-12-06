@@ -22,7 +22,7 @@ export default function DriverExtraWorkCard({ assignmentId, companyId, customerI
   const [articleId, setArticleId] = useState<string>('');
   const [quantity, setQuantity] = useState('1');
 
-  const { data: articles } = useQuery({
+  const { data: articles, isLoading: articlesLoading, isError: articlesError, refetch: refetchArticles } = useQuery({
     queryKey: ['driver-articles', companyId],
     enabled: !!companyId && !readOnly,
     queryFn: async () => {
@@ -136,6 +136,7 @@ export default function DriverExtraWorkCard({ assignmentId, companyId, customerI
         )}
       </CardHeader>
       <CardContent className="space-y-3">
+        {removeLine.isError && <p role="alert" className="text-sm text-destructive">Tillägget kunde inte tas bort. Försök igen.</p>}
         {(lines ?? []).length > 0 && (
           <div className="divide-y rounded-xl border">
             {(lines ?? []).map(line => (
@@ -178,16 +179,17 @@ export default function DriverExtraWorkCard({ assignmentId, companyId, customerI
 
         {!readOnly && open && (
           <div className="space-y-3 rounded-xl border bg-muted/30 p-3">
-            {(articles ?? []).length === 0 ? (
+            {addLine.isError && <p role="alert" className="text-sm text-destructive">{addLine.error instanceof Error ? addLine.error.message : 'Tillägget kunde inte sparas. Försök igen.'}</p>}
+            {articlesLoading ? <p role="status" className="text-sm text-muted-foreground">Hämtar tillval…</p> : articlesError && !articles ? <div role="alert" className="text-sm text-destructive"><p>Tillvalen kunde inte hämtas.</p><Button type="button" variant="outline" className="mt-2" onClick={() => void refetchArticles()}>Försök igen</Button></div> : (articles ?? []).length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 Inga tillval är upplagda ännu. Kontakta din administratör.
               </p>
             ) : (
               <>
                 <div className="space-y-1.5">
-                  <Label>Välj tillval</Label>
+                  <Label htmlFor={`extra-article-${assignmentId}`}>Välj tillval</Label>
                   <Select value={articleId} onValueChange={setArticleId}>
-                    <SelectTrigger className="h-12"><SelectValue placeholder="Välj tillval" /></SelectTrigger>
+                    <SelectTrigger id={`extra-article-${assignmentId}`} className="h-12"><SelectValue placeholder="Välj tillval" /></SelectTrigger>
                     <SelectContent>
                       {(articles ?? []).map(article => (
                         <SelectItem key={article.id} value={article.id}>
@@ -198,8 +200,8 @@ export default function DriverExtraWorkCard({ assignmentId, companyId, customerI
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="extra-qty">Antal {selectedArticle ? `(${selectedArticle.unit})` : ''}</Label>
-                  <Input id="extra-qty" className="h-12" inputMode="decimal" value={quantity} onChange={e => setQuantity(e.target.value)} />
+                  <Label htmlFor={`extra-qty-${assignmentId}`}>Antal {selectedArticle ? `(${selectedArticle.unit})` : ''}</Label>
+                  <Input id={`extra-qty-${assignmentId}`} className="h-12" inputMode="decimal" value={quantity} onChange={e => setQuantity(e.target.value)} />
                 </div>
                 {selectedArticle && (
                   <p className="text-sm text-muted-foreground">
@@ -209,7 +211,7 @@ export default function DriverExtraWorkCard({ assignmentId, companyId, customerI
               </>
             )}
             <div className="grid grid-cols-2 gap-2">
-              <Button type="button" variant="ghost" className="h-12" onClick={() => { reset(); setOpen(false); }}>
+              <Button type="button" variant="ghost" className="h-12" disabled={addLine.isPending} onClick={() => { reset(); setOpen(false); }}>
                 Avbryt
               </Button>
               <Button type="button" className="h-12" onClick={() => addLine.mutate()} disabled={addLine.isPending || !articleId}>

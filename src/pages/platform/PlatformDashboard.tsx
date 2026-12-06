@@ -11,7 +11,7 @@ const statusBadge = (status: string | null) => {
     case 'active': return <Badge className="bg-green-100 text-green-700 hover:bg-green-100">Aktiv</Badge>;
     case 'past_due': return <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100">Förfallen</Badge>;
     case 'cancelled': return <Badge className="bg-red-100 text-red-700 hover:bg-red-100">Avslutad</Badge>;
-    default: return <Badge variant="outline">Pending</Badge>;
+    default: return <Badge variant="outline">Väntar</Badge>;
   }
 };
 
@@ -64,7 +64,7 @@ export default function PlatformDashboard() {
   ];
 
   return (
-    <PlatformLayout title="Platform Dashboard" description="Aurora Media AB · Översikt">
+    <PlatformLayout title="Översikt" description="Aurora Media AB · Plattformsadministration">
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
         {stats.map((s) => (

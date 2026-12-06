@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useCustomers, useAssignments, useInvoices } from '@/hooks/useData';
-import { Plus, Search, Upload } from 'lucide-react';
+import { Plus, Search, Upload, AlertTriangle } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDemoMode } from '@/hooks/useDemoMode';
@@ -17,7 +17,7 @@ export default function AdminCustomers() {
   const [pricingFilter, setPricingFilter] = useState<string>('all');
   const [importOpen, setImportOpen] = useState(false);
   const navigate = useNavigate();
-  const { data: customers, isLoading } = useCustomers();
+  const { data: customers, isLoading, isError, isFetching, refetch } = useCustomers();
   const assignmentQuery = useAssignments();
   const invoiceQuery = useInvoices();
   const year = String(new Date().getFullYear());
@@ -54,12 +54,12 @@ export default function AdminCustomers() {
           </div>
         )}
         <div className="flex flex-wrap gap-3">
-          <div className="relative flex-1 min-w-[200px]">
+          <div className="relative min-w-0 basis-full sm:flex-1 sm:basis-auto sm:min-w-[220px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Sök kund..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
+            <Input aria-label="Sök kund" placeholder="Sök kund, kontakt eller organisationsnummer…" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
           </div>
           <Select value={pricingFilter} onValueChange={setPricingFilter}>
-            <SelectTrigger className="w-[170px]"><SelectValue placeholder="Prissättning" /></SelectTrigger>
+            <SelectTrigger aria-label="Filtrera pristyp" className="w-full sm:w-[170px]"><SelectValue placeholder="Prissättning" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Alla pristyper</SelectItem>
               <SelectItem value="per_delivery">Per leverans</SelectItem>
@@ -80,12 +80,13 @@ export default function AdminCustomers() {
           <div className="p-0">
             <Table><TableHeader><TableRow><TableHead>Kund</TableHead><TableHead>Kontakt</TableHead><TableHead>Ort</TableHead><TableHead className="text-right">Uppdrag i år</TableHead><TableHead className="text-right">Omsättning i år</TableHead></TableRow></TableHeader><TableBody>
              {isLoading && [1,2,3].map(i=><TableRow key={i}><TableCell colSpan={5}><Skeleton className="h-12 w-full" /></TableCell></TableRow>)}
-             {!isLoading && filtered.map(c=><TableRow key={c.id} className="cursor-pointer" onClick={e=>{if (!(e.target as HTMLElement).closest('a,button') && !showingDemo) navigate(`/admin/customers/${c.id}`);}}>
+             {!isLoading && (!isError || showingDemo) && filtered.map(c=><TableRow key={c.id} className="cursor-pointer" onClick={e=>{if (!(e.target as HTMLElement).closest('a,button') && !showingDemo) navigate(`/admin/customers/${c.id}`);}}>
               <TableCell><div><Link to={showingDemo ? '/admin/customers' : `/admin/customers/${c.id}`} className="inline-flex min-h-11 items-center font-medium">{c.name}</Link><p className="text-xs text-muted-foreground">{c.org_number || 'Org.nr saknas'}</p></div></TableCell>
-              <TableCell><div><p>{c.contact_person || 'Kontakt saknas'}</p>{c.email && <a className="inline-flex min-h-11 items-center text-xs text-muted-foreground" href={`mailto:${c.email}`}>{c.email}</a>}{c.phone && <p><a className="inline-flex min-h-11 items-center text-xs" href={`tel:${c.phone}`}>{c.phone}</a></p>}</div></TableCell>
+              <TableCell><div><p>{c.contact_person || 'Kontakt saknas'}</p>{c.email && <a className="inline-flex min-h-11 max-w-full items-center break-all text-xs text-muted-foreground" href={`mailto:${c.email}`}>{c.email}</a>}{c.phone && <p><a className="inline-flex min-h-11 items-center text-xs" href={`tel:${c.phone}`}>{c.phone}</a></p>}</div></TableCell>
               <TableCell>{city(c.visit_address || c.invoice_address)}</TableCell><TableCell className="text-right">{showingDemo || assignmentQuery.isLoading || assignmentQuery.isError ? '–' : jobsThisYear(c.id)}</TableCell><TableCell className="text-right"><div>{showingDemo || invoiceQuery.isLoading || invoiceQuery.isError ? '–' : `${revenueThisYear(c.id).toLocaleString('sv-SE')} kr`}<p className="text-xs text-muted-foreground">exkl. moms</p></div></TableCell>
              </TableRow>)}
-             {!isLoading && filtered.length===0 && <TableRow><TableCell colSpan={5} className="py-12 text-center"><p>Inga kunder här. Lägg till din första.</p><Button className="mt-4" asChild><Link to="/admin/customers/new">Ny kund</Link></Button></TableCell></TableRow>}
+             {!isLoading && isError && !showingDemo && <TableRow><TableCell colSpan={5} className="py-12 text-center"><div role="alert"><AlertTriangle className="mx-auto mb-3 h-6 w-6 text-destructive" /><p>Kunderna kunde inte hämtas.</p><Button className="mt-4" variant="outline" disabled={isFetching} onClick={() => void refetch()}>Försök igen</Button></div></TableCell></TableRow>}
+             {!isLoading && (!isError || showingDemo) && filtered.length===0 && <TableRow><TableCell colSpan={5} className="py-12 text-center"><p>{search || pricingFilter !== 'all' ? 'Inga kunder matchar urvalet.' : 'Lägg till din första kund.'}</p>{search || pricingFilter !== 'all' ? <Button className="mt-4" variant="outline" onClick={() => { setSearch(''); setPricingFilter('all'); }}>Rensa filter</Button> : <Button className="mt-4" asChild><Link to="/admin/customers/new">Ny kund</Link></Button>}</TableCell></TableRow>}
             </TableBody></Table>
           </div>
         </div>

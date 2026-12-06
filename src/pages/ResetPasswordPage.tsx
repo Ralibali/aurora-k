@@ -4,7 +4,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Truck, Lock } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
+import { AuthShell } from '@/components/auth/AuthShell';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 export default function ResetPasswordPage() {
@@ -15,80 +16,47 @@ export default function ResetPasswordPage() {
   const [submitting, setSubmitting] = useState(false);
   const [ready, setReady] = useState(false);
   const [invalidLink, setInvalidLink] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
+    let active = true;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'PASSWORD_RECOVERY') { setReady(true); setInvalidLink(false); }
     });
     supabase.auth.getSession().then(({ data: { session }, error }) => {
+      if (!active) return;
       if (session) setReady(true);
       else setInvalidLink(true);
       if (error) setInvalidLink(true);
-    });
-    return () => subscription.unsubscribe();
+    }).catch(() => { if (active) setInvalidLink(true); });
+    return () => { active = false; subscription.unsubscribe(); };
   }, []);
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password !== confirm) { toast.error('Lösenorden matchar inte'); return; }
-    if (password.length < 10) { toast.error('Lösenordet måste vara minst 10 tecken'); return; }
-    if (new TextEncoder().encode(password).length > 72) { toast.error('Lösenordet får innehålla högst 72 byte'); return; }
-    if (!ready) return;
+    if (!ready || submitting) return;
+    setFormError('');
+    const validationError = password !== confirm ? 'Lösenorden matchar inte' : password.length < 10 ? 'Lösenordet måste vara minst 10 tecken' : new TextEncoder().encode(password).length > 72 ? 'Lösenordet får innehålla högst 72 byte' : '';
+    if (validationError) { setFormError(validationError); toast.error(validationError); return; }
     setSubmitting(true);
     try {
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
       toast.success('Lösenordet har uppdaterats!');
       navigate('/login', { replace: true });
-    } catch { toast.error('Lösenordet kunde inte sparas. Försök igen eller begär en ny länk.'); }
+    } catch { const message = 'Lösenordet kunde inte sparas. Försök igen eller begär en ny länk.'; setFormError(message); toast.error(message); }
     finally { setSubmitting(false); }
   };
 
-  const content = invalidLink && !ready ? <div className="space-y-4 text-center"><p className="text-sm text-sidebar-foreground/70">Länken har gått ut eller kunde inte verifieras. Begär en ny återställningslänk.</p><Button asChild className="w-full"><Link to="/forgot-password">Skicka en ny länk</Link></Button></div> : !ready ? (
-    <p className="text-sm text-sidebar-foreground/60 text-center py-8">Verifierar återställningslänk...</p>
-  ) : (
-    <form onSubmit={handleReset} className="space-y-5">
-      <div className="space-y-2">
-        <Label htmlFor="password" className="text-sidebar-foreground/80 text-sm font-medium">Nytt lösenord</Label>
-        <div className="relative">
-          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-sidebar-foreground/40" />
-          <Input id="password" type="password" placeholder="Minst 10 tecken" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={10}
-            className="pl-10 bg-sidebar border-sidebar-border text-sidebar-foreground placeholder:text-sidebar-foreground/30 focus-visible:ring-primary h-11" />
-        </div>
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="confirm" className="text-sidebar-foreground/80 text-sm font-medium">Bekräfta lösenord</Label>
-        <div className="relative">
-          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-sidebar-foreground/40" />
-          <Input id="confirm" type="password" placeholder="Upprepa lösenordet" value={confirm} onChange={(e) => setConfirm(e.target.value)} required minLength={10}
-            className="pl-10 bg-sidebar border-sidebar-border text-sidebar-foreground placeholder:text-sidebar-foreground/30 focus-visible:ring-primary h-11" />
-        </div>
-      </div>
-      <Button type="submit" className="w-full h-12 text-sm font-semibold rounded-xl shadow-lg shadow-primary/20" disabled={submitting}>
-        {submitting ? 'Uppdaterar...' : 'Spara nytt lösenord'}
-      </Button>
-    </form>
-  );
-
   return (
-    <div className="min-h-screen flex items-center justify-center bg-sidebar p-4 relative overflow-hidden">
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-1/2 -right-1/4 w-[600px] h-[600px] rounded-full bg-primary/5 blur-3xl" />
-        <div className="absolute -bottom-1/4 -left-1/4 w-[400px] h-[400px] rounded-full bg-success/5 blur-3xl" />
-      </div>
-      <div className="w-full max-w-sm relative z-10">
-        <div className="text-center mb-8">
-          <div className="mx-auto w-16 h-16 rounded-2xl bg-primary flex items-center justify-center shadow-lg shadow-primary/30 mb-4">
-            <Truck className="h-8 w-8 text-primary-foreground" />
-          </div>
-          <h1 className="text-2xl font-bold text-sidebar-foreground">Nytt lösenord</h1>
-          <p className="text-sm text-sidebar-foreground/60 mt-1">Ange ditt nya lösenord nedan</p>
-        </div>
-        <div className="rounded-2xl border border-sidebar-border bg-sidebar-accent/50 backdrop-blur-sm p-6 shadow-xl">
-          {content}
-        </div>
-        <p className="text-center text-xs text-sidebar-foreground/40 mt-6">© {new Date().getFullYear()} Aurora Medias Transport</p>
-      </div>
-    </div>
+    <AuthShell compact title="Välj ett nytt lösenord" description={ready ? 'Använd minst 10 tecken och ett lösenord du inte använder någon annanstans.' : undefined} footer={<Link to="/login">Tillbaka till inloggning</Link>}>
+      {invalidLink && !ready ? <div className="space-y-5"><p className="auth-error" role="alert">Länken har gått ut eller kunde inte verifieras. Begär en ny återställningslänk.</p><Button asChild className="auth-submit"><Link to="/forgot-password">Skicka en ny länk</Link></Button></div> : !ready ? <p role="status" className="py-8 text-sm text-[#666]">Verifierar återställningslänk…</p> : <form onSubmit={handleReset} className="space-y-5">
+        {formError && <p id="reset-error" role="alert" className="auth-error">{formError}</p>}
+        <div className="auth-field"><Label htmlFor="password">Nytt lösenord</Label><div className="auth-password"><Input id="password" name="password" autoComplete="new-password" type={showPassword ? 'text' : 'password'} aria-describedby={formError ? 'reset-error' : undefined} placeholder="Minst 10 tecken" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={10} className="auth-input" /><button type="button" aria-label={showPassword ? 'Dölj lösenord' : 'Visa lösenord'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff /> : <Eye />}</button></div></div>
+        <div className="auth-field"><Label htmlFor="confirm">Bekräfta lösenord</Label><Input id="confirm" name="confirmPassword" autoComplete="new-password" type={showPassword ? 'text' : 'password'} aria-describedby={formError ? 'reset-error' : undefined} placeholder="Upprepa lösenordet" value={confirm} onChange={(e) => setConfirm(e.target.value)} required minLength={10} className="auth-input" /></div>
+        <Button type="submit" className="auth-submit" disabled={submitting}>{submitting ? 'Uppdaterar…' : 'Spara nytt lösenord'}</Button>
+      </form>}
+    </AuthShell>
   );
 }

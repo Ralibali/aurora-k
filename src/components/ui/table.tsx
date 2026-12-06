@@ -7,7 +7,7 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
     const ref = React.useRef<HTMLTableElement>(null);
     React.useImperativeHandle(forwardedRef, () => ref.current!);
     React.useLayoutEffect(() => {
-      if (!ref.current?.closest('.admin-geist-shell')) return;
+      if (!ref.current || (!ref.current.closest('.admin-geist-shell') && !document.body.classList.contains('aurora-admin'))) return;
       const labels = Array.from(ref.current.querySelectorAll('thead th')).map(cell => cell.textContent?.trim() || '');
       const numeric = labels.map(label => /^(#|Datum|Tid|In|Ut|Förfaller|Vecka|OB-timmar|Traktamente|Timmar|Totalt|Pris|Belopp|Summa|Uppdrag i år|Omsättning i år)/i.test(label));
       ref.current.querySelectorAll('thead th').forEach((cell, index) => { if (cell instanceof HTMLElement) cell.dataset.numeric = String(numeric[index]); });

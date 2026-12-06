@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { InvoiceStatusBadge } from '@/components/InvoiceStatusBadge';
@@ -6,13 +7,13 @@ import { generateInvoicePdf } from '@/lib/invoice-pdf';
 import { calculateDecimalHours } from '@/lib/format';
 import { FileText, Download } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 
 export default function DriverInvoices() {
-  const { data: invoices, isLoading } = useInvoices();
+  const { data: invoices, isLoading, isError, refetch } = useInvoices();
   const { data: allAssignments } = useAssignments();
   const { data: settings } = useSettings();
+  const [downloadError, setDownloadError] = useState('');
 
   const now = new Date().toISOString().split('T')[0];
   const processed = (invoices ?? []).map(i => ({
@@ -21,12 +22,14 @@ export default function DriverInvoices() {
   }));
 
   const handleDownload = (inv: typeof processed[0]) => {
+    setDownloadError('');
     const customer = inv.customer;
     if (!customer || !settings) {
-      toast.error('Kan inte generera PDF just nu');
+      setDownloadError('Fakturauppgifterna är inte tillgängliga ännu. Försök igen om en stund.');
       return;
     }
 
+    try {
     const invoiceAssignments = (allAssignments ?? []).filter(a =>
       inv.assignment_ids.includes(a.id)
     );
@@ -62,51 +65,45 @@ export default function DriverInvoices() {
 
     doc.save(`Faktura-${inv.invoice_number}.pdf`);
     toast.success('PDF nedladdad');
+    } catch { setDownloadError('Fakturan kunde inte hämtas som PDF. Försök igen.'); }
   };
 
   return (
-    <>
-      <div className="p-4 space-y-4">
-        <h2 className="text-lg font-semibold">Mina fakturor</h2>
+      <div className="driver-page space-y-5">
+        <header className="driver-page-heading"><h1>Mina fakturor</h1><p>Fakturor kopplade till dina uppdrag och PDF-underlag.</p></header>
 
-        {isLoading && [1, 2, 3].map(i => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}
+        {isLoading && <div role="status" className="space-y-3"><span className="sr-only">Hämtar fakturorna…</span>{[1, 2, 3].map(i => <Skeleton key={i} className="h-20 w-full rounded-lg" />)}</div>}
+        {isError && <div role="alert" className="driver-form-error"><p>Fakturorna kunde inte hämtas.</p><Button variant="outline" className="mt-3" onClick={() => void refetch()}>Försök igen</Button></div>}
+        {downloadError && <p role="alert" className="driver-form-error">{downloadError}</p>}
 
-        {!isLoading && processed.length === 0 && (
-          <div className="text-center py-16">
-            <FileText className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
-            <p className="text-muted-foreground font-medium">Inga fakturor ännu</p>
-            <p className="text-sm text-muted-foreground/70 mt-1">Fakturor kopplade till dina uppdrag visas här</p>
+        {!isLoading && !isError && processed.length === 0 && (
+          <div className="driver-empty">
+            <FileText aria-hidden="true" />
+            <p className="font-medium">Inga fakturor ännu</p>
+            <p className="mt-1">Fakturor kopplade till dina uppdrag visas här.</p>
           </div>
         )}
 
-        {processed.map((inv, i) => (
-          <motion.div
-            key={inv.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.04, duration: 0.25 }}
-          >
-            <Card>
-              <CardContent className="py-4 px-4">
-                <div className="flex items-center justify-between gap-2 mb-1">
-                  <p className="font-semibold text-[15px] font-mono">Faktura #{inv.invoice_number}</p>
+        {processed.map(inv => (
+            <Card key={inv.id}>
+              <CardContent className="py-5 px-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <h2 className="text-base font-medium">Faktura #{inv.invoice_number}</h2>
                   <InvoiceStatusBadge status={inv.status} />
                 </div>
-                <p className="text-sm text-muted-foreground">{inv.customer?.name}</p>
-                <div className="flex items-center justify-between mt-2">
-                  <div className="text-sm">
-                    <span className="text-muted-foreground font-mono">Förfaller: {inv.due_date}</span>
-                    <span className="font-medium ml-3 font-mono">{inv.total_inc_vat.toFixed(0)} kr</span>
+                <p className="break-words text-sm text-muted-foreground">{inv.customer?.name}</p>
+                <div className="mt-4 flex flex-wrap items-end justify-between gap-4 border-t pt-4">
+                  <div>
+                    <p className="text-xs text-muted-foreground">Förfaller: {inv.due_date}</p>
+                    <p className="mt-2 text-2xl font-medium tabular-nums">{inv.total_inc_vat.toLocaleString('sv-SE', { maximumFractionDigits: 0 })} kr</p>
                   </div>
-                  <Button variant="ghost" size="icon" onClick={() => handleDownload(inv)} title="Ladda ner PDF" aria-label={`Ladda ner faktura ${inv.invoice_number}`} className="min-h-11 min-w-11">
-                    <Download className="h-4 w-4" />
+                  <Button variant="outline" onClick={() => handleDownload(inv)} aria-label={`Ladda ner faktura ${inv.invoice_number} som PDF`}>
+                    <Download className="h-4 w-4" aria-hidden="true" /> PDF
                   </Button>
                 </div>
               </CardContent>
             </Card>
-          </motion.div>
         ))}
       </div>
-    </>
   );
 }

@@ -1,6 +1,6 @@
 import { usePageMeta } from '@/lib/use-page-meta';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, CheckCircle2, Send, Truck, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Send, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -8,14 +8,17 @@ import { supabase } from '@/integrations/supabase/client';
 import { track } from '@/lib/track';
 import { trackLeadSubmitted, type EventSource } from '@/lib/analytics';
 import { CookieConsent } from '@/components/CookieConsent';
+import { AuroraBrand } from '@/components/AuroraBrand';
+import { MONTHLY_FEE_SEK, SETUP_FEE_SEK, formatSek } from '@/lib/transport-pricing';
+import '@/styles/public-workflows.css';
 
 type DemoFormState = { contactPerson: string; companyName: string; email: string; phone: string };
 const EMPTY_FORM: DemoFormState = { contactPerson: '', companyName: '', email: '', phone: '' };
 const BENEFITS = [
-  'Anpassad demo efter er verksamhet',
-  'Konkreta svar på era frågor',
-  'Ingen säljpitch eller bindningstid',
-  'Support och onboarding på svenska',
+  'Planera ett uppdrag tillsammans',
+  'Se förarens arbetsdag i mobilen',
+  'Följ tiden hela vägen till fakturaunderlaget',
+  'Ställ frågor om just ert åkeri',
 ];
 
 function utmParams() {
@@ -45,16 +48,20 @@ function DemoLeadForm({ source }: { source: Extract<EventSource, 'standalone_dem
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (submitting) return;
     setErrorMessage('');
     const required = form.contactPerson.trim() && form.companyName.trim() && form.email.trim();
     if (!required) {
       track('demo_validation_error', { source, field: 'required', page: window.location.pathname });
       setErrorMessage('Fyll i namn, företag och e-post.');
+      const missing = (['contactPerson', 'companyName', 'email'] as const).find(field => !form[field].trim());
+      document.getElementById(`${source}-${missing}`)?.focus();
       return;
     }
-    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
       track('demo_validation_error', { source, field: 'email', page: window.location.pathname });
       setErrorMessage('Ange en giltig e-postadress.');
+      document.getElementById(`${source}-email`)?.focus();
       return;
     }
 
@@ -77,7 +84,7 @@ function DemoLeadForm({ source }: { source: Extract<EventSource, 'standalone_dem
           companyName: form.companyName.trim(), contactPerson: form.contactPerson.trim(),
           email: form.email.trim(), phone: form.phone.trim() || null, message,
         } },
-      });
+      }).catch(() => { /* The lead is saved; notification retries must not resubmit it. */ });
 
       track('demo_submit_success', { source, has_phone: Boolean(form.phone.trim()), page: window.location.pathname });
       setSubmitted(true);
@@ -93,7 +100,7 @@ function DemoLeadForm({ source }: { source: Extract<EventSource, 'standalone_dem
   if (submitted) return (
     <div className="py-8 text-center" role="status" aria-live="polite">
       <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-600" />
-      <h2 className="mt-4 text-2xl font-black text-slate-950">Tack! Din demo är bokad.</h2>
+      <h2 className="mt-4 text-2xl font-black text-slate-950">Tack! Vi har fått din förfrågan.</h2>
       <p className="mx-auto mt-3 max-w-md text-slate-600">Vi återkommer via e-post eller telefon för att bekräfta en tid som passar.</p>
     </div>
   );
@@ -106,18 +113,18 @@ function DemoLeadForm({ source }: { source: Extract<EventSource, 'standalone_dem
   ];
 
   return (
-    <form onSubmit={submit} className="space-y-4" noValidate>
+    <form onSubmit={submit} className="space-y-4" noValidate aria-describedby={errorMessage ? `${source}-error` : undefined}>
       <div className="grid gap-4 sm:grid-cols-2">
         {fields.map(({ key, label, placeholder, type }) => (
           <div key={key} className="space-y-1.5">
             <Label htmlFor={`${source}-${key}`}>{label}</Label>
             <Input id={`${source}-${key}`} type={type} value={form[key]} placeholder={placeholder}
-              autoComplete={key === 'contactPerson' ? 'name' : key === 'companyName' ? 'organization' : key}
+              name={key} aria-describedby={errorMessage ? `${source}-error` : undefined} aria-required={key !== 'phone'} autoComplete={key === 'contactPerson' ? 'name' : key === 'companyName' ? 'organization' : key === 'phone' ? 'tel' : 'email'}
               onChange={(event) => update(key, event.target.value)} maxLength={key === 'email' ? 255 : key === 'companyName' ? 150 : 100} />
           </div>
         ))}
       </div>
-      {errorMessage && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700" role="alert">{errorMessage}</p>}
+      {errorMessage && <p id={`${source}-error`} className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700" role="alert">{errorMessage}</p>}
       <Button type="submit" size="lg" disabled={submitting} className="h-12 w-full rounded-xl bg-[#123b88] text-base font-black text-white hover:bg-[#0f2f6e]">
         <Send className="mr-2 h-4 w-4" />{submitting ? 'Skickar...' : 'Boka kostnadsfri demo'}
       </Button>
@@ -138,35 +145,29 @@ export function StandaloneDemoPage() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_15%_0%,rgba(18,59,136,0.18),transparent_34rem),linear-gradient(180deg,#eef5ff,#f8fafc_60%,#fff)] px-4 py-8 text-slate-950 sm:py-12">
-      <div className="mx-auto max-w-5xl">
-        <header className="flex items-center justify-between">
-          <a href="/" className="flex items-center gap-3 font-black"><span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#123b88] text-white"><Truck className="h-5 w-5" /></span>Aurora Transport</a>
-          <a href="/" className="text-sm font-bold text-slate-600 hover:text-slate-950">Till startsidan</a>
-        </header>
-        <div className="mt-10 grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
-          <section className="pt-4">
-            <p className="text-sm font-black uppercase tracking-[0.2em] text-[#123b88]">Kostnadsfri genomgång</p>
-            <h1 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl">Se Aurora Transport på 15 minuter</h1>
-            <p className="mt-5 text-lg leading-8 text-slate-600">Vi visar hur ni kan samla uppdrag, förare, tidrapportering och fakturaunderlag i ett enda enkelt system.</p>
-            <ul className="mt-7 space-y-3 text-sm font-bold text-slate-700">{BENEFITS.map((item) => <li key={item} className="flex items-start gap-3"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#123b88]" />{item}</li>)}</ul>
-          </section>
-          <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_28px_90px_rgba(15,47,110,0.16)] sm:p-8">
-            <h2 className="text-2xl font-black">Boka din demo</h2>
-            {import.meta.env.SSR ? (
-              <p className="mt-2 text-sm leading-6 text-slate-600">Mejla ditt namn, företag och en tid som passar till <a className="font-semibold underline" href="mailto:info@auroramedia.se?subject=Demo%20av%20Aurora%20Transport">info@auroramedia.se</a> så bekräftar vi visningen.</p>
-            ) : (
-              <>
-                <p className="mt-2 text-sm leading-6 text-slate-600">Fyll i ditt namn, företag och din e-post så kontaktar vi dig för att bekräfta tiden.</p>
-                <div className="mt-6"><DemoLeadForm source="standalone_demo" /></div>
-              </>
-            )}
-            <a href="/boka" className="mt-5 block text-sm underline underline-offset-4">Vill du beställa en transport?</a>
-          </section>
-        </div>
-      </div>
+    <div className="aurora-public-workflow aurora-demo-page">
+      <header className="workflow-header"><a href="/" aria-label="Aurora Transport – startsida"><AuroraBrand /></a><a href="/" className="workflow-back-link">Till startsidan <ArrowRight size={16} aria-hidden="true" /></a></header>
+      <main className="workflow-demo-layout" id="main-content">
+        <section className="workflow-intro">
+          <p className="workflow-eyebrow">En personlig genomgång</p>
+          <h1>Se Aurora Transport<br /><span>på 15 minuter.</span></h1>
+          <p className="workflow-lead">Så kan en vanlig arbetsdag bli enklare. Vi visar planering, förarapp och fakturaunderlag med utgångspunkt i er verksamhet.</p>
+          <ol className="workflow-demo-agenda">{BENEFITS.map((item, index) => <li key={item}><span aria-hidden="true">0{index + 1}</span>{item}</li>)}</ol>
+          <div className="workflow-price-note"><p><strong>{formatSek(MONTHLY_FEE_SEK)}/mån</strong> för hela åkeriet.</p><p>Startavgift {formatSek(SETUP_FEE_SEK)}. Priser exkl. moms. Obegränsat antal förare och ingen bindningstid.</p><a href="/vad-kostar-transportledningssystem">Se hela prisbilden <ArrowRight size={15} aria-hidden="true" /></a></div>
+        </section>
+        <section className="workflow-form-card" aria-labelledby="demo-form-heading">
+          <p className="workflow-eyebrow">Kostnadsfritt · 15 minuter</p>
+          <h2 id="demo-form-heading">Låt oss visa dig.</h2>
+          <p>Berätta vilka ni är så hittar vi en tid som passar.</p>
+          {import.meta.env.SSR ? (
+            <p className="workflow-contact-alternative">Mejla ditt namn, företag och en tid som passar till <a href="mailto:info@auroramedia.se?subject=Demo%20av%20Aurora%20Transport">info@auroramedia.se</a> så bekräftar vi visningen.</p>
+          ) : <div className="workflow-form-fields"><DemoLeadForm source="standalone_demo" /></div>}
+          <div className="workflow-form-footer"><a href="/privacy">Så hanterar vi dina uppgifter</a><a href="/boka">Vill du beställa en transport?</a></div>
+        </section>
+      </main>
+      <footer className="workflow-footer"><span>Aurora Media AB</span><a href="mailto:info@auroramedia.se">info@auroramedia.se</a><a href="/villkor">Villkor</a></footer>
       <CookieConsent />
-    </main>
+    </div>
   );
 }
 

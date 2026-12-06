@@ -1,3 +1,4 @@
+import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
 import { Link } from 'react-router-dom';
 import { ShiftExample } from '@/components/ShiftExample';
 import { buyerGuide, invoiceGuide, priceGuide } from '@/content/buyer-comparisons';
@@ -35,14 +36,9 @@ export default function TidrapporteringTransportPage() {
   });
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
-          <Link to="/" className="font-semibold">Aurora Transport</Link>
-          <Link to="/boka-demo" className={link}>Boka demo</Link>
-        </div>
-      </header>
-      <main className="mx-auto max-w-5xl px-5 pb-16">
+    <div className="marketing-page marketing-detail">
+      <MarketingHeader />
+      <main id="main-content" className="mx-auto max-w-5xl px-5 pb-16">
         <section className="max-w-3xl py-12 sm:py-16">
           <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">Tidrapportering för åkerier</h1>
           <p className="mt-5 text-lg leading-8">Chauffören öppnar sin körorder i mobilen och registrerar när körningen börjar och slutar. Åkeriet får tiderna samlade per förare och uppdrag som grund för löneunderlag och fakturaunderlag.</p>
@@ -98,6 +94,7 @@ export default function TidrapporteringTransportPage() {
           <Link to="/boka-demo" className={link}>Boka en demo på 15 minuter</Link>
         </div>
       </main>
+      <MarketingFooter />
     </div>
   );
 }

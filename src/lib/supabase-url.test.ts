@@ -14,7 +14,7 @@ describe('public Supabase endpoint configuration', () => {
     vi.stubEnv('VITE_SUPABASE_URL', 'https://example.com');
     const fetch = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ error: 'Länken har löpt ut' }), { status: 401 })).mockResolvedValueOnce(new Response('not json', { status: 200 }));
     vi.stubGlobal('fetch', fetch);
-    await expect(fetchSupabaseFunction('customer-portal')).rejects.toThrow('Länken har löpt ut');
+    await expect(fetchSupabaseFunction('customer-portal')).rejects.toMatchObject({ message: 'Länken har löpt ut', status: 401 });
     await expect(fetchSupabaseFunction('customer-portal')).rejects.toThrow('ogiltigt svar');
   });
   it('aborts a stalled request and returns an actionable timeout', async () => {

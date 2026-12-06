@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useOrders, useCreateOrder } from '@/hooks/useNewFeatures';
 import { useCustomers, useAssignments } from '@/hooks/useData';
@@ -28,15 +28,16 @@ const statusLabels: Record<string, string> = {
 
 export default function AdminOrders() {
   const navigate = useNavigate();
-  const { data: orders, isLoading } = useOrders();
-  const { data: customers } = useCustomers();
-  const { data: assignments } = useAssignments();
+  const { data: orders, isLoading, isError, isFetching, refetch } = useOrders();
+  const { data: customers, isLoading: customersLoading, isError: customersError, refetch: refetchCustomers } = useCustomers();
+  const { data: assignments, isSuccess: assignmentsAvailable } = useAssignments();
   const createOrder = useCreateOrder();
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [customerId, setCustomerId] = useState('');
   const [description, setDescription] = useState('');
+  const [formError, setFormError] = useState('');
 
   const orderAssignmentCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -49,6 +50,12 @@ export default function AdminOrders() {
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
+    if (createOrder.isPending) return;
+    if (!title.trim() || !customerId) {
+      setFormError('Ange en titel och välj kund.');
+      return;
+    }
+    setFormError('');
     createOrder.mutate({ title, customer_id: customerId, description: description || null }, {
       onSuccess: () => {
         setDialogOpen(false);
@@ -56,6 +63,7 @@ export default function AdminOrders() {
         setCustomerId('');
         setDescription('');
       },
+      onError: () => setFormError('Ordern kunde inte sparas. Dina uppgifter finns kvar, försök igen.'),
     });
   };
 
@@ -63,17 +71,18 @@ export default function AdminOrders() {
     <AdminLayout title="Ordrar">
       <div className="space-y-5">
 
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">Inkommande ordrar</h2>
-          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <Dialog open={dialogOpen} onOpenChange={open => { if (!createOrder.isPending) { setDialogOpen(open); setFormError(''); } }}>
             <DialogTrigger asChild><Button size="sm"><Plus className="mr-1 h-4 w-4" /> Ny order</Button></DialogTrigger>
             <DialogContent>
-              <DialogHeader><DialogTitle>Ny order</DialogTitle></DialogHeader>
+              <DialogHeader><DialogTitle>Ny order</DialogTitle><DialogDescription>Välj kund och beskriv ordern. Du kan sedan göra den till ett uppdrag.</DialogDescription></DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="space-y-2"><Label>Titel *</Label><Input value={title} onChange={event => setTitle(event.target.value)} required placeholder="T.ex. Flytt Storgatan 5" /></div>
-                <div className="space-y-2"><Label>Kund *</Label><Select value={customerId} onValueChange={setCustomerId} required><SelectTrigger><SelectValue placeholder="Välj kund" /></SelectTrigger><SelectContent>{(customers ?? []).map(customer => <SelectItem key={customer.id} value={customer.id}>{customer.name}</SelectItem>)}</SelectContent></Select></div>
-                <div className="space-y-2"><Label>Beskrivning</Label><Textarea value={description} onChange={event => setDescription(event.target.value)} placeholder="Valfri beskrivning" /></div>
-                <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>Avbryt</Button><Button type="submit">Skapa</Button></div>
+                <div className="space-y-2"><Label htmlFor="order-title">Titel *</Label><Input id="order-title" value={title} onChange={event => setTitle(event.target.value)} disabled={createOrder.isPending} required placeholder="T.ex. Flytt Storgatan 5" /></div>
+                <div className="space-y-2"><Label htmlFor="order-customer">Kund *</Label><Select value={customerId} onValueChange={setCustomerId} required disabled={createOrder.isPending || customersLoading || customersError}><SelectTrigger id="order-customer"><SelectValue placeholder={customersLoading ? 'Hämtar kunder…' : 'Välj kund'} /></SelectTrigger><SelectContent>{(customers ?? []).map(customer => <SelectItem key={customer.id} value={customer.id}>{customer.name}</SelectItem>)}</SelectContent></Select>{customersError && <p role="alert" className="text-sm text-destructive">Kunderna kunde inte hämtas. <button type="button" className="underline" onClick={() => void refetchCustomers()}>Försök igen</button></p>}</div>
+                <div className="space-y-2"><Label htmlFor="order-description">Beskrivning</Label><Textarea id="order-description" value={description} onChange={event => setDescription(event.target.value)} disabled={createOrder.isPending} placeholder="Valfri beskrivning" /></div>
+                {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}
+                <div className="flex justify-end gap-2"><Button type="button" variant="outline" disabled={createOrder.isPending} onClick={() => setDialogOpen(false)}>Avbryt</Button><Button type="submit" disabled={createOrder.isPending || customersLoading || customersError}>{createOrder.isPending ? 'Sparar…' : 'Skapa'}</Button></div>
               </form>
             </DialogContent>
           </Dialog>
@@ -83,12 +92,14 @@ export default function AdminOrders() {
           <CardContent className="p-0">
             {isLoading ? (
               <div className="space-y-3 p-6">{[1, 2, 3].map(item => <Skeleton key={item} className="h-10 w-full" />)}</div>
+            ) : isError ? (
+              <div role="alert" className="p-6 text-center"><p>Ordrarna kunde inte hämtas.</p><Button variant="outline" className="mt-3" disabled={isFetching} onClick={() => void refetch()}>Försök igen</Button></div>
             ) : !orders?.length ? (
               <div className="py-12 text-center text-muted-foreground"><ShoppingCart className="mx-auto mb-3 h-10 w-10 opacity-30" /><p>Inga ordrar här ännu.</p><Button className="mt-4" onClick={()=>setDialogOpen(true)}>Ny order</Button></div>
             ) : (
               <Table>
                 <TableHeader><TableRow><TableHead>#</TableHead><TableHead>Titel</TableHead><TableHead>Kund</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Uppdrag</TableHead><TableHead>Åtgärd</TableHead></TableRow></TableHeader>
-                <TableBody>{orders.map(order => <TableRow key={order.id}><TableCell className="font-mono text-xs">{order.order_number}</TableCell><TableCell className="font-medium">{order.title}</TableCell><TableCell>{(order as { customer?: { name?: string } }).customer?.name}</TableCell><TableCell><span className="admin-status" data-tone={orderAssignmentCounts[order.id] ? 'green' : order.status === 'cancelled' ? 'red' : 'orange'}>{orderAssignmentCounts[order.id] ? 'Omvandlad' : statusLabels[order.status] || 'Ny'}</span></TableCell><TableCell className="text-right font-mono">{orderAssignmentCounts[order.id] || 0}</TableCell><TableCell><Button variant="outline" disabled={order.status==='cancelled'} onClick={()=>navigate('/admin/assignments/new',{state:{copy:{title:order.title,customer_id:order.customer_id,order_id:order.id,instructions:order.description || ''}}})}>Gör till uppdrag</Button></TableCell></TableRow>)}</TableBody>
+                <TableBody>{orders.map(order => <TableRow key={order.id}><TableCell className="font-mono text-xs">{order.order_number}</TableCell><TableCell className="font-medium">{order.title}</TableCell><TableCell>{(order as { customer?: { name?: string } }).customer?.name}</TableCell><TableCell><span className="admin-status" data-tone={assignmentsAvailable && orderAssignmentCounts[order.id] ? 'green' : order.status === 'cancelled' ? 'red' : 'orange'}>{assignmentsAvailable && orderAssignmentCounts[order.id] ? 'Omvandlad' : statusLabels[order.status] || 'Ny'}</span></TableCell><TableCell className="text-right font-mono">{assignmentsAvailable ? orderAssignmentCounts[order.id] || 0 : '–'}</TableCell><TableCell><Button variant="outline" disabled={order.status==='cancelled'} onClick={()=>navigate('/admin/assignments/new',{state:{copy:{title:order.title,customer_id:order.customer_id,order_id:order.id,instructions:order.description || ''}}})}>Gör till uppdrag</Button></TableCell></TableRow>)}</TableBody>
               </Table>
             )}
           </CardContent>

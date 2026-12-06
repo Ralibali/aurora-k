@@ -89,6 +89,10 @@ Deno.serve(async (req) => {
       return json({ error: "Ogiltiga bokningsuppgifter", details: parsed.error.flatten().fieldErrors }, 400);
     }
 
+    if (parsed.data.attachment_paths.length && !parsed.data.upload_nonce) {
+      return json({ error: "Bilagorna saknar uppladdningsreferens. Ladda om formuläret." }, 400);
+    }
+
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
       auth: { persistSession: false, autoRefreshToken: false },
     });

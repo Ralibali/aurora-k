@@ -18,7 +18,8 @@ export async function fetchSupabaseFunction<T>(name: string, query: Record<strin
   try {
     const response = await fetch(supabaseFunctionUrl(name, query), { cache: 'no-store', ...init, signal: controller.signal });
     const payload = await response.json().catch(() => null) as (T & { error?: string }) | null;
-    if (!response.ok) throw new Error(payload?.error || 'Tjänsten kunde inte slutföra anropet. Försök igen.');
+    // Keep the HTTP status so callers can distinguish a revoked link from an outage.
+    if (!response.ok) throw Object.assign(new Error(payload?.error || 'Tjänsten kunde inte slutföra anropet. Försök igen.'), { status: response.status });
     if (payload == null) throw new Error('Tjänsten gav ett ogiltigt svar. Försök igen.');
     return payload;
   } catch (error) {

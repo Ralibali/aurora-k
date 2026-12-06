@@ -1,4 +1,3 @@
-import PublicDemoPage from './pages/PublicDemoPage';
 import { lazy, Suspense, useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
@@ -6,10 +5,7 @@ import { ThemeProvider } from "next-themes";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { PwaInstallPrompt } from "@/components/PwaInstallPrompt";
 import { CookieConsent } from "@/components/CookieConsent";
-import { ExitIntentPopup } from "@/components/ExitIntentPopup";
-import { QuickContactButton } from "@/components/QuickContactButton";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
@@ -22,10 +18,10 @@ import { DriverPushNotifications } from "@/components/DriverPushNotifications";
 import FortnoxCallbackPage from "@/pages/FortnoxCallbackPage";
 import AuthConfirmationPage from "@/pages/AuthConfirmationPage";
 
-import { MobileConversionShell, StandaloneDemoPage } from './components/MobileConversionShell';
-import { LandingMobileNavigation } from './components/LandingMobileNavigation';
+import { StandaloneDemoPage } from './components/MobileConversionShell';
 import LandingPage from "./pages/LandingPageV3";
 const PublicBookingPage = lazy(() => import("./pages/PublicBookingPage"));
+const PublicDemoPage = lazy(() => import("./pages/PublicDemoPage"));
 const PublicTrackingPage = lazy(() => import("./pages/PublicTrackingPage"));
 const TransportledningssystemPage = lazy(() => import("./pages/TransportledningssystemPage"));
 const TidrapporteringTransportPage = lazy(() => import("./pages/TidrapporteringTransportPage"));
@@ -134,8 +130,22 @@ function PageLoader() {
 }
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [pathname]);
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      if (hash) {
+        let id = hash.slice(1);
+        try { id = decodeURIComponent(id); } catch { /* Use the literal anchor. */ }
+        const target = document.getElementById(id);
+        if (target) {
+          target.scrollIntoView({ block: 'start', behavior: 'instant' });
+          return;
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [pathname, hash]);
   return null;
 }
 
@@ -143,11 +153,7 @@ function PublicSiteEnhancements() {
   const location = useLocation();
   const isAppRoute = location.pathname.startsWith('/admin') || location.pathname.startsWith('/driver') || location.pathname.startsWith('/platform') || location.pathname.startsWith('/portal') || location.pathname.startsWith('/onboarding') || location.pathname.startsWith('/track/') || location.pathname.startsWith('/auth/') || ['/login', '/register', '/join', '/forgot-password', '/reset-password', '/boka-demo', '/boka'].includes(location.pathname.replace(/\/$/, '')) || location.pathname.startsWith('/boka/') || location.pathname.startsWith('/integrations/');
   if (isAppRoute) return null;
-  const isHome = ['/', '/en', '/en/'].includes(location.pathname);
-  return <>
-    <PwaInstallPrompt /><CookieConsent /><ExitIntentPopup /><QuickContactButton />
-    {isHome && <><MobileConversionShell /><LandingMobileNavigation /></>}
-  </>;
+  return <CookieConsent />;
 }
 
 const App = () => (

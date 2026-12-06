@@ -1,4 +1,5 @@
 import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { useDriverAssignments } from '@/hooks/useData';
 import { useAuth } from '@/hooks/useAuth';
 import { useEffectiveDriverSettings } from '@/hooks/useDriverSettings';
@@ -7,11 +8,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { startOfWeek, endOfWeek, startOfMonth, endOfMonth, isWithinInterval, parseISO } from 'date-fns';
 import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Clock, TrendingUp, CheckCircle2 } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 
 export default function DriverTimeReport() {
   const { user } = useAuth();
-  const { data: assignments, isLoading } = useDriverAssignments(user?.id);
+  const { data: assignments, isLoading, isError, refetch } = useDriverAssignments(user?.id);
   const { data: driverSettings } = useEffectiveDriverSettings(user?.id);
   const [period, setPeriod] = useState('week');
 
@@ -44,45 +45,30 @@ export default function DriverTimeReport() {
   const currentHours = period === 'week' ? weekHours : monthHours;
 
   return (
-    <>
-      <div className="p-4 space-y-4">
-        <h2 className="text-lg font-semibold text-foreground">Tidrapport</h2>
+      <div className="driver-page space-y-5">
+        <header className="driver-page-heading"><h1>Tidrapport</h1><p>Dina slutförda uppdrag under veckan och månaden.</p></header>
 
         {isLoading ? (
-          <Skeleton className="h-48 w-full rounded-xl" />
+          <div role="status"><span className="sr-only">Hämtar tidrapporten…</span><Skeleton className="h-48 w-full rounded-lg" /></div>
+        ) : isError && !assignments ? (
+          <div role="alert" className="driver-form-error"><p>Tidrapporten kunde inte hämtas.</p><Button variant="outline" className="mt-3" onClick={() => void refetch()}>Försök igen</Button></div>
         ) : (
           <>
             {showTotalHours && (
-              <div className="grid grid-cols-2 gap-3">
-                <div className="stat-card">
-                  <div className="text-center">
-                    <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-2">
-                      <Clock className="h-5 w-5 text-primary" />
-                    </div>
-                    <p className="text-2xl font-bold text-foreground font-mono">{weekHours.toFixed(1)}h</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">Denna vecka</p>
-                  </div>
-                </div>
-                <div className="stat-card">
-                  <div className="text-center">
-                    <div className="w-10 h-10 rounded-xl bg-success/10 flex items-center justify-center mx-auto mb-2">
-                      <TrendingUp className="h-5 w-5 text-success" />
-                    </div>
-                    <p className="text-2xl font-bold text-foreground font-mono">{monthHours.toFixed(1)}h</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">Denna månad</p>
-                  </div>
-                </div>
+              <div className="driver-time-totals">
+                <div><p>Denna vecka</p><strong>{weekHours.toFixed(1)} <span>timmar</span></strong></div>
+                <div><p>Denna månad</p><strong>{monthHours.toFixed(1)} <span>timmar</span></strong></div>
               </div>
             )}
 
             <Tabs value={period} onValueChange={setPeriod}>
-              <TabsList className="w-full h-11">
-                <TabsTrigger value="week" className="flex-1 text-sm">Vecka ({weekAssignments.length})</TabsTrigger>
-                <TabsTrigger value="month" className="flex-1 text-sm">Månad ({monthAssignments.length})</TabsTrigger>
+              <TabsList className="driver-period-tabs w-full" aria-label="Välj period för tidrapport">
+                <TabsTrigger value="week" className="min-h-11 flex-1 text-sm">Vecka ({weekAssignments.length})</TabsTrigger>
+                <TabsTrigger value="month" className="min-h-11 flex-1 text-sm">Månad ({monthAssignments.length})</TabsTrigger>
               </TabsList>
               <TabsContent value={period} className="mt-4 space-y-2">
                 {currentItems.length === 0 && (
-                  <p className="text-center text-muted-foreground py-10">Inga avklarade uppdrag</p>
+                  <div className="driver-empty"><p>Inga slutförda uppdrag under den här perioden.</p></div>
                 )}
                 {currentItems.map(a => {
                   const hours = calculateDecimalHours(a.actual_start!, a.actual_stop!);
@@ -90,7 +76,7 @@ export default function DriverTimeReport() {
                     <Card key={a.id} className="hover:shadow-sm transition-shadow">
                       <CardContent className="py-3.5 px-4 flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="font-medium text-sm text-foreground truncate">{a.customer?.name || a.title}</p>
+                          <p className="font-medium text-sm text-foreground break-words">{a.customer?.name || a.title}</p>
                           <p className="text-xs text-muted-foreground mt-0.5 font-mono">{formatSwedishDate(a.actual_start!)}</p>
                         </div>
                         {showTotalHours && (
@@ -117,6 +103,5 @@ export default function DriverTimeReport() {
           </>
         )}
       </div>
-    </>
   );
 }
