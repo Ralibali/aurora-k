@@ -81,7 +81,7 @@ export default function TidrapporteringTransportPage() {
             <h2 className={heading}>Från tidrapport till lön och faktura</h2>
             <p>Löneansvarig kan exportera förarens registrerade timmar och OB. Den som fakturerar går i stället igenom kundens utförda uppdrag, pris, tillägg och avvikelser. Ett uppdrag på fyra timmar kan exempelvis vara beställt till fast pris.</p>
             <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
-              <Link className={link} to="/demo">Följ en körorder från tidrapport till belopp i demon</Link>
+              <Link className={link} to="/demo?steg=fakturaunderlag">Följ en körorder från tidrapport till belopp i demon</Link>
               <Link className={link} to={invoiceGuide}>Se vad ett fakturaunderlag för transport ska innehålla</Link>
             </div>
           </section>

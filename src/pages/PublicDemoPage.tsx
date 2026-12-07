@@ -8,7 +8,8 @@ import { usePageMeta } from '@/lib/use-page-meta';
 export default function PublicDemoPage() {
   const [params] = useSearchParams();
   const staffing = params.get('type') === 'bemanning';
-  const initialOrder = staffing ? demoAssignments[0] : demoAssignments.find(item => item.status === 'completed');
+  const showInvoice = !staffing && params.get('steg') === 'fakturaunderlag';
+  const initialOrder = showInvoice ? demoAssignments.find(item => item.status === 'completed') : demoAssignments[0];
   const [selected, setSelected] = useState(initialOrder?.id ?? demoAssignments[0].id);
   const order = demoAssignments.find(item => item.id === selected) ?? demoAssignments[0];
   const basis = assignmentInvoicePricing({

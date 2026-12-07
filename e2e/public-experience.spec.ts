@@ -197,6 +197,16 @@ test('the example demo displays fictional orders without asking for a shared log
   expect(sharedLogins).toBe(0);
 });
 
+test('the time reporting demo opens the completed job and shows its invoice basis', async ({ page }) => {
+  await page.goto('/tidrapportering-transport');
+  await page.getByRole('link', { name: 'Följ en körorder från tidrapport till belopp i demon' }).click();
+  await expect(page.getByRole('heading', { name: 'Förarens tidrapport' })).toBeVisible();
+  await expect(page.getByText(/1\s?950 kr exkl. moms/)).toBeVisible();
+  await page.getByRole('button', { name: /Maskindelar/ }).click();
+  await expect(page.getByText('Föraren har ännu inte startat körningen.')).toBeVisible();
+  await expect(page.getByText(/1\s?950 kr exkl. moms/)).toHaveCount(0);
+});
+
 test('a PDF attachment uploads only after the accepted booking returns a signed grant', async ({ page }) => {
   const events: string[] = [];
   let attachmentPath: string | undefined;
