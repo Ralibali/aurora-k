@@ -76,6 +76,9 @@ assert.deepEqual([...costs.querySelectorAll('tbody tr, tfoot tr')].map(row => [.
 ]);
 assert.match(priceGuide.querySelector('#arskostnad + p').textContent, /14 dagar.*tolv betalda månader/i);
 for (const path of ['/boka-demo', '/kororder-app', '/villkor']) hasLink(priceGuide, path);
+for (const source of ['/kororder-app', '/blogg/dokumentera-vantetid-transportuppdrag', '/blogg/transportunderlag-pass-over-midnatt']) {
+  assert.ok(page(source).querySelector(`main p a[href="${time}"]`), 'Missing time reporting link in the text of ' + source);
+}
 const report = page(time);
 assert.equal(report.querySelector('h1').textContent, 'Tidrapportering för åkerier');
 assert.ok(report.title.length <= 60);
