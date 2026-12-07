@@ -6,6 +6,10 @@ Nisch: Transportledning för åkerier, budfirmor och transportbemanning; konkret
 Publiceringsadress: `https://auroratransport.se/blogg/<slug>`.
 Redaktionen ägs av Codex-uppgift `01a07855-4957-73c2-85a1-3c1980378daf`. Använd dess befintliga redaktionsautomation och skapa inga dubbla publiceringsjobb. Daglig kontroll kl. 09.00 Europe/Stockholm; högst en ny originalartikel varannan kalenderdag per sajt. Läs aktuell automationskonfiguration eftersom namnet kan utökas när fler projekt ansluts.
 
+## Kontrollera sökningen före ett nytt artikelutkast
+
+Slå upp sökfrågan och närliggande formuleringar i Search Console och se vilka sidor som får visningar. Anteckna period, relevanta adresser, klick och visningar i artikelunderlaget. Om en befintlig sida svarar på samma fråga, förbättra den på samma adress. Skapa en ny sida när läsaren har ett annat behov. Om sökdata saknas, ange det och använd artikelinventeringen för beslutet.
+
 ## Vid varje publicering
 
 1. Läs senaste main och hela artikelinventeringen, inklusive databasartiklar där sådana finns. Välj egen sökintention med användbart beslutsstöd och kontrollera att den inte redan täcks.
