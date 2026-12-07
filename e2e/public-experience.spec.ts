@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { FIXED_NOW, installDispatchFixture } from './dispatch-fixture';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -16,6 +17,41 @@ test.beforeEach(async ({ context }) => {
     // Nothing from this public-site check may reach a live API or analytics endpoint.
     return route.abort();
   });
+});
+
+test('mobile login recovers from rejected credentials and restores the protected page after reload', async ({ page, context }) => {
+  await page.clock.setFixedTime(new Date(FIXED_NOW));
+  await installDispatchFixture(context, { signedIn: false });
+  let attempts = 0;
+  await page.route('**/auth/v1/token?grant_type=password', async route => {
+    if (route.request().method() !== 'POST') return route.fallback();
+    attempts++;
+    const credentials = route.request().postDataJSON();
+    expect(credentials.email).toBe('admin@example.test');
+    if (credentials.password === 'correct-test-password') return route.fallback();
+    return route.fulfill({
+      status: 400, json: { code: 'invalid_credentials', message: 'Invalid login credentials' },
+      headers: { 'access-control-allow-origin': '*' },
+    });
+  });
+
+  await page.goto('/admin/approvals');
+  await expect(page.getByRole('heading', { name: 'Välkommen tillbaka' })).toBeVisible();
+  await page.getByLabel('E-post', { exact: true }).fill('admin@example.test');
+  const password = page.getByLabel('Lösenord', { exact: true });
+  const submit = page.getByRole('button', { name: 'Logga in', exact: true });
+  await password.fill('incorrect-test-password');
+  await submit.click();
+  await expect(page.locator('form [role="alert"]')).toContainText('Fel e-post eller lösenord');
+  await expect(submit).toBeEnabled();
+  await password.fill('correct-test-password');
+  await submit.click();
+  await expect(page).toHaveURL(/\/admin\/approvals$/);
+  const heading = page.getByRole('heading', { name: 'Attestering', exact: true });
+  await expect(heading).toBeVisible();
+  await page.reload();
+  await expect(heading).toBeVisible();
+  expect(attempts).toBe(2);
 });
 
 test('the homepage keeps the hero styling while exposing the topic as its only H1', async ({ page }) => {

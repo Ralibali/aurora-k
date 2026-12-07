@@ -13,15 +13,15 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: {
     getSession: mocks.getSession, signOut: mocks.signOut,
     onAuthStateChange: (listener: typeof mocks.listener) => { mocks.listener = listener; return { data: { subscription: { unsubscribe: vi.fn() } } }; },
   },
-  rpc: async () => ({ data: false, error: null }),
-  from: (table: string) => ({ select: () => ({ eq: (_key: string, id: string) => table === 'user_roles'
+  rpc: () => ({ abortSignal: async () => ({ data: false, error: null }) }),
+  from: (table: string) => ({ select: () => ({ eq: (_key: string, id: string) => ({ abortSignal: () => table === 'user_roles'
     ? Promise.resolve({ data: [{ role: 'admin', company_id: `company-${id}` }], error: null })
-    : { maybeSingle: async () => ({ data: { company_id: `company-${id}`, role: 'admin' }, error: null }) } }) }),
+    : { maybeSingle: async () => ({ data: { company_id: `company-${id}`, role: 'admin' }, error: null }) } }) }) }),
 } }));
 const session = (id: string) => ({ user: { id }, access_token: 'fictional-session' });
 function Status() {
   const auth = useAuth();
-  return <><p>{auth.loading ? 'Laddar' : auth.user?.id ?? 'Utloggad'}</p><p>{auth.error}</p><button onClick={() => void auth.signOut()}>Avsluta</button></>;
+  return <><p>{auth.loading ? 'Laddar' : auth.user?.id ?? 'Utloggad'}</p><p>{auth.error}</p><button onClick={auth.retrySession}>Försök igen</button><button onClick={() => void auth.signOut()}>Avsluta</button></>;
 }
 function mount() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -59,6 +59,20 @@ describe('account session isolation', () => {
     mount();
     expect(await screen.findByText('Inloggningen kunde inte läsas. Försök igen.')).toBeInTheDocument();
     expect(screen.queryByText('Laddar')).not.toBeInTheDocument();
+  });
+  it.each([
+    { restored: null, expected: 'Utloggad' },
+    { restored: session('A'), expected: 'A' },
+  ])('recovers from a failed session read into $expected', async ({ restored, expected }) => {
+    mocks.getSession.mockRejectedValueOnce(new TypeError('offline'))
+      .mockResolvedValueOnce({ data: { session: restored }, error: null });
+    mount();
+    const error = 'Inloggningen kunde inte läsas. Försök igen.';
+    await screen.findByText(error);
+    act(() => screen.getByRole('button', { name: 'Försök igen' }).click());
+    await waitFor(() => expect(screen.queryByText(error)).not.toBeInTheDocument());
+    expect(await screen.findByText(expected)).toBeInTheDocument();
+    expect(mocks.getSession).toHaveBeenCalledTimes(2);
   });
   it('still signs out when native push cleanup fails', async () => {
     mocks.cleanupPush.mockRejectedValue(new Error('native device unavailable'));

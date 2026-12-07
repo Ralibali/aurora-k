@@ -12,10 +12,21 @@ import { useAuth } from '@/hooks/useAuth';
 import { getRegistrationDraft } from '@/features/onboarding/registration-service';
 import { loginDestination } from '@/lib/login-destination';
 
+function loginErrorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    if (error.message.includes('Invalid login credentials')) return 'Fel e-post eller lösenord. Försök igen.';
+    if (error.message.includes('Email not confirmed')) return 'Bekräfta din e-post via länken i välkomstmejlet innan du loggar in.';
+    if (error.name === 'AuthRetryableFetchError' || error instanceof TypeError) {
+      return 'Inloggningstjänsten svarar inte just nu. Försök igen om en stund.';
+    }
+  }
+  return 'Inloggningen misslyckades. Försök igen.';
+}
+
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { session, role, companyId, isPlatformAdmin, loading, error: profileError, refreshProfile } = useAuth();
+  const { session, role, companyId, isPlatformAdmin, loading, error: profileError, retrySession } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -46,8 +57,7 @@ export default function LoginPage() {
       if (error) throw error;
       toast.success('Välkommen!');
     } catch (error) {
-      const message = error instanceof Error ? error.message : '';
-      const msg = message.includes('Invalid login credentials') ? 'Fel e-post eller lösenord. Försök igen.' : message.includes('Email not confirmed') ? 'Bekräfta din e-post via länken i välkomstmejlet innan du loggar in.' : 'Inloggningen misslyckades. Kontrollera din anslutning och försök igen.';
+      const msg = loginErrorMessage(error);
       setLoginError(msg);
       toast.error(msg);
     } finally { setSubmitting(false); }
@@ -55,7 +65,7 @@ export default function LoginPage() {
 
   return (
     <AuthShell title="Välkommen tillbaka" description="Logga in för att fortsätta arbetsdagen." footer={<>Ny hos Aurora? <Link to="/register">Starta en gratis provperiod</Link></>}>
-      {profileError && <div role="alert" className="auth-error mb-5">{profileError}<Button variant="ghost" size="sm" onClick={() => void refreshProfile().catch(() => {})}>Försök igen</Button></div>}
+      {profileError && <div role="alert" className="auth-error mb-5">{profileError}<Button variant="ghost" size="sm" onClick={retrySession}>Försök igen</Button></div>}
       <form onSubmit={handleLogin} className="space-y-5">
         {loginError && <p id="login-error" role="alert" className="auth-error">{loginError}</p>}
         <div className="auth-field">

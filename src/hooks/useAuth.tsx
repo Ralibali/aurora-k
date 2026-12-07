@@ -1,7 +1,8 @@
-import { createContext, useContext, useEffect, useState, useCallback, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, useReducer, useCallback, useRef, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { authRequestSignal } from '@/integrations/supabase/auth-request';
 import { removeCurrentDevicePushToken } from '@/lib/push-notifications';
 import { resetGoogleMapsConfig } from '@/lib/google-maps';
 
@@ -12,19 +13,21 @@ interface AuthContextType extends AuthProfile {
   user: User | null;
   loading: boolean;
   error: string | null;
+  retrySession: () => void;
   refreshProfile: () => Promise<AuthProfile>;
   signOut: () => Promise<void>;
 }
 const AuthContext = createContext<AuthContextType>({
   ...emptyProfile, session: null, user: null, loading: true, error: null,
-  refreshProfile: async () => emptyProfile, signOut: async () => {},
+  retrySession: () => {}, refreshProfile: async () => emptyProfile, signOut: async () => {},
 });
 
 async function fetchProfile(userId: string): Promise<AuthProfile> {
+  const signal = authRequestSignal();
   const [{ data: roles, error: rolesError }, { data: profile, error: profileError }, { data: platformAdmin, error: platformError }] = await Promise.all([
-    supabase.from('user_roles').select('role, company_id').eq('user_id', userId),
-    supabase.from('profiles').select('company_id, role').eq('id', userId).maybeSingle(),
-    supabase.rpc('is_platform_admin', { _user_id: userId }),
+    supabase.from('user_roles').select('role, company_id').eq('user_id', userId).abortSignal(signal),
+    supabase.from('profiles').select('company_id, role').eq('id', userId).abortSignal(signal).maybeSingle(),
+    supabase.rpc('is_platform_admin', { _user_id: userId }).abortSignal(signal),
   ]);
   if (rolesError || profileError || platformError) throw rolesError || profileError || platformError;
   // Roles come from protected database membership, never editable user metadata.
@@ -38,6 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<AuthProfile>(emptyProfile);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [sessionReadAttempt, retrySession] = useReducer((attempt: number) => attempt + 1, 0);
   const mounted = useRef(true);
   const revision = useRef(0);
   const currentUser = useRef<string | null>(null);
@@ -63,6 +67,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     mounted.current = true;
+    setLoading(true);
+    setError(null);
     let disposed = false;
     let receivedAuthEvent = false;
     const apply = async (nextSession: Session | null) => {
@@ -98,7 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!disposed && !receivedAuthEvent) { setError('Inloggningen kunde inte läsas. Försök igen.'); setLoading(false); }
     });
     return () => { disposed = true; mounted.current = false; subscription.unsubscribe(); };
-  }, [queryClient]);
+  }, [queryClient, sessionReadAttempt]);
 
   const signOut = useCallback(async () => {
     try { await removeCurrentDevicePushToken(currentUser.current); }
@@ -112,6 +118,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null); setProfile(emptyProfile); setError(null); setLoading(false);
   }, [queryClient]);
 
-  return <AuthContext.Provider value={{ ...profile, session, user: session?.user ?? null, loading, error, refreshProfile, signOut }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ ...profile, session, user: session?.user ?? null, loading, error, retrySession, refreshProfile, signOut }}>{children}</AuthContext.Provider>;
 }
 export const useAuth = () => useContext(AuthContext);

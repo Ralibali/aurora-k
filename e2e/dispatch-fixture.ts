@@ -91,7 +91,7 @@ export type DispatchApi = {
 };
 
 /** All auth/data traffic stays inside the browser fixture. No real credentials are read. */
-export async function installDispatchFixture(context: BrowserContext): Promise<DispatchApi> {
+export async function installDispatchFixture(context: BrowserContext, { signedIn = true } = {}): Promise<DispatchApi> {
   const state: DispatchApi = {
     assignments: createAssignments(), assignmentCreates: [], writes: [], failNextMutation: false, partialNextMutation: false, unexpectedRequests: [], notificationRequests: 0, failNotifications: false, mailRequests: [], failNextMail: false, settingsWrites: [], driverSettings: { id: 'settings-id', company_id: COMPANY_ID, require_signature: true, require_photo: true, show_time_report: true, show_availability_toggle: true, show_total_hours: true },
   };
@@ -108,9 +108,9 @@ export async function installDispatchFixture(context: BrowserContext): Promise<D
   ].join('.');
   const session = { access_token: token, refresh_token: 'fixture-refresh-token', token_type: 'bearer', expires_in: 86400 * 365, expires_at: expiresAt, user };
   await context.addInitScript((value) => {
-    localStorage.setItem('sb-dispatch-fixture-auth-token', JSON.stringify(value));
+    if (value) localStorage.setItem('sb-dispatch-fixture-auth-token', JSON.stringify(value));
     localStorage.setItem('aurora-demo-mode', 'false');
-  }, session);
+  }, signedIn ? session : null);
 
   await context.routeWebSocket('**', (socket) => {
     if (new URL(socket.url()).hostname === '127.0.0.1') socket.connectToServer();

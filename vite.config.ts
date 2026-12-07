@@ -118,6 +118,7 @@ export default defineConfig(({ mode }) => ({
   ].filter(Boolean) as Plugin[],
   resolve: {
     alias: {
+      "@/integrations/supabase/client": path.resolve(__dirname, "./src/integrations/supabase/app-client.ts"),
       "@": path.resolve(__dirname, "./src"),
     },
     dedupe: ["react", "react-dom", "react/jsx-runtime", "react/jsx-dev-runtime"],
