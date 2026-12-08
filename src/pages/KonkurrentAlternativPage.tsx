@@ -8,6 +8,9 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { DemoBookingModal } from '@/components/DemoBookingModal';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 import { usePageMeta } from '@/lib/use-page-meta';
+import { MONTHLY_FEE_SEK, SETUP_FEE_SEK, formatSek } from '@/lib/transport-pricing';
+
+const auroraPrice = `${formatSek(MONTHLY_FEE_SEK)}/mån för hela åkeriet och ${formatSek(SETUP_FEE_SEK)} i startavgift, exkl. moms`;
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -20,6 +23,7 @@ type CompetitorPage = {
   title: string;
   description: string;
   heroSub: string;
+  sources: { url: string; label: string }[];
   arguments: { title: string; desc: string }[];
   rows: { feature: string; aurora: string; competitor: string }[];
   faqs: { q: string; a: string }[];
@@ -30,23 +34,22 @@ const pages: CompetitorPage[] = [
     slug: 'opter-alternativ',
     name: 'Opter',
     title: 'Opter-alternativ för små åkerier | Aurora Transport',
-    description: 'Letar du efter alternativ till Opter? Aurora Transport har fast pris 449 kr/mån, obegränsat antal användare och är igång på 5 minuter.',
-    heroSub: 'För åkerier som vill ha ett modernare, enklare och mer förutsägbart TMS utan offertprocess och implementationsprojekt.',
+    description: 'Jämför pris och införande. Opter baserar månadspriset på fordon och sändningar. Aurora Transport har ett fast månadspris och en startavgift.',
+    heroSub: 'Hos Opter styr antalet bilar och sändningar månadspriset. Aurora Transport tar ett fast pris för åkeriet. Räkna på en vanlig månad och ta med införandet när ni jämför offerterna.',
+    sources: [{ url: 'https://opter.com/fragor-och-svar/', label: 'Opters frågor och svar om pris och införande' }],
     arguments: [
-      { title: 'Fast pris i stället för offert', desc: 'Aurora Transport kostar 449 kr/mån. Opter är ett enterprise-system där pris och upplägg normalt tas fram efter behov och offert.' },
-      { title: 'Igång på 5 minuter', desc: 'Skapa konto, bjud in förare och börja lägga upp uppdrag direkt — utan ett stort implementationsprojekt.' },
-      { title: 'Byggt för 1–20 bilar', desc: 'Aurora fokuserar på små och växande åkerier som behöver kärnflödet: order, förare, tidrapport och fakturaunderlag.' },
+      { title: 'Räkna på trafikvolymen', desc: 'Be Opter räkna på ert antal bilar och sändningar under en normal månad och under högsäsong.' },
+      { title: 'Planera uppstarten', desc: 'Hos Opter arbetar er systemägare tillsammans med en driftsättningskonsult. Hos Aurora kan ni själva registrera ett konto och prova körorderflödet.' },
+      { title: 'Följ en körorder', desc: 'Låt en förare rapportera ett genomfört uppdrag. Be sedan kontoret ta fram samma uppdrag som fakturaunderlag vid båda demonstrationerna.' },
     ],
     rows: [
-      { feature: 'Prismodell', aurora: '449 kr/mån fast pris', competitor: 'Offertbaserad enterprise-modell' },
-      { feature: 'Kom igång', aurora: 'Självregistrering på 5 minuter', competitor: 'Projekt- eller säljarledd uppstart' },
-      { feature: 'Målgrupp', aurora: 'Åkerier med 1–20 bilar', competitor: 'Större transportorganisationer' },
-      { feature: 'Användare', aurora: 'Obegränsat antal ingår', competitor: 'Beror på avtal och upplägg' },
-      { feature: 'Bindningstid', aurora: 'Ingen bindningstid', competitor: 'Beror på avtal' },
+      { feature: 'Prismodell', aurora: auroraPrice, competitor: 'Fast månadsavgift utifrån antal bilar och sändningar.' },
+      { feature: 'Införande', aurora: 'Självregistrering och introduktion.', competitor: 'Egen systemägare med stöd av Opters driftsättningskonsult.' },
+      { feature: 'I abonnemanget', aurora: 'Körorder, förarapp, tidrapportering och fakturaunderlag.', competitor: 'Funktioner, support och uppgraderingar ingår i månadsavgiften.' },
     ],
     faqs: [
-      { q: 'Är Aurora Transport ett direkt Opter-byte?', a: 'Aurora Transport täcker kärnflödet för små åkerier: uppdrag, förare, tidrapportering, GPS och fakturaunderlag. Om ni behöver ett större enterprise-upplägg kan Opter vara mer rätt.' },
-      { q: 'Vad kostar Aurora jämfört med Opter?', a: 'Aurora Transport kostar 449 kr/mån med obegränsat antal användare. För Opter bör du begära offert utifrån ert behov och jämföra total kostnad.' },
+      { q: 'Är Aurora Transport ett direkt Opter-byte?', a: 'Aurora Transport täcker kärnflödet för små åkerier: uppdrag, förare, tidrapportering, GPS och fakturaunderlag. Kontrollera era integrationer och hur öppna uppdrag ska föras över innan ni väljer system.' },
+      { q: 'Vad kostar Aurora jämfört med Opter?', a: `Aurora kostar ${auroraPrice}. Be Opter om pris för era fordon och sändningar och jämför kostnaden för ett helt år.` },
       { q: 'Passar Aurora för ett litet åkeri?', a: 'Ja, Aurora är byggt för åkerier och budfirmor som vill komma bort från Excel och telefon utan att starta ett stort IT-projekt.' },
       { q: 'Kan jag testa själv?', a: 'Ja. Skapa konto eller boka demo så kan du se flödet direkt.' },
     ],
@@ -55,19 +58,22 @@ const pages: CompetitorPage[] = [
     slug: 'workify-alternativ',
     name: 'Workify',
     title: 'Workify-alternativ med fast teampris | Aurora Transport',
-    description: 'Jämför Workify med Aurora Transport: fast pris 449 kr/mån för hela teamet, obegränsat antal användare och ingen bindningstid.',
-    heroSub: 'För transportföretag som vill slippa licenstänk per användare och i stället betala ett fast pris för hela teamet.',
+    description: 'Jämför Workifys paket per person och dag med Aurora Transports fasta pris per åkeri. Se vad som ingår i uppstarten och hur ni räknar på samma arbetsflöde.',
+    heroSub: 'Workify tar betalt per användare och modul. Aurora Transport har ett fast månadspris för åkeriet och en separat startavgift. Jämför vad era förare och transportledare behöver under första året.',
+    sources: [
+      { url: 'https://workifyapp.se/pris/', label: 'Workifys paket och priser' },
+      { url: 'https://workifyapp.se/faq/', label: 'Workifys frågor och svar om införande och uppsägning' },
+    ],
     arguments: [
-      { title: 'Fast pris för hela teamet', desc: 'Aurora tar 449 kr/mån oavsett hur många förare och admins du lägger till.' },
-      { title: 'Obegränsade användare', desc: 'Du behöver inte välja vilka som får vara med i systemet. Alla förare kan bjudas in från start.' },
-      { title: 'Transportfokuserat flöde', desc: 'Uppdrag, GPS, tidrapportering och fakturaunderlag sitter ihop i ett enkelt transportflöde.' },
+      { title: 'Räkna med hela arbetslaget', desc: 'Ange antal användare och vilka dagar som debiteras när ni begär pris från Workify. Hos Aurora ingår förarna i åkeriets månadspris.' },
+      { title: 'Välj rätt moduler', desc: 'Workify beskriver exempelvis digital orderhantering i Bas och löneunderlag i Plus. Be om en offert med de moduler ni behöver.' },
+      { title: 'Jämför första året', desc: 'Workify anger att utbildning, support och onboarding ingår. Räkna med Auroras startavgift när ni jämför totalkostnaden.' },
     ],
     rows: [
-      { feature: 'Prismodell', aurora: '449 kr/mån för hela teamet', competitor: 'Pris per användare eller paket' },
-      { feature: 'Användare', aurora: 'Obegränsat antal ingår', competitor: 'Skalar med antal användare/paket' },
-      { feature: 'Målgrupp', aurora: 'Åkerier, bud och bemanning', competitor: 'Bredare arbetsflöden och team' },
-      { feature: 'Bindningstid', aurora: 'Ingen bindningstid', competitor: 'Beror på avtal' },
-      { feature: 'Start', aurora: 'Igång på 5 minuter', competitor: 'Beror på valt upplägg' },
+      { feature: 'Prismodell', aurora: auroraPrice, competitor: 'Per person och dag. Bas från 10 kr, Plus från 20 kr och Pro från 25 kr.' },
+      { feature: 'Målgrupp', aurora: 'Åkerier, budföretag och transportbemanning.', competitor: 'Åkerier och maskinentreprenörer.' },
+      { feature: 'Uppstart', aurora: 'Engångsavgiften omfattar setup och onboarding.', competitor: 'Onboarding och utbildning ingår enligt Workify.' },
+      { feature: 'Avtalsvillkor', aurora: 'Ingen bindningstid.', competitor: 'Ingen bindningstid. Workify anger tre månaders uppsägningstid.' },
     ],
     faqs: [
       { q: 'Varför välja fast pris framför pris per användare?', a: 'För små transportföretag gör fast pris det enklare att bjuda in alla förare utan att kostnaden ändras varje gång teamet växer.' },
@@ -103,7 +109,14 @@ export default function KonkurrentAlternativPage() {
       <Hero page={page} onDemo={() => setDemoOpen(true)} />
       <WhySwitch page={page} />
       <ComparisonTable page={page} />
-      <p className="pb-10 text-center"><Link className="font-medium underline" to="/vad-kostar-transportledningssystem">Se pris och räkneexempel för Aurora Transport</Link></p>
+      <aside aria-label="Underlag för jämförelsen" className="mx-auto max-w-3xl px-4 pb-10 text-sm">
+        <p>Aurora Media AB utvecklar Aurora Transport och har gjort jämförelsen. Uppgifterna om {page.name} kommer från leverantörens egna sidor, lästa <time dateTime="2026-12-08">8 december 2026</time>.</p>
+        <p className="mt-3">För en provkörning i Aurora, följ en <Link className="underline" to="/kororder-app">körorder i förarappen</Link> och se hur <Link className="underline" to="/tidrapportering-transport">föraren tidrapporterar i mobilen</Link>.</p>
+        <ul className="mt-3 list-disc space-y-2 pl-5">
+          {page.sources.map(source => <li key={source.url}><a className="underline" href={source.url}>{source.label}</a></li>)}
+          <li><Link className="underline" to="/vad-kostar-transportledningssystem">Aurora Transports pris med räkneexempel</Link></li>
+        </ul>
+      </aside>
       <FaqSection page={page} />
       <FinalCta page={page} onDemo={() => setDemoOpen(true)} />
       </main>
@@ -142,7 +155,7 @@ function Hero({ page, onDemo }: { page: CompetitorPage; onDemo: () => void }) {
           <Button size="lg" variant="outline" asChild className="rounded-xl px-8 py-6 text-base font-semibold"><Link to="/register">Skapa konto</Link></Button>
         </motion.div>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="flex justify-center flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground mt-8">
-          <span>✓ 449 kr/mån</span><span>✓ Obegränsat antal användare</span><span>✓ Ingen bindningstid</span>
+          <span>{auroraPrice}</span>
         </motion.div>
       </div>
     </section>
@@ -155,10 +168,10 @@ function WhySwitch({ page }: { page: CompetitorPage }) {
     <section className="py-20 bg-muted">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-4">
-          Varför välja Aurora framför {page.name}?
+          Vad behöver ert åkeri jämföra?
         </motion.h2>
         <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-center text-muted-foreground mb-12 max-w-xl mx-auto">
-          En vederhäftig jämförelse utan påhittade konkurrentpriser.
+          Utgå från en veckas körningar och be båda leverantörerna visa samma uppdrag.
         </motion.p>
         <div className="grid md:grid-cols-3 gap-6">
           {page.arguments.map((arg, index) => {
@@ -230,7 +243,7 @@ function FinalCta({ page, onDemo }: { page: CompetitorPage; onDemo: () => void }
           Se om Aurora är rätt {page.name}-alternativ för dig
         </motion.h2>
         <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-slate-400 mb-8">
-          449 kr/mån. Obegränsat antal användare. Ingen bindningstid.
+          {auroraPrice}. Ingen bindningstid.
         </motion.p>
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={2} variants={fadeUp} className="flex flex-col sm:flex-row justify-center gap-3">
           <Button size="lg" onClick={onDemo} className="rounded-xl px-10 py-6 text-base font-semibold bg-white text-[hsl(222,47%,11%)] hover:bg-white/90">Boka demo</Button>
