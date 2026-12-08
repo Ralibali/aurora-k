@@ -26,8 +26,6 @@ const BLOG_DATA = resolve(ROOT, "src/lib/blog-data.ts");
 const PRERENDER_SCRIPT = resolve(ROOT, "scripts/generate-static-pages.mjs");
 const BASE_URL = "https://auroratransport.se";
 
-const TODAY = new Date().toISOString().slice(0, 10);
-
 /**
  * Publika routes med prioritet och uppdateringsfrekvens.
  * Måste hållas i synk med STATIC_PAGES i generate-static-pages.mjs —
@@ -96,7 +94,7 @@ function urlEntry({ loc, lastmod, changefreq, priority }) {
   return [
     "  <url>",
     `    <loc>${loc}</loc>`,
-    `    <lastmod>${lastmod}</lastmod>`,
+    ...(lastmod ? [`    <lastmod>${lastmod}</lastmod>`] : []),
     `    <changefreq>${changefreq}</changefreq>`,
     `    <priority>${priority}</priority>`,
     "  </url>",
@@ -116,7 +114,7 @@ function main() {
   const entries = STATIC_ROUTES.map((route) =>
     urlEntry({
       loc: `${BASE_URL}${route.path}`,
-      lastmod: TODAY,
+      lastmod: route.lastmod,
       changefreq: route.changefreq,
       priority: route.priority,
     })

@@ -9,6 +9,14 @@ const invoice = '/blogg/stam-av-transportunderlag-fore-fakturering';
 const guide = '/blogg/basta-transportledningssystemet-for-sma-akerier-2026';
 const alternatives = ['/alystra-alternativ', '/hogia-transport-alternativ', '/pindeliver-alternativ'];
 const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
+const sitemapDocument = new JSDOM(sitemap, { contentType: 'text/xml' }).window.document;
+const updated = new Map([...sitemapDocument.querySelectorAll('url')].map(entry => [
+  entry.querySelector('loc')?.textContent,
+  entry.querySelector('lastmod')?.textContent ?? null,
+]));
+assert.equal(updated.get(origin + '/'), null, 'A build must not mark the homepage as newly edited');
+assert.equal(updated.get(origin + '/villkor'), '2026-11-30', 'Use the recorded revision of the terms');
+assert.match(updated.get(origin + invoice) ?? '', /^\d{4}-\d{2}-\d{2}$/, 'Keep dated article revisions');
 
 function page(path) {
   const html = readFileSync('dist' + (path === '/' ? '' : path) + '/index.html', 'utf8');
