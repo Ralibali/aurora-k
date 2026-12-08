@@ -50,7 +50,9 @@ export default function KororderAppPage() {
             Digital körorder app — körordern försvinner aldrig
           </h1>
           <p className="mt-5 text-lg text-muted-foreground max-w-2xl">
-            Ge föraren allt i mobilen: uppdrag, adresser, signatur, foto och tidrapportering. Du ser status i realtid — och fakturaunderlaget skapar sig självt.
+            Föraren har uppdrag och adresser i mobilen och kan samla signaturer och foton på plats. Se hur{' '}
+            <Link to="/tidrapportering-transport" className="font-medium underline underline-offset-4">tidrapportering per körorder</Link>{' '}
+            fungerar för chauffören och kontoret.
           </p>
           <div className="mt-7 flex flex-col sm:flex-row gap-3">
             <Button size="lg" onClick={() => openLead('hero')} className="h-12 px-6">Boka 15 min demo <ArrowRight className="ml-1 h-4 w-4" /></Button>
