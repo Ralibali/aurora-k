@@ -20,8 +20,8 @@ export default function KororderAppPage() {
   const openLead = (src: string) => { track('cta_click', { cta: 'book_demo', source: src, page: 'kororder-app' }); setOpen(true); };
 
   usePageMeta({
-    title: 'Digital körorder app — uppdrag, signatur & GPS i mobilen | Aurora Transport',
-    description: 'Digital körorder app för förare: uppdrag, adresser, kundsignatur, foto och tidrapportering i mobilen. Sluta ringa — allt synkas automatiskt.',
+    title: 'Digital körorder och tidrapport i mobilen | Aurora Transport',
+    description: 'Digital körorder för åkerier och transportföretag. Samla uppdrag, kundsignatur, foto och förarens tidrapport i mobilen. Boka en demo.',
     canonical: 'https://auroratransport.se/kororder-app',
   });
   useBreadcrumbJsonLd(useMemo(() => [
@@ -51,6 +51,9 @@ export default function KororderAppPage() {
           </h1>
           <p className="mt-5 text-lg text-muted-foreground max-w-2xl">
             Ge föraren allt i mobilen: uppdrag, adresser, signatur, foto och tidrapportering. Du ser status i realtid — och fakturaunderlaget skapar sig självt.
+          </p>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Behöver ni främst registrera arbetstid? Läs mer om <Link to="/tidrapportering-transport" className="font-medium text-primary underline underline-offset-4">tidrapportering för transportföretag</Link>.
           </p>
           <div className="mt-7 flex flex-col sm:flex-row gap-3">
             <Button size="lg" onClick={() => openLead('hero')} className="h-12 px-6">Boka 15 min demo <ArrowRight className="ml-1 h-4 w-4" /></Button>
