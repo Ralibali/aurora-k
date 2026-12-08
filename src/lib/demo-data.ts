@@ -102,7 +102,7 @@ export const demoAssignments: DemoAssignment[] = [
     scheduled_start: todayAt(7, 0),
     actual_start: hoursAgo(4),
     actual_stop: hoursAgo(1),
-    customer: { name: 'AB Transport Sverige' },
+    customer: { name: 'AB Transport Sverige', pricing_type: 'per_hour', price_per_hour: 650 },
     driver: { full_name: 'Maria Karlsson' },
   },
   {
