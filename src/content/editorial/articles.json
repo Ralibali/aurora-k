@@ -301,55 +301,69 @@
   },
   {
     "slug": "dokumentera-vantetid-transportuppdrag",
-    "title": "Dokumentera väntetid utan att gissa orsaken",
-    "metaDescription": "Samla tider, händelser och kontaktbesked när ett transportuppdrag väntar. En arbetsmall för uppföljning som håller observationer och bedömningar åtskilda.",
-    "intro": "En uppgift om väntetid blir mer användbar när det går att se vad som hände, vilka tider som noterades och varifrån uppgifterna kommer. Ordet ”väntade” kan annars beskriva flera olika delar av ett uppdrag. Samla händelserna medan de går att reda ut och lämna bedömningar om ansvar och ersättning till rätt person.\n\nUtgå från verksamhetens befintliga rapporteringsrutiner. Mallen är ett underlag för uppföljning; den bestämmer inte vad som ska faktureras och ersätter inga regler om arbetstid, körning eller vila.",
+    "title": "Dokumentera väntetid vid lastning och lossning",
+    "metaDescription": "Dokumentera väntetid per transportstopp. Se tre exempel och en mall som skiljer händelser, arbetstid och underlag för eventuell debitering.",
+    "intro": "En chaufför rapporterar att det tog 45 minuter att komma iväg från en lastplats. För transportledaren är det början på uppföljningen, inte en färdig rad på kundfakturan. När kom föraren fram? När anmälde föraren sig? Under vilken del stod uppdraget faktiskt still, och när började arbetet? Det är först när händelserna går att skilja åt som rätt person kan bedöma vad tiden betyder. Börja med rätt uppdrag och rätt stopp. Spara sedan en kort rad per händelse: tid, vad som hände och hur tiden är känd. Markera ungefärliga tider och öppna frågor. Håll sedan isär tidslinjen för uppdraget, arbetsgivarens arbetstidsbedömning och eventuell kunddebitering. Samma minut kan vara relevant på alla tre ställen, men den räknas inte automatiskt på samma sätt.",
     "sections": [
       {
-        "heading": "Knyt noteringen till rätt uppdrag och plats",
-        "content": "Ange uppdragsreferens och vilket moment noteringen gäller. Skilj mellan hämtning, leverans och andra tillfällen i samma uppdrag. Skriv vilket besked som fanns inför momentet och hänvisa till det ursprungliga underlaget.\n\nAnvänd uppgifter från [orderunderlaget inför transportplanering](/blogg/orderunderlag-infor-transportplanering). Om platsen eller tiden senare har ändrats behöver hänvisningen visa vilket besked som gällde vid tillfället. Kopiera inte en gammal planerad tid som om den vore en observerad händelse."
+        "heading": "Använd tre klockor i stället för en totalsiffra",
+        "content": "Uppdragets tidslinje beskriver vad som hände på plats. Den kan omfatta ankomst vid anläggningen, anmälan vid porten, besked om att vänta, start av lastning och frigivning för avfärd. Ni behöver inte alltid fylla i alla händelser. Välj de punkter som gör att en kollega kan följa förloppet utan att fråga föraren om hela historien igen.\n\nArbetstidsunderlaget är arbetsgivarens bedömning utifrån de regler som gäller uppdraget. [Transportstyrelsens vägledning om vägarbetstid](https://www.transportstyrelsen.se/sv/vagtrafik/yrkestrafik/vagarbetstid/regler-om-vagarbetstid/) förklarar att väntan också kan räknas som arbete när en anställd eller inhyrd behöver vara beredd på arbetsstället och inte fritt förfogar över tiden. Sätt inte likhetstecken mellan att fordonet står still och att föraren har rast. Låt ansvarig bedöma det verkliga förloppet mot tillämpliga regler och ordinarie rapportering. Den här mallen ändrar inte hur ni ska registrera körning, arbete, raster eller vila.\n\nKundens fakturaunderlag handlar om vad parterna kommit överens om. Startpunkt, eventuell tid som ingår, krav på besked och vilket underlag som behövs kan skilja sig åt mellan uppdrag. Börja från avtalet som gäller just den beställningen. Ett bra händelseförlopp är nyttigt även när ingen extra debitering ska göras. Det kan hjälpa transportledningen planera om nästa stopp och skilja ett återkommande problem från en enskild händelse."
       },
       {
-        "heading": "Skriv händelser före slutsatser",
-        "content": "Notera vad som faktiskt observerades: exempelvis när föraren anmälde sin ankomst och när ett nytt besked togs emot. Ange hur tiden är känd. En anteckning som görs i efterhand kan ha lägre precision än ett besked som sparades vid själva händelsen.\n\nSkriv ”ungefär” eller ”tid saknas” när det behövs. Låt den som följer upp förstå osäkerheten i stället för att fylla varje ruta med en exakt klockslagssiffra. En uppskattning ska vara tydligt skild från en uppgift som har kontrollerats mot underlaget."
+        "heading": "Ge föraren en kort rutin vid stoppet",
+        "content": "En förare som redan har anmält sin ankomst ska inte behöva skriva en lång rapport från lastplatsen. Använd ett format som fungerar när personen kan stanna säkert och dokumentera. Fråga efter minsta underlag ni behöver: uppdragsnummer, stopp, en tid och vad som just då inträffade. Exempel: ”Uppdrag F017, stopp 1, anmäld 08.12 vid porten, registrerat direkt.” Lägg till besked när det behövs: ”08.19: lager sa att port ännu inte tilldelats.” Namn på personal är sällan nödvändiga om ni kan hänvisa till en befintlig bekräftelse eller den funktion som lämnade beskedet.\n\nNär arbetet börjar eller uppdraget kan fortsätta, skriv vad som tog slut. En notering om laststart kl. 08.36 beskriver inte samma händelse som en notering om avfärd vid samma tid. Om väntan återkommer efter att arbetet börjat, skriv ytterligare en rad för det nya tillfället. För den som följer upp är det mer värdefullt än att få en summa där arbete och väntan blandats ihop.\n\nDet ska gå att lämna platsen med en öppen punkt. Saknas en händelsetid, skriv ”tid saknas”. Är tiden uppskattad, använd exempelvis ”cirka 08.35, noterat efter lastning”. En korrekt beskriven osäkerhet är mer användbar än en exakt siffra utan källa. Ring eller meddela transportledningen enligt er egen rutin om nästa stopp påverkas; det meddelandet ersätter inte nödvändigtvis de tidsuppgifter som behövs senare.\n\nAuroras publika sida om [tidrapportering för åkerier](/tidrapportering-transport) beskriver hur appen visar uppdragets start och stopp och hur väntans början och slut kan antecknas i förarkommentaren för kontorets avstämning. Utgå från det arbetsflöde ni faktiskt kan se i er miljö. Checklistan här lovar inga särskilda väntetidsfält och räknar inte fram lön eller debitering."
       },
       {
-        "heading": "Dela upp flera väntetillfällen",
-        "content": "Om uppdraget innehåller flera avbrott behöver de beskrivas var för sig. En totalsiffra kan dölja att olika besked och kontaktpersoner hör till olika delar av förloppet. Börja med händelsernas ordning innan någon sammanställer en varaktighet.\n\nEtt påhittat exempel: en ankomstnotering finns klockan 09.10, ett kontaktbesked 09.25 och en ny instruktion 09.40. Dessa tre uppgifter visar en tidsföljd. De bevisar inte ensamma vilken tid som enligt ett avtal ska räknas som debiterbar väntan."
+        "heading": "Fiktivt exempel: samma stopp, olika startpunkter",
+        "content": "Föraren kommer till anläggningen 08.06, anmäler ankomst vid porten 08.12, får besked att vänta 08.19 och börjar lasta 08.36. Lastningen slutar 08.48. Pappren blir klara 08.55, och fordonet lämnar platsen 09.00. Alla uppgifter i exemplet är påhittade. De visar olika möjliga kontrollpunkter, inte hur en viss arbetsgivare eller kund ska räkna.\n\nFrån anmälan till laststart är det 24 minuter. Mellan beskedet och laststart är det 17 minuter. Från ankomst till avfärd är det 54 minuter. Ingen av siffrorna är utan vidare ”väntetiden”. Om ett fiktivt avtal säger att just tiden från anmälan till laststart ska användas och att de första 15 minuterna ingår, återstår 9 minuter före eventuella andra avtalskrav. Utgår det verkliga avtalet från en annan tid är den uträkningen ointressant. Skriv därför vilket villkor ni använder och visa beräkningen som en separat uppgift.\n\nOm föraren uppskattar väntan till en halvtimme, be om start- och slutpunkterna för uppskattningen. Den uppgiften är inte fel bara för att ett annat system kan räkna 24 minuter från två registreringar; de kanske beskriver olika intervall. Fråga från vilken händelse föraren räknar. Hänvisa därefter till rätt tidskälla. Läs gärna guiden om [önskad, planerad och faktisk tid](/blogg/tidsbegrepp-transportunderlag) om den ursprungliga planeringen också har börjat blandas in i diskussionen."
       },
       {
-        "heading": "Använd en kort händelserad",
-        "content": "Samla uppdragsreferens, plats eller moment, observerad händelse, tid med källa, mottaget besked och vem som lämnade beskedet. Avsluta raden med en eventuell öppen fråga och vem som ska reda ut den. Håll uppgifterna i samma underlag så att de går att följa tillsammans.\n\nSkilj ”ingen kontakt nåddes” från ”kunden orsakade väntan”. Det första kan vara en observerad händelse; det andra är en bedömning som kan kräva fler uppgifter. Undvik värderande formuleringar som gör noteringen svårare att stämma av med andra inblandade."
+        "heading": "När uppgifterna pekar åt olika håll",
+        "content": "Tidsuppgifterna kan komma från förarens notering, en portlogg, en telefonkontakt eller en bekräftelse som kom senare. Skriv vad varje tid mäter innan ni väljer en uppgift att basera ett beslut på. En position vid området visar inte nödvändigtvis när någon anmälde sig till rätt port. Ett meddelande med en ny instruktion visar säkert när meddelandet togs emot om tidsstämpeln är tillförlitlig, men inte alltid när instruktionen kunde börja följas.\n\nTänk er ett andra fiktivt stopp: föraren noterar anmälan omkring 14.00, portloggen visar insläpp 14.11 och lagerkontakten säger att lastningen började 14.28. Notera alla tre. Om kunden behöver veta när fordonet släpptes in, börja med portloggen. Om frågan gäller anmälan, behöver den uppgiften kontrolleras för sig. Försök inte lösa skillnaden genom att låta portloggen ersätta båda tiderna.\n\nVid dygnsskifte ska datum följa respektive händelse. Skriv till exempel ”måndag 23.55” och ”tisdag 00.20” om det är tydligt vilken kalendervecka som avses, eller använd fullständiga datum. Dela upp underlaget per berört stopp när samma körning har flera leveranser. [Guiden om stoppens referenser](/blogg/flera-leveransstopp-entydiga-referenser) visar hur uppdragsnummer och stoppreferens kan hållas isär. Kontrollera att arbetsbladet hänvisar till det faktiska stoppet, inte hela turen. Då kan en kollega följa upp ett stopp utan att dra slutsatser om alla andra."
       },
       {
-        "heading": "Lämna underlaget vidare med öppna frågor synliga",
-        "content": "När en ändring påverkar fortsatt planering kan den hänvisas till [ändringsloggen för transportuppdrag](/blogg/andringslogg-transportuppdrag). Den som följer upp ska kunna se vilka besked som är bekräftade och vilka delar av händelseförloppet som ännu är oklara.\n\nLäs om [Aurora Transports tjänster](/tjanster) när ni ser över hur uppdragsunderlag hålls samlade. Använd gärna ett anonymiserat exempel i den interna genomgången. AI-assisterad originalguide med en dokumentationsmall; den utlovar ingen automatisk tidmätning eller bedömning av ersättning."
+        "heading": "Hantera ett avbrott som börjar om",
+        "content": "Föreställ er en fiktiv lossning: mottagaren tar emot den första delen, men behöver kontrollera den andra innan arbetet får fortsätta. Föraren noterar lossningsstart 10.04, paus för kontroll 10.13, besked att fortsätta 10.31 och färdig lossning 10.39. Skriv inte ”väntade 35 minuter” eftersom det blandar paus och arbete för den som ska förstå tidslinjen. Spara hela förloppet och beskriv 10.13 till 10.31 som den dokumenterade pausen för kontroll. Vem som kunnat disponera den tiden och vad ett avtal säger är separata frågor.\n\nOm det andra stoppet måste planeras om, överlämna det besked som behövs nu: ursprunglig plan, uppdaterad uppskattning och vem som ska bekräfta den med mottagaren. Behåll den ursprungliga planen som referens, utan att förväxla den med det nya beskedet. En text som ”ny ankomst 11.20, ännu inte bekräftad” ger kollegan något att agera på. ”Försenad” lämnar både tidsuppgift och ansvar öppna.\n\nGör heller inte den första muntliga förklaringen till facit. Om beskedet är ”vi tror att underlaget behöver kompletteras”, skriv vem som behöver kontrollera vilken uppgift, inte att dokument saknades om det ännu inte är klarlagt. I efterhand kan ansvaret ligga hos en annan person än den som lämnade en preliminär uppgift. Då ska det gå att lägga till ett nytt besked utan att skriva om vad som var känt i stunden."
+      },
+      {
+        "heading": "Kopiera stoppmallen",
+        "content": "Börja med den här raden och anpassa den till ert vanliga system:\n\nUppdrag och stopp: ___ | Datum och tid: ___ | Händelse: ___ | Källa eller ungefärlig tid: ___ | Mottaget besked: ___ | Nästa steg och ansvarig roll: ___\n\nAnvänd en ny rad om nästa händelse har en egen tid. Spara inte lösenord, privata telefonnummer eller ett helt meddelandeflöde i en anteckning bara för att en uppgift behöver följas upp. Hänvisa i stället till det underlag behöriga kollegor redan använder. [IMY:s vägledning om arbetslivet](https://www.imy.se/verksamhet/dataskydd/dataskydd-pa-olika-omraden/arbetsliv/tillaten-behandling--vilka-krav-galler/grundlaggande-principer/) betonar att personuppgifter ska ha betydelse för ändamålet och att anteckningar om anställda ska vara sakliga. Använd händelseord som ”port ej tilldelad” eller ”besked inväntas” hellre än formuleringar som bedömer en person.\n\nLägg till en kort beslutsrad för kontoret. Ange vilka tidsuppgifter som är avstämda, vilken uppgift ni fortfarande behöver och vem som kontrollerar avtalet om en extra kundrad övervägs. Skriv till exempel ”händelser avstämda, ersättningsvillkor inte kontrollerat”. Vid skiftbyte kan ni överlämna just den öppna kontrollen. Då slipper kollegan läsa igenom färdiga stopp för att hitta det enda som kräver ett beslut."
+      },
+      {
+        "heading": "Bestäm vad som är klart och vad som väntar",
+        "content": "Ett användbart arbetsflöde har minst två beslutspunkter. Först: räcker uppgifterna för att förstå hur uppdraget gick och planera resten av dagen? Därefter: finns tillräckligt stöd för hur tiden ska hanteras i respektive underlag? Den första frågan kan vara klar medan den andra fortfarande väntar på besked. Om en fakturarad inte är mogen ska det synas som en öppen punkt, inte som en verifierad kostnad. Se [guiden om att stämma av fakturaunderlag](/blogg/stam-av-transportunderlag-fore-fakturering) för nästa steg när beslutet har fattats.\n\nProva mallen på en avslutad fiktiv körning innan ni kräver den i skarpt arbete. En person spelar förare, en annan följer tidslinjen som transportledare. Lägg in ett saknat klockslag och två tider som är olika för att de beskriver olika saker. Testet är klart när den som tar över kan peka ut vad som hände, vad som behöver rättas och vad ingen ännu har bedömt. Utvärdera om anteckningen gick att göra snabbt utan att viktiga detaljfrågor försvann. Lägg till ett fält först om samma uppgift verkligen behöver efterfrågas igen.\n\nMålet är inte fler noteringar per stopp. Målet är att föraren ska kunna beskriva förloppet en gång, att transportledningen ska kunna använda det direkt och att den som bedömer arbete eller debitering ska se vilka uppgifter som faktiskt finns. När uppdragets tidslinje, arbetstidsunderlaget och kundens fakturaunderlag hålls isär blir det tydligare vad en tidsuppgift kan användas till."
       }
     ],
     "editorial": {
       "createdWith": "ChatGPT",
       "aiAssisted": true,
-      "searchIntent": "Dokumentation av en konkret väntesituation i ett transportuppdrag: tidskälla, besked och osäkerhet, utan bedömning av debitering eller kör- och vilotidsregler.",
+      "searchIntent": "förare och transportledare behöver dokumentera väntan vid ett verkligt lastnings- eller lossningsstopp.",
       "sourceUrls": [
-        "https://auroratransport.se/tjanster"
+        "https://www.transportstyrelsen.se/sv/vagtrafik/yrkestrafik/vagarbetstid/regler-om-vagarbetstid/",
+        "https://auroratransport.se/tidrapportering-transport",
+        "https://auroratransport.se/blogg/tidsbegrepp-transportunderlag",
+        "https://auroratransport.se/blogg/flera-leveransstopp-entydiga-referenser",
+        "https://www.imy.se/verksamhet/dataskydd/dataskydd-pa-olika-omraden/arbetsliv/tillaten-behandling--vilka-krav-galler/grundlaggande-principer/",
+        "https://auroratransport.se/blogg/stam-av-transportunderlag-fore-fakturering"
       ],
-      "sourceCheckedAt": "2026-10-06T07:08:27.655062+00:00",
+      "sourceCheckedAt": "2026-12-09T10:28:59.984Z",
       "publishedAt": "2026-10-06T07:08:27.655062+00:00"
     },
-    "seoTitle": "Dokumentera väntetid utan att gissa orsaken",
-    "readTime": "4 min",
-    "excerpt": "Samla tider, händelser och kontaktbesked när ett transportuppdrag väntar. En arbetsmall för uppföljning som håller observationer och bedömningar åtskilda.",
+    "seoTitle": "Väntetid vid lastning och lossning | Checklista",
+    "readTime": "8 min",
+    "excerpt": "Dokumentera väntetid per transportstopp. Se tre exempel och en mall som skiljer händelser, arbetstid och underlag för eventuell debitering.",
     "tags": [
       "transportledning",
       "arbetsrutiner"
     ],
     "links": [
       {
-        "href": "/tjanster",
-        "label": "Se Aurora Transports tjänster"
+        "href": "/tidrapportering-transport",
+        "label": "Se hur tidrapportering fungerar i Aurora Transport"
       }
     ],
-    "publishDate": "2026-10-06"
+    "publishDate": "2026-10-06",
+    "modifiedDate": "2026-12-09"
   },
   {
     "slug": "orderunderlag-infor-transportplanering",
