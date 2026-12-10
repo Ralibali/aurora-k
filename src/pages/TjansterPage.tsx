@@ -1,4 +1,5 @@
 import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
+import { formatSek, MONTHLY_FEE_SEK, SETUP_FEE_SEK } from '@/lib/transport-pricing';
 import { Link } from 'react-router-dom';
 import { useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
@@ -62,9 +63,13 @@ const services = [
   },
 ];
 
+const monthlyPrice = `${formatSek(MONTHLY_FEE_SEK)}/mån`;
+const setupPrice = formatSek(SETUP_FEE_SEK);
+const priceSummary = `${monthlyPrice} + ${setupPrice} i engångsstartavgift, exkl. moms.`;
+
 const pricing = [
-  { label: 'Månadsavgift', value: '449 kr/mån' },
-  { label: 'Startavgift', value: '3 500 kr (engångs)' },
+  { label: 'Månadsavgift', value: monthlyPrice },
+  { label: 'Startavgift', value: `${setupPrice} (engångsavgift)` },
   { label: 'Antal förare', value: 'Obegränsat' },
   { label: 'Antal fordon', value: 'Obegränsat' },
   { label: 'Uppdrag / månad', value: 'Obegränsat' },
@@ -93,7 +98,7 @@ const advantages = [
 export default function TjansterPage() {
   usePageMeta({
     title: 'Tjänster — Transportledning & GPS | Aurora Transport',
-    description: 'Komplett transportledningssystem: uppdragshantering, förarapp, GPS-spårning, fakturering och kundportal. 449 kr/mån, obegränsat antal förare.',
+    description: `Transportledningssystem med körorder, förarapp och fakturaunderlag. ${priceSummary}`,
     canonical: 'https://auroratransport.se/tjanster',
     ogImage: 'https://auroratransport.se/og-image.png',
   });
@@ -171,9 +176,10 @@ function Hero() {
         <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="text-xl text-muted-foreground leading-relaxed mb-8 max-w-2xl mx-auto">
           Aurora Transport digitaliserar hela kedjan från order till faktura. Planera på kontoret, följ upp körningen i mobilen och samla underlaget till fakturan.
         </motion.p>
+        <p className="mb-4 text-sm font-medium text-foreground">{priceSummary}</p>
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="flex flex-col sm:flex-row gap-3 justify-center">
           <Button size="lg" asChild className="rounded-xl px-8 py-6 text-base font-semibold">
-            <Link to="/kontakt">Kom igång idag — 449 kr/mån</Link>
+            <Link to="/kontakt">Kom igång</Link>
           </Button>
           <Button size="lg" variant="outline" asChild className="rounded-xl px-8 py-6 text-base font-semibold">
             <Link to="/boka-demo">Boka en genomgång</Link>
@@ -238,8 +244,8 @@ function PricingSection() {
           {/* Header */}
           <div className="bg-primary p-6 text-center">
             <h3 className="text-xl font-bold text-primary-foreground">Aurora Transport</h3>
-            <p className="text-4xl font-bold text-primary-foreground mt-2">449 kr<span className="text-lg font-normal opacity-80">/mån</span></p>
-            <p className="text-sm text-primary-foreground/70 mt-1">+ 3 500 kr startavgift (engångs)</p>
+            <p className="text-4xl font-bold text-primary-foreground mt-2">{formatSek(MONTHLY_FEE_SEK)}<span className="text-lg font-normal opacity-80">/mån</span></p>
+            <p className="text-sm text-primary-foreground/70 mt-1">+ {setupPrice} i engångsstartavgift, exkl. moms</p>
           </div>
           {/* Rows */}
           <div className="divide-y divide-border">
@@ -335,7 +341,7 @@ function OnboardingSteps() {
 }
 
 const faqs = [
-  { q: 'Vad kostar Aurora Transport?', a: '449 kr/mån med en engångs startavgift på 3 500 kr. Obegränsat antal förare, fordon och uppdrag ingår. Inga dolda avgifter.' },
+  { q: 'Vad kostar Aurora Transport?', a: `${priceSummary} Obegränsat antal förare, fordon och uppdrag ingår.` },
   { q: 'Behöver förarna ladda ner en app?', a: 'Nej. Aurora Transport använder PWA-teknik (Progressive Web App). Förarna öppnar en länk i mobilen och kan lägga till den på hemskärmen — fungerar som en vanlig app utan App Store.' },
   { q: 'Hur lång tid tar det att komma igång?', a: 'Under 5 minuter. Registrera företaget, bjud in förare via e-post och börja skapa uppdrag direkt.' },
   { q: 'Finns det någon bindningstid?', a: 'Nej, ingen bindningstid. Du kan avsluta din prenumeration när som helst.' },
@@ -410,7 +416,7 @@ function FinalCta() {
           Redo att digitalisera ert åkeri?
         </motion.h2>
         <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-slate-400 mb-8">
-          449 kr/mån. Fast pris. Ingen bindningstid.
+          {priceSummary} Ingen bindningstid.
         </motion.p>
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={2} variants={fadeUp}>
           <Button size="lg" asChild className="rounded-xl px-10 py-6 text-base font-semibold bg-white text-[hsl(222,47%,11%)] hover:bg-white/90">
