@@ -9,6 +9,7 @@ import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 import { usePageMeta } from '@/lib/use-page-meta';
 import { LeadFormModal } from '@/components/LeadFormModal';
 import { track } from '@/lib/track';
+import { formatSek, MONTHLY_FEE_SEK, SETUP_FEE_SEK } from '@/lib/transport-pricing';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -52,12 +53,16 @@ export default function KororderAppPage() {
           <p className="mt-5 text-lg text-muted-foreground max-w-2xl">
             Ge föraren allt i mobilen: uppdrag, adresser, signatur, foto och tidrapportering. Du ser status i realtid — och fakturaunderlaget skapar sig självt.
           </p>
+          <p className="mt-4 text-sm text-muted-foreground max-w-2xl">
+            Körorderappen ingår i Aurora Transport för {formatSek(MONTHLY_FEE_SEK)} per månad för hela bolaget, med {formatSek(SETUP_FEE_SEK)} i engångsavgift för uppstart. Priserna är exkl. moms.{' '}
+            <Link to="/vad-kostar-transportledningssystem" className="font-medium text-primary underline underline-offset-4">Se vad som ingår och första årets kostnad</Link>.
+          </p>
           <div className="mt-7 flex flex-col sm:flex-row gap-3">
             <Button size="lg" onClick={() => openLead('hero')} className="h-12 px-6">Boka 15 min demo <ArrowRight className="ml-1 h-4 w-4" /></Button>
             <Button size="lg" variant="outline" asChild className="h-12 px-6"><Link to="/">Se hela produkten</Link></Button>
           </div>
           <ul className="mt-7 grid grid-cols-2 gap-y-2 gap-x-6 text-sm text-muted-foreground max-w-lg">
-            {['Uppdrag & signatur i appen', 'GPS och automatiska tider', 'Funkar offline', 'Ingår i 449 kr/mån'].map(t => (
+            {['Uppdrag & signatur i appen', 'GPS och automatiska tider', 'Funkar offline', `Ingår i ${formatSek(MONTHLY_FEE_SEK)}/mån`].map(t => (
               <li key={t} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" />{t}</li>
             ))}
           </ul>
@@ -87,7 +92,7 @@ export default function KororderAppPage() {
             { q: 'Vad är en körorder?', a: 'Körordern är förarens arbetsorder: vad som ska hämtas, var det ska lämnas, hos vem och när. I Aurora Transport är den digital — alltid uppdaterad i förarens mobil.' },
             { q: 'Måste föraren ladda ner en app?', a: 'Nej, det fungerar direkt i mobilens webbläsare som en PWA. Föraren kan lägga den på hemskärmen som en vanlig app.' },
             { q: 'Vad händer om föraren saknar täckning?', a: 'Appen sparar signaturer, foton och status lokalt och synkar automatiskt när uppkoppling finns igen.' },
-            { q: 'Vad kostar körorder appen?', a: 'Den ingår i Aurora Transport: 449 kr per månad för hela bolaget, utan bindningstid. Boka en demo så visar vi allt på 15 minuter.' },
+            { q: 'Vad kostar körorder appen?', a: `Den ingår i Aurora Transport: ${formatSek(MONTHLY_FEE_SEK)} per månad för hela bolaget och ${formatSek(SETUP_FEE_SEK)} i engångsavgift för uppstart, exklusive moms. Ingen bindningstid. Boka en demo så visar vi hur den fungerar.` },
           ].map((f, i) => (
             <AccordionItem key={i} value={`q${i}`}>
               <AccordionTrigger className="text-left">{f.q}</AccordionTrigger>
