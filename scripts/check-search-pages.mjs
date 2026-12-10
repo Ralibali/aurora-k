@@ -59,6 +59,35 @@ for (const path of [
   assert.ok(doc.querySelectorAll('#root h2').length >= 2, path + ' missing the full guide');
   hasLink(doc, '/');
 }
+// These articles previously shipped only a hidden title and excerpt. Their
+// actual guide, links and article metadata must be present without JavaScript.
+const articleHeadings = {
+  'basta-dispatchsystemet-for-akeri-2026': 'Vad är ett dispatchsystem?',
+  'hur-digitaliserar-man-sin-budtjanst': 'Steg 1 – Kartlägg flödet du har idag',
+  'vad-kostar-ett-transportledningssystem': 'Tre prisnivåer på marknaden',
+  'transportledningssystem-for-sma-akerier': 'Vad behöver ett litet åkeri egentligen?',
+  'dispatch-app-forare-transport': 'Vad gör en förare-app bra?',
+  'bemanningsbolag-transport-system': 'Utmaningarna du känner igen',
+  'skillnad-tms-dispatch-system': 'TMS – Transport Management System',
+  'transportapp-utan-bindningstid': 'Varför bindningstider finns',
+  'digitalt-korordrersystem-fordelar': 'Kostnaden av att inte digitalisera',
+  'byta-dispatchsystem-guide': 'Steg 1 – Definiera varför du byter',
+};
+for (const [slug, heading] of Object.entries(articleHeadings)) {
+  const doc = page('/blogg/' + slug);
+  const article = doc.querySelector('main article');
+  assert.ok(article, slug + ' missing the visible article');
+  assert.equal(article.closest('[aria-hidden="true"]'), null, slug + ' has hidden article text');
+  assert.ok([...article.querySelectorAll('h2')].some(node => node.textContent === heading), slug + ' missing its guide sections');
+  assert.ok(article.querySelectorAll('p').length >= 4, slug + ' has only an excerpt');
+  hasLink(doc, '/blogg');
+  assert.ok(article.querySelector('.journal-article-cta a')?.getAttribute('href')?.startsWith('/'), slug + ' missing its next step');
+  const articles = [...doc.querySelectorAll('script[type="application/ld+json"]')]
+    .map(script => JSON.parse(script.textContent)).filter(node => node['@type'] === 'BlogPosting');
+  assert.equal(articles.length, 1, slug + ' needs one article schema');
+  assert.equal(articles[0].headline, doc.querySelector('h1').textContent);
+  assert.equal(articles[0].mainEntityOfPage['@id'], origin + '/blogg/' + slug);
+}
 const priceGuide = page(price);
 const graph = [...priceGuide.querySelectorAll('script[type="application/ld+json"]')]
   .map(script => JSON.parse(script.textContent))
@@ -73,6 +102,10 @@ assert.equal(components[1].priceComponentType, 'https://schema.org/ActivationFee
 const monthlyFee = components[0].price;
 const setupFee = components[1].price;
 const sek = amount => amount.toLocaleString('sv-SE').replaceAll('\u00a0', ' ') + ' kr';
+const facts = readFileSync('dist/llms.txt', 'utf8');
+assert.ok(facts.includes(sek(monthlyFee) + '/månad') && facts.includes(sek(setupFee)), 'Public facts must include both price components');
+assert.match(facts, /exklusive moms/);
+assert.match(facts, /\[Boka demo\]\(\/boka-demo\)/);
 const costs = priceGuide.querySelector('table[aria-labelledby="arskostnad"]');
 assert.ok(costs && priceGuide.getElementById('arskostnad'));
 assert.deepEqual([...costs.querySelectorAll('thead th')].map(cell => cell.textContent), ['Kostnad exkl. moms', 'Första året', 'Följande år']);

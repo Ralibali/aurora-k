@@ -62,6 +62,22 @@ const STATIC_PAGES = [
   { route: "/personuppgiftsbitradesavtal", component: "DpaPage" },
 ];
 
+// Render the existing article components, just like their client-side routes.
+// Older articles keep their full text in TSX rather than editorial sections.
+const BLOG_COMPONENTS = {
+  "basta-transportledningssystemet-for-sma-akerier-2026": "BlogBastaTransportledningssystemSmaaAkerier",
+  "basta-dispatchsystemet-for-akeri-2026": "BlogBastaDispatch",
+  "hur-digitaliserar-man-sin-budtjanst": "BlogDigitaliseraBudtjanst",
+  "vad-kostar-ett-transportledningssystem": "BlogVadKostarTms",
+  "transportledningssystem-for-sma-akerier": "BlogTmsSmaaAkerier",
+  "dispatch-app-forare-transport": "BlogDispatchAppForare",
+  "bemanningsbolag-transport-system": "BlogBemanningsbolag",
+  "skillnad-tms-dispatch-system": "BlogTmsVsDispatch",
+  "transportapp-utan-bindningstid": "BlogUtanBindningstid",
+  "digitalt-korordrersystem-fordelar": "BlogDigitaltKororder",
+  "byta-dispatchsystem-guide": "BlogBytaDispatch",
+};
+
 // ---------- HTML-helpers -----------------------------------------------------
 function escapeHtml(input) {
   return String(input)
@@ -314,9 +330,13 @@ async function generate(server) {
   // 2) Bloggposter
   for (const post of posts) {
     const route = `/blogg/${post.slug}`;
-    if (post.slug === "basta-transportledningssystemet-for-sma-akerier-2026") {
-      written.push(await renderComponent(route, "blog/BlogBastaTransportledningssystemSmaaAkerier"));
+    const component = BLOG_COMPONENTS[post.slug];
+    if (component) {
+      written.push(await renderComponent(route, `blog/${component}`));
       continue;
+    }
+    if (!post.sections?.length) {
+      throw new Error(`Missing full article content for ${route}; provide sections or an article component.`);
     }
     const canonical = `${BASE_URL}${route}`;
     const breadcrumbs = [
@@ -324,14 +344,7 @@ async function generate(server) {
       { name: "Blogg", url: `${BASE_URL}/blogg` },
       { name: post.title, url: canonical },
     ];
-    const bodyHtml = post.sections ? renderEditorialArticle(post) : renderStaticBody({
-      h1: post.title,
-      paragraphs: [
-        `Publicerad ${post.publishDate} · ${post.readTime} läsning.`,
-        post.excerpt,
-      ],
-      breadcrumbs,
-    });
+    const bodyHtml = renderEditorialArticle(post);
     const out = renderPage(template, {
       route,
       title: post.seoTitle,
