@@ -1,5 +1,70 @@
 [
   {
+    "slug": "planera-om-korningar-vid-fordonsstopp",
+    "title": "När lastbilen går sönder: så planerar transportledningen om körningarna",
+    "metaDescription": "Se vilka körningar som påverkas när lastbilen går sönder. En arbetsmall för gods, reservfordon, förarbesked och nya leveranstider.",
+    "intro": "När ett fordon tas ur drift mitt under ett pass behöver transportledningen snabbt få svar på tre frågor: var finns godset, vilka leveranser påverkas och vilken ersättningsplan går faktiskt att genomföra? Börja med att markera fordonet som otillgängligt i planeringen. Samla sedan de berörda uppdragen och kontrollera vilka som fortfarande har en rimlig väg framåt. Lova inte en ny tid förrän den bygger på ett tillgängligt fordon, en förare och en bekräftad plan.\n\nDen här arbetsgången handlar om samordningen på kontoret. Den ersätter inte företagets rutiner för olyckor, bärgning eller en osäker situation på vägen. Säkerheten går först. Om föraren hanterar en akut situation, håll kontakten till det nödvändiga och ta planeringssamtalet först när det är säkert. Skriv inte in en gissad prognos bara för att ett tomt fält känns obekvämt.",
+    "sections": [
+      {
+        "heading": "Utgå från godset, inte bara från fordonslistan",
+        "content": "Öppna dagens plan och sortera körningarna efter var godset faktiskt finns. En order som ännu inte hämtats kan ibland flyttas utan att något behöver lastas om. Ett redan lastat uppdrag kan däremot inte behandlas som om godset står kvar hos avsändaren. Uppdrag som redan avslutats ska ligga kvar med sina verkliga tider och underlag. Först när de tre lägena hålls isär blir det tydligt vad ett fordonsbyte faktiskt innebär.\n\nAnteckna vilka uppdrag som berörs, när uppgifterna kontrollerades och vem som bekräftade dem. Om två pallar var planerade men föraren bara kan bekräfta en, skriv det. Markera resten som okänt tills någon har kontrollerat det. Kopiera inte bara alla order på fordonet till en ersättare. En sådan dubbelbokning kan få någon att hämta gods som redan är lastat, samtidigt som ingen längre följer upp den pall vars plats är oklar.\n\nTitta också på fordonets nästa pass. En lastbil kan ha både en pågående körning och flera kommande körningar som andra medarbetare räknar med. Markera vilket klockslag ni ska göra nästa kontroll av tillgängligheten och lämna framtida körningar i rätt läge tills det finns besked. En preliminär verkstadstid är inte samma sak som ett beslut att fordonet är tillbaka i trafik."
+      },
+      {
+        "heading": "Kontrollera vad reservfordonet klarar innan ni tilldelar jobbet",
+        "content": "Ta fram kraven för det verkliga uppdraget. Beroende på gods och plats kan det handla om lastutrymmets mått, tillåten vikt, åtkomst för lastning och lossning eller särskild utrustning som en bakgavellyft. Utgå från det fordon och den fordonskombination som faktiskt ska användas. Titta även på den sträcka som återstår. Transportstyrelsens vägledning om [mått, vikt och lastbestämmelser](https://www.transportstyrelsen.se/sv/vagtrafik/Yrkestrafik/Gods-och-buss/Matt-och-vikt/) samlar regler som kan behöva kontrolleras för den bedömningen.\n\nFöraren måste också vara tillgänglig för hela det föreslagna uppdraget, inte bara kunna sätta sig i bilen. Räkna in uppgifter före och efter körningen där de är relevanta, till exempel lastning och lossning. Kontrollera de regler som gäller för just föraren och transporten. Transportstyrelsen beskriver [kör- och vilotider](https://www.transportstyrelsen.se/sv/vagtrafik/yrkestrafik/kor-och-vilotider/regler-om-kor--och-vilotider/) samt [vägarbetstid](https://www.transportstyrelsen.se/sv/vagtrafik/yrkestrafik/vagarbetstid/regler-om-vagarbetstid/) separat. Ett nej som kommer fram i det här steget sparar mer tid än ett ja som måste tas tillbaka strax före leveransen.\n\nOm en underleverantör eller hyrbil övervägs ska rätt person kontrollera villkor, ansvar och att upplägget uppfyller kraven innan uppdraget flyttas. Anteckna vem som ansvarar för kontrollen och vilket besked ni väntar på. Det spelar ingen roll hur nära fordonet befinner sig om någon avgörande förutsättning fortfarande är okänd. Dela bara den transportinformation som mottagaren behöver och får ta del av enligt er ordinarie process."
+      },
+      {
+        "heading": "Välj vilka leveranser som behöver beslut först",
+        "content": "En användbar prioriteringsordning är att börja med de uppdrag där väntan förändrar vilka alternativ ni har. En avsändare som stänger sin lastport snart kan behöva ett besked före en mottagare som tar emot hela dagen. En upphämtning som aldrig började kan vara enklare att flytta, men om den är knuten till ett tidsfönster kan den ändå behöva prioriteras. Gå igenom beslutspunkterna, inte bara ordningen i den gamla körlistan.\n\nFör varje leverans kan ni anteckna den senaste tidpunkt då någon måste agera: när behöver avsändaren veta, när måste ett nytt tidsfönster bestämmas och när behöver ni välja en annan lösning? Skriv nästa steg som en handling. Skriv exempelvis att kontoret ska bekräfta om porten kan hållas öppen. Enbart statusen invaktar anger varken vem som ska agera eller vad nästa person ska följa upp.\n\nSkilj mellan uppdrag som kan fortsätta som planerat, uppdrag som behöver ett bekräftat nytt besked och uppdrag som tills vidare måste stå kvar. Om ni kan lösa två körningar men inte den tredje är det bättre att hålla de tre besluten separata än att försöka nå ett gemensamt klartecken. Låt också redan bokade turer för reservfordonet synas. Annars kan ett snabbt byte lösa en körning på papperet och samtidigt skapa nästa försening."
+      },
+      {
+        "heading": "Ett fiktivt pass med tre olika beslut",
+        "content": "Anta att bil A tas ur drift en förmiddag. Order 101 är redan lastad och kräver en utrustning som den första tillgängliga reservbilen saknar. Order 102 är en upphämtning som ännu inte har startat. Order 103 är avslutad och leveransunderlaget finns redan. Alla tre finns på samma förarlistevy, men de behöver olika åtgärder.\n\nTransportledningen lägger order 102 på ett lämpligt fordon efter att ha kontrollerat att föraren kan ta den och att upphämtningstiden fortfarande går att hålla. Order 101 står kvar som öppen. Kontoret tar reda på när det rätt utrustade fordonet blir tillgängligt och om godset kan överlämnas enligt företagets säkra rutiner. Order 103 ändras inte: den som senare tar fram underlaget ser fortfarande det verkliga händelseförloppet.\n\nKlockan 10.15 kan kontoret i exemplet säga till berörd kund att leveranstiden för order 101 ännu inte är bekräftad och att nästa besked kommer senast 10.45. Klockan 10.40 finns ett bedömt genomförbart alternativ och ett avstämt mottagningsfönster. Först då kan den nya tiden förmedlas som bekräftad. Klockslagen är påhittade; metoden är att ange när nästa besked kommer utan att presentera en obekräftad ankomsttid som ett löfte."
+      },
+      {
+        "heading": "Ge föraren en uppdaterad körorder i stället för en lång meddelandetråd",
+        "content": "Den nya föraren behöver rätt körordning och den senaste godkända informationen. Ge särskilt besked om vilket gods som redan är hämtat, vilka stopp som fortfarande hör till körningen, var underlag finns och vilken kontaktväg som gäller vid nästa avvikelse. Markera gamla instruktioner som ersatta på det sätt ni normalt arbetar. Att lägga ett nytt meddelande ovanpå gamla besked räcker inte om planen fortfarande ser likadan ut i körordern.\n\nTänk på kollegan som inte hörde samtalet. Den personen ska kunna se vad som gäller utan att läsa hela bakgrunden eller ringa den första föraren. En kort aktuell körorder med en hänvisning till rätt uppdrag fungerar bättre än att kopiera hela meddelandehistoriken till alla. Vem som är ansvarig och vilket besked som är bekräftat ska vara tydligt även om fordonsbytet går vidare till nästa pass. Se också [checklistan för överlämning i transportledning](/blogg/overlamning-transportledning-checklista).\n\nOm ni både har ett internt preliminärt alternativ och ett externt bekräftat fönster, visa dem som olika uppgifter. Kontrollera att mottagare och förare fått den uppdatering som gäller dem. Det är särskilt viktigt om den första uppgiften hann lämnas muntligt. Ett skriftligt beslut i kontorets system förhindrar inte en missuppfattning förrän den berörda personen har rätt instruktion."
+      },
+      {
+        "heading": "Förbered det som går innan något händer",
+        "content": "Gå igenom en vanlig körvecka och ringa in två eller tre situationer där en till synes ledig bil sannolikt inte hjälper. Det kan vara ett stopp med begränsad plats för ett längre ekipage, en kund där lossning kräver särskild utrustning eller en tur med liten marginal till nästa upphämtning. Lägg uppgifterna där planeraren redan arbetar. En kopia av en gammal fordonslista i en separat mapp blir annars ännu en sak att kontrollera när det är bråttom.\n\nKom också överens om vem som får byta fordon, vem som får lova ändrad tid till kunden och vem som följer upp ett besked om verkstaden inte återkommer. På ett litet åkeri kan samma person ha alla roller, men ersättaren behöver veta vem som tar dem vid sjukdom eller passbyte. Ha en reserv för kontaktvägen också, till exempel en ordinarie intern kanal och ett telefonnummer till jouren om den första kanalen inte går att använda.\n\nEfter nästa omplanering kan ni ta fem minuter för att notera vad som tog längst tid. Var det att lokalisera godset, utreda om bilen passade eller få tag i beslutsfattaren? Välj en förbättring till nästa pass. En aktuell uppgift om hur ett visst stopp kan lossas kan göra större skillnad än att lägga till ett nytt formulär för alla körningar."
+      },
+      {
+        "heading": "En arbetsmall för nästa driftstopp",
+        "content": "Skapa en rad per berört uppdrag med uppdragsnummer, godsplats och senaste bekräftade status. Lägg till vad som hindrar den ursprungliga planen, nästa möjliga alternativ, vem som kontrollerar det och när ett nytt besked ska ges. När alternativet är kontrollerat, anteckna ersättningsfordon, tilldelad förare och eventuellt nytt mottagningsfönster. Spara vilken version av körordern som är den gällande så att samma stopp inte oavsiktligt planeras två gånger.\n\nLägg till ett tydligt avslut: körningen genomförd enligt omplanering, flyttad till senare pass, inställd enligt överenskommelse eller fortfarande öppen. Det hjälper också ekonomiadministrationen. Ett driftstopp eller en extra tur innebär inte i sig att en tilläggsavgift ska tas ut. Om någon fråga om ersättning finns, håll drifthändelsen skild från beslutet enligt avtalet. Använd [guiden till avstämning före fakturering](/blogg/stam-av-transportunderlag-fore-fakturering) när det är dags att kontrollera underlaget.\n\nTesta gärna mallen under en lugn förmiddag med tre övningsuppdrag, inget riktigt gods och inga kundaviseringar. Låt en person ändra förutsättningarna och en annan ta över planeringen. Be den andra förklara var godset finns, vilka körningar som är osäkra och vem som lämnar nästa besked. Om den personen behöver fråga efter samma fakta igen vet ni vilka fält eller instruktioner som behöver bli tydligare. När ni jämför verktyg för arbetssättet kan ni även använda scenariot för att bedöma vad ni behöver av en [digital körorder](/kororder-app)."
+      }
+    ],
+    "editorial": {
+      "createdWith": "ChatGPT",
+      "aiAssisted": true,
+      "searchIntent": "Planera om aktuella och kommande körningar när ett fordon tas ur drift, inklusive uppdrag med redan lastat gods.",
+      "sourceUrls": [
+        "https://www.transportstyrelsen.se/sv/vagtrafik/Yrkestrafik/Gods-och-buss/Matt-och-vikt/",
+        "https://www.transportstyrelsen.se/sv/vagtrafik/yrkestrafik/kor-och-vilotider/regler-om-kor--och-vilotider/",
+        "https://www.transportstyrelsen.se/sv/vagtrafik/yrkestrafik/vagarbetstid/regler-om-vagarbetstid/",
+        "https://auroratransport.se/blogg/overlamning-transportledning-checklista",
+        "https://auroratransport.se/blogg/stam-av-transportunderlag-fore-fakturering",
+        "https://auroratransport.se/kororder-app"
+      ],
+      "sourceCheckedAt": "2026-12-11T08:08:17.790Z",
+      "publishedAt": "2026-12-11T08:08:17.790Z"
+    },
+    "seoTitle": "Lastbil ur drift? Planera om körningarna steg för steg",
+    "readTime": "8 min",
+    "excerpt": "En arbetsmall för att prioritera leveranser, kontrollera reservfordon och ge förare och kunder rätt besked.",
+    "tags": [
+      "transportledning",
+      "omplanering"
+    ],
+    "links": [
+      {
+        "href": "/kororder-app",
+        "label": "Se digital körorder"
+      }
+    ],
+    "publishDate": "2026-12-11"
+  },
+  {
     "slug": "mangduppgifter-transport-kolli-vikt",
     "title": "Kolli, pall och vikt: gör mängduppgifterna tydliga före transport",
     "metaDescription": "Skilj antal kolli, pallar och vikt åt i transportunderlaget. En mall för att få otydliga mängduppgifter bekräftade utan egna antaganden.",
