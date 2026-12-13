@@ -1,5 +1,68 @@
 [
   {
+    "slug": "olaslig-transportetikett-identifiera-pallen",
+    "title": "Oläslig transportetikett: så identifierar ni pallen innan den går vidare",
+    "metaDescription": "Vad gör ni när pallens transportetikett är oläslig eller ger fel träff? En rutin för att kontrollera SSCC, avgränsa avvikelsen och släppa rätt kolli.",
+    "intro": "När en transportetikett är oläslig behöver ni bekräfta vilken fysisk pall det är innan den förs vidare till mottagaren. Läs en eventuell klartext eller en andra etikett, stäm av mot avsändarens underlag och håll just den osäkra enheten åt sidan enligt terminalens rutiner. Om ni inte kan knyta numret till pallen med rimlig säkerhet ska ni inte låna numret från pallen bredvid eller välja den orderrad som verkar passa bäst. Markera enheten som oidentifierad och lämna en tydlig fråga till den som kan avgöra saken.\n\nDet här är en arbetsrutin för transportledaren, föraren vid hämtningen och den som tar emot gods på en omlastningsterminal. Den gäller när en fysisk enhet finns på plats men märkningen inte ger en säker identitet. Den gäller inte farligt gods, särskilda livsmedelskrav eller varor som måste hanteras enligt egna säkerhetsrutiner. Där följer ni den särskilda instruktionen och kontaktar rätt ansvarig direkt.",
+    "sections": [
+      {
+        "heading": "Börja med att skilja pallen från ordern",
+        "content": "En order kan ha flera pallar, och en pall kan bära flera produkter. Ordernumret hjälper er att hitta bokningen. Det identifierar inte automatiskt en viss pall bland flera likadana. Detsamma gäller ett artikelnummer eller mottagarens namn. Skriv därför två uppgifter i avvikelseraden: vilket uppdrag ni arbetar med, och vad ni faktiskt kan läsa på den fysiska enheten. Om den andra uppgiften är okänd, skriv just det.\n\n[GS1 Sweden beskriver SSCC](https://gs1.se/standarder-och-tjanster/gs1-kollinummer-sscc/) som ett unikt GS1-kollinummer för en logistisk enhet, till exempel en pall, rullbur eller ett paket. Numret kan finnas i en streckkod och i klartext på etiketten. I [GS1:s logistikmärkning](https://ref.gs1.org/ai/00) visar beteckningen (00) att de följande 18 siffrorna är ett SSCC. Ta därför inte med (00) om någon ber om själva kollinumret. Bevara däremot eventuella inledande nollor i de 18 siffrorna. Om kundens etikett använder ett annat identifieringssystem, använd den avtalade referensen och kalla den inte SSCC bara för att den ser ut som en lång sifferkod.\n\nI en scanner eller app kan en grön träff betyda att en kod gick att läsa. Den räcker inte för att avgöra att just den koden hör till den enhet som står framför er eller till rätt leverans. Kontrollera vilken sorts kod som lästes och att den pekar på väntad enhet i den uppgift ni jämför med."
+      },
+      {
+        "heading": "Välj arbetsgång efter vad etiketten faktiskt visar",
+        "content": "**Streckkoden går inte att läsa, men numret syns**\n\nGå igenom samtliga siffror i klartext. Jämför dem med de kollinummer som väntas på just den aktuella hämtningen, exempelvis i leveransaviseringen eller den referenslista som avsändaren tagit fram. Använd manuell registrering bara om er arbetsrutin tillåter det. Märk registreringen som manuell i stället för att lämna nästa person med intrycket att den kom från scannern.\n\nOm en siffra saknas ska ni inte fylla i den för att få en träff. Ange vilken del som gick att läsa, vem som kontrollerade den och vad ni behöver från avsändaren. Ett försök kan exempelvis beskrivas som att klartexten är läsbar fram till de sista tre siffrorna. På så sätt kan någon annan söka vidare utan att det oklara numret blir ett påstått helt nummer.\n\n**Etiketten går att läsa, men uppgiften stämmer inte**\n\nOm skanningen visar ett annat uppdrag, en annan destination eller ett nummer som redan registrerats på en annan fysisk pall behöver ni reda ut konflikten. Spara vilken källa som visade vad. Skriv exempelvis att den läsbara etiketten motsvarar ett kolli i en annan avisering, i stället för att skriva att avsändaren har märkt fel. Den slutsatsen kan vänta tills avsändaren eller terminalen har hittat orsaken.\n\nKontrollera också att ni inte har läst en etikett på en intilliggande enhet eller en artikelkod som sitter på en kartong i stället för pallens etikett. Två läsbara etiketter på samma pall behöver inte vara en konflikt i sig; det avgörande är vilken uppgift de avser. Om två etiketter båda innehåller SSCC ska ni enligt [GS1 Swedens vägledning om transportetiketter](https://gs1.se/guider/kom-igang-guider/sa-fungerar-transportetiketter/) kontrollera att de anger samma SSCC. Två olika nummer är en signal att utreda, inte ett val mellan första och sista etiketten.\n\n**Varken streckkod eller klartext ger ett kollinummer**\n\nGör observationen tydlig för nästa person: vid vilken plats och vilket moment hittades enheten, vilket uppdrag kan den eventuellt höra till och vilken identifierande uppgift saknas? En lagerplats, en märkning som inte är ett kollinummer eller en synlig skillnad mot övriga pallar kan hjälpa er att hitta tillbaka till samma enhet. Det gör inte de uppgifterna till en bekräftad identitet.\n\nLåt inte orderraden automatiskt bli klar för att det fysiska antalet stämmer. Fyra pallar på rampen och fyra väntade pallar innebär fortfarande att en av dem kan vara fel. Om destinationen vill ta emot en del av leveransen bedömer ansvarig om uppdraget kan delas enligt de rutiner som gäller. Håll då isär vilka kollin som har bekräftats, vilka som går vidare och vilket som fortfarande väntar. Se också [guiden om referenser för flera leveransstopp](/blogg/flera-leveransstopp-entydiga-referenser) om samma körning har flera mottagare."
+      },
+      {
+        "heading": "Låt rätt person avgöra om en etikett ska ersättas",
+        "content": "Avsändarens koppling mellan fysisk pall och kollinummer är ofta det enklaste stället att börja. Be närmaste ansvariga person att kontrollera vilken aktuell avisering som hör till enheten, och vem som får ta fram en ny utskrift om den fysiska identiteten går att säkra. Om en etikett ersätts behöver det vara klart vilken enhet den ersätter märkning på och hur nästa led kan kontrollera det.\n\n[GS1:s internationella vägledning för logistiketiketter](https://ref.gs1.org/guidelines/logistic-label/) tar upp både ersättning av etiketter och situationen att en transportör kan skapa en etikett när ingen finns vid hämtning. Det är ingen uppmaning att skapa ett eget SSCC i ett flöde där ni saknar ansvar eller överenskommelse. Använd inte en ny identitet som genväg för att bli av med en avvikelse. Bekräfta först vem som får skapa eller skriva ut etiketten och hur rätt kolli ska kopplas till rätt leveransuppgift i både ert och motpartens flöde.\n\nOm beskedet kommer per telefon, skriv ner sakuppgiften i orderns avvikelselogg med tid och avsändarens funktion. Skriv hellre ”avsändarens lager bekräftade kopplingen mellan kolli och avisering” än ”pallen är fixad”. Använd bara de kunduppgifter som behövs. Ett foto på etiketten kan exempelvis vara användbart i den interna avvikelsen om er rutin medger det. Lägg det i den behöriga kanalen i stället för i en allmän chatt. Finns det inget foto behöver ni ändå kunna följa vilket besked ni agerade på."
+      },
+      {
+        "heading": "Fiktivt exempel: fyra pallar väntas, tre är identifierade",
+        "content": "En transportledare har bokat hämtning av fyra pallar till samma terminal. Tre pallar har tydliga etiketter som stämmer med aviseringen. På den fjärde är koden skadad och klartexten ofullständig. Föraren räknar fyra fysiska pallar, men rapporterar tre identifierade. Den sista enheten får inte automatiskt samma destination bara för att den stod bredvid de andra.\n\nAvsändarens lager kontrollerar packregistreringen och skickar ett besked som kopplar den fjärde pallen till det fjärde kollinumret. Den utsedda personen bekräftar sedan samma fysiska pall i enlighet med arbetsplatsens rutin, och etiketten ersätts enligt den överenskomna processen. När den nya koden har kontrollerats dokumenterar transportledningen att alla fyra är identifierade. Om svaret i stället bara hade varit ”det ska vara fyra”, hade frågan ännu varit öppen. Avsändaren måste hjälpa till att knyta beskedet till enheten, inte enbart bekräfta totalsiffran.\n\nSkillnaden är viktig även efter en försening. Tänk att tre pallar får gå vidare på första bilen och en står kvar för identifiering. Vid ankomst behöver mottagaren veta att tre är överlämnade och att en ännu inte var frisläppt, inte bara att lastningen hade en avvikelse. Nästa transportledare behöver kunna se vem som utreder den fjärde och när ett nytt besked väntas. Om det gäller antal eller vikt samtidigt, använd [guiden om kolli, pall och vikt](/blogg/mangduppgifter-transport-kolli-vikt) för de uppgifterna; de löser inte frågan om vilken enhet som faktiskt står där."
+      },
+      {
+        "heading": "Mall för avvikelseraden",
+        "content": "Använd fälten nedan i det system där ni redan samlar uppdraget. Det viktigaste är att den som tar över kan hitta den fysiska enheten, förstå vad som fortfarande är osäkert och se vem som svarar för nästa beslut.\n\n- **Uppdrag och steg:** order- eller fraktreferens, terminal eller lastplats, hämtning eller omlastning, datum och tid.\n- **Räknat och identifierat:** exempelvis fyra fysiskt räknade, tre med bekräftad kolliidentitet och en oidentifierad. Vid deltransport, ange vad som faktiskt har gått vidare.\n- **Observation:** skadad streckkod, ofullständig klartext, dubbla nummer eller läsbar kod utan träff i aviserat underlag.\n- **Kontrollerad källa:** exempelvis vilken leveransavisering eller vem hos avsändaren som kontrollerade packregistreringen. Särskilj en möjlig träff från en bekräftad koppling.\n- **Åtgärd och ägare:** vad som har stoppats eller släppts, var den oklara enheten finns enligt lokal rutin, vem som svarar för nästa steg och när ni behöver nytt besked.\n- **Avslut:** vilken kolliidentitet som bekräftades, vilken källa som styrker den och hur den fortsatt följde med vid överlämningen. Vid kvarstående osäkerhet ska raden vara öppen."
+      },
+      {
+        "heading": "Prova rutinen innan den behövs på riktigt",
+        "content": "Ta en fiktiv order med två pallar. Låt först en person få en etikett med läsbar klartext och oläslig streckkod. Ge sedan nästa person en etikett som går att skanna men hör till den andra pallen. I första fallet ska testpersonen kunna förklara hur klartexten kontrolleras; i andra ska en fungerande skanning inte få personen att släppa pallen. Kör övningen utan riktiga kunduppgifter och utan att markera riktiga uppdrag som klara.\n\nLåt därefter en kollega ta emot bara de skrivna avvikelseraderna. Be kollegan peka ut vilken pall som kan fortsätta, vilken som väntar och vem som kan avgöra vad. Om svaren kräver ett extra samtal tillbaka till den första personen behöver ni skriva tydligare. Börja med att skilja antalet räknade enheter från antalet identifierade enheter, och lägg till den saknade frågan till rätt roll. Testa också att ett senare besked kan läggas till utan att den ursprungliga observationen försvinner.\n\nGör samma övning när godset går via en terminal före slutleverans. Vid varje övergång ska den som tar emot kunna jämföra vad som lämnats vidare med rätt uppdrag och rätt enheter. Om enheten inte har gått vidare ska den inte dyka upp som mottagen på nästa plats i ett övningsprotokoll.\n\nEn bra rutin går att använda i en stressig lastning, men den fungerar också när en kollega ska följa upp ett parti dagen därpå. Grundregeln är enkel: dokumentera det ni faktiskt såg, bekräfta vad numret hör till och släpp bara vidare de enheter ni kan redovisa. Om ni ser över hur kontoret samlar uppdragsbesked kan ni läsa [mer om Aurora Transport](/tjanster). Utgå från ett eget exempel och kontrollera vilka uppgifter ni behöver få med vid nästa överlämning."
+      }
+    ],
+    "editorial": {
+      "createdWith": "ChatGPT",
+      "aiAssisted": true,
+      "searchIntent": "Identifiera rätt fysisk pall när transportetiketten är oläslig, knapphändig eller ger träff på fel kolli vid hämtning eller omlastning.",
+      "sourceUrls": [
+        "https://gs1.se/standarder-och-tjanster/gs1-kollinummer-sscc/",
+        "https://ref.gs1.org/ai/00",
+        "https://gs1.se/guider/kom-igang-guider/sa-fungerar-transportetiketter/",
+        "https://auroratransport.se/blogg/flera-leveransstopp-entydiga-referenser",
+        "https://ref.gs1.org/guidelines/logistic-label/",
+        "https://auroratransport.se/blogg/mangduppgifter-transport-kolli-vikt",
+        "https://auroratransport.se/tjanster"
+      ],
+      "sourceCheckedAt": "2026-12-13T08:00:04.607Z",
+      "publishedAt": "2026-12-13T08:00:04.607Z"
+    },
+    "seoTitle": "Oläslig transportetikett? Identifiera pallen steg för steg",
+    "readTime": "8 min",
+    "excerpt": "En rutin för att kontrollera SSCC, avgränsa avvikelsen och identifiera vilken pall som kan gå vidare.",
+    "tags": [
+      "transportunderlag",
+      "transportetikett",
+      "SSCC"
+    ],
+    "links": [
+      {
+        "href": "/tjanster",
+        "label": "Så fungerar Aurora Transport"
+      }
+    ],
+    "publishDate": "2026-12-13"
+  },
+  {
     "slug": "planera-om-korningar-vid-fordonsstopp",
     "title": "När lastbilen går sönder: så planerar transportledningen om körningarna",
     "metaDescription": "Se vilka körningar som påverkas när lastbilen går sönder. En arbetsmall för gods, reservfordon, förarbesked och nya leveranstider.",
