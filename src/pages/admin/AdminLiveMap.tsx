@@ -57,6 +57,7 @@ const GoogleMap = lazy(() => import('./AdminLiveMapGoogle'));
 
 export default function AdminLiveMap() {
   const mapsAvailable = useGoogleMapsAvailable();
+  const [baseMap, setBaseMap] = useState(false);
   const navigate = useNavigate();
   const [locations, setLocations] = useState<DriverLocation[]>([]);
   const [loading, setLoading] = useState(true);
@@ -139,6 +140,11 @@ export default function AdminLiveMap() {
             </span>}
             {loadError ? 'Positioner kunde inte hämtas' : loading ? 'Hämtar positioner…' : `${effectiveLocations.length} aktiv${effectiveLocations.length !== 1 ? 'a' : ''}`}
           </Badge>
+          {mapsAvailable && (
+            <Button size="sm" variant="outline" onClick={() => setBaseMap(value => !value)}>
+              {baseMap ? 'Visa Google Maps' : 'Visa grundkarta'}
+            </Button>
+          )}
           <Button size="sm" variant="outline" asChild>
             <Link to="/admin/assignments/new"><Plus className="h-3.5 w-3.5 mr-1" /> Skapa uppdrag</Link>
           </Button>
@@ -161,7 +167,7 @@ export default function AdminLiveMap() {
                         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
                       </div>
                     }>
-                      {mapsAvailable ? (
+                      {mapsAvailable && !baseMap ? (
                         <GoogleMap locations={effectiveLocations} navigate={navigate} />
                       ) : (
                         <LeafletMap locations={effectiveLocations} navigate={navigate} />

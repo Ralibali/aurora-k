@@ -1,3 +1,4 @@
+import { GuideScreenshot } from '@/components/ProductScreenshot';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
@@ -83,6 +84,7 @@ export function BlogLayout({ slug, title, seoTitle, metaDescription, publishDate
         <article className="journal-prose prose prose-lg max-w-none [overflow-wrap:anywhere]">
           {children}
         </article>
+        <GuideScreenshot slug={slug} />
         {relatedPosts.length > 0 && <aside className="journal-related">
           <h2>Läs vidare</h2>
           <div>{relatedPosts.map(post => <Link key={post.slug} to={`/blogg/${post.slug}`}><span>{post.title}</span><ArrowUpRight size={20} aria-hidden="true" /></Link>)}</div>

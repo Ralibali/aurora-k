@@ -1,3 +1,4 @@
+import { SwedishDateInput } from '@/components/ui/swedish-date-input';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -15,8 +16,11 @@ export function AssignmentServiceFields({ service, value, onChange }: Props) {
   const field = (key: keyof AssignmentServiceDetails, label: string, placeholder: string, type = 'text') => (
     <div className="space-y-2" key={key}>
       <Label htmlFor={`service-${key}`}>{label}</Label>
-      <Input id={`service-${key}`} type={type} min={type === 'number' ? '0' : undefined} step={type === 'number' ? 'any' : undefined}
-        value={value[key]} onChange={event => onChange({ ...value, [key]: event.target.value })} placeholder={placeholder} />
+      {type === 'date' ? (
+        <SwedishDateInput id={`service-${key}`} type="date" value={value[key]}
+          onValueChange={date => onChange({ ...value, [key]: date })} />
+      ) : <Input id={`service-${key}`} type={type} min={type === 'number' ? '0' : undefined} step={type === 'number' ? 'any' : undefined}
+        value={value[key]} onChange={event => onChange({ ...value, [key]: event.target.value })} placeholder={placeholder} />}
     </div>
   );
   return (

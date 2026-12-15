@@ -1,3 +1,6 @@
+import { DPA_PATH, TERMS_PATH } from '@/lib/legal';
+import { SUBSCRIPTION_PRICE } from '@/lib/transport-pricing';
+import { TRIAL_DAYS } from '@/lib/trial';
 import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
@@ -6,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { ArrowRight, Mail, Building2, Globe, Shield, Users, Truck, Heart, Send, Loader2 } from 'lucide-react';
+import { ArrowRight, Building2, Globe, Shield, Users, Truck, Heart, Send, Loader2 } from 'lucide-react';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 import { usePageMeta } from '@/lib/use-page-meta';
 import { supabase } from '@/integrations/supabase/client';
@@ -21,10 +24,10 @@ const fadeUp = {
 };
 
 const values = [
-  { icon: Truck, title: 'Branschfokus', desc: 'Vi bygger enbart för transportbranschen – varje funktion är skräddarsydd för åkerier, budföretag och logistikföretag.' },
-  { icon: Shield, title: 'Trygghet & säkerhet', desc: 'All data lagras säkert inom EU med kryptering, automatisk backup och fullständig GDPR-efterlevnad.' },
-  { icon: Heart, title: 'Enkel prissättning', desc: 'Fast pris på 449 kr/mån – inga dolda avgifter, inga per-användare-kostnader, obegränsat antal förare och admins.' },
-  { icon: Users, title: 'Personlig support', desc: 'Vi är ett litet team som bryr oss. Du får alltid snabb och personlig hjälp – ingen telefonkö eller ärendenummer.' },
+  { icon: Truck, title: 'För transportbranschen', desc: 'Vi bygger för åkerier, budföretag och bemanningsföretag som vill samla körningar, tider och leveransbevis.' },
+  { icon: Shield, title: 'Åtkomst efter roll', desc: 'Förare, administratörer och kunder har olika behörigheter. Trafiken mellan webbläsaren och tjänsten är krypterad.' },
+  { icon: Heart, title: 'Pris per företag', desc: 'Obegränsat antal förare ingår i månadspriset. Startavgiften täcker konfiguration och genomgång.' },
+  { icon: Users, title: 'Svensk support', desc: 'Mejla oss på vardagar. Vi svarar normalt inom en arbetsdag.' },
 ];
 
 export default function AboutPage() {
@@ -32,7 +35,7 @@ export default function AboutPage() {
 
   usePageMeta({
     title: 'Om Aurora Transport — Svenskt transportledningssystem',
-    description: 'Aurora Transport utvecklas av Aurora Media AB (559272-0220). Läs om företaget, vår vision och varför vi bygger Sveriges smartaste transportledningssystem.',
+    description: 'Aurora Transport utvecklas av Aurora Media AB (559272-0220). Läs om transportledningssystemet, priser, avtal och hur vi hanterar personuppgifter.',
     canonical: 'https://auroratransport.se/om-oss',
     ogImage: 'https://auroratransport.se/og-image.png',
   });
@@ -65,7 +68,7 @@ export default function AboutPage() {
         "contactType": "customer service"
       },
       "taxID": "559272-0220",
-      "priceRange": "449 kr/mån"
+      "priceRange": SUBSCRIPTION_PRICE
     };
 
     const script = document.createElement('script');
@@ -119,13 +122,16 @@ export default function AboutPage() {
             </div>
             <div className="prose prose-lg max-w-none text-muted-foreground space-y-4">
               <p>
-                <strong>Aurora Media AB</strong> (org.nr 559272-0220) är ett svenskt mjukvaruföretag som specialiserar sig på digitala verktyg för transportbranschen. Vi grundades med en tydlig vision: att ge små och medelstora åkerier samma kraftfulla verktyg som stora logistikföretag – men till en bråkdel av kostnaden.
+                <strong>Aurora Media AB</strong> (org.nr 559272-0220) utvecklar Aurora Transport för små och medelstora transportföretag.
+                Trafikledaren planerar körningar på kontoret och föraren ser uppdraget i mobilens webbläsare. När jobbet är klart finns tider och leveransbevis kvar för avstämning.
               </p>
               <p>
-                Vår flaggskeppsprodukt, <strong>Aurora Transport</strong>, är ett komplett transportledningssystem (TMS) som samlar uppdragshantering, förarapp, GPS-spårning, tidrapportering, kundhantering och fakturering i en enda plattform. Systemet är byggt som en progressiv webbapp (PWA) som fungerar direkt i mobilen utan nedladdning – perfekt för förare på fältet.
+                Ni kan prova tjänsten gratis i {TRIAL_DAYS} dagar utan betalkort. Kontot pausas om ni inte startar en prenumeration.
+                Vid prenumeration betalar ni <strong>{SUBSCRIPTION_PRICE}</strong> Obegränsat antal förare ingår.
               </p>
               <p>
-                Vi tror på transparens och enkelhet. Därför erbjuder vi en <strong>fast månadsavgift på 449 kr</strong> – oavsett hur många förare, administratörer eller kunder du har. Inga dolda avgifter, inga per-användare-kostnader, inga bindningstider utöver 30 dagars uppsägningstid.
+                Det finns ingen bindningstid. Ni kan säga upp när som helst. Prenumerationen avslutas vid betalperiodens slut.
+                Läs våra <Link className="underline" to={TERMS_PATH}>allmänna villkor</Link> eller <Link className="underline" to="/vad-kostar-transportledningssystem">räkna på första året</Link>.
               </p>
             </div>
           </motion.div>
@@ -188,19 +194,19 @@ export default function AboutPage() {
       <section className="py-16">
         <div className="max-w-4xl mx-auto px-4">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={0}>
-            <h2 className="text-2xl font-bold mb-6">Varför välja Aurora Transport?</h2>
+            <h2 className="text-2xl font-bold mb-6">Så fungerar underlag och personuppgifter</h2>
             <div className="prose prose-lg max-w-none text-muted-foreground space-y-4">
               <p>
-                Aurora Transport är ett <strong>svenskt transportledningssystem</strong> byggt för åkerier, budföretag, leveransföretag och logistikbolag. Till skillnad från generella verktyg som Coredination och andra plattformar är Aurora Transport specialbyggt för den svenska transportbranschen med stöd för <strong>svenska faktureringsregler, momshantering och fakturaunderlag redo för bokföringen</strong>.
+                Föraren kan registrera tider, ta bilder och spara mottagarens signatur. På kontoret kan ni sedan kontrollera uppdragets tider, tillägg och priser.
+                Ni ansvarar för att granska löneunderlag och fakturaunderlag före användning och sköter bokföringen i ert ekonomisystem.
               </p>
               <p>
-                Systemet inkluderar <strong>körorder och uppdragshantering</strong>, <strong>digital tidrapportering</strong> med automatisk löneberäkning, <strong>GPS-spårning i realtid</strong> via livekarta, <strong>kundportal</strong> med bokningsförfrågningar, samt <strong>komplett fakturering</strong> med artikelregister och kundspecifika prislistor. Allt är tillgängligt direkt i webbläsaren – ingen installation krävs.
+                Företaget är personuppgiftsansvarigt för de uppgifter det behandlar i tjänsten. Aurora Media AB är personuppgiftsbiträde.
+                Företaget behöver informera förare och säkerställa att det finns rättslig grund för exempelvis positionsdelning under pågående uppdrag.
               </p>
               <p>
-                För förare erbjuder vi en <strong>mobiloptimerad förarapp</strong> med uppdragslista, navigation, fotobevis, digital signatur och tidrapport. Administratörer får en kraftfull dashboard med statistik, rapporter, kalendervy, fordonshantering och mycket mer.
-              </p>
-              <p>
-                Aurora Transport är det <strong>prisvärda alternativet till Coredination, Transportledning.se och andra åkerisystem</strong>. Med fast pris, obegränsade användare och svensk support gör vi det enkelt att digitalisera din transportverksamhet.
+                Vårt <Link className="underline" to={DPA_PATH}>personuppgiftsbiträdesavtal</Link> beskriver underbiträden, säkerhetsåtgärder och villkor för överföring utanför EU/EES.
+                Kontakta oss för information om var uppgifterna behandlas och vilka skyddsåtgärder som gäller.
               </p>
             </div>
           </motion.div>
@@ -286,12 +292,10 @@ export default function AboutPage() {
       <section className="py-16 bg-primary text-primary-foreground">
         <div className="max-w-3xl mx-auto px-4 text-center space-y-6">
           <h2 className="text-2xl md:text-3xl font-bold">Redo att komma igång?</h2>
-          <p className="text-primary-foreground/80 text-lg">Testa Aurora Transport gratis – inga bindningstider.</p>
-          <Link to="/register">
-            <Button size="lg" variant="secondary" className="gap-2">
-              Kom igång gratis <ArrowRight className="w-4 h-4" />
-            </Button>
-          </Link>
+          <p className="text-primary-foreground/80 text-lg">Prova Aurora Transport gratis i {TRIAL_DAYS} dagar.</p>
+          <Button asChild size="lg" variant="secondary" className="gap-2">
+            <Link to="/register">Kom igång gratis <ArrowRight className="w-4 h-4" /></Link>
+          </Button>
           <p className="text-sm text-primary-foreground/60">
             Aurora Media AB · Org.nr 559272-0220 · Sverige
           </p>

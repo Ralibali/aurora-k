@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { useBookingRequests, useUpdateBookingRequest } from '@/hooks/useAllFeatures';
+import { useCompanyBookingLink, useBookingRequests, useUpdateBookingRequest } from '@/hooks/useAllFeatures';
 import { AlertTriangle, Check, ClipboardPlus, ExternalLink, Filter, Inbox, Mail, Phone, Search, Sparkles, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -30,6 +30,7 @@ function isUrgent(description?: string | null) {
 export default function AdminBookingRequests() {
   const navigate = useNavigate();
   const { data: requests, isLoading } = useBookingRequests();
+  const booking = useCompanyBookingLink();
   const update = useUpdateBookingRequest();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -76,9 +77,11 @@ export default function AdminBookingRequests() {
                 Granska nya förfrågningar, prioritera brådskande uppdrag och skapa körbara uppdrag direkt till transportledningen.
               </p>
             </div>
-            <Button variant="secondary" asChild>
-              <a href="/boka" target="_blank" rel="noreferrer"><ExternalLink className="mr-2 h-4 w-4" /> Öppna publik bokning</a>
-            </Button>
+            {booking.data ? <Button variant="secondary" asChild>
+              <a href={booking.data} target="_blank" rel="noreferrer"><ExternalLink className="mr-2 h-4 w-4" /> Öppna publik bokning</a>
+            </Button> : booking.isError ? (
+              <Button variant="secondary" onClick={() => void booking.refetch()}>Hämta bokningslänken igen</Button>
+            ) : <p role="status" className="text-sm">{booking.isPending ? 'Hämtar bokningslänk…' : 'Företaget saknar en egen bokningslänk. Kontakta supporten för hjälp.'}</p>}
           </div>
         </div>
 
@@ -118,8 +121,8 @@ export default function AdminBookingRequests() {
               <div className="p-10 text-center text-muted-foreground">
                 <Inbox className="h-12 w-12 mx-auto mb-3 opacity-30" />
                 <p className="font-medium text-foreground">Inga förfrågningar ännu</p>
-                <p className="mx-auto mt-2 max-w-md text-sm">När kunder skickar in via /boka hamnar de här och kan göras om till riktiga uppdrag.</p>
-                <Button className="mt-5" asChild><a href="/boka" target="_blank" rel="noreferrer">Testa bokningssidan</a></Button>
+                <p className="mx-auto mt-2 max-w-md text-sm">Här kan du omvandla förfrågningar från företagets egen bokningssida till uppdrag.</p>
+                {booking.data && <Button className="mt-5" asChild><a href={booking.data} target="_blank" rel="noreferrer">Testa bokningssidan</a></Button>}
               </div>
             ) : (
               <Table>

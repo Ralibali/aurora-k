@@ -182,6 +182,22 @@ export function useDeleteInvoiceTemplate() {
 }
 
 // ─── BOOKING REQUESTS ────────────────────────────────────
+export function useCompanyBookingLink() {
+  const { companyId } = useAuth();
+  return useQuery({
+    queryKey: ['company-booking-link', companyId],
+    enabled: !!companyId,
+    queryFn: async () => {
+      if (!companyId) return null;
+      const { data, error } = await supabase.from('companies')
+        .select('public_booking_slug').eq('id', companyId).maybeSingle();
+      if (error) throw error;
+      const slug = data?.public_booking_slug?.trim();
+      return slug && slug !== '.' && slug !== '..' ? '/boka/' + encodeURIComponent(slug) : null;
+    },
+  });
+}
+
 export function useBookingRequests() {
   const { companyId } = useAuth();
   return useQuery({

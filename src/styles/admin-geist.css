@@ -94,6 +94,9 @@
 
 .aurora-admin .admin-table-card { overflow: hidden; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); }
 .aurora-admin table { font-size: 14px; }
+/* Date pickers keep their seven-column grid on all screens. */
+.aurora-admin table[role=grid] th { height: auto; background: transparent; }
+.aurora-admin table[role=grid] td { padding: 0; }
 .aurora-admin th { font-weight: 500; color: hsl(var(--muted-foreground)); height: 48px; background: hsl(var(--muted)); text-transform: none; letter-spacing: 0; }
 .aurora-admin td { padding-top: 16px; padding-bottom: 16px; background: transparent; }
 .aurora-admin tr { border-color: hsl(var(--border)); }
@@ -151,15 +154,15 @@
   .aurora-admin .admin-kpi p:last-child svg { display: none; }
   .aurora-admin .admin-panel { border-radius: 0 !important; padding: 24px 16px; }
   .aurora-admin :is(input, textarea, select, [role=combobox]) { font-size: 16px; }
-  .aurora-admin table:not([data-keep-grid]) { display: block; width: 100%; }
-  .aurora-admin table:not([data-keep-grid]) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .aurora-admin table:not([data-keep-grid]) tbody { display: block; }
-  .aurora-admin table:not([data-keep-grid]) tbody tr { display: block; padding: 18px 16px; border-bottom: 1px solid hsl(var(--border)); }
-  .aurora-admin table:not([data-keep-grid]) tbody td { display: flex !important; align-items: flex-start; justify-content: space-between; gap: 14px; width: 100%; padding: 6px 0 !important; min-height: 32px; white-space: normal; text-align: right; overflow-wrap: anywhere; }
-  .aurora-admin table:not([data-keep-grid]) tbody td::before { content: attr(data-label); font-size: 12px; color: hsl(var(--muted-foreground)); text-align: left; flex-shrink: 0; max-width: 38%; }
-  .aurora-admin table:not([data-keep-grid]) tbody td[colspan] { display: block !important; text-align: center; }
-  .aurora-admin table:not([data-keep-grid]) tbody td[colspan]::before { display: none; }
-  .aurora-admin table:not([data-keep-grid]) tbody td > div { min-width: 0; }
+  .aurora-admin table:not([data-keep-grid], [role=grid]) { display: block; width: 100%; }
+  .aurora-admin table:not([data-keep-grid], [role=grid]) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .aurora-admin table:not([data-keep-grid], [role=grid]) tbody { display: block; }
+  .aurora-admin table:not([data-keep-grid], [role=grid]) tbody tr { display: block; padding: 18px 16px; border-bottom: 1px solid hsl(var(--border)); }
+  .aurora-admin table:not([data-keep-grid], [role=grid]) tbody td { display: flex !important; align-items: flex-start; justify-content: space-between; gap: 14px; width: 100%; padding: 6px 0 !important; min-height: 32px; white-space: normal; text-align: right; overflow-wrap: anywhere; }
+  .aurora-admin table:not([data-keep-grid], [role=grid]) tbody td::before { content: attr(data-label); font-size: 12px; color: hsl(var(--muted-foreground)); text-align: left; flex-shrink: 0; max-width: 38%; }
+  .aurora-admin table:not([data-keep-grid], [role=grid]) tbody td[colspan] { display: block !important; text-align: center; }
+  .aurora-admin table:not([data-keep-grid], [role=grid]) tbody td[colspan]::before { display: none; }
+  .aurora-admin table:not([data-keep-grid], [role=grid]) tbody td > div { min-width: 0; }
   .aurora-admin [role=tablist] { height: auto; max-width: 100%; flex-wrap: wrap; justify-content: flex-start; }
   .aurora-admin .admin-filter-row button { font-size: 13px; padding: 0 10px; }
   .aurora-admin .admin-attention-row { padding: 14px 16px; gap: 10px; }

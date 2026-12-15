@@ -1,6 +1,10 @@
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { orderRoute, orderSchedule } from '@/lib/order-schedule';
+import { isSwedishDate, stockholmIso, stockholmDateTimeIso, stockholmInputValue } from '@/lib/swedish-date';
+import { SwedishDateInput } from '@/components/ui/swedish-date-input';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import GoogleAddressSearch from '@/components/GoogleAddressSearch';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useEffectiveDriverSettings } from '@/hooks/useDriverSettings';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { AdminLayout } from '@/components/AdminLayout';
@@ -29,12 +33,12 @@ type RecurrenceFrequency = 'weekly' | 'biweekly' | 'monthly';
 const serviceTypes = assignmentServiceTypes;
 const MAX_RECURRING_ASSIGNMENTS = 200;
 
-function addInterval(date: Date, freq: RecurrenceFrequency): Date {
-  const d = new Date(date);
-  if (freq === 'weekly') d.setDate(d.getDate() + 7);
-  if (freq === 'biweekly') d.setDate(d.getDate() + 14);
-  if (freq === 'monthly') d.setMonth(d.getMonth() + 1);
-  return d;
+// Advance the Swedish calendar date independently of the browser's timezone.
+function addInterval(day: string, frequency: RecurrenceFrequency) {
+  const d = new Date(day + 'T12:00Z');
+  if (frequency === 'monthly') d.setUTCMonth(d.getUTCMonth() + 1);
+  else d.setUTCDate(d.getUTCDate() + (frequency === 'weekly' ? 7 : 14));
+  return d.toISOString().slice(0, 10);
 }
 
 function buildAddress(pickup: string, delivery: string) {
@@ -42,83 +46,13 @@ function buildAddress(pickup: string, delivery: string) {
   return pickup || delivery;
 }
 
-function toDateTimeLocal(date: Date) {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-function validDate(year: number, month: number, day: number) {
-  const date = new Date(year, month - 1, day);
-  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : null;
-}
-
-function inferDate(text: string): Date | null {
-  const lower = text.toLowerCase();
-  const now = new Date();
-
-  const isoMatch = lower.match(/\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/);
-  if (isoMatch) return validDate(Number(isoMatch[1]), Number(isoMatch[2]), Number(isoMatch[3]));
-
-  const shortDate = lower.match(/\b(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?\b/);
-  if (shortDate) {
-    const year = shortDate[3] ? Number(shortDate[3].length === 2 ? `20${shortDate[3]}` : shortDate[3]) : now.getFullYear();
-    return validDate(year, Number(shortDate[2]), Number(shortDate[1]));
-  }
-
-  const date = new Date(now);
-  if (lower.includes('övermorgon')) {
-    date.setDate(date.getDate() + 2);
-    return date;
-  }
-  if (lower.includes('imorgon') || lower.includes('i morgon')) {
-    date.setDate(date.getDate() + 1);
-    return date;
-  }
-  if (lower.includes('idag') || lower.includes('i dag')) return date;
-
-  const weekdays: Record<string, number> = { söndag: 0, måndag: 1, tisdag: 2, onsdag: 3, torsdag: 4, fredag: 5, lördag: 6 };
-  const dayName = Object.keys(weekdays).find(day => new RegExp(`\\b${day}\\b`, 'i').test(lower));
-  if (!dayName) return null;
-
-  const target = weekdays[dayName];
-  const diff = (target - date.getDay() + 7) % 7 || 7;
-  date.setDate(date.getDate() + diff);
-  return date;
-}
-
-function inferScheduledStart(text: string) {
-  const date = inferDate(text);
-  if (!date) return '';
-
-  const time = text.toLowerCase().match(/kl\.?\s*(\d{1,2})(?:[:.](\d{2}))?/) || text.match(/\b(\d{1,2})[:.](\d{2})\b/);
-  const hour = time ? Number(time[1]) : 8;
-  const minute = time?.[2] ? Number(time[2]) : 0;
-  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return '';
-
-  date.setHours(hour, minute, 0, 0);
-  return toDateTimeLocal(date);
-}
-
-function cleanExtract(value?: string) {
-  return (value || '')
-    .replace(/\b(imorgon|i morgon|övermorgon|idag|i dag|kl\.?\s*\d{1,2}(?::|\.)?\d{0,2})\b/gi, '')
-    .replace(/\b(?:och\s+)?(?:kör|leverera|lämna)(?:s)?\s*$/i, '')
-    .replace(/\s+/g, ' ')
-    .replace(/[,.]$/g, '')
-    .trim();
-}
-
 function parseSmartAssignment(text: string) {
   const normalized = text.replace(/\n+/g, ' ').trim();
   const lower = normalized.toLowerCase();
   const serviceType = serviceTypes.find(type => lower.includes(type.toLowerCase())) || '';
 
-  const pickupLocation = normalized.match(/\bhos\s+(.+?)(?=\s+(?:imorgon|i morgon|övermorgon|idag|i dag|kl\.?|och\s+(?:kör|leverera|lämna)\b)|[.!?]|$)/i)?.[1];
-  const deliveryLocation = normalized.match(/\b(?:kör|leverera|lämna)(?:s)?\s+till\s+(.+?)(?=\s+(?:imorgon|i morgon|övermorgon|idag|i dag|kl\.?|ring\b|kontakt\b)|[.!?]|$)/i)?.[1];
-  const routeMatch = normalized.match(/(?:från|hämta(?:s)?\s+(?:hos|på))\s+(.+?)\s+(?:och\s+)?(?:till|->|→|kör(?:s)?\s+till|leverera(?:s)?\s+till|lämna(?:s)?\s+till)\s+(.+?)(?:[.!?]|$)/i);
-
-  const pickup = cleanExtract(pickupLocation || routeMatch?.[1]);
-  const delivery = cleanExtract(deliveryLocation || routeMatch?.[2]);
+  const { scheduledStart, rest } = orderSchedule(normalized);
+  const { pickup, delivery } = orderRoute(rest);
   const titleBase = serviceType || normalized.split(/[.!?]/)[0]?.slice(0, 70) || 'Transportuppdrag';
 
   return {
@@ -126,7 +60,7 @@ function parseSmartAssignment(text: string) {
     serviceType,
     pickup,
     delivery,
-    scheduledStart: inferScheduledStart(normalized),
+    scheduledStart,
     instructions: normalized,
   };
 }
@@ -156,8 +90,8 @@ export default function AdminNewAssignment() {
   const [deliveryAddress, setDeliveryAddress] = useState(copyFrom?.delivery_address || '');
   const [instructions, setInstructions] = useState(copyFrom?.instructions || '');
   const [priority, setPriority] = useState(copyFrom?.priority || 'normal');
-  const [scheduledStart, setScheduledStart] = useState(copyFrom?.scheduled_start ? toDateTimeLocal(new Date(copyFrom.scheduled_start)) : state.importedScheduledStart || '');
-  const [scheduledEnd, setScheduledEnd] = useState(copyFrom?.scheduled_end ? toDateTimeLocal(new Date(copyFrom.scheduled_end)) : '');
+  const [scheduledStart, setScheduledStart] = useState(copyFrom?.scheduled_start ? stockholmInputValue(copyFrom.scheduled_start) : state.importedScheduledStart || '');
+  const [scheduledEnd, setScheduledEnd] = useState(copyFrom?.scheduled_end ? stockholmInputValue(copyFrom.scheduled_end) : '');
   const [driverId, setDriverId] = useState(copyFrom?.assigned_driver_id || '');
   const [adminComment, setAdminComment] = useState(copyFrom?.admin_comment || '');
   const [signatureOverride, setRequireSignature] = useState<boolean | null>(copyFrom?.require_signature ?? null);
@@ -175,6 +109,8 @@ export default function AdminNewAssignment() {
   const [recurrenceEndDate, setRecurrenceEndDate] = useState('');
   const [smartInput, setSmartInput] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const edited = useRef(false);
+  const [discardTarget, setDiscardTarget] = useState<'list' | 'back' | null>(null);
   // Imported orders arrive as an unsaved copy without id: suggest quantities and
   // references from the order text. A copied assignment keeps its stored values.
   const [shipment, setShipment] = useState<ShipmentForm>(() => {
@@ -183,6 +119,20 @@ export default function AdminNewAssignment() {
     return isImport ? mergeShipmentSuggestions(stored, extractShipmentFromText(copyFrom?.instructions ?? '')).form : stored;
   });
   const [routeDemand, setRouteDemand] = useState(copyFrom?.route_demand && copyFrom.route_demand > 1 ? String(copyFrom.route_demand) : '');
+
+  const leave = (target: 'list' | 'back') => {
+    if (target === 'back') navigate(-1);
+    else navigate('/admin/assignments');
+  };
+  const requestClose = (target: 'list' | 'back') => {
+    if (isSubmitting || createAssignments.isPending) return;
+    // Include programmatic selections, copied jobs and partially typed fields.
+    if (edited.current || copyFrom || bookingRequestId || title || customerId || pickupAddress || deliveryAddress ||
+        scheduledStart || scheduledEnd || driverId || vehicleId || orderId || recurrenceEnabled ||
+        signatureOverride !== null || photoOverride !== null || !trackingEnabled || priority !== 'normal') {
+      setDiscardTarget(target);
+    } else leave(target);
+  };
 
   const applySmartInput = () => {
     if (!smartInput.trim()) {
@@ -209,6 +159,7 @@ export default function AdminNewAssignment() {
     if (!driver) return;
 
     const formattedDate = new Date(scheduledStartIso).toLocaleString('sv-SE', {
+      timeZone: 'Europe/Stockholm',
       weekday: 'long',
       year: 'numeric',
       month: 'long',
@@ -249,43 +200,45 @@ export default function AdminNewAssignment() {
       return;
     }
 
-    const baseStart = new Date(scheduledStart);
-    if (!scheduledStart || Number.isNaN(baseStart.getTime())) {
-      setSubmitError('Ange ett giltigt startdatum och en starttid.');
+    const baseStart = stockholmDateTimeIso(scheduledStart);
+    if (!baseStart) {
+      setSubmitError('Ange ett giltigt startdatum och klockslag i svensk tid.');
+      return;
+    }
+    const baseEnd = stockholmDateTimeIso(scheduledEnd);
+    if (scheduledEnd && (!baseEnd || baseEnd <= baseStart)) {
+      setSubmitError('Ange en giltig sluttid efter starten i svensk tid.');
       return;
     }
 
-    const baseEnd = scheduledEnd ? new Date(scheduledEnd) : null;
-    if (baseEnd && (Number.isNaN(baseEnd.getTime()) || baseEnd <= baseStart)) {
-      setSubmitError('Sluttiden måste ligga efter starttiden.');
-      return;
-    }
-
-    if (recurrenceEnabled && (!recurrenceEndDate || recurrenceEndDate < scheduledStart.slice(0, 10))) {
+    const startDay = scheduledStart.slice(0, 10);
+    if (recurrenceEnabled && (!isSwedishDate(recurrenceEndDate) || recurrenceEndDate < startDay)) {
       setSubmitError('Seriens slutdatum får inte vara före det första uppdraget.');
       return;
     }
-    setIsSubmitting(true);
-    const durationMs = baseEnd ? baseEnd.getTime() - baseStart.getTime() : 0;
-    const dates: { start: Date; end: Date | null }[] = [{ start: baseStart, end: baseEnd }];
-
-    if (recurrenceEnabled && recurrenceEndDate) {
-      const endLimit = new Date(recurrenceEndDate + 'T23:59:59');
-      let nextStart = addInterval(baseStart, recurrenceFrequency);
-      while (nextStart <= endLimit && dates.length < MAX_RECURRING_ASSIGNMENTS) {
-        dates.push({ start: nextStart, end: baseEnd ? new Date(nextStart.getTime() + durationMs) : null });
-        nextStart = addInterval(nextStart, recurrenceFrequency);
-      }
-      if (nextStart <= endLimit) {
-        setIsSubmitting(false);
-        toast.error(`En serie kan innehålla högst ${MAX_RECURRING_ASSIGNMENTS} uppdrag. Välj ett tidigare slutdatum.`);
-        return;
+    const dates = [{ start: baseStart, end: baseEnd }];
+    if (recurrenceEnabled) {
+      const durationMs = baseEnd ? Date.parse(baseEnd) - Date.parse(baseStart) : 0;
+      let day = addInterval(startDay, recurrenceFrequency);
+      while (day <= recurrenceEndDate) {
+        if (dates.length >= MAX_RECURRING_ASSIGNMENTS) {
+          setSubmitError(`En serie kan innehålla högst ${MAX_RECURRING_ASSIGNMENTS} uppdrag. Välj ett tidigare slutdatum.`);
+          return;
+        }
+        const start = stockholmIso(day, scheduledStart.slice(11));
+        if (!start) {
+          setSubmitError(`Klockslaget finns inte den ${day} i svensk tid. Välj en annan starttid.`);
+          return;
+        }
+        dates.push({ start, end: baseEnd ? new Date(Date.parse(start) + durationMs).toISOString() : null });
+        day = addInterval(day, recurrenceFrequency);
       }
     }
 
+    setIsSubmitting(true);
     try {
       const payloads: TablesInsert<'assignments'>[] = dates.map(d => {
-        const detailError = validateServiceDetails(serviceType, serviceDetails, toDateTimeLocal(d.start));
+        const detailError = validateServiceDetails(serviceType, serviceDetails, stockholmInputValue(d.start));
         if (detailError) throw new Error(detailError);
         const payload: TablesInsert<'assignments'> = {
           title: title.trim(),
@@ -296,8 +249,8 @@ export default function AdminNewAssignment() {
           service_type: serviceType || null,
           booking_request_id: bookingRequestId || null,
           instructions: buildServiceInstructions(serviceType, serviceDetails, instructions) || null,
-          scheduled_start: d.start.toISOString(),
-          scheduled_end: d.end ? d.end.toISOString() : null,
+          scheduled_start: d.start,
+          scheduled_end: d.end,
           assigned_driver_id: driverId,
           priority,
           admin_comment: adminComment || null,
@@ -333,9 +286,9 @@ export default function AdminNewAssignment() {
 
   return (
     <AdminLayout title="Nytt uppdrag">
-      <Sheet open onOpenChange={open => { if (!open) navigate('/admin/assignments'); }}><SheetContent className="admin-panel"><SheetHeader className="mb-6 text-left"><SheetTitle>Nytt uppdrag</SheetTitle><SheetDescription>Fyll i körningen och tilldela en förare.</SheetDescription></SheetHeader><div>
+      <Sheet open onOpenChange={open => { if (!open) requestClose('list'); }}><SheetContent className="admin-panel"><SheetHeader className="mb-6 text-left"><SheetTitle>Nytt uppdrag</SheetTitle><SheetDescription>Fyll i körningen och tilldela en förare.</SheetDescription></SheetHeader><div>
           <div className="mb-4 flex flex-wrap gap-2">{bookingRequestId && <Badge variant="outline">Skapas från bokningsförfrågan</Badge>}{importedOrder && <Badge>Smart orderimport</Badge>}</div>
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onInputCapture={() => { edited.current = true; }} onSubmit={handleSubmit} className="space-y-5">
               <details><summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">Fyll i från en ordertext</summary><div>
                 <div className="mb-3 flex items-center gap-2 font-semibold text-violet-950"><Sparkles className="h-4 w-4" /> Smart skapa från text</div>
                 <Textarea value={smartInput} onChange={e => setSmartInput(e.target.value)} rows={4} placeholder="Klistra in t.ex. 'Hämta 2 pallar hos Byggmax Linköping imorgon kl 08:00 och kör till Motala. Ring kunden innan.'" />
@@ -361,17 +314,31 @@ export default function AdminNewAssignment() {
               <ShipmentFields value={shipment} onChange={setShipment} routeDemand={routeDemand} onRouteDemandChange={setRouteDemand} />
 
               <div className="space-y-2"><Label htmlFor="instructions">Anteckning</Label><Textarea id="instructions" value={instructions} onChange={e => setInstructions(e.target.value)} placeholder="Portkod, hinder, öppettider, övrigt..." /></div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"><div className="space-y-2"><Label htmlFor="date">Datum och starttid</Label><Input id="date" type="datetime-local" value={scheduledStart} onChange={e => setScheduledStart(e.target.value)} required /></div><div className="space-y-2"><Label htmlFor="end">Sluttid</Label><Input id="end" type="datetime-local" value={scheduledEnd} onChange={e => setScheduledEnd(e.target.value)} /></div></div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"><div className="space-y-2"><Label htmlFor="date">Datum och starttid</Label><SwedishDateInput id="date" type="datetime-local" value={scheduledStart} onValueChange={setScheduledStart} required /></div><div className="space-y-2"><Label htmlFor="end">Sluttid</Label><SwedishDateInput id="end" type="datetime-local" value={scheduledEnd} onValueChange={setScheduledEnd} /></div></div>
+              <p className="text-sm text-muted-foreground">Ange datum och klockslag i svensk tid, till exempel 2026-12-03 09:30.</p>
               <div className="space-y-2"><Label>Prioritet</Label><div className="flex gap-2">{(['low', 'normal', 'urgent'] as const).map(p => <label key={p} className={`flex items-center gap-2 px-3 py-2 rounded-lg border cursor-pointer text-sm ${priority === p ? (p === 'urgent' ? 'border-destructive bg-destructive/5' : 'border-primary bg-primary/5') : 'border-border'}`}><input type="radio" name="priority" checked={priority === p} onChange={() => setPriority(p)} className="accent-primary" />{priorityLabels[p]}</label>)}</div></div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"><div className="space-y-2"><Label htmlFor="driver">Tilldela förare</Label><Select value={driverId} onValueChange={setDriverId} required><SelectTrigger id="driver"><SelectValue placeholder="Välj förare" /></SelectTrigger><SelectContent>{(drivers ?? []).map(d => <SelectItem key={d.id} value={d.id}>{d.full_name}</SelectItem>)}</SelectContent></Select></div><div className="space-y-2"><Label>Fordon</Label><Select value={vehicleId || 'none'} onValueChange={v => setVehicleId(v === 'none' ? '' : v)}><SelectTrigger><SelectValue placeholder="Inget fordon" /></SelectTrigger><SelectContent><SelectItem value="none">Inget fordon</SelectItem>{(vehicles ?? []).map(v => <SelectItem key={v.id} value={v.id}>{v.name} {v.registration_number ? `(${v.registration_number})` : ''}</SelectItem>)}</SelectContent></Select></div></div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"><div className="space-y-2"><Label>Beställning</Label><Select value={orderId || 'none'} onValueChange={v => setOrderId(v === 'none' ? '' : v)}><SelectTrigger><SelectValue placeholder="Ingen beställning" /></SelectTrigger><SelectContent><SelectItem value="none">Ingen beställning</SelectItem>{(orders ?? []).filter(o => o.status === 'active').map(o => <SelectItem key={o.id} value={o.id}>{o.title}</SelectItem>)}</SelectContent></Select></div><div className="space-y-2"><Label htmlFor="cost">Pris (kr)</Label><Input id="cost" type="number" step="0.01" min="0" value={cost} onChange={e => setCost(e.target.value)} placeholder="T.ex. 1500" /></div></div>
               <div className="space-y-2"><Label htmlFor="comment">Meddelande till föraren</Label><Textarea id="comment" value={adminComment} onChange={e => setAdminComment(e.target.value)} placeholder="Syns i förarappen..." /></div>
               <div className="border rounded-lg p-4 space-y-3"><p className="text-sm font-medium flex items-center gap-2"><PackageCheck className="h-4 w-4" /> Krav vid slutförande</p><p className="text-xs text-muted-foreground">Förval från företagets inställningar och vald förare. Du kan ändra kraven för just detta uppdrag.</p>{driverDefaults.usingDefaults && <p className="text-xs text-muted-foreground">Företaget saknar sparade förval. Foto och signatur krävs som standard, med eventuella anpassningar för föraren.</p>}<div className="flex items-center justify-between"><Label htmlFor="req-sig" className="cursor-pointer">Kräv mottagarsignatur</Label><Switch id="req-sig" checked={requireSignature} onCheckedChange={setRequireSignature} /></div><div className="flex items-center justify-between"><Label htmlFor="req-photo" className="cursor-pointer">Kräv fraktsedelsfoto</Label><Switch id="req-photo" checked={requirePhoto} onCheckedChange={setRequirePhoto} /></div><div className="flex items-center justify-between"><Label htmlFor="tracking-enabled" className="cursor-pointer">Avisera kund automatiskt</Label><Switch id="tracking-enabled" checked={trackingEnabled} onCheckedChange={setTrackingEnabled} /></div></div>
-              <div className="border rounded-lg p-4 space-y-3"><div className="flex items-center justify-between"><Label>Upprepning</Label><Switch checked={recurrenceEnabled} onCheckedChange={setRecurrenceEnabled} /></div>{recurrenceEnabled && <div className="grid gap-3 sm:grid-cols-2"><div className="space-y-2"><Label>Frekvens</Label><Select value={recurrenceFrequency} onValueChange={v => setRecurrenceFrequency(v as RecurrenceFrequency)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="weekly">Varje vecka</SelectItem><SelectItem value="biweekly">Varannan vecka</SelectItem><SelectItem value="monthly">Varje månad</SelectItem></SelectContent></Select></div><div className="space-y-2"><Label htmlFor="recurrence-end">Upprepa till och med</Label><Input id="recurrence-end" type="date" value={recurrenceEndDate} onChange={e => setRecurrenceEndDate(e.target.value)} required={recurrenceEnabled} /></div></div>}</div>
+              <div className="border rounded-lg p-4 space-y-3"><div className="flex items-center justify-between"><Label>Upprepning</Label><Switch checked={recurrenceEnabled} onCheckedChange={setRecurrenceEnabled} /></div>{recurrenceEnabled && <div className="grid gap-3 sm:grid-cols-2"><div className="space-y-2"><Label>Frekvens</Label><Select value={recurrenceFrequency} onValueChange={v => setRecurrenceFrequency(v as RecurrenceFrequency)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="weekly">Varje vecka</SelectItem><SelectItem value="biweekly">Varannan vecka</SelectItem><SelectItem value="monthly">Varje månad</SelectItem></SelectContent></Select></div><div className="space-y-2"><Label htmlFor="recurrence-end">Upprepa till och med</Label><SwedishDateInput id="recurrence-end" type="date" value={recurrenceEndDate} onValueChange={setRecurrenceEndDate} required={recurrenceEnabled} /></div></div>}</div>
               {submitError && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{submitError}</p>}
-              <div className="flex gap-2 pt-2"><Button type="submit" disabled={isSubmitting || createAssignments.isPending}>{isSubmitting ? 'Skapar...' : 'Skapa uppdrag'}</Button><Button type="button" variant="outline" onClick={() => navigate(-1)}>Avbryt</Button></div>
+              <div className="flex gap-2 pt-2"><Button type="submit" disabled={isSubmitting || createAssignments.isPending}>{isSubmitting ? 'Skapar...' : 'Skapa uppdrag'}</Button><Button type="button" variant="outline" disabled={isSubmitting} onClick={() => requestClose('back')}>Avbryt</Button></div>
             </form>
       </div></SheetContent></Sheet>
+      <AlertDialog open={discardTarget !== null} onOpenChange={open => { if (!open) setDiscardTarget(null); }}>
+        <AlertDialogContent className="w-[calc(100%-2rem)]">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Kasta osparat uppdrag?</AlertDialogTitle>
+            <AlertDialogDescription>Om du lämnar formuläret försvinner uppgifterna du har fyllt i.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Fortsätt redigera</AlertDialogCancel>
+            <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => discardTarget && leave(discardTarget)}>Kasta uppdrag</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AdminLayout>
   );
 }

@@ -11,9 +11,9 @@ export default function BlogBastaTransportledningssystemSmaaAkerier() {
   return (
     <BlogLayout {...post}>
       <h2>Vilket transportledningssystem passar ett litet åkeri?</h2>
-      <p>Utgå från en körning ni gjorde förra veckan. Behöver chauffören framför allt få en körorder, rapportera sin tid och ge kontoret ett fakturaunderlag, är Aurora Transport ett alternativ med fast pris. Kör ni distribution med många stopp på varje runda är pinDeliver värt att prova för ruttoptimering och avisering till mottagarna. För entreprenad där beställaren behöver en digital följesedel är Hogia Moveit ett relevant val. För åkerier som fått order via Alystra börjar valet hos lastbilscentralen. Fråga vilket system den går över till och hur order och avräkning ska gå mellan er innan ni väljer ett eget verktyg.</p>
+      <p>Utgå från en körning ni gjorde förra veckan. Behöver chauffören framför allt få en körorder, rapportera sin tid och ge kontoret ett fakturaunderlag, är Aurora Transport ett alternativ med fast pris. Kör ni distribution med många stopp på varje runda är pinDeliver värt att prova för ruttoptimering och avisering till mottagarna. För entreprenad där beställaren behöver en digital följesedel är Hogia Moveit ett relevant val. För åkerier som fått order via Alystra börjar valet hos lastbilscentralen. Fråga vilket system den använder nu och hur order och avräkning ska gå mellan er innan ni väljer ett eget verktyg.</p>
       <TransportSystemTable systems={[aurora, ...comparisons]} />
-      <p>Underlaget för jämförelsen är leverantörernas produktbeskrivningar och Närkefrakts besked om Alystra. Uppgifterna kontrollerades den 30 november 2026.</p>
+      <p>Underlaget för jämförelsen är leverantörernas produktbeskrivningar och Närkefrakts besked om Alystra. Uppgifterna kontrollerades den 15 december 2026.</p>
       <ul>{comparisons.map(system => <li key={system.path}><a href={system.sources[0].href}>{system.sources[0].label}</a></li>)}</ul>
 
       <h2>Prova samma körning från order till faktura</h2>

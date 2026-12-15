@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {} }));
-import { basisSummary } from './invoice-basis';
+import { basisSummary, invoiceBasisStats } from './invoice-basis';
 import type { WaitingTime } from '@/features/waiting-time/waiting-time';
 
 const assignment = {
@@ -41,5 +41,19 @@ describe('invoice basis summary', () => {
   it('keeps delivery-proof and deviation checks', () => {
     const summary = basisSummary({ ...assignment, require_signature: true, signature_url: null }, { articles: [], waits: [] }, 1, true);
     expect(summary.issues).toEqual(['Underskrift saknas', '1 öppen avvikelse']);
+  });
+});
+
+describe('invoice basis KPIs', () => {
+  it('shows the 1 500 kr requiring review separately from ready and invoiced jobs', () => {
+    const job = { ...assignment, customer_id: 'c1' };
+    const jobs = [
+      { ...job, id: 'missing-proof', require_signature: true },
+      { ...job, id: 'missing-price', cost: null },
+      { ...job, id: 'ready', cost: 720 },
+      { ...job, id: 'already-billed', invoiced: true },
+    ];
+    const result = invoiceBasisStats(jobs, a => basisSummary(a, { articles: [], waits: [] }, 0, true));
+    expect(result).toEqual({ reviewCount: 2, reviewAmount: 1500, missingAmountCount: 1, readyCount: 1, readyAmount: 720, customerCount: 1, invoicedCount: 1 });
   });
 });

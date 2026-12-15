@@ -1,3 +1,6 @@
+import { SUBSCRIPTION_PRICE } from '@/lib/transport-pricing';
+import { MarketingOffer } from '@/components/MarketingOffer';
+import { ProductScreenshot } from '@/components/ProductScreenshot';
 import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
 import { Link } from 'react-router-dom';
 import { useMemo, useState } from 'react';
@@ -20,8 +23,8 @@ export default function TransportbemanningPage() {
   const openLead = (src: string) => { track('cta_click', { cta: 'book_demo', source: src, page: 'transportbemanning' }); setOpen(true); };
 
   usePageMeta({
-    title: 'System för transportbemanning — förare, uppdrag & tidrapporter | Aurora Transport',
-    description: 'Bemanningsbolag inom transport: tilldela förare på sekunder, få färdiga tidrapporter med OB och traktamente och ge kunderna egen portal. 449 kr/mån.',
+    title: 'Transportbemanning och tidrapporter | Aurora Transport',
+    description: `Planera förare och granska tidrapporter för varje kund. ${SUBSCRIPTION_PRICE}`,
     canonical: 'https://auroratransport.se/transportbemanning',
   });
   useBreadcrumbJsonLd(useMemo(() => [
@@ -32,10 +35,10 @@ export default function TransportbemanningPage() {
   const features = [
     { icon: Users, title: 'Förarpool med status', text: 'Se direkt vilka förare som är tillgängliga, upptagna eller lediga — per dag och vecka.' },
     { icon: Zap, title: 'Tilldelning på sekunder', text: 'Skapa uppdraget, välj förare, klart. Föraren får allt i mobilen utan att du ringer.' },
-    { icon: CalendarClock, title: 'Tidrapporter som stämmer', text: 'Start, stopp och raster rapporteras av föraren själv. Du godkänner med ett klick.' },
-    { icon: FileSpreadsheet, title: 'Löneunderlag med OB & traktamente', text: 'OB-tillägg och traktamenten räknas automatiskt. Exportera färdigt underlag till lönesystemet.' },
-    { icon: Building2, title: 'Kundportal för uppdragsgivare', text: 'Dina kunder bokar förare, följer uppdrag och laddar ner underlag — utan att mejla dig.' },
-    { icon: BadgeCheck, title: 'Signatur & POD per uppdrag', text: 'Kundens signatur och leveransbevis dokumenteras automatiskt för varje pass.' },
+    { icon: CalendarClock, title: 'Tidrapporter per förare', text: 'Kontrollera förarens rapporterade tider per uppdrag.' },
+    { icon: FileSpreadsheet, title: 'Löneunderlag med OB & traktamente', text: 'Stäm av tider, OB-tillägg och traktamenten mot era avtal innan ni exporterar löneunderlaget.' },
+    { icon: Building2, title: 'Kundportal för uppdragsgivare', text: 'Kunder kan skicka bokningsförfrågningar och följa uppdragens status i portalen.' },
+    { icon: BadgeCheck, title: 'Signatur & POD per uppdrag', text: 'Föraren kan spara mottagarens signatur och foton som leveransbevis på uppdraget.' },
   ];
 
   return (
@@ -50,19 +53,22 @@ export default function TransportbemanningPage() {
             Systemet för transportbemanning — förare, uppdrag och tid i ett flöde
           </h1>
           <p className="mt-5 text-lg text-muted-foreground max-w-2xl">
-            Sluta pussla i Excel. Tilldela förare på sekunder, få korrekta tidrapporter med OB och traktamente och låt kunderna boka i egen portal.
+            Ta emot kundens bokningsförfrågan, tilldela en förare och stäm av rapporterade tider inför lön och fakturering.
           </p>
+          <MarketingOffer />
           <div className="mt-7 flex flex-col sm:flex-row gap-3">
             <Button size="lg" onClick={() => openLead('hero')} className="h-12 px-6">Boka 15 min demo <ArrowRight className="ml-1 h-4 w-4" /></Button>
             <Button size="lg" variant="outline" asChild className="h-12 px-6"><Link to="/">Se hela produkten</Link></Button>
           </div>
           <ul className="mt-7 grid grid-cols-2 gap-y-2 gap-x-6 text-sm text-muted-foreground max-w-lg">
-            {['Förarapp & kundportal ingår', 'Automatiskt löneunderlag', 'OB och traktamente', '449 kr/mån, ingen bindningstid'].map(t => (
+            {['Förarapp & kundportal ingår', 'Löneunderlag för granskning', 'OB och traktamente', 'Ingen bindningstid'].map(t => (
               <li key={t} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" />{t}</li>
             ))}
           </ul>
         </div>
       </section>
+      <ProductScreenshot view="hours" />
+
 
       <section className="bg-card border-y border-border py-16">
         <div className="container mx-auto px-4">
@@ -85,9 +91,9 @@ export default function TransportbemanningPage() {
         <Accordion type="single" collapsible className="mt-8 max-w-3xl">
           {[
             { q: 'Passar det för bemanning och inte bara åkerier?', a: 'Ja. Aurora Transport hanterar både egna uppdrag och uthyrda förare — förarpool, tillgänglighet, tidrapporter och kundportal är byggda för bemanningsflödet.' },
-            { q: 'Hur fungerar löneunderlaget?', a: 'Förarens tidrapporter räknas automatiskt om med OB-tillägg och traktamente enligt era regler. Du exporterar färdigt underlag per period och förare.' },
+            { q: 'Hur fungerar löneunderlaget?', a: 'Välj förare och period. Kontrollera de rapporterade tiderna och eventuella tillägg mot era avtal. Exportera sedan underlaget för lönekörningen.' },
             { q: 'Kan våra kunder boka förare själva?', a: 'Ja, i kundportalen lägger uppdragsgivaren in bokningsförfrågningar som du bekräftar. De följer uppdraget och hämtar underlag själva.' },
-            { q: 'Vad kostar det?', a: '449 kr per månad för hela bolaget — obegränsat antal förare och kunder. Ingen bindningstid, igång samma dag.' },
+            { q: 'Vad kostar det?', a: `${SUBSCRIPTION_PRICE} Obegränsat antal förare ingår. Ingen bindningstid.` },
           ].map((f, i) => (
             <AccordionItem key={i} value={`q${i}`}>
               <AccordionTrigger className="text-left">{f.q}</AccordionTrigger>
@@ -99,7 +105,7 @@ export default function TransportbemanningPage() {
 
       <section className="bg-sidebar text-sidebar-foreground py-16">
         <div className="container mx-auto px-4 text-center max-w-2xl">
-          <h2 className="text-3xl md:text-4xl font-bold tracking-tight">Bemanningsflödet som kör sig självt</h2>
+          <h2 className="text-3xl md:text-4xl font-bold tracking-tight">Följ ett arbetspass från bokning till tidrapport</h2>
           <p className="mt-4 text-sidebar-foreground/80">Vi visar hur era förare, kunder och tidrapporter hänger ihop — på 15 minuter.</p>
           <Button size="lg" onClick={() => openLead('final')} className="mt-7 h-12 px-8 bg-primary-foreground text-primary hover:bg-primary-foreground/90">
             Boka 15 min demo <ArrowRight className="ml-1 h-4 w-4" />

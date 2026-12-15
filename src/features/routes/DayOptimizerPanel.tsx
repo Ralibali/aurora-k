@@ -1,3 +1,4 @@
+import { SwedishDateInput } from '@/components/ui/swedish-date-input';
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -163,19 +164,19 @@ export function DayOptimizerPanel() {
           </p>
         </div>
         <div className="flex flex-wrap items-end gap-2">
-          <label className="space-y-1 text-sm font-medium">
-            <span className="block">Datum</span>
-            <input
+          <div className="space-y-1 text-sm font-medium">
+            <label htmlFor="optimize-day" className="block">Datum</label>
+            <SwedishDateInput id="optimize-day"
               type="date"
               value={selectedDate}
               disabled={optimizing || approving}
-              onChange={(event) => {
-                setSelectedDate(event.target.value);
+              onValueChange={value => {
+                setSelectedDate(value);
                 setResult(null);
               }}
               className="flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
             />
-          </label>
+          </div>
           <Button
             onClick={optimize}
             disabled={

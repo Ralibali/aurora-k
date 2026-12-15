@@ -1,3 +1,5 @@
+import { formatStockholmTime, getStockholmDateKey } from '@/features/dispatch/dispatch-utils';
+
 export type SalaryPeriodMode = 'week' | 'month';
 
 export type SalaryAssignment = {
@@ -54,23 +56,36 @@ export function workedHours(assignments: SalaryAssignment[]) {
   }, 0);
 }
 
-function minuteOfDay(date: Date) {
-  return date.getHours() * 60 + date.getMinutes();
+// Split at hour boundaries so a change to or from summer time advances by
+// actual elapsed minutes, while OB and daily thresholds use the Swedish clock.
+function* workBlocks(assignments: SalaryAssignment[]) {
+  for (const assignment of assignments) {
+    const interval = validInterval(assignment);
+    if (!interval) continue;
+    let instant = interval.start.getTime();
+    let remaining = Math.min(7 * 24 * 60, Math.ceil((interval.stop.getTime() - instant) / 60_000));
+    while (remaining > 0) {
+      const current = new Date(instant);
+      const [hour, minute] = formatStockholmTime(current).split(':').map(Number);
+      const count = Math.min(60 - minute, remaining);
+      yield { date: getStockholmDateKey(current), firstMinute: hour * 60 + minute, count };
+      instant += count * 60_000;
+      remaining -= count;
+    }
+  }
 }
 
-function appliesOnDate(rate: ObRate, date: Date) {
-  const day = date.getDay();
+function appliesOnDate(rate: ObRate, day: number) {
   if (day === 0) return rate.applies_to_sundays;
   if (day === 6) return rate.applies_to_saturdays;
   return rate.applies_to_weekdays;
 }
 
-function withinRateWindow(rate: ObRate, date: Date) {
+function withinRateWindow(rate: ObRate, minute: number) {
   const [startHour, startMinute] = rate.start_time.split(':').map(Number);
   const [endHour, endMinute] = rate.end_time.split(':').map(Number);
   const start = startHour * 60 + startMinute;
   const end = endHour * 60 + endMinute;
-  const minute = minuteOfDay(date);
   if (start === end) return true;
   return start < end ? minute >= start && minute < end : minute >= start || minute < end;
 }
@@ -80,22 +95,18 @@ export function calculateObBreakdown(assignments: SalaryAssignment[], rates: ObR
   let amount = 0;
   let minutesWithOb = 0;
 
-  assignments.forEach(assignment => {
-    const interval = validInterval(assignment);
-    if (!interval) return;
-    const maxMinutes = 7 * 24 * 60;
-    const durationMinutes = Math.min(maxMinutes, Math.ceil((interval.stop.getTime() - interval.start.getTime()) / 60_000));
-
-    for (let index = 0; index < durationMinutes; index += 1) {
-      const minute = new Date(interval.start.getTime() + index * 60_000);
-      if (minute >= interval.stop) break;
-      const rate = activeRates
-        .filter(item => appliesOnDate(item, minute) && withinRateWindow(item, minute))
+  if (!activeRates.length) return { hours: 0, amount: 0 };
+  for (const { date, firstMinute, count } of workBlocks(assignments)) {
+    const day = new Date(`${date}T12:00:00Z`).getUTCDay();
+    const dayRates = activeRates.filter(rate => appliesOnDate(rate, day));
+    for (let minute = firstMinute; minute < firstMinute + count; minute++) {
+      const rate = dayRates
+        .filter(item => withinRateWindow(item, minute))
         .reduce((highest, item) => Math.max(highest, Number(item.rate_per_hour) || 0), 0);
       if (rate > 0) minutesWithOb += 1;
       amount += rate / 60;
     }
-  });
+  }
 
   return { hours: minutesWithOb / 60, amount };
 }
@@ -104,30 +115,23 @@ export function calculateObAmount(assignments: SalaryAssignment[], rates: ObRate
   return calculateObBreakdown(assignments, rates).amount;
 }
 
-export function calculatePerDiem(assignments: SalaryAssignment[], rates: PerDiemRate[]) {
+export function perDiemDays<T extends PerDiemRate>(assignments: SalaryAssignment[], rates: T[]) {
   const activeRates = rates.filter(rate => rate.active).sort((a, b) => Number(b.min_hours) - Number(a.min_hours));
+  const result: { date: string; rate: T }[] = [];
+  if (!activeRates.length) return result;
   const minutesByDate = new Map<string, number>();
+  for (const { date, count } of workBlocks(assignments)) {
+    minutesByDate.set(date, (minutesByDate.get(date) ?? 0) + count);
+  }
+  for (const [date, minutes] of minutesByDate) {
+    const rate = activeRates.find(item => minutes / 60 >= Number(item.min_hours));
+    if (rate) result.push({ date, rate });
+  }
+  return result;
+}
 
-  assignments.forEach(assignment => {
-    const interval = validInterval(assignment);
-    if (!interval) return;
-    const maxMinutes = 7 * 24 * 60;
-    const durationMinutes = Math.min(maxMinutes, Math.ceil((interval.stop.getTime() - interval.start.getTime()) / 60_000));
-
-    for (let index = 0; index < durationMinutes; index += 1) {
-      const minute = new Date(interval.start.getTime() + index * 60_000);
-      if (minute >= interval.stop) break;
-      const key = `${minute.getFullYear()}-${String(minute.getMonth() + 1).padStart(2, '0')}-${String(minute.getDate()).padStart(2, '0')}`;
-      minutesByDate.set(key, (minutesByDate.get(key) ?? 0) + 1);
-    }
-  });
-
-  let total = 0;
-  minutesByDate.forEach(minutes => {
-    const match = activeRates.find(rate => minutes / 60 >= Number(rate.min_hours));
-    if (match) total += Number(match.amount) || 0;
-  });
-  return total;
+export function calculatePerDiem(assignments: SalaryAssignment[], rates: PerDiemRate[]) {
+  return perDiemDays(assignments, rates).reduce((sum, day) => sum + (Number(day.rate.amount) || 0), 0);
 }
 
 export function computeSalary(

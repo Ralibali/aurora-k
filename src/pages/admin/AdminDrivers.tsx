@@ -2,6 +2,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useVehicles } from '@/hooks/useNewFeatures';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { AdminLayout } from '@/components/AdminLayout';
+import { DriverViewPreview } from '@/features/driver/DriverViewPreview';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -626,8 +627,11 @@ export default function AdminDrivers() {
           </div>
         )}
         {/* Top bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <p className="text-sm text-muted-foreground">{effectiveDrivers.length} förare</p>
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">{effectiveDrivers.length} förare</p>
+            <DriverViewPreview />
+          </div>
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />

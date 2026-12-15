@@ -275,3 +275,62 @@ test('a PDF attachment uploads only after the accepted booking returns a signed 
   await expect(page.getByText('AT-PDF123456', { exact: true })).toBeVisible();
   expect(events).toEqual(['booking', 'upload']);
 });
+
+test('booking requests require a specific transport company link', async ({ page }) => {
+  await page.goto('/boka');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Öppna länken från ditt åkeri');
+  await expect(page.locator('form')).toHaveCount(0);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  await page.goto('/boka/kranbilsakarna');
+  await expect(page.getByText('Kranbilsåkarna · Transportförfrågan')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+});
+
+test('admin shares the signed-in company’s booking link and never defaults to a different recipient', async ({ page, context }) => {
+  await page.clock.setFixedTime(new Date(FIXED_NOW));
+  await installDispatchFixture(context);
+  let slug: string | null = 'akeri-norr';
+  await page.route('**/rest/v1/companies?*', async route => {
+    const params = new URL(route.request().url()).searchParams;
+    if (params.get('select') !== 'public_booking_slug' || route.request().method() !== 'GET') return route.fallback();
+    expect(params.get('id')).toBe('eq.10000000-0000-4000-8000-000000000001');
+    await route.fulfill({ json: { public_booking_slug: slug }, headers: { 'access-control-allow-origin': '*' } });
+  });
+  await page.route('**/rest/v1/booking_requests?*', route => route.request().method() === 'GET'
+    ? route.fulfill({ json: [], headers: { 'access-control-allow-origin': '*' } }) : route.fallback());
+  await page.goto('/admin/booking-requests');
+  await expect(page.getByRole('link', { name: 'Öppna publik bokning' })).toHaveAttribute('href', '/boka/akeri-norr');
+  await expect(page.getByRole('link', { name: 'Testa bokningssidan' })).toHaveAttribute('href', '/boka/akeri-norr');
+  slug = null;
+  await page.reload();
+  await expect(page.getByText(/Företaget saknar en egen bokningslänk/)).toBeVisible();
+  await expect(page.locator('a[href^="/boka"]')).toHaveCount(0);
+});
+
+test('English product navigation stays in English and explicitly labels the Swedish documents', async ({ page }) => {
+  await page.goto('/en');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Transport management for small Swedish hauliers');
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('navigation', { name: 'Mobile navigation' }).getByText('FAQ').click();
+  await expect(page).toHaveURL(/\/en#faq$/);
+  await expect(page.getByRole('navigation', { name: 'Product', exact: true }).getByText('Transport planning')).toHaveAttribute('href', /#dispatch$/);
+  await expect(page.getByRole('link', { name: 'Terms (Swedish)' })).toBeVisible();
+});
+
+test('Fortnox prerequisites, price aliases and missing pages work at 390px', async ({ page }) => {
+  await page.goto('/fortnox');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Fortnox');
+  await expect(page.getByText(/Kopplingen kräver konfiguration/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  for (const path of ['/pris', '/priser']) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/vad-kostar-transportledningssystem$/);
+  }
+  for (const path of ['/finnsinte123', '/en/finnsinte', '/blogg/okand-guide']) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sidan hittades inte.');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://auroratransport.se' + path);
+  }
+});

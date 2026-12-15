@@ -11,7 +11,10 @@ test('integration settings report missing setup on desktop and mobile', async ({
   await page.screenshot({ path: '../outputs/fortnox-settings-desktop.png' });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole('button', { name: 'Anslut Fortnox', exact: true })).toBeDisabled();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  // The disabled button is rendered in both layouts. Wait for the mobile
+  // navigation to replace the desktop tabs before measuring the document.
+  await expect(page.getByRole('button', { name: 'Anslutningar', exact: true })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(page.locator('main .max-w-3xl > div')).toHaveCSS('opacity', '1');
   await page.screenshot({ path: '../outputs/fortnox-settings-mobile.png' });
   expect(errors).toEqual([]);

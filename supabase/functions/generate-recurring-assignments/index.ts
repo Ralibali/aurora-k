@@ -2,12 +2,10 @@
 // Idempotent via UNIQUE(series_id, series_date) — safe to call from pg_cron every hour or on demand.
 // Auth: service role bearer OR admin JWT (only generates for admin's own company then).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import { corsHeaders as sharedCors } from "../_shared/cors.ts";
+import { generationErrors } from "./messages.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+const corsHeaders = { ...sharedCors, "Access-Control-Allow-Methods": "POST, OPTIONS" };
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -122,16 +120,18 @@ function buildScheduledStart(dateIso: string, time: string): string {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
+  if (req.method !== "POST") return json(405, { error: "Metoden stöds inte." });
+
   const authHeader = req.headers.get("Authorization") ?? "";
   const token = authHeader.replace(/^Bearer\s+/i, "");
-  if (!token) return json(401, { error: "missing bearer token" });
+  if (!token) return json(401, { error: "Logga in för att skapa uppdrag." });
 
   const isServiceRole = token === SERVICE_KEY;
   const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
 
   let restrictCompanyId: string | null = null;
   let triggeredByUser: string | null = null;
-  let triggeredBy: "cron" | "admin" | "service" = isServiceRole ? "cron" : "admin";
+  const triggeredBy = isServiceRole ? "cron" : "admin";
   const startedAt = new Date().toISOString();
 
   if (!isServiceRole) {
@@ -141,8 +141,8 @@ Deno.serve(async (req) => {
       global: { headers: { Authorization: `Bearer ${token}` } },
       auth: { persistSession: false },
     });
-    const { data: userData, error: userErr } = await userClient.auth.getUser();
-    if (userErr || !userData?.user) return json(401, { error: "invalid token" });
+    const { data: userData, error: userErr } = await userClient.auth.getUser(token);
+    if (userErr || !userData?.user) return json(401, { error: "Logga in igen för att skapa uppdrag." });
 
     const { data: profile, error: profileError } = await userClient
       .from("profiles")
@@ -151,7 +151,7 @@ Deno.serve(async (req) => {
       .maybeSingle();
     const companyId = profile?.company_id;
     if (profileError || !companyId) {
-      return json(403, { error: "admin role required" });
+      return json(403, { error: "Endast företagsadministratörer kan skapa återkommande uppdrag." });
     }
     const { data: adminRole, error: roleError } = await userClient
       .from("user_roles")
@@ -161,67 +161,109 @@ Deno.serve(async (req) => {
       .eq("role", "admin")
       .maybeSingle();
     if (roleError || adminRole?.company_id !== companyId) {
-      return json(403, { error: "admin role required" });
+      return json(403, { error: "Endast företagsadministratörer kan skapa återkommande uppdrag." });
     }
 
     restrictCompanyId = companyId as string;
     triggeredByUser = userData.user.id;
-    triggeredBy = "admin";
   }
 
-  async function logRun(row: {
-    generated: number;
-    considered: number;
-    series_count: number;
-    horizon_days: number | null;
-    status: "success" | "error";
-    error?: string | null;
-  }) {
+  let body: { horizon_days?: number; series_id?: string };
+  try {
+    const raw = await req.text();
+    body = raw.trim() ? JSON.parse(raw) : {};
+    if (!body || typeof body !== "object" || Array.isArray(body)
+      || (body.series_id !== undefined && (typeof body.series_id !== "string" || !body.series_id.trim()))
+      || (body.horizon_days !== undefined && !Number.isInteger(body.horizon_days))) {
+      throw new Error();
+    }
+  } catch {
+    return json(400, { error: "Kontrollera serien och antalet dagar." });
+  }
+  const horizonDays = Math.min(Math.max(body.horizon_days ?? 14, 1), 60);
+  const today = new Date(`${dateInTimeZone(new Date(startedAt), BUSINESS_TIME_ZONE)}T00:00:00Z`);
+  const dates = Array.from({ length: horizonDays }, (_, i) => addDays(today, i));
+
+  type Result = { generated: number; considered: number; series: number; error?: string };
+  async function logRun(companyId: string | null, result: Result) {
     try {
-      await admin.from("recurring_generation_runs").insert({
-        company_id: restrictCompanyId,
+      const { error } = await admin.from("recurring_generation_runs").insert({
+        company_id: companyId,
         triggered_by: triggeredBy,
         triggered_by_user: triggeredByUser,
         started_at: startedAt,
         finished_at: new Date().toISOString(),
-        generated: row.generated,
-        considered: row.considered,
-        series_count: row.series_count,
-        horizon_days: row.horizon_days,
-        status: row.status,
-        error: row.error ?? null,
+        generated: result.generated,
+        considered: result.considered,
+        series_count: result.series,
+        horizon_days: horizonDays,
+        status: result.error ? "error" : "success",
+        error: result.error ?? null,
       });
+      if (error) throw error;
+      return true;
     } catch (e) {
-      console.error("log run failed", e);
+      console.error("Recurring generation history write failed", sqlState(e));
+      return false;
     }
   }
 
-  let body: { horizon_days?: number; series_id?: string } = {};
-  try { body = await req.json(); } catch { /* empty body ok */ }
-  const horizonDays = Math.min(Math.max(body.horizon_days ?? 14, 1), 60);
+  const total: Result = { generated: 0, considered: 0, series: 0 };
+  try {
+    let query = admin.from("recurring_assignment_series").select("*").eq("active", true);
+    if (restrictCompanyId) query = query.eq("company_id", restrictCompanyId);
+    if (body.series_id) query = query.eq("id", body.series_id);
+    const { data: series, error } = await query;
+    if (error) throw error;
 
-  let query = admin
-    .from("recurring_assignment_series")
-    .select("*")
-    .eq("active", true);
-  if (restrictCompanyId) query = query.eq("company_id", restrictCompanyId);
-  if (body.series_id) query = query.eq("id", body.series_id);
-
-  const { data: series, error: seriesErr } = await query;
-  if (seriesErr) {
-    await logRun({ generated: 0, considered: 0, series_count: 0, horizon_days: horizonDays, status: "error", error: seriesErr.message });
-    return json(500, { error: seriesErr.message });
+    // Isolate tenants even on scheduled runs. A bad series in one company must
+    // neither block the others nor expose their totals through the history.
+    const groups = new Map<string, Series[]>();
+    for (const item of (series ?? []) as Series[]) {
+      const group = groups.get(item.company_id) ?? [];
+      group.push(item);
+      groups.set(item.company_id, group);
+    }
+    for (const [companyId, group] of groups) {
+      const result: Result = { generated: 0, considered: 0, series: group.length };
+      try {
+        const rows = buildRows(group, dates);
+        result.considered = rows.length;
+        if (rows.length) {
+          const { data, count, error: insertError } = await admin.from("assignments")
+            .upsert(rows, { onConflict: "series_id,series_date", ignoreDuplicates: true, count: "exact" })
+            .select("id");
+          if (insertError) throw insertError;
+          // Prefer the full count for large batches. Some gateways omit Content-Range.
+          result.generated = count !== null && Number.isSafeInteger(count) ? count : data?.length ?? 0;
+        }
+      } catch (e) {
+        const state = sqlState(e);
+        console.error("Recurring assignment generation failed", state);
+        result.error = state === "42P10" ? generationErrors.setup
+          : state === "23503" || state === "23514" ? generationErrors.references
+          : generationErrors.failed;
+      }
+      total.series += result.series;
+      total.considered += result.considered;
+      total.generated += result.generated;
+      total.error ??= result.error;
+      if (isServiceRole) await logRun(companyId, result);
+    }
+  } catch (e) {
+    console.error("Reading recurring series failed", sqlState(e));
+    total.error = generationErrors.read;
   }
-  if (!series || series.length === 0) {
-    await logRun({ generated: 0, considered: 0, series_count: 0, horizon_days: horizonDays, status: "success" });
-    return json(200, { generated: 0, series: 0 });
-  }
+  const logged = await logRun(restrictCompanyId, total);
+  return json(total.error ? 500 : 200, { ...total, horizon_days: horizonDays, logged });
+});
 
-  const todayIso = dateInTimeZone(new Date(), BUSINESS_TIME_ZONE);
-  const today = new Date(`${todayIso}T00:00:00Z`);
-  const dates: Date[] = [];
-  for (let i = 0; i < horizonDays; i++) dates.push(addDays(today, i));
+function sqlState(e: unknown): string {
+  const code = e && typeof e === "object" && "code" in e ? e.code : null;
+  return typeof code === "string" && /^[A-Z0-9]{5}$/.test(code) ? code : "unknown";
+}
 
+function buildRows(series: Series[], dates: Date[]) {
   type Row = {
     series_id: string;
     series_date: string;
@@ -239,7 +281,7 @@ Deno.serve(async (req) => {
   };
 
   const rows: Row[] = [];
-  for (const s of series as Series[]) {
+  for (const s of series) {
     for (const d of dates) {
       if (!occurrenceMatches(s, d)) continue;
       const dateIso = isoDate(d);
@@ -263,28 +305,5 @@ Deno.serve(async (req) => {
     }
   }
 
-  if (rows.length === 0) {
-    await logRun({ generated: 0, considered: 0, series_count: series.length, horizon_days: horizonDays, status: "success" });
-    return json(200, { generated: 0, series: series.length });
-  }
-
-  // Idempotent via unique(series_id, series_date). Use upsert with ignoreDuplicates.
-  const { data, error } = await admin
-    .from("assignments")
-    .upsert(rows, { onConflict: "series_id,series_date", ignoreDuplicates: true })
-    .select("id");
-
-  if (error) {
-    await logRun({ generated: 0, considered: rows.length, series_count: series.length, horizon_days: horizonDays, status: "error", error: error.message });
-    return json(500, { error: error.message });
-  }
-
-  const generated = data?.length ?? 0;
-  await logRun({ generated, considered: rows.length, series_count: series.length, horizon_days: horizonDays, status: "success" });
-  return json(200, {
-    generated: data?.length ?? 0,
-    considered: rows.length,
-    series: series.length,
-    horizon_days: horizonDays,
-  });
-});
+  return rows;
+}

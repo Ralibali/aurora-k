@@ -179,16 +179,7 @@ export function waitingIssues(waits: WaitingTime[]) {
   return waits.some(wait => !wait.ended_at) ? ['Väntetid pågår'] : [];
 }
 
-/** ISO timestamp to the browser-local value of a datetime-local input. */
-export function toLocalInput(iso: string | null | undefined) {
-  if (!iso) return '';
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '';
-  const pad = (value: number) => String(value).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-/** Validates admin-entered times from datetime-local inputs. */
+/** Validate the actual elapsed period, including time changes. */
 export function waitingPeriodError(startedAt: string, endedAt: string, now = Date.now()) {
   const start = Date.parse(startedAt);
   const end = Date.parse(endedAt);

@@ -1,3 +1,5 @@
+import { stockholmDateTimeIso, stockholmInputValue } from '@/lib/swedish-date';
+import { SwedishDateInput } from '@/components/ui/swedish-date-input';
 import { useState } from 'react';
 import { Hourglass, Loader2, Plus, Square } from 'lucide-react';
 import { toast } from 'sonner';
@@ -10,25 +12,29 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { useAssignmentWaitingTimes, useChangeWaitingTime, waitingErrorMessage } from './use-waiting-times';
 import {
-  formatMinutes, formatWaitingPeriod, reasonLabels, stopKindLabels, stopKinds, summarizeWaiting, toLocalInput, waitingCharge,
+  formatMinutes, formatWaitingPeriod, reasonLabels, stopKindLabels, stopKinds, summarizeWaiting, waitingCharge,
   waitingPeriodError, waitingReasons, waitingTermsFromCustomer, type WaitingReason, type WaitingStopKind, type WaitingTime,
 } from './waiting-time';
 
 const sek = (value: number) => new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK', maximumFractionDigits: 2 }).format(value);
-const toIso = (local: string) => new Date(local).toISOString();
+// Preserve the original precision and offset when only adjusting the note.
+const toIso = (local: string, original?: string | null) =>
+  original && stockholmInputValue(original) === local ? original : stockholmDateTimeIso(local) ?? '';
 
 function AdjustForm({ wait, assignmentId, onDone }: { wait: WaitingTime; assignmentId: string; onDone: () => void }) {
   const change = useChangeWaitingTime();
-  const [start, setStart] = useState(toLocalInput(wait.started_at));
-  const [end, setEnd] = useState(toLocalInput(wait.ended_at ?? new Date().toISOString()));
+  const [start, setStart] = useState(stockholmInputValue(wait.started_at));
+  const [end, setEnd] = useState(stockholmInputValue(wait.ended_at ?? new Date().toISOString()));
   const [billable, setBillable] = useState(wait.billable);
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   const save = () => {
-    const periodError = waitingPeriodError(start, end);
+    const startedAt = toIso(start, wait.started_at);
+    const endedAt = toIso(end, wait.ended_at);
+    const periodError = waitingPeriodError(startedAt, endedAt);
     if (periodError) return setError(periodError);
     if (!note.trim()) return setError('Beskriv varför väntetiden justeras.');
-    change.mutate({ type: 'adjust', assignmentId, waitingId: wait.id, startedAt: toIso(start), endedAt: toIso(end), billable, note }, {
+    change.mutate({ type: 'adjust', assignmentId, waitingId: wait.id, startedAt, endedAt, billable, note }, {
       onSuccess: () => { toast.success('Väntetiden är justerad och ändringen loggad.'); onDone(); },
       onError: failure => setError(waitingErrorMessage(failure)),
     });
@@ -36,8 +42,8 @@ function AdjustForm({ wait, assignmentId, onDone }: { wait: WaitingTime; assignm
   return (
     <div className="mt-3 space-y-3 rounded-lg border bg-muted/30 p-3">
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="space-y-1.5"><Label htmlFor={`adjust-start-${wait.id}`}>Start</Label><Input id={`adjust-start-${wait.id}`} type="datetime-local" value={start} onChange={event => setStart(event.target.value)} /></div>
-        <div className="space-y-1.5"><Label htmlFor={`adjust-end-${wait.id}`}>Slut</Label><Input id={`adjust-end-${wait.id}`} type="datetime-local" value={end} onChange={event => setEnd(event.target.value)} /></div>
+        <div className="space-y-1.5"><Label htmlFor={`adjust-start-${wait.id}`}>Start</Label><SwedishDateInput id={`adjust-start-${wait.id}`} type="datetime-local" value={start} onValueChange={setStart} /></div>
+        <div className="space-y-1.5"><Label htmlFor={`adjust-end-${wait.id}`}>Slut</Label><SwedishDateInput id={`adjust-end-${wait.id}`} type="datetime-local" value={end} onValueChange={setEnd} /></div>
       </div>
       <div className="flex items-center justify-between gap-3"><Label htmlFor={`adjust-billable-${wait.id}`}>Debiteras kunden</Label><Switch id={`adjust-billable-${wait.id}`} checked={billable} onCheckedChange={setBillable} /></div>
       <div className="space-y-1.5"><Label htmlFor={`adjust-note-${wait.id}`}>Orsak till justeringen</Label><Textarea id={`adjust-note-${wait.id}`} rows={2} maxLength={500} value={note} onChange={event => setNote(event.target.value)} placeholder="T.ex. föraren glömde avsluta, enligt grindlogg 10:42" /></div>
@@ -57,9 +63,11 @@ function RecordForm({ assignmentId, onDone }: { assignmentId: string; onDone: ()
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   const save = () => {
-    const periodError = waitingPeriodError(start, end);
+    const startedAt = toIso(start);
+    const endedAt = toIso(end);
+    const periodError = waitingPeriodError(startedAt, endedAt);
     if (periodError) return setError(periodError);
-    change.mutate({ type: 'record', assignmentId, operationId, stopKind, reason, startedAt: toIso(start), endedAt: toIso(end), note }, {
+    change.mutate({ type: 'record', assignmentId, operationId, stopKind, reason, startedAt, endedAt, note }, {
       onSuccess: () => { toast.success('Väntetiden är registrerad.'); onDone(); },
       onError: failure => setError(waitingErrorMessage(failure)),
     });
@@ -69,8 +77,8 @@ function RecordForm({ assignmentId, onDone }: { assignmentId: string; onDone: ()
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5"><Label>Stopp</Label><Select value={stopKind} onValueChange={value => setStopKind(value as WaitingStopKind)}><SelectTrigger aria-label="Stopp"><SelectValue /></SelectTrigger><SelectContent>{stopKinds.map(kind => <SelectItem key={kind} value={kind}>{stopKindLabels[kind]}</SelectItem>)}</SelectContent></Select></div>
         <div className="space-y-1.5"><Label>Orsak</Label><Select value={reason} onValueChange={value => setReason(value as WaitingReason)}><SelectTrigger aria-label="Orsak"><SelectValue /></SelectTrigger><SelectContent>{waitingReasons.map(item => <SelectItem key={item} value={item}>{reasonLabels[item]}</SelectItem>)}</SelectContent></Select></div>
-        <div className="space-y-1.5"><Label htmlFor={`record-start-${assignmentId}`}>Start</Label><Input id={`record-start-${assignmentId}`} type="datetime-local" value={start} onChange={event => setStart(event.target.value)} /></div>
-        <div className="space-y-1.5"><Label htmlFor={`record-end-${assignmentId}`}>Slut</Label><Input id={`record-end-${assignmentId}`} type="datetime-local" value={end} onChange={event => setEnd(event.target.value)} /></div>
+        <div className="space-y-1.5"><Label htmlFor={`record-start-${assignmentId}`}>Start</Label><SwedishDateInput id={`record-start-${assignmentId}`} type="datetime-local" value={start} onValueChange={setStart} /></div>
+        <div className="space-y-1.5"><Label htmlFor={`record-end-${assignmentId}`}>Slut</Label><SwedishDateInput id={`record-end-${assignmentId}`} type="datetime-local" value={end} onValueChange={setEnd} /></div>
       </div>
       <div className="space-y-1.5"><Label htmlFor={`record-note-${assignmentId}`}>Anteckning (valfri)</Label><Input id={`record-note-${assignmentId}`} maxLength={1000} value={note} onChange={event => setNote(event.target.value)} placeholder="T.ex. föraren ringde in väntetiden" /></div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}

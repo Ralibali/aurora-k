@@ -1,3 +1,4 @@
+import { SwedishDateInput } from '@/components/ui/swedish-date-input';
 import { useMemo, useState } from 'react';
 import { AdminLayout } from '@/components/AdminLayout';
 import { Card, CardContent } from '@/components/ui/card';
@@ -13,6 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Plus, Trash2, ShieldCheck, AlertTriangle, FileWarning, Car } from 'lucide-react';
 import { toast } from 'sonner';
 import { useDrivers } from '@/hooks/useData';
+import { complianceSummary } from '@/lib/compliance';
 import { useVehicles } from '@/hooks/useNewFeatures';
 import {
   DRIVER_DOC_TYPES,
@@ -62,9 +64,15 @@ const docTypeLabel = (value: string) => DRIVER_DOC_TYPES.find((t) => t.value ===
 const maintenanceTypeLabel = (value: string) => MAINTENANCE_TYPES.find((t) => t.value === value)?.label ?? value;
 
 export default function AdminCompliance() {
-  const { data: documents, isLoading: docsLoading } = useDriverDocuments();
-  const { data: maintenance, isLoading: maintLoading } = useVehicleMaintenance();
-  const { data: drivers } = useDrivers();
+  const documentQuery = useDriverDocuments();
+  const maintenanceQuery = useVehicleMaintenance();
+  const driverQuery = useDrivers();
+  const { data: documents, isLoading: docsLoading } = documentQuery;
+  const { data: maintenance, isLoading: maintLoading } = maintenanceQuery;
+  const { data: drivers } = driverQuery;
+  const checks = [documentQuery, maintenanceQuery, driverQuery];
+  const failed = checks.some(query => query.isError);
+  const loaded = checks.every(query => query.isSuccess);
   const { data: vehicles } = useVehicles();
 
   const createDocument = useCreateDriverDocument();
@@ -88,27 +96,9 @@ export default function AdminCompliance() {
   const [maintOdometer, setMaintOdometer] = useState('');
   const [maintNotes, setMaintNotes] = useState('');
 
-  const stats = useMemo(() => {
-    const count = (dates: (string | null)[]) =>
-      dates.reduce(
-        (acc, date) => {
-          const status = expiryStatus(date);
-          if (status === 'expired') acc.expired += 1;
-          if (status === 'warning') acc.warning += 1;
-          return acc;
-        },
-        { expired: 0, warning: 0 }
-      );
-    const docStats = count((documents ?? []).map((d) => d.expires_at));
-    const maintStats = count((maintenance ?? []).map((m) => m.due_date));
-    return { expired: docStats.expired + maintStats.expired, warning: docStats.warning + maintStats.warning };
-  }, [documents, maintenance]);
-
-  // Förare utan registrerat körkort — compliance-risk många åkerier missar
-  const driversWithoutLicense = useMemo(() => {
-    const withLicense = new Set((documents ?? []).filter((d) => d.doc_type === 'korkort').map((d) => d.driver_id));
-    return (drivers ?? []).filter((driver) => !withLicense.has(driver.id));
-  }, [documents, drivers]);
+  const stats = useMemo(() => complianceSummary(drivers ?? [], documents ?? [], maintenance ?? []),
+    [drivers, documents, maintenance]);
+  const { driversWithoutLicense } = stats;
 
   const submitDocument = (e: React.FormEvent) => {
     e.preventDefault();
@@ -174,31 +164,47 @@ export default function AdminCompliance() {
               Körkort, ADR-intyg, besiktningar och service — med automatiska varningar innan något går ut.
             </p>
           </div>
-          <div className="flex gap-2">
-            {stats.expired > 0 && (
+          <div className="flex flex-wrap gap-2" role="status">
+            {failed ? (
+              <div className="text-sm text-amber-800">
+                Alla uppgifter kunde inte hämtas.
+                <Button variant="outline" size="sm" className="ml-2" onClick={() => checks.filter(q => q.isError).forEach(q => void q.refetch())}>Försök igen</Button>
+              </div>
+            ) : !loaded && <span className="text-sm text-muted-foreground">Kontrollerar uppgifter…</span>}
+            {loaded && driversWithoutLicense.length > 0 && (
+              <Badge variant="outline" className="bg-amber-500/15 text-amber-700 border-amber-500/30">
+                <AlertTriangle className="mr-1 h-3 w-3" /> {driversWithoutLicense.length} förare saknar körkortsuppgifter
+              </Badge>
+            )}
+            {loaded && stats.none > 0 && (
+              <Badge variant="outline" className="bg-amber-500/15 text-amber-700 border-amber-500/30">
+                <FileWarning className="mr-1 h-3 w-3" /> {stats.none} utan datum
+              </Badge>
+            )}
+            {loaded && stats.expired > 0 && (
               <Badge variant="outline" className="bg-red-500/15 text-red-700 border-red-500/30">
                 <AlertTriangle className="mr-1 h-3 w-3" /> {stats.expired} utgångna
               </Badge>
             )}
-            {stats.warning > 0 && (
+            {loaded && stats.warning > 0 && (
               <Badge variant="outline" className="bg-amber-500/15 text-amber-700 border-amber-500/30">
                 <FileWarning className="mr-1 h-3 w-3" /> {stats.warning} går ut inom 30 dagar
               </Badge>
             )}
-            {stats.expired === 0 && stats.warning === 0 && (
+            {loaded && stats.allClear && (
               <Badge variant="outline" className="bg-emerald-500/15 text-emerald-700 border-emerald-500/30">
-                <ShieldCheck className="mr-1 h-3 w-3" /> Allt giltigt
+                <ShieldCheck className="mr-1 h-3 w-3" /> Inga varningar för registrerade datum
               </Badge>
             )}
           </div>
         </div>
 
-        {driversWithoutLicense.length > 0 && (
+        {loaded && driversWithoutLicense.length > 0 && (
           <Card className="border-amber-500/40 bg-amber-500/5">
             <CardContent className="flex items-start gap-3 pt-4">
               <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-sm">Körkort saknas registrerat</p>
+                <p className="font-semibold text-sm">Körkortsuppgifter saknas</p>
                 <p className="text-sm text-muted-foreground">
                   {driversWithoutLicense.map((d) => d.full_name).join(', ')} har inget körkort dokumenterat.
                   Lägg till det under fliken Förardokument.
@@ -254,8 +260,8 @@ export default function AdminCompliance() {
                       <Input value={docLabel} onChange={(e) => setDocLabel(e.target.value)} placeholder="T.ex. ADR klass 1" />
                     </div>
                     <div className="space-y-2">
-                      <Label>Utgångsdatum</Label>
-                      <Input type="date" value={docExpires} onChange={(e) => setDocExpires(e.target.value)} />
+                      <Label htmlFor="doc-expires">Utgångsdatum</Label>
+                      <SwedishDateInput id="doc-expires" type="date" value={docExpires} onValueChange={setDocExpires} />
                     </div>
                     <div className="space-y-2">
                       <Label>Anteckningar (valfritt)</Label>
@@ -271,7 +277,7 @@ export default function AdminCompliance() {
 
             <Card>
               <CardContent className="p-0">
-                {docsLoading ? (
+                {documentQuery.isError ? <p className="p-6 text-sm">Förardokumenten kunde inte hämtas.</p> : docsLoading ? (
                   <div className="p-6 space-y-3">
                     {[1, 2, 3].map((i) => <Skeleton key={i} className="h-10 w-full" />)}
                   </div>
@@ -300,7 +306,7 @@ export default function AdminCompliance() {
                           <TableCell>{doc.expires_at ?? '—'}</TableCell>
                           <TableCell><ExpiryBadge date={doc.expires_at} /></TableCell>
                           <TableCell>
-                            <Button variant="ghost" size="icon" onClick={() => deleteDocument.mutate(doc.id)}>
+                            <Button variant="ghost" size="icon" aria-label={`Ta bort ${docTypeLabel(doc.doc_type)} för ${doc.driver?.full_name ?? "förare"}`} onClick={() => deleteDocument.mutate(doc.id)}>
                               <Trash2 className="h-4 w-4 text-muted-foreground" />
                             </Button>
                           </TableCell>
@@ -351,8 +357,8 @@ export default function AdminCompliance() {
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label>Förfallodatum</Label>
-                      <Input type="date" value={maintDueDate} onChange={(e) => setMaintDueDate(e.target.value)} />
+                      <Label htmlFor="maintenance-due">Förfallodatum</Label>
+                      <SwedishDateInput id="maintenance-due" type="date" value={maintDueDate} onValueChange={setMaintDueDate} />
                     </div>
                     <div className="space-y-2">
                       <Label>Mätarställning, km (valfritt)</Label>
@@ -372,7 +378,7 @@ export default function AdminCompliance() {
 
             <Card>
               <CardContent className="p-0">
-                {maintLoading ? (
+                {maintenanceQuery.isError ? <p className="p-6 text-sm">Fordonsunderhållet kunde inte hämtas.</p> : maintLoading ? (
                   <div className="p-6 space-y-3">
                     {[1, 2, 3].map((i) => <Skeleton key={i} className="h-10 w-full" />)}
                   </div>
@@ -409,7 +415,7 @@ export default function AdminCompliance() {
                           </TableCell>
                           <TableCell><ExpiryBadge date={item.due_date} /></TableCell>
                           <TableCell>
-                            <Button variant="ghost" size="icon" onClick={() => deleteMaintenance.mutate(item.id)}>
+                            <Button variant="ghost" size="icon" aria-label={`Ta bort ${maintenanceTypeLabel(item.type)} för ${item.vehicle?.name ?? "fordon"}`} onClick={() => deleteMaintenance.mutate(item.id)}>
                               <Trash2 className="h-4 w-4 text-muted-foreground" />
                             </Button>
                           </TableCell>

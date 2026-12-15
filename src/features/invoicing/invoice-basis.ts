@@ -66,3 +66,30 @@ export function useInvoiceExtras(assignmentIds: string[]) {
     },
   });
 }
+
+/** Sum only known amounts. A review item is never part of the ready amount. */
+export function invoiceBasisStats<T extends { invoiced: boolean; customer_id: string | null }>(
+  completed: T[],
+  readiness: (assignment: T) => { ready: boolean; amount: number | null },
+) {
+  const customers = new Set<string>();
+  let readyCount = 0, readyAmount = 0, invoicedCount = 0;
+  let reviewCount = 0, reviewAmount = 0, missingAmountCount = 0;
+  for (const assignment of completed) {
+    if (assignment.invoiced) {
+      invoicedCount++;
+      continue;
+    }
+    const { ready, amount } = readiness(assignment);
+    if (ready) {
+      readyCount++;
+      readyAmount += amount ?? 0;
+      if (assignment.customer_id) customers.add(assignment.customer_id);
+    } else {
+      reviewCount++;
+      if (amount === null) missingAmountCount++;
+      else reviewAmount += amount;
+    }
+  }
+  return { readyCount, readyAmount, invoicedCount, reviewCount, reviewAmount, missingAmountCount, customerCount: customers.size };
+}

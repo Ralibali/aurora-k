@@ -277,3 +277,132 @@ test('public hero has usable touch targets and permanent support links', async (
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('landing-mobile.png'), fullPage: false });
 });
+
+test('rescheduling from a direct mobile link persists Swedish time and notifies the assigned driver', async ({ page, dispatchApi }) => {
+  const job = dispatchApi.assignments[2];
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/admin/assignments/${job.id}`);
+  await page.getByRole('button', { name: 'Ändra tid' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Ändra tid' });
+  await expect(dialog.getByLabel('Starttid')).toHaveValue('12:00');
+  await dialog.getByLabel('Startdatum').fill('2026-12-15');
+  await dialog.getByLabel('Starttid').fill('22:30');
+  await expect(dialog.getByLabel('Slutdatum')).toHaveValue('2026-12-16');
+  await expect(dialog.getByLabel('Sluttid', { exact: true })).toHaveValue('00:30');
+  await dialog.getByLabel('Slutdatum').fill('2026-12-15');
+  await expect(dialog.getByRole('button', { name: 'Spara tid' })).toBeDisabled();
+  await dialog.getByLabel('Slutdatum').fill('2026-12-16');
+  await expect.poll(() => dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await dialog.getByRole('button', { name: 'Spara tid' }).click();
+  await expect(dialog).toBeHidden();
+  expect(dispatchApi.writes).toHaveLength(1);
+  expect(dispatchApi.writes[0].body).toEqual({ scheduled_start: '2026-12-15T21:30:00.000Z', scheduled_end: '2026-12-15T23:30:00.000Z' });
+  expect(dispatchApi.writes[0].query.get('company_id')).toBe(`eq.${job.company_id}`);
+  expect(dispatchApi.writes[0].query.get('actual_start')).toBe('is.null');
+  expect(dispatchApi.writes[0].query.get('invoiced')).toBe('eq.false');
+  await expect.poll(() => dispatchApi.pushRequests).toEqual([expect.objectContaining({ userIds: [job.assigned_driver_id], data: { assignmentId: job.id } })]);
+  await expect.poll(() => dispatchApi.logWrites).toEqual([expect.objectContaining({ action: 'schedule_changed', assignment_id: job.id })]);
+  await page.reload();
+  await expect(page.getByText('2026-12-15 22:30 – 2026-12-16 00:30', { exact: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Stäng', exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/assignments$/);
+});
+
+test('rescheduling does not overwrite another dispatcher’s move or notify on failure', async ({ page, dispatchApi }) => {
+  const job = dispatchApi.assignments[2];
+  await page.goto(`/admin/assignments/${job.id}`);
+  await page.getByRole('button', { name: 'Ändra tid' }).click();
+  await page.getByLabel('Starttid').fill('14:30');
+  job.scheduled_start = '2026-09-08T11:00:00.000Z';
+  await page.getByRole('button', { name: 'Spara tid' }).click();
+  await expect(page.getByText(/Uppdraget har ändrats eller är inte längre tillgängligt/)).toBeVisible();
+  expect(job.scheduled_start).toBe('2026-09-08T11:00:00.000Z');
+  expect(dispatchApi.logWrites).toEqual([]);
+  expect(dispatchApi.pushRequests).toEqual([]);
+});
+
+test('calendar drag previews changes and moves a planned job across days and drivers after confirmation', async ({ page, dispatchApi }) => {
+  await page.goto('/admin/calendar');
+  const grid = page.getByRole('region', { name: 'Veckoplanering per förare' });
+  await expect(grid.getByText(active).locator('..')).toHaveAttribute('draggable', 'false');
+  const source = grid.getByRole('button', { name: /Butiksrunda City/ });
+  const target = grid.locator(`[data-driver="${drivers[1].id}"][data-date="2026-09-09"]`);
+  await source.dragTo(target);
+  const dialog = page.getByRole('dialog', { name: 'Ändra tid' });
+  await expect(dialog.getByLabel('Startdatum')).toHaveValue('2026-09-09');
+  await expect(dialog).toContainText('Erik Andersson till Maria Lind');
+  expect(dispatchApi.writes).toEqual([]);
+  await dialog.getByRole('button', { name: 'Spara och byt förare' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(target).toContainText(city);
+  expect(dispatchApi.writes[0].body).toEqual({ scheduled_start: '2026-09-09T10:00:00.000Z', scheduled_end: '2026-09-09T12:00:00.000Z', assigned_driver_id: drivers[1].id });
+  await expect.poll(() => dispatchApi.notificationRequests).toBe(1);
+  await expect.poll(() => dispatchApi.pushRequests).toEqual([expect.objectContaining({ userIds: [drivers[1].id] })]);
+  await page.getByRole('combobox', { name: 'Kalendervy' }).click();
+  await page.getByRole('option', { name: 'Månad', exact: true }).click();
+  const month = page.getByRole('region', { name: /Transportkalender/ });
+  await month.getByRole('button', { name: /Butiksrunda City/ }).dragTo(month.locator('[data-date="2026-09-10"]'));
+  await dialog.getByRole('button', { name: 'Avbryt' }).click();
+  expect(dispatchApi.writes).toHaveLength(1);
+});
+
+test('rescheduling from the list requires overlap acknowledgement and unavailable push never retries the write', async ({ page, dispatchApi }) => {
+  const job = dispatchApi.assignments[2];
+  const other = dispatchApi.assignments[1];
+  other.assigned_driver_id = job.assigned_driver_id;
+  other.driver = job.driver;
+  await page.route('**/functions/v1/send-push', route => route.fulfill({ json: { sent: 0 }, headers: { 'access-control-allow-origin': '*' } }));
+  await openDispatch(page);
+  await page.getByRole('button', { name: `Åtgärder för ${city}` }).click();
+  await page.getByRole('menuitem', { name: 'Ändra tid' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Ändra tid' });
+  await dialog.getByLabel('Starttid').fill('11:30');
+  await expect(dialog).toContainText('Överlappar Pallgods Solna');
+  const save = dialog.getByRole('button', { name: 'Spara tid' });
+  await expect(save).toBeDisabled();
+  await dialog.getByRole('checkbox', { name: /Jag har kontrollerat/ }).check();
+  await save.click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText(/Avisera föraren själv/)).toBeVisible();
+  expect(dispatchApi.writes).toHaveLength(1);
+  expect(job.scheduled_start).toBe('2026-09-08T09:30:00.000Z');
+});
+
+test('rescheduling is hidden on started deep links and short references open a scoped search', async ({ page, dispatchApi }) => {
+  const started = dispatchApi.assignments[3];
+  await page.goto(`/admin/assignment/${started.id}`);
+  const sheet = page.getByRole('dialog', { name: started.title });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole('button', { name: 'Ändra tid' })).toHaveCount(0);
+  await page.goto(`/admin/uppdrag/${started.id.slice(-6)}`);
+  await expect(page.getByRole('textbox', { name: 'Sök uppdrag' })).toHaveValue(started.id.slice(-6));
+  await expect(page.getByRole('button', { name: started.title, exact: true })).toBeVisible();
+  expect(dispatchApi.writes).toEqual([]);
+});
+
+test('a completed job with a missing stop requires explicit review before payroll can use it', async ({ page, dispatchApi: api }) => {
+  const job = api.assignments.find(item => item.title === completed)!;
+  Object.assign(job, { actual_stop: null, invoiced: false });
+  await page.route('**/rest/v1/assignment_logs?*', route => {
+    if (route.request().method() !== 'GET') return route.fallback();
+    return route.fulfill({ json: [{ id: 'log-1', company_id: job.company_id, assignment_id: job.id,
+      action: 'status_changed', new_value: 'completed', created_at: '2026-09-08T07:02:42.000Z' }],
+      headers: { 'access-control-allow-origin': '*' } });
+  });
+  await page.goto('/admin/assignments/' + job.id);
+  const field = page.getByLabel('Faktisk stopptid i Sverige');
+  await expect(field).toHaveValue('2026-09-08 09:02');
+  expect(api.writes).toHaveLength(0);
+  const save = page.getByRole('button', { name: 'Bekräfta och spara stopptid' });
+  await field.fill('2026-09-08 06:30');
+  await expect(save).toBeDisabled();
+  await field.fill('2026-09-08 09:00');
+  await save.click();
+  await expect(field).toHaveCount(0);
+  expect(api.writes).toHaveLength(1);
+  expect(api.writes[0].body).toEqual({ actual_stop: '2026-09-08T07:00:00.000Z' });
+  expect(api.writes[0].query.get('actual_stop')).toBe('is.null');
+  expect(api.writes[0].query.get('invoiced')).toBe('eq.false');
+  expect(api.logWrites).toContainEqual(expect.objectContaining({ action: 'stop_confirmed' }));
+  expect(api.notificationRequests).toBe(0);
+});

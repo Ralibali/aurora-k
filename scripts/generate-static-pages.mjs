@@ -20,7 +20,6 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { createServer } from "vite";
 import { fileURLToPath } from "node:url";
-import { renderEditorialArticle } from './editorial-html.mjs';
 import { loadBlogPosts } from "./lib/blog-posts.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -36,7 +35,7 @@ const STATIC_PAGES = [
   { route: "/", component: "LandingPageV3" },
   { route: "/en", component: "LandingPageV3" },
   { route: "/boka-demo", component: "../components/MobileConversionShell", entry: "StandaloneDemoPage" },
-  { route: "/boka", component: "PublicBookingPage" },
+  { route: "/fortnox", component: "FortnoxPage" },
   { route: "/tjanster", component: "TjansterPage" },
   { route: "/transportledningssystem", component: "TransportledningssystemPage" },
   { route: "/tidrapportering-transport", component: "TidrapporteringTransportPage" },
@@ -171,39 +170,6 @@ function buildBreadcrumbJsonLd(items) {
   };
 }
 
-function buildBlogPostingJsonLd(post, canonical) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: post.title,
-    name: post.title,
-    description: post.metaDescription,
-    datePublished: post.publishDate,
-    dateModified: post.modifiedDate ?? post.publishDate,
-    inLanguage: "sv-SE",
-    author: {
-      "@type": "Person",
-      name: "Christoffer Holstensson",
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "Aurora Transport",
-      logo: {
-        "@type": "ImageObject",
-        url: `${BASE_URL}/icon-512x512.png`,
-      },
-      parentOrganization: {
-        "@type": "Organization",
-        name: "Aurora Media AB",
-      },
-    },
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": canonical,
-    },
-  };
-}
-
 function renderPage(template, opts) {
   const {
     route,
@@ -218,11 +184,13 @@ function renderPage(template, opts) {
   let html = template;
   html = setOrInsertTitle(html, title);
   html = setOrInsertMetaByName(html, "description", description);
-  html = setOrInsertCanonical(html, canonical);
+  if (canonical) html = setOrInsertCanonical(html, canonical);
+  else html = html.replace(/<link rel="canonical"[^>]*>/i, '');
 
   html = setOrInsertMetaByProperty(html, "og:title", title);
   html = setOrInsertMetaByProperty(html, "og:description", description);
-  html = setOrInsertMetaByProperty(html, "og:url", canonical);
+  if (canonical) html = setOrInsertMetaByProperty(html, "og:url", canonical);
+  else html = html.replace(/<meta property="og:url"[^>]*>/i, '');
   html = setOrInsertMetaByProperty(html, "og:type", ogType);
 
   html = setOrInsertMetaByName(html, "twitter:title", title);
@@ -255,6 +223,18 @@ function renderPage(template, opts) {
     html = injectBodyContent(html, bodyHtml);
   }
 
+  if (route === "/") {
+    // Some SPA hosts return index.html for every unknown path. Remove home
+    // metadata immediately, even while the route bundle is still loading.
+    html = html.replace("</head>", `<script id="app-fallback-head">
+      if (location.pathname !== '/' && location.pathname !== '/index.html') {
+        document.querySelector('meta[name="robots"]').content = 'noindex, nofollow';
+        document.querySelectorAll('link[rel="canonical"],link[hreflang],meta[property="og:url"],script[data-page-canonical]').forEach(node => node.remove());
+        document.title = 'Aurora Transport';
+      }
+    </script></head>`);
+  }
+
   if (route === "/" || route === "/en") {
     const criticalCss = readFileSync(resolve(ROOT, "src/home-design.css"), "utf8");
     html = html.replace(/<link\b([^>]*rel="stylesheet"[^>]*)>/g, '<link $1 media="print" onload="this.media=\'all\'">')
@@ -263,7 +243,7 @@ function renderPage(template, opts) {
 
   // route → dist/<route>/index.html (root → dist/index.html som skrivs sist)
   const relPath =
-    route === "/" ? "index.html" : `${route.replace(/^\//, "")}/index.html`;
+    route === "/" ? "index.html" : route.endsWith(".html") ? route.slice(1) : `${route.replace(/^\//, "")}/index.html`;
   const outFile = resolve(DIST, relPath);
   mkdirSync(dirname(outFile), { recursive: true });
   writeFileSync(outFile, html, "utf8");
@@ -338,26 +318,31 @@ async function generate(server) {
     if (!post.sections?.length) {
       throw new Error(`Missing full article content for ${route}; provide sections or an article component.`);
     }
-    const canonical = `${BASE_URL}${route}`;
-    const breadcrumbs = [
-      { name: "Hem", url: `${BASE_URL}/` },
-      { name: "Blogg", url: `${BASE_URL}/blogg` },
-      { name: post.title, url: canonical },
-    ];
-    const bodyHtml = renderEditorialArticle(post);
-    const out = renderPage(template, {
-      route,
-      title: post.seoTitle,
-      description: post.metaDescription,
-      canonical,
-      ogType: "article",
-      bodyHtml,
-      extraJsonLd: [
-        buildBreadcrumbJsonLd(breadcrumbs),
-        buildBlogPostingJsonLd(post, canonical),
-      ],
-    });
-    written.push(out);
+    written.push(await renderComponent(route, 'blog/EditorialBlogPost'));
+  }
+
+  // Account forms must not be usable before the JS submit handler is present.
+  // Never publish the homepage's canonical or its marketing copy on these URLs.
+  written.push(await renderComponent('/boka', 'PublicBookingPage'));
+  for (const [route, title] of [['/login', 'Logga in'], ['/register', 'Skapa konto'], ['/app.html', 'Arbetsyta']]) {
+    written.push(renderPage(template, {
+      route, title: title + ' | Aurora Transport', description: title + ' i Aurora Transport.',
+      canonical: route === '/app.html' ? null : BASE_URL + route, noindex: true,
+      bodyHtml: '<main><h1>' + title + '</h1><p role="status">Laddar sidan…</p></main>',
+    }));
+  }
+  written.push(renderPage(template, {
+    route: '/404.html', title: 'Sidan hittades inte | Aurora Transport',
+    description: 'Sidan saknas eller har flyttats.', canonical: null, noindex: true,
+    bodyHtml: '<main><h1>Sidan hittades inte</h1><a href="/">Till startsidan</a></main>',
+  }));
+  for (const route of ['/pris', '/priser']) {
+    const target = '/vad-kostar-transportledningssystem';
+    const redirect = template.replace('</head>', '<meta http-equiv="refresh" content="0;url=' + target + '" /></head>');
+    written.push(renderPage(redirect, {
+      route, title: 'Priser | Aurora Transport', description: 'Se pris och startavgift för Aurora Transport.',
+      canonical: BASE_URL + target, noindex: true, bodyHtml: '<a href="' + target + '">Se priser</a>',
+    }));
   }
 
   console.log(

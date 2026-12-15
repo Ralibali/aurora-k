@@ -1,3 +1,5 @@
+import { orderRoute, orderSchedule } from './order-schedule';
+
 export type ParsedTransportOrder = {
   title: string;
   customerName: string;
@@ -56,26 +58,11 @@ function findLabelledValues(text: string) {
     if (!key) return;
     const value = clean(match[2]);
     if (!value) return;
-    if (key === 'instructions' && values.instructions) values.instructions += `\n${value}`;
+    if (key === 'scheduledStart' && values.scheduledStart) values.scheduledStart += ' ' + value;
+    else if (key === 'instructions' && values.instructions) values.instructions += `\n${value}`;
     else values[key] = value;
   });
   return values;
-}
-
-function parseDateTime(value: string) {
-  if (!value) return '';
-  const normalized = value.trim().replace(/\s+kl\.?\s*/i, ' ').replace(/\./g, '-');
-  const iso = normalized.match(/(20\d{2})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2})[:.]?(\d{2})?)?/);
-  if (iso) {
-    const [, year, month, day, hour = '08', minute = '00'] = iso;
-    return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}T${hour.padStart(2, '0')}:${minute.padStart(2, '0')}`;
-  }
-  const european = normalized.match(/(\d{1,2})[-/]([01]?\d)(?:[-/](20\d{2}))?(?:\s+(\d{1,2})[:.]?(\d{2})?)?/);
-  if (european) {
-    const [, day, month, year = String(new Date().getFullYear()), hour = '08', minute = '00'] = european;
-    return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}T${hour.padStart(2, '0')}:${minute.padStart(2, '0')}`;
-  }
-  return '';
 }
 
 function findPhone(text: string) {
@@ -100,15 +87,17 @@ function inferServiceType(text: string) {
 
 export function parseTransportOrder(text: string): ParsedTransportOrder {
   const labelled = findLabelledValues(text);
-  const inferredAddresses = inferAddresses(text);
+  const { rest, scheduledStart } = orderSchedule(text);
+  const route = orderRoute(rest);
+  const inferredAddresses = inferAddresses(rest);
   const firstUsefulLine = text.split(/\r?\n/).map(clean).find(line => line.length > 4 && !line.includes(':')) ?? '';
   const instructions = labelled.instructions ?? text.trim();
   const result: ParsedTransportOrder = {
     title: labelled.title || firstUsefulLine.slice(0, 120) || 'Transportuppdrag',
     customerName: labelled.customerName ?? '',
-    pickupAddress: labelled.pickupAddress || inferredAddresses.pickupAddress,
-    deliveryAddress: labelled.deliveryAddress || inferredAddresses.deliveryAddress,
-    scheduledStart: parseDateTime(labelled.scheduledStart ?? text),
+    pickupAddress: labelled.pickupAddress || route.pickup || inferredAddresses.pickupAddress,
+    deliveryAddress: labelled.deliveryAddress || route.delivery || inferredAddresses.deliveryAddress,
+    scheduledStart: labelled.scheduledStart ? orderSchedule(labelled.scheduledStart).scheduledStart : scheduledStart,
     instructions,
     serviceType: labelled.serviceType || inferServiceType(text),
     contactName: labelled.contactName ?? '',

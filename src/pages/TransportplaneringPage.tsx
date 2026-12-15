@@ -1,3 +1,6 @@
+import { SUBSCRIPTION_PRICE } from '@/lib/transport-pricing';
+import { MarketingOffer } from '@/components/MarketingOffer';
+import { ProductScreenshot } from '@/components/ProductScreenshot';
 import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
 import { Link } from 'react-router-dom';
 import { useMemo, useState } from 'react';
@@ -20,8 +23,8 @@ export default function TransportplaneringPage() {
   const openLead = (src: string) => { track('cta_click', { cta: 'book_demo', source: src, page: 'transportplanering' }); setOpen(true); };
 
   usePageMeta({
-    title: 'Transportplanering — system för planering av uppdrag & förare | Aurora Transport',
-    description: 'Planera transportuppdrag och förare i ett enkelt system. Drag-and-drop, GPS, notiser och tidrapporter. 449 kr/mån, ingen bindningstid.',
+    title: 'Transportplanering för åkerier | Aurora Transport',
+    description: `Planera körningar och följ status och tider för varje uppdrag. ${SUBSCRIPTION_PRICE}`,
     canonical: 'https://auroratransport.se/transportplanering',
   });
   useBreadcrumbJsonLd(useMemo(() => [
@@ -32,10 +35,10 @@ export default function TransportplaneringPage() {
   const features = [
     { icon: Route, title: 'Dra & släpp-planering', text: 'Tilldela uppdrag till rätt förare på sekunder. Se hela dagen på en skärm.' },
     { icon: Users, title: 'Förarstatus i realtid', text: 'Se vem som är ledig, på uppdrag eller offline — direkt i vyn.' },
-    { icon: Bell, title: 'Automatiska notiser', text: 'Föraren får uppdraget direkt i appen. Inga missade jobb i WhatsApp.' },
-    { icon: Clock, title: 'Tider rapporteras automatiskt', text: 'Start/stopp loggas av föraren — du får färdigt löne- och fakturaunderlag.' },
+    { icon: Bell, title: 'Körorder i mobilen', text: 'Föraren hittar adress, tid och instruktioner i sin uppdragslista.' },
+    { icon: Clock, title: 'Tidrapport per uppdrag', text: 'Föraren rapporterar tiderna. Ni granskar underlaget inför lön och fakturering.' },
     { icon: FileText, title: 'Digital följesedel', text: 'Signatur, foton och anteckningar direkt på uppdraget.' },
-    { icon: Wallet, title: 'Direkt till fakturering', text: 'Slutförda uppdrag blir fakturaunderlag med ett klick.' },
+    { icon: Wallet, title: 'Fakturaunderlag', text: 'Stäm av tider, priser och tillägg för slutförda uppdrag.' },
   ];
 
   return (
@@ -50,19 +53,22 @@ export default function TransportplaneringPage() {
             Transportplanering som verkligen sparar tid
           </h1>
           <p className="mt-5 text-lg text-muted-foreground max-w-2xl">
-            Sluta jaga förare på telefon. Aurora Transport ger dig en visuell planeringsvy där du tilldelar uppdrag, ser förarstatus i realtid och får tidrapporter automatiskt — i samma system som hanterar fakturering.
+            Tilldela körningar i kalendern, se vilka uppdrag som pågår och följ upp förarnas tider inför fakturering.
           </p>
+          <MarketingOffer />
           <div className="mt-7 flex flex-col sm:flex-row gap-3">
             <Button size="lg" onClick={() => openLead('hero')} className="h-12 px-6">Boka 15 min demo <ArrowRight className="ml-1 h-4 w-4" /></Button>
             <Button size="lg" variant="outline" asChild className="h-12 px-6"><Link to="/">Se hela produkten</Link></Button>
           </div>
           <ul className="mt-7 grid grid-cols-2 gap-y-2 gap-x-6 text-sm text-muted-foreground max-w-lg">
-            {['449 kr/mån — fast pris', 'Ingen bindningstid', 'Support på svenska', 'Igång samma dag'].map(t => (
+            {['Alla förare ingår', 'Ingen bindningstid', 'Support på svenska', 'Förarapp i webbläsaren'].map(t => (
               <li key={t} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" />{t}</li>
             ))}
           </ul>
         </div>
       </section>
+      <ProductScreenshot view="calendar" />
+
 
       <section className="bg-card border-y border-border py-16">
         <div className="container mx-auto px-4">
@@ -84,10 +90,10 @@ export default function TransportplaneringPage() {
         <h2 className="text-2xl md:text-3xl font-bold tracking-tight max-w-2xl">Vanliga frågor om transportplanering</h2>
         <Accordion type="single" collapsible className="mt-8 max-w-3xl">
           {[
-            { q: 'Kan vi importera befintliga uppdrag?', a: 'Ja, du kan importera kunder och pågående uppdrag från Excel — vi hjälper till vid uppstart.' },
+            { q: 'Kan vi importera befintliga uppdrag?', a: 'Kontakta oss med uppgift om hur era kunder och uppdrag är sparade så går vi igenom vilka uppgifter ni kan importera.' },
             { q: 'Hur snabbt kan vi komma igång?', a: 'Med självbetjäningen kan du vara igång samma dag. Registrera företaget och bjud in dina förare.' },
-            { q: 'Vad krävs av förarna?', a: 'Bara förar-appen på sin mobil (iOS/Android). Föraren loggar in med sitt konto.' },
-            { q: 'Funkar det för bemanningsbolag?', a: 'Ja, du kan hantera flera kunder, separata prislistor och fakturera per kund.' },
+            { q: 'Vad krävs av förarna?', a: 'Föraren loggar in med sitt konto i mobilens webbläsare. Webbappen kan läggas till på hemskärmen.' },
+            { q: 'Funkar det för bemanningsbolag?', a: 'Ja, ni kan hantera flera kunder, separata prislistor och fakturaunderlag per kund.' },
           ].map((f, i) => (
             <AccordionItem key={i} value={`q${i}`}>
               <AccordionTrigger className="text-left">{f.q}</AccordionTrigger>
@@ -99,7 +105,7 @@ export default function TransportplaneringPage() {
 
       <section className="bg-sidebar text-sidebar-foreground py-16">
         <div className="container mx-auto px-4 text-center max-w-2xl">
-          <h2 className="text-3xl md:text-4xl font-bold tracking-tight">Se hur 15 minuter sparar er flera timmar i veckan</h2>
+          <h2 className="text-3xl md:text-4xl font-bold tracking-tight">Se hur en körning planeras på 15 minuter</h2>
           <p className="mt-4 text-sidebar-foreground/80">Boka en kort demo — ingen säljpitch, bara en konkret genomgång av hur planeringen funkar för just er.</p>
           <Button size="lg" onClick={() => openLead('final')} className="mt-7 h-12 px-8 bg-primary-foreground text-primary hover:bg-primary-foreground/90">
             Boka 15 min demo <ArrowRight className="ml-1 h-4 w-4" />

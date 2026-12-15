@@ -18,20 +18,20 @@ import { sv } from 'date-fns/locale';
 import { FileSpreadsheet, FilePlus2, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/EmptyState';
-import { basisSummary, useInvoiceExtras } from '@/features/invoicing/invoice-basis';
+import { basisSummary, invoiceBasisStats, useInvoiceExtras } from '@/features/invoicing/invoice-basis';
 import { shipmentFromRow } from '@/features/shipment/shipment';
 import { formatMinutes } from '@/features/waiting-time/waiting-time';
 
-type StatusFilter = 'ready' | 'invoiced' | 'all';
+type StatusFilter = 'uninvoiced' | 'review' | 'ready' | 'invoiced' | 'all';
 
 const fmtSek = (v: number) =>
   new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK', maximumFractionDigits: 0 }).format(v || 0);
 
 export default function AdminInvoiceBasis() {
-  const { data: assignments, isLoading } = useAssignments();
+  const { data: assignments, isLoading, isError, refetch } = useAssignments();
   const { data: customers } = useCustomers();
   const [search, setSearch] = useState('');
-  const [status, setStatus] = useState<StatusFilter>('ready');
+  const [status, setStatus] = useState<StatusFilter>('uninvoiced');
   const [customerId, setCustomerId] = useState<string>('all');
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [invoicePanel, setInvoicePanel] = useState(false);
@@ -47,13 +47,11 @@ export default function AdminInvoiceBasis() {
   const readiness=useCallback((a:NonNullable<typeof assignments>[number])=>{
     const deviationsAvailable=!deviations.isPending&&!deviations.isError;
     if(a.invoiced) return {...invoiceReadiness(a,openCounts.get(a.id)??0,deviationsAvailable),extrasAmount:0,waitingMinutes:0};
-    return basisSummary(a,extras.data?.get(a.id)??null,openCounts.get(a.id)??0,deviationsAvailable);
-  },[openCounts,deviations.isPending,deviations.isError,extras.data]);
+    return basisSummary(a,extras.isError ? null : extras.data?.get(a.id)??null,openCounts.get(a.id)??0,deviationsAvailable);
+  },[openCounts,deviations.isPending,deviations.isError,extras.data,extras.isError]);
 
-  const filtered = useMemo(() => {
+  const matching = useMemo(() => {
     return completedAssignments.filter((a) => {
-      if (status === 'ready' && a.invoiced) return false;
-      if (status === 'invoiced' && !a.invoiced) return false;
       if (customerId !== 'all' && a.customer_id !== customerId) return false;
       if (search) {
         const q = search.toLowerCase();
@@ -62,7 +60,15 @@ export default function AdminInvoiceBasis() {
       }
       return true;
     });
-  }, [completedAssignments, status, customerId, search]);
+  }, [completedAssignments, customerId, search]);
+
+  const stats = useMemo(() => invoiceBasisStats(matching, readiness), [matching, readiness]);
+  const filtered = useMemo(() => matching.filter(a => {
+    if (status === 'all') return true;
+    if (status === 'invoiced') return a.invoiced;
+    if (a.invoiced) return false;
+    return status === 'uninvoiced' || (status === 'ready' ? readiness(a).ready : !readiness(a).ready);
+  }), [matching, status, readiness]);
 
   // Group by customer for the "skapa underlag" workflow
   const groupedByCustomer = useMemo(() => {
@@ -80,18 +86,6 @@ export default function AdminInvoiceBasis() {
     });
     return Array.from(map.values()).sort((a, b) => b.total - a.total);
   }, [filtered, readiness]);
-
-  const stats = useMemo(() => {
-    const ready = completedAssignments.filter((a) => readiness(a).ready);
-    const invoiced = completedAssignments.filter((a) => a.invoiced);
-    const readyAmount = ready.reduce((sum, a) => sum + (readiness(a).amount ?? 0), 0);
-    return {
-      readyCount: ready.length,
-      readyAmount,
-      invoicedCount: invoiced.length,
-      customerCount: new Set(ready.map((a) => a.customer_id)).size,
-    };
-  }, [completedAssignments, readiness]);
 
   const selectedGroups = groupedByCustomer.filter(group => group.assignments.some(a => selected.has(a.id)));
   const eligible=filtered.filter(a=>readiness(a).ready);
@@ -153,6 +147,14 @@ export default function AdminInvoiceBasis() {
     return `/admin/invoices/new${params.toString() ? `?${params}` : ''}`;
   };
 
+  if (isError) {
+    return <AdminLayout title="Fakturaunderlag">
+      <div role="alert" className="space-y-3">
+        <p>Uppdragen kunde inte hämtas. Beloppen kan inte visas just nu.</p>
+        <Button variant="outline" onClick={() => void refetch()}>Försök igen</Button>
+      </div>
+    </AdminLayout>;
+  }
   if (isLoading) {
     return (
       <AdminLayout title="Fakturaunderlag">
@@ -167,17 +169,26 @@ export default function AdminInvoiceBasis() {
     <AdminLayout title="Fakturaunderlag" description="Granska slutförda uppdrag, leveransbevis och avvikelser före fakturering">
       {extras.isError&&<div role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-4 mb-5 text-sm text-amber-900">Förarens tillval och väntetid kunde inte kontrolleras. Fakturering från denna lista väntar tills kontrollen fungerar.<Button variant="outline" size="sm" className="ml-3" onClick={()=>void extras.refetch()}>Försök igen</Button></div>}
       {(deviations.isPending||deviations.isError)&&<div role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-4 mb-5 text-sm text-amber-900">{deviations.isError?'Avvikelserna kunde inte kontrolleras. Fakturering från denna lista väntar tills kontrollen fungerar.':'Kontrollerar öppna avvikelser…'}{deviations.isError&&<Button variant="outline" size="sm" className="ml-3" onClick={()=>void deviations.refetch()}>Försök igen</Button>}</div>}
-      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+      <p className="mb-2 text-sm text-muted-foreground">Översikten visar alla statusar för vald kund och sökning.</p>
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
         {[
           ['Färdiga att fakturera', stats.readyCount],
           ['Att fakturera', fmtSek(stats.readyAmount)],
-          ['Kunder', stats.customerCount],
+          ['Kunder att fakturera', stats.customerCount],
           ['Fakturerade', stats.invoicedCount],
         ].map(([label, value]) => <div key={label} className="admin-kpi"><p className="text-muted-foreground">{label}</p><p className="mt-4 text-2xl font-semibold tabular-nums">{value}</p></div>)}
+        <div className="admin-kpi col-span-2 lg:col-span-1">
+          <p className="text-muted-foreground">Att granska</p>
+          <p className="mt-4 text-2xl font-semibold tabular-nums">{stats.reviewCount} uppdrag</p>
+          {stats.reviewCount > 0 && <p className="text-sm text-amber-800 dark:text-amber-300">
+            {stats.missingAmountCount < stats.reviewCount && <span className="block">Preliminärt {fmtSek(stats.reviewAmount)}</span>}
+            {stats.missingAmountCount > 0 && <span className="block">{stats.missingAmountCount} saknar belopp</span>}
+          </p>}
+        </div>
       </div>
 
       {/* Per-customer summary cards */}
-      {status === 'ready' && groupedByCustomer.length > 0 && (
+      {(status === 'uninvoiced' || status === 'ready') && groupedByCustomer.length > 0 && (
         <Card className="mb-6">
           <CardHeader>
             <CardTitle className="text-base">Per kund och månad</CardTitle>
@@ -215,6 +226,7 @@ export default function AdminInvoiceBasis() {
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
+                aria-label="Sök uppdrag, kund eller förare"
                 placeholder="Sök på uppdrag, kund, förare..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -222,15 +234,17 @@ export default function AdminInvoiceBasis() {
               />
             </div>
             <Select value={status} onValueChange={(v) => setStatus(v as StatusFilter)}>
-              <SelectTrigger className="w-full md:w-48"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Faktureringsstatus" className="w-full md:w-48"><SelectValue /></SelectTrigger>
               <SelectContent>
+                <SelectItem value="uninvoiced">Ej fakturerade</SelectItem>
                 <SelectItem value="ready">Att fakturera</SelectItem>
+                <SelectItem value="review">Att granska</SelectItem>
                 <SelectItem value="invoiced">Fakturerade</SelectItem>
                 <SelectItem value="all">Alla slutförda</SelectItem>
               </SelectContent>
             </Select>
             <Select value={customerId} onValueChange={setCustomerId}>
-              <SelectTrigger className="w-full md:w-56"><SelectValue placeholder="Alla kunder" /></SelectTrigger>
+              <SelectTrigger aria-label="Kund" className="w-full md:w-56"><SelectValue placeholder="Alla kunder" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Alla kunder</SelectItem>
                 {(customers ?? []).map((c) => (
@@ -268,7 +282,7 @@ export default function AdminInvoiceBasis() {
               title="Inga underlag här ännu."
               actionLabel="Visa uppdrag"
               actionHref="/admin/assignments"
-              description={status === 'ready' ? 'Alla slutförda uppdrag är fakturerade.' : 'Inga uppdrag matchar filtret.'}
+              description={status === 'uninvoiced' && matching.length > 0 ? 'Alla matchande uppdrag är fakturerade.' : 'Inga uppdrag matchar filtret.'}
             />
           ) : (
             <div className="overflow-x-auto">

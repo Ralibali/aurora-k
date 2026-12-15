@@ -6,7 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Mail, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { AuthShell } from '@/components/auth/AuthShell';
-import { MONTHLY_FEE_SEK, SETUP_FEE_SEK, formatSek } from '@/lib/transport-pricing';
+import { SUBSCRIPTION_PRICE } from '@/lib/transport-pricing';
+import { TRIAL_DAYS } from '@/lib/trial';
 import { toast } from 'sonner';
 import { requestAuthEmail } from '@/lib/auth-email';
 import { trackEventOnce } from '@/lib/analytics';
@@ -38,7 +39,7 @@ export default function RegisterPage() {
 
   usePageMeta({
     title: 'Starta gratis provperiod – 14 dagar utan kostnad | Aurora Transport',
-    description: 'Skapa konto och testa Aurora Transport gratis i 14 dagar. Inget betalkort krävs. 449 kr/mån efteråt, ingen bindningstid.',
+    description: `Prova Aurora Transport gratis i ${TRIAL_DAYS} dagar utan betalkort. Vid prenumeration betalar ni ${SUBSCRIPTION_PRICE}`,
     canonical: 'https://auroratransport.se/register',
     noindex: true,
   });
@@ -179,7 +180,7 @@ export default function RegisterPage() {
         </div></fieldset>}
         {!termsAlreadyAccepted && <div className="space-y-2"><label htmlFor="acceptTerms" className="auth-agreement"><input id="acceptTerms" type="checkbox" checked={acceptedTerms} onChange={event => setAcceptedTerms(event.target.checked)} required aria-invalid={Boolean(errors.terms)} aria-describedby={errors.terms ? 'acceptTerms-error' : undefined} /><span>Jag godkänner Aurora Transports <a href={TERMS_PATH} target="_blank" rel="noopener">allmänna villkor</a> och <a href={DPA_PATH} target="_blank" rel="noopener">personuppgiftsbiträdesavtal</a> för företaget och har rätt att ingå avtalet.</span></label>{errors.terms && <p id="acceptTerms-error" className="auth-field-error">{errors.terms}</p>}</div>}
         <Button type="submit" className="auth-submit" disabled={submitting}>{submitting ? 'Skapar konto…' : session ? 'Slutför registreringen' : 'Starta gratis provperiod'}<ArrowRight size={16} aria-hidden="true" /></Button>
-        <p className="auth-note">Efter provperioden: {formatSek(MONTHLY_FEE_SEK)}/mån. Uppstart och onboarding: {formatSek(SETUP_FEE_SEK)}. Alla priser exkl. moms. Ingen bindningstid. <Link to="/#pris">Se hela prislistan.</Link></p>
+        <p className="auth-note">Om ni väljer en prenumeration betalar ni {SUBSCRIPTION_PRICE} Ingen bindningstid. <Link to="/#pris">Se hela prislistan.</Link></p>
       </form>
     </AuthShell>
   );

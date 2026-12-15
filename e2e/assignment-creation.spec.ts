@@ -96,3 +96,49 @@ test('stores shipment details, references and dangerous goods with a capacity de
   });
   expect(dispatchApi.assignmentCreates[0][0]).not.toHaveProperty('volume_m3');
 });
+
+test('keeps an interpreted Swedish order after Escape until the user confirms discarding it', async ({ page, dispatchApi }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/admin/assignments/new');
+  await page.getByText('Fyll i från en ordertext').click();
+  const text = 'Hämta 2 pallar hos Byggmax Linköping den 3 december 2026 kl 09:30 och kör till Motala.';
+  await page.getByPlaceholder(/Klistra in t.ex./).fill(text);
+  await page.getByRole('button', { name: 'Tolka och fyll i' }).click();
+  await expect(page.getByLabel('Hämtningsadress', { exact: true })).toHaveValue('Byggmax Linköping');
+  await expect(page.getByLabel('Leveransadress', { exact: true })).toHaveValue('Motala');
+  await expect(page.getByLabel('Datum och starttid')).toHaveValue('2026-12-03 09:30');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('alertdialog')).toBeVisible();
+  await page.getByRole('button', { name: 'Fortsätt redigera' }).click();
+  await expect(page.getByRole('alertdialog')).toBeHidden();
+  await expect(page.getByLabel('Anteckning', { exact: true })).toHaveValue(text);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Kasta uppdrag' }).click();
+  await expect(page).toHaveURL(/\/admin\/assignments$/);
+  expect(dispatchApi.assignmentCreates).toHaveLength(0);
+});
+
+test.describe('A dispatcher abroad using an English locale', () => {
+  test.use({ locale: 'en-US', timezoneId: 'America/New_York', viewport: { width: 390, height: 844 } });
+
+  test('rejects oversized years and keeps a 24-hour time when selecting another calendar day', async ({ page, dispatchApi }) => {
+    await fillAssignment(page, 'Kranbil – lyft');
+    const start = page.getByLabel('Datum och starttid');
+    await start.fill('202609-12-03 09:30');
+    await page.getByRole('button', { name: 'Skapa uppdrag', exact: true }).click();
+    await expect(start).toHaveAttribute('aria-invalid', 'true');
+    expect(dispatchApi.assignmentCreates).toHaveLength(0);
+    await start.fill('2026-12-02 19:45');
+    await page.getByRole('button', { name: 'Öppna kalender' }).first().click();
+    await expect(page.getByText('december 2026', { exact: true })).toBeVisible();
+    const day = page.getByRole('gridcell', { name: '3', exact: true });
+    const adjacent = page.getByRole('gridcell', { name: '4', exact: true });
+    await expect(day).toBeVisible();
+    expect((await day.boundingBox())!.y).toBe((await adjacent.boundingBox())!.y);
+    await day.click();
+    await expect(start).toHaveValue('2026-12-03 19:45');
+    await page.getByRole('button', { name: 'Skapa uppdrag', exact: true }).click();
+    await expect(page).toHaveURL(/\/admin\/assignments$/);
+    expect(dispatchApi.assignmentCreates[0][0].scheduled_start).toBe('2026-12-03T18:45:00.000Z');
+  });
+});

@@ -100,8 +100,8 @@ Deno.serve(async (req) => {
     const { data: company, error: companyError } = await admin
       .from("companies")
       .select("id, name")
+      // A shared slug must never route to an arbitrary transport company.
       .eq("public_booking_slug", parsed.data.slug)
-      .limit(1)
       .maybeSingle();
 
     if (companyError || !company) return json({ error: "Bokningssidan är inte kopplad till något företag" }, 404);

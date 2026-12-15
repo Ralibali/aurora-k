@@ -1,3 +1,4 @@
+import { SwedishDateInput } from '@/components/ui/swedish-date-input';
 import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FileSpreadsheet, Inbox, Mail, Sparkles, Upload, WandSparkles } from 'lucide-react';
@@ -45,7 +46,7 @@ function OrderReview({ order, onChange }: { order: ParsedTransportOrder; onChang
         <div className="space-y-2"><Label>Tjänst</Label><Select value={order.serviceType || 'none'} onValueChange={value => update('serviceType', value === 'none' ? '' : value)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Ej angivet</SelectItem>{['Kranbil','Budbil','Tippbil','Krokbil','TMA-skydd','Byggsäck','Maskintransport','Annat'].map(value => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent></Select></div>
         <div className="space-y-2"><Label>Hämtningsadress</Label><Input value={order.pickupAddress} onChange={event => update('pickupAddress', event.target.value)} /></div>
         <div className="space-y-2"><Label>Leveransadress</Label><Input value={order.deliveryAddress} onChange={event => update('deliveryAddress', event.target.value)} /></div>
-        <div className="space-y-2"><Label>Datum och tid</Label><Input type="datetime-local" value={order.scheduledStart} onChange={event => update('scheduledStart', event.target.value)} /></div>
+        <div className="space-y-2"><Label htmlFor="inbox-order-date">Datum och tid</Label><SwedishDateInput id="inbox-order-date" type="datetime-local" value={order.scheduledStart} onValueChange={value => update('scheduledStart', value)} /></div>
         <div className="space-y-2"><Label>Kontakt</Label><Input value={order.contactName} onChange={event => update('contactName', event.target.value)} placeholder="Namn" /></div>
         <div className="space-y-2"><Label>Telefon</Label><Input value={order.contactPhone} onChange={event => update('contactPhone', event.target.value)} /></div>
         <div className="space-y-2 sm:col-span-2"><Label>Instruktioner och gods</Label><Textarea rows={5} value={order.instructions} onChange={event => update('instructions', event.target.value)} /></div>

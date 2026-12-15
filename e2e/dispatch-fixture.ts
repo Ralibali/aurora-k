@@ -79,6 +79,8 @@ export type DispatchApi = {
   failNextMutation: boolean;
   partialNextMutation: boolean;
   unexpectedRequests: string[];
+  pushRequests: Record<string, unknown>[];
+  logWrites: Record<string, unknown>[];
   notificationRequests: number;
   failNotifications: boolean;
   mailRequests: Record<string, unknown>[];
@@ -93,7 +95,7 @@ export type DispatchApi = {
 /** All auth/data traffic stays inside the browser fixture. No real credentials are read. */
 export async function installDispatchFixture(context: BrowserContext, { signedIn = true } = {}): Promise<DispatchApi> {
   const state: DispatchApi = {
-    assignments: createAssignments(), assignmentCreates: [], writes: [], failNextMutation: false, partialNextMutation: false, unexpectedRequests: [], notificationRequests: 0, failNotifications: false, mailRequests: [], failNextMail: false, settingsWrites: [], driverSettings: { id: 'settings-id', company_id: COMPANY_ID, require_signature: true, require_photo: true, show_time_report: true, show_availability_toggle: true, show_total_hours: true },
+    assignments: createAssignments(), assignmentCreates: [], writes: [], failNextMutation: false, partialNextMutation: false, unexpectedRequests: [], pushRequests: [], logWrites: [], notificationRequests: 0, failNotifications: false, mailRequests: [], failNextMail: false, settingsWrites: [], driverSettings: { id: 'settings-id', company_id: COMPANY_ID, require_signature: true, require_photo: true, show_time_report: true, show_availability_toggle: true, show_total_hours: true },
   };
   const user = {
     id: ADMIN_ID, aud: 'authenticated', role: 'authenticated', email: 'admin@example.test',
@@ -145,7 +147,14 @@ export async function installDispatchFixture(context: BrowserContext, { signedIn
     if (url.pathname.startsWith('/auth/')) return json(url.pathname.endsWith('/user') ? user : session);
     if (url.pathname === '/rest/v1/rpc/is_platform_admin') return json(false);
     if (url.pathname === '/functions/v1/maps-config' && request.method() === 'POST') return json({ configured: false });
-    if (url.pathname === '/functions/v1/send-push' && request.method() === 'POST') return json({ sent: 1 });
+    if (url.pathname === '/functions/v1/send-push' && request.method() === 'POST') {
+      state.pushRequests.push(request.postDataJSON());
+      return json({ sent: 1 });
+    }
+    if (url.pathname === '/rest/v1/assignment_logs' && request.method() === 'POST') {
+      state.logWrites.push(request.postDataJSON());
+      return json(null, 201);
+    }
     if (url.pathname === '/functions/v1/share-assignment') {
       state.mailRequests.push(request.postDataJSON());
       if (state.failNextMail) { state.failNextMail = false; return json({ error: 'E-posttjänsten är tillfälligt otillgänglig.' }, 502); }
@@ -192,6 +201,10 @@ export async function installDispatchFixture(context: BrowserContext, { signedIn
           const statusFilter = url.searchParams.get('status');
           if (statusFilter && !statusFilter.includes(item.status)) return false;
           if (url.searchParams.get('actual_start') === 'is.null' && item.actual_start !== null) return false;
+          for (const field of ['scheduled_start', 'scheduled_end', 'assigned_driver_id'] as const) {
+            const filter = url.searchParams.get(field);
+            if (filter && filter !== (item[field] == null ? 'is.null' : `eq.${item[field]}`)) return false;
+          }
           const companyFilter = url.searchParams.get('company_id');
           return !companyFilter || companyFilter === `eq.${item.company_id}`;
         });

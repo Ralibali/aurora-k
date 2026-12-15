@@ -1,3 +1,4 @@
+import { SwedishDateInput } from '@/components/ui/swedish-date-input';
 import { useState } from 'react';
 
 function minutes(time: string) {
@@ -23,8 +24,8 @@ export function ShiftExample() {
     <fieldset className="mt-6 rounded-2xl border bg-muted/40 p-5">
       <legend className="px-2 font-semibold">Räkna på ett arbetspass</legend>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-        <label>Start<input className={inputClass} type="time" value={start} onChange={e => setStart(e.target.value)} /></label>
-        <label>Slut<input className={inputClass} type="time" value={end} onChange={e => setEnd(e.target.value)} /></label>
+        <label>Start<SwedishDateInput className={inputClass} type="time" value={start} onValueChange={setStart} /></label>
+        <label>Slut<SwedishDateInput className={inputClass} type="time" value={end} onValueChange={setEnd} /></label>
         <label>Rast (min)<input className={inputClass} type="number" inputMode="numeric" min="0" max="1439" value={breakTime} onChange={e => setBreakTime(e.target.value)} /></label>
       </div>
       <output className="mt-4 block font-semibold" aria-live="polite">

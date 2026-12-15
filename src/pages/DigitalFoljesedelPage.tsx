@@ -1,3 +1,5 @@
+import { MarketingOffer } from '@/components/MarketingOffer';
+import { ProductScreenshot } from '@/components/ProductScreenshot';
 import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
 import { Link } from 'react-router-dom';
 import { useMemo, useState } from 'react';
@@ -20,8 +22,8 @@ export default function DigitalFoljesedelPage() {
   const openLead = (src: string) => { track('cta_click', { cta: 'book_demo', source: src, page: 'foljesedel' }); setOpen(true); };
 
   usePageMeta({
-    title: 'Digital följesedel — signatur, foto & POD i appen | Aurora Transport',
-    description: 'Ersätt papperssedlar med digital följesedel: kundsignatur, foton och POD direkt i förar-appen. Skickas automatiskt till kund.',
+    title: 'Digital följesedel med foto och signatur | Aurora Transport',
+    description: 'Dokumentera leveransen med signatur och foton i förarens mobil. Kontoret kan följa upp leveransbeviset före fakturering.',
     canonical: 'https://auroratransport.se/digital-foljesedel',
   });
   useBreadcrumbJsonLd(useMemo(() => [
@@ -32,10 +34,10 @@ export default function DigitalFoljesedelPage() {
   const features = [
     { icon: Signature, title: 'Kundsignatur i appen', text: 'Mottagaren signerar direkt på förarens mobil. Sparas på uppdraget.' },
     { icon: Camera, title: 'Foto vid lossning', text: 'Föraren kan ta bilder på gods, skador och leveransplats — direkt kopplade till uppdraget.' },
-    { icon: FileText, title: 'POD som PDF', text: 'Proof of Delivery genereras automatiskt och skickas till kund via e-post.' },
+    { icon: FileText, title: 'Leveransbevis', text: 'Samla mottagarens namn, signatur och bilder på uppdraget.' },
     { icon: Smartphone, title: 'Funkar offline', text: 'Föraren kan signera och fota även utan täckning — synkar när nät finns.' },
-    { icon: Shield, title: 'Spårbart och säkert', text: 'Allt loggas med tid, plats och förare. Inga försvunna pappersedlar.' },
-    { icon: Clock, title: 'Direkt till fakturering', text: 'Signerad följesedel triggar fakturaunderlag — ni får betalt snabbare.' },
+    { icon: Shield, title: 'Spårbart och säkert', text: 'Kontoret kan följa upp leveransen och se vilken förare som slutförde uppdraget.' },
+    { icon: Clock, title: 'Stäm av inför fakturering', text: 'Kontrollera uppdragets tider, tillägg och leveransbevis innan ni fakturerar.' },
   ];
 
   return (
@@ -50,19 +52,22 @@ export default function DigitalFoljesedelPage() {
             Slut på papperssedlar — digital följesedel i mobilen
           </h1>
           <p className="mt-5 text-lg text-muted-foreground max-w-2xl">
-            Föraren får kundens signatur, tar foton och bekräftar leveransen direkt i appen. POD skickas automatiskt till kund — och fakturaunderlaget skapas på samma gång.
+            Föraren får kundens signatur, tar foton och bekräftar leveransen direkt i appen. Kontoret ser leveransbeviset när uppdraget har synkats.
           </p>
+          <MarketingOffer />
           <div className="mt-7 flex flex-col sm:flex-row gap-3">
             <Button size="lg" onClick={() => openLead('hero')} className="h-12 px-6">Boka 15 min demo <ArrowRight className="ml-1 h-4 w-4" /></Button>
             <Button size="lg" variant="outline" asChild className="h-12 px-6"><Link to="/">Se hela produkten</Link></Button>
           </div>
           <ul className="mt-7 grid grid-cols-2 gap-y-2 gap-x-6 text-sm text-muted-foreground max-w-lg">
-            {['Signatur, foto & POD', 'Funkar offline', 'Skickas automatiskt till kund', 'Ingår i 449 kr/mån'].map(t => (
+            {['Signatur, foto & POD', 'Funkar offline', 'Förarapp i webbläsaren', 'Ingen bindningstid'].map(t => (
               <li key={t} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" />{t}</li>
             ))}
           </ul>
         </div>
       </section>
+      <ProductScreenshot view="driver" />
+
 
       <section className="bg-card border-y border-border py-16">
         <div className="container mx-auto px-4">
@@ -84,10 +89,10 @@ export default function DigitalFoljesedelPage() {
         <h2 className="text-2xl md:text-3xl font-bold tracking-tight max-w-2xl">Vanliga frågor om digital följesedel</h2>
         <Accordion type="single" collapsible className="mt-8 max-w-3xl">
           {[
-            { q: 'Är digital signatur juridiskt giltig?', a: 'Ja, en signatur på skärm är likvärdig som bevis på mottagen leverans.' },
-            { q: 'Vad händer om föraren saknar täckning?', a: 'Allt sparas lokalt i appen och synkar automatiskt när uppkoppling finns igen.' },
-            { q: 'Får kunden POD automatiskt?', a: 'Ja, så snart föraren signerar av uppdraget skickas PDF:en till angiven mottagare.' },
-            { q: 'Kan vi anpassa följesedelns layout?', a: 'Ja, ni kan lägga in egen logotyp, kundnummer, referens och egna fält per uppdragstyp.' },
+            { q: 'Hur dokumenterar vi att godset har tagits emot?', a: 'Föraren kan spara mottagarens namn och signatur på uppdraget. Stäm av med beställaren vilka handlingar och bevis som krävs för körningen.' },
+            { q: 'Vad händer om föraren saknar täckning?', a: 'Leveransbevis kan sparas lokalt i väntan på nät. Kontrollera att synkningen är klar innan ni räknar med att kontoret har fått underlaget.' },
+            { q: 'Vad betyder POD?', a: 'POD står för Proof of Delivery, ett leveransbevis som exempelvis kan innehålla en signatur eller ett foto.' },
+            { q: 'Hur förbereder vi en provkörning?', a: 'Välj ett exempeluppdrag, fyll i kundreferens och låt en förare registrera leveransen. Kontrollera sedan vilka uppgifter som syns på kontoret.' },
           ].map((f, i) => (
             <AccordionItem key={i} value={`q${i}`}>
               <AccordionTrigger className="text-left">{f.q}</AccordionTrigger>

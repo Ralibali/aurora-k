@@ -176,7 +176,7 @@ export function StandaloneDemoPage() {
           {import.meta.env.SSR ? (
             <p className="workflow-contact-alternative">Mejla ditt namn, företag och en tid som passar till <a href="mailto:info@auroramedia.se?subject=Demo%20av%20Aurora%20Transport">info@auroramedia.se</a> så bekräftar vi visningen.</p>
           ) : <div className="workflow-form-fields"><DemoLeadForm source="standalone_demo" /></div>}
-          <div className="workflow-form-footer"><a href="/privacy">Så hanterar vi dina uppgifter</a><a href="/boka">Vill du beställa en transport?</a></div>
+          <div className="workflow-form-footer"><a href="/privacy">Så hanterar vi dina uppgifter</a><a href="/boka">Söker du ditt åkeris bokningssida?</a></div>
         </section>
       </main>
       <footer className="workflow-footer"><span>Aurora Media AB</span><a href="mailto:info@auroramedia.se">info@auroramedia.se</a><a href="/villkor">Villkor</a></footer>

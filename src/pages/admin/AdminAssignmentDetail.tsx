@@ -1,7 +1,11 @@
+import { ConfirmMissingStop } from '@/features/reports/ConfirmMissingStop';
+import { CustomerStatusLink } from '@/components/admin/CustomerStatusLink';
+import { RescheduleDialog } from '@/features/dispatch/RescheduleDialog';
+import { canReschedule, formatPlan, type PlannedJob } from '@/features/dispatch/reschedule';
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import AssignmentDeviations from '@/components/AssignmentDeviations';
 import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Navigate, useParams, useNavigate } from 'react-router-dom';
 import { AdminLayout } from '@/components/AdminLayout';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -27,7 +31,9 @@ import { TransportDocumentButton } from '@/features/transport-document/Transport
 
 const ACTION_LABELS: Record<string, string> = {
   driver_changed: 'Förare ändrad',
+  schedule_changed: 'Planering ändrad',
   status_changed: 'Status ändrad',
+  stop_confirmed: 'Stopptid bekräftad',
   comment_updated: 'Kommentar uppdaterad',
   created: 'Uppdrag skapat',
   deviation_reported: 'Avvikelse rapporterad',
@@ -83,10 +89,17 @@ function getDriverEventFlags(comment?: string | null) {
 }
 
 export default function AdminAssignmentDetail() {
-  const { id } = useParams();
+  const { id = '' } = useParams();
+  // A six-character display number may match several assignments. Never
+  // silently open the first one or send a partial UUID to the detail API.
+  if (/^[a-f0-9]{6}$/i.test(id)) return <Navigate replace to={`/admin/assignments?date=all&q=${id}`} />;
+  return <AssignmentDetails key={id} id={id} />;
+}
+
+function AssignmentDetails({ id }: { id: string }) {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { data: assignment, isLoading } = useAssignment(id);
+  const { data: assignment, isLoading, error, refetch, isFetching } = useAssignment(id);
   const { data: drivers } = useDrivers();
   const { data: logs } = useAssignmentLogs(id);
   const updateAssignment = useUpdateAssignment();
@@ -94,7 +107,11 @@ export default function AdminAssignmentDetail() {
   const createLog = useCreateAssignmentLog();
   const [comment, setComment] = useState<string | null>(null);
   const [costInput, setCostInput] = useState<string | null>(null);
-  const handleClose = () => navigate(-1);
+  const [editing, setEditing] = useState<PlannedJob | null>(null);
+  const handleClose = () => {
+    if (window.history.state?.idx > 0) navigate(-1);
+    else navigate('/admin/assignments', { replace: true });
+  };
 
   if (isLoading) {
     return (
@@ -105,7 +122,15 @@ export default function AdminAssignmentDetail() {
   }
 
   if (!assignment) {
-    return <AdminLayout title="Uppdrag"><div className="text-center py-12 text-muted-foreground">Uppdraget hittades inte</div></AdminLayout>;
+    const code = error && 'code' in error ? error.code : null;
+    const failed = error && code !== 'PGRST116' && code !== '22P02';
+    return <AdminLayout title="Uppdrag">
+      <div className="space-y-3 py-12 text-center">
+        <p role="alert">{failed ? 'Uppdraget kunde inte hämtas.' : 'Uppdraget hittades inte eller är inte tillgängligt för dig.'}</p>
+        {failed && <Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>Försök igen</Button>}
+        <Button variant="link" onClick={() => navigate('/admin/assignments', { replace: true })}>Visa alla uppdrag</Button>
+      </div>
+    </AdminLayout>;
   }
 
   const currentComment = comment !== null ? comment : (assignment.admin_comment || '');
@@ -156,20 +181,29 @@ export default function AdminAssignmentDetail() {
   return (
     <AdminLayout title="Uppdragsdetaljer">
       <Sheet open onOpenChange={open => {if (!open) handleClose();}}><SheetContent className="admin-panel">
-        <SheetTitle className="pr-8">{assignment.title}</SheetTitle><SheetDescription className="mt-2">{assignment.customer?.name || 'Ingen kund'} · #{assignment.id.slice(-6).toUpperCase()}</SheetDescription>
-        <div className="mt-5 flex flex-wrap gap-2"><Button variant="outline" onClick={() => document.getElementById('change-driver')?.focus()}>Byt förare</Button>{assignment.status !== 'completed' && assignment.status !== 'cancelled' && <Button disabled={updateAssignment.isPending} onClick={() => handleStatusChange('completed')}>Markera klar</Button>}</div>
+        <SheetTitle className="pr-8">{assignment.title}</SheetTitle><SheetDescription className="mt-2">{assignment.customer?.name || 'Ingen kund'} · <span title={assignment.id}>#{assignment.id.slice(-6).toUpperCase()}</span></SheetDescription>
+        <div className="mt-5 flex flex-wrap gap-2">
+          {canReschedule(assignment) && <Button variant="outline" disabled={updateAssignment.isPending} onClick={() => setEditing(assignment)}>Ändra tid</Button>}
+          <Button variant="outline" onClick={() => document.getElementById('change-driver')?.focus()}>Byt förare</Button>{assignment.status !== 'completed' && assignment.status !== 'cancelled' && <Button disabled={updateAssignment.isPending} onClick={() => handleStatusChange('completed')}>Markera klar</Button>}</div>
         <div className="pt-6 space-y-6">
-          <div className="flex items-center gap-3"><StatusBadge status={assignment.status} /><PriorityBadge priority={assignment.priority} /></div>
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="sr-only">Status </span><StatusBadge status={assignment.status} />{' '}
+            <span className="text-muted-foreground">Prioritet</span>{' '}<PriorityBadge priority={assignment.priority} />
+          </div>
           <div className="bg-secondary/30 rounded-lg px-4">
             <InfoItem label="Kund" value={assignment.customer?.name || 'Ej angiven'} icon={FileText} />
-            <InfoItem label="Från → Till" value={[assignment.pickup_address, assignment.delivery_address].filter(Boolean).join(' → ') || assignment.address} icon={MapPin} action={<Button size="sm" variant="ghost" onClick={() => openMaps(assignment.address)}><Navigation className="h-4 w-4" /></Button>} />
-            <InfoItem label="Schemalagd tid" value={<span className="font-mono">{formatSwedishDateTime(assignment.scheduled_start)}{assignment.scheduled_end && ` – ${formatSwedishDateTime(assignment.scheduled_end)}`}</span>} icon={Calendar} />
+            <InfoItem label="Från → Till" value={[assignment.pickup_address, assignment.delivery_address].filter(Boolean).join(' → ') || assignment.address} icon={MapPin} action={<Button size="sm" variant="ghost" aria-label="Öppna adressen i Google Maps" onClick={() => openMaps(assignment.address)}><Navigation className="h-4 w-4" /></Button>} />
+            <InfoItem label="Schemalagd tid" value={<span className="font-mono">{formatPlan(assignment)}</span>} icon={Calendar} />
             {assignment.actual_start && <InfoItem label="Faktisk start" value={<span className="font-mono">{formatSwedishDateTime(assignment.actual_start)}</span>} icon={Clock} />}
             {assignment.actual_stop && <InfoItem label="Faktiskt stopp" value={<span className="font-mono">{formatSwedishDateTime(assignment.actual_stop)}</span>} icon={Clock} />}
             {assignment.actual_start && assignment.actual_stop && <InfoItem label="Varaktighet" value={<span className="font-mono">{calculateDuration(assignment.actual_start, assignment.actual_stop)}</span>} icon={CheckCircle2} />}
             {assignment.instructions && <InfoItem label="Instruktioner" value={<span className="whitespace-pre-wrap break-words">{assignment.instructions}</span>} />}
           </div>
 
+          <ConfirmMissingStop job={assignment}
+            loggedAt={logs?.find(log => log.action === 'status_changed' && log.new_value === 'completed')?.created_at} />
+          {editing && <RescheduleDialog job={editing} driver={drivers?.find(driver => driver.id === editing.assigned_driver_id)} onClose={() => setEditing(null)} />}
+          {assignment.tracking_token && assignment.tracking_enabled !== false && <CustomerStatusLink token={assignment.tracking_token} />}
           <ShipmentSummary details={shipment} className="rounded-lg border p-4" />
           {'dangerous_goods' in assignment && <details className="rounded-lg border">
             <summary className="min-h-11 cursor-pointer px-4 py-3 text-sm font-medium">{hasShipmentDetails(shipment) ? 'Ändra gods, referens och kontakter' : 'Lägg till gods, referens och kontakter'}</summary>
@@ -262,7 +296,7 @@ export default function AdminAssignmentDetail() {
             <div className="mb-3 flex items-center justify-between gap-3">
               <p className="font-semibold">Transportledning</p>
               <Select value={assignment.status} onValueChange={handleStatusChange}>
-                <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Ändra uppdragsstatus" className="w-44"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="pending">Planerad</SelectItem>
                   <SelectItem value="active">Pågår</SelectItem>
@@ -292,7 +326,7 @@ export default function AdminAssignmentDetail() {
           <div>
             <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-1.5"><History className="h-3.5 w-3.5" /> Ändringshistorik</p>
             {(!logs || logs.length === 0) ? <p className="text-sm text-muted-foreground">Ingen historik ännu</p> : (
-              <div className="space-y-3 max-h-[300px] overflow-y-auto">{logs.map(log => <div key={log.id} className="flex gap-3 text-sm"><div className="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0" /><div className="min-w-0"><p className="font-medium text-foreground">{ACTION_LABELS[log.action] || log.action}</p>{log.action === 'Hämtning bekräftad' && <p className="break-words text-xs text-muted-foreground">{log.new_value}</p>}{log.old_value && log.new_value && <p className="text-muted-foreground text-xs">{log.old_value} → {log.new_value}</p>}<p className="text-xs text-muted-foreground/70 font-mono mt-0.5">{formatSwedishDateTime(log.created_at)}</p></div></div>)}</div>
+              <div className="space-y-3 max-h-[300px] overflow-y-auto">{logs.map(log => <div key={log.id} className="flex gap-3 text-sm"><div className="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0" /><div className="min-w-0"><p className="font-medium text-foreground">{ACTION_LABELS[log.action] || log.action}</p>{(log.action === 'Hämtning bekräftad' || log.action === 'stop_confirmed') && <p className="break-words text-xs text-muted-foreground">{log.new_value}</p>}{log.old_value && log.new_value && <p className="text-muted-foreground text-xs">{log.old_value} → {log.new_value}</p>}<p className="text-xs text-muted-foreground/70 font-mono mt-0.5">{formatSwedishDateTime(log.created_at)}</p></div></div>)}</div>
             )}
           </div>
 

@@ -19,14 +19,16 @@ export function DriverLayout() {
     <div className="driver-workspace min-h-screen flex flex-col">
       <a href="#driver-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:p-4">Till innehållet</a>
       <DriverLocationRuntime />
-      <DriverStatusOfflineRuntime />
-      <DriverDeliveryProofRuntime />
       <header className="driver-topbar pt-safe">
         <div className="driver-topbar-inner"><Link to="/driver/assignments" aria-label="Aurora Transport, mina uppdrag"><AuroraBrand /></Link><div className="flex items-center gap-3"><span className="driver-role">Förarvy</span><DriverNotificationCenter /></div></div>
       </header>
       <DriverOfflineSyncRuntime />
       <main id="driver-content" className="driver-content flex-1" tabIndex={-1}>
-        <Suspense fallback={<div className="flex items-center justify-center gap-3 py-20 text-sm text-muted-foreground" role="status"><div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-primary" />Hämtar din arbetsdag…</div>}><Outlet /></Suspense>
+        <Suspense fallback={<div className="flex items-center justify-center gap-3 py-20 text-sm text-muted-foreground" role="status"><div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-primary" />Hämtar din arbetsdag…</div>}>
+          <Outlet />
+          <DriverStatusOfflineRuntime />
+          <DriverDeliveryProofRuntime />
+        </Suspense>
       </main>
       <nav className="driver-bottom-nav" aria-label="Förarnavigation">
         <NavLink to="/driver/assignments" className="driver-nav-item" activeClassName="driver-nav-active"><Briefcase aria-hidden="true" /><span>Uppdrag</span></NavLink>
