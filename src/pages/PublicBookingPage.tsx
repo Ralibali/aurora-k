@@ -1,3 +1,4 @@
+import { SwedishDateInput } from '@/components/ui/swedish-date-input';
 import { usePageMeta } from '@/lib/use-page-meta';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -19,7 +20,7 @@ const ALLOWED_FILE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'ap
 
 const brandedPages: Record<string, { name: string; description: string }> = {
   kranbilsakarna: { name: 'Kranbilsåkarna', description: 'Skicka in komplett underlag för kranbil, bygglogistik och transport.' },
-  'aurora-transport': { name: 'Aurora Transport', description: 'Boka transport, bud eller specialuppdrag snabbt och strukturerat.' },
+
 };
 
 type FormState = {
@@ -74,11 +75,15 @@ function validateFiles(files: File[]) {
 
 export default function PublicBookingPage() {
   const { slug } = useParams();
-  const brand = useMemo(() => brandedPages[slug ?? ''] ?? brandedPages['aurora-transport'], [slug]);
+  const brand = useMemo(() => slug && Object.hasOwn(brandedPages, slug) ? brandedPages[slug] : {
+    name: slug ?? 'Transportförfrågan',
+    description: 'Använd länken från ditt åkeri för att skicka en förfrågan. Aurora Transport tillhandahåller bokningssystemet.',
+  }, [slug]);
   usePageMeta({
-    title: 'Boka transport | ' + brand.name,
+    title: slug ? 'Transportförfrågan | ' + brand.name : 'Transportörens bokningssida | Aurora Transport',
+    noindex: true,
     description: brand.description,
-    canonical: 'https://auroratransport.se' + (slug && slug !== 'aurora-transport' ? '/boka/' + encodeURIComponent(slug) : '/boka'),
+    canonical: 'https://auroratransport.se' + (slug ? '/boka/' + encodeURIComponent(slug) : '/boka'),
   });
   const [form, setForm] = useState<FormState>(initialForm);
   const [files, setFiles] = useState<File[]>([]);
@@ -104,7 +109,7 @@ export default function PublicBookingPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isSubmitting) return;
+    if (isSubmitting || !slug) return;
     setFormError('');
     setInvalidField(null);
     const requiredFields = [
@@ -121,6 +126,13 @@ export default function PublicBookingPage() {
       setFormError(missing[1]);
       setInvalidField(missing[0]);
       document.getElementById(`booking-${missing[0]}`)?.focus();
+      return;
+    }
+    const time = document.getElementById('booking-preferredTime') as HTMLInputElement | null;
+    if (time && !time.checkValidity()) {
+      setFormError('Ange önskad tid i formatet TT:MM eller lämna fältet tomt.');
+      setInvalidField('preferredTime');
+      time.focus();
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
@@ -145,7 +157,7 @@ export default function PublicBookingPage() {
           request_id: requestId,
           upload_nonce: uploadNonce,
           website,
-          slug: slug ?? 'aurora-transport',
+          slug,
           customer_name: form.company || form.contactName,
           customer_email: form.email,
           customer_phone: form.phone,
@@ -188,6 +200,20 @@ export default function PublicBookingPage() {
     }
   };
 
+  if (!slug) {
+    return (
+      <main className="aurora-public-workflow workflow-booking-page" id="main-content">
+        <header className="workflow-header"><Link to="/" aria-label="Aurora Transport – startsida"><AuroraBrand /></Link></header>
+        <section className="workflow-booking-intro">
+          <h1>Öppna länken från ditt åkeri</h1>
+          <p>Varje transportör har en egen bokningssida. Be åkeriet om länken så att din förfrågan kommer till rätt företag.</p>
+          <p>Aurora Transport är systemet som åkeriet använder. Det är åkeriet som utför transporten.</p>
+          <Link className="workflow-demo-link" to="/boka-demo">Driver du ett åkeri? Boka en demo av systemet.</Link>
+        </section>
+      </main>
+    );
+  }
+
   if (orderNumber) {
     return (
       <main className="aurora-public-workflow workflow-success">
@@ -197,7 +223,7 @@ export default function PublicBookingPage() {
             <h1 className="text-3xl font-bold">Tack! Vi har tagit emot din förfrågan.</h1>
             <p className="mt-3 text-muted-foreground">Ordernummer: <span className="font-mono font-semibold text-foreground">{orderNumber}</span></p>
             <p className="mt-4 text-muted-foreground">Vi granskar uppdraget och återkommer med bekräftelse, pris eller kompletterande frågor.</p>
-            <Button asChild className="mt-6"><a href={slug ? `/boka/${encodeURIComponent(slug)}` : '/boka'}>Skicka ny förfrågan</a></Button>
+            <Button asChild className="mt-6"><a href={`/boka/${encodeURIComponent(slug)}`}>Skicka ny förfrågan</a></Button>
           </CardContent>
         </Card>
       </main>
@@ -209,9 +235,9 @@ export default function PublicBookingPage() {
       <header className="workflow-header"><Link to="/" aria-label="Aurora Transport – startsida"><AuroraBrand /></Link><Link to="/" className="workflow-back-link"><ArrowLeft size={16} aria-hidden="true" /> Till startsidan</Link></header>
       <section className="workflow-booking-intro">
         <p className="workflow-eyebrow">{brand.name} · Transportförfrågan</p>
-        <h1>Boka transport.<br /><span>Vi börjar med uppdraget.</span></h1>
+        <h1>Skicka en förfrågan till transportören</h1>
         <p>Beskriv vad som behöver transporteras, var och när. Transportören återkommer med pris och bekräftelse.</p>
-        {!slug && <Link className="workflow-demo-link" to="/boka-demo">Söker du ett system för ditt åkeri? Boka en demo.</Link>}
+        <p>Du använder åkeriets bokningssida i Aurora Transport. Kontrollera att du fått länken från rätt åkeri.</p>
       </section>
 
       <form onSubmit={handleSubmit} noValidate aria-describedby={formError ? "booking-error" : undefined} className="workflow-booking-form">
@@ -236,8 +262,8 @@ export default function PublicBookingPage() {
           <CardContent className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2"><Label htmlFor="booking-pickupAddress">Hämtningsadress *</Label><Input id="booking-pickupAddress" name="pickupAddress" aria-invalid={invalidField === 'pickupAddress'} aria-describedby={invalidField === 'pickupAddress' ? 'booking-error' : undefined} autoComplete="street-address" aria-required="true" value={form.pickupAddress} onChange={e => update('pickupAddress', e.target.value)} /></div>
             <div className="space-y-2"><Label htmlFor="booking-deliveryAddress">Leveransadress</Label><Input id="booking-deliveryAddress" name="deliveryAddress" autoComplete="off" value={form.deliveryAddress} onChange={e => update('deliveryAddress', e.target.value)} /></div>
-            <div className="space-y-2"><Label htmlFor="booking-preferredDate">Önskat datum *</Label><Input type="date" id="booking-preferredDate" name="preferredDate" aria-invalid={invalidField === 'preferredDate'} aria-describedby={invalidField === 'preferredDate' ? 'booking-error' : undefined} aria-required="true" value={form.preferredDate} onChange={e => update('preferredDate', e.target.value)} /></div>
-            <div className="space-y-2"><Label htmlFor="booking-preferredTime">Önskad tid</Label><Input type="time" id="booking-preferredTime" name="preferredTime" value={form.preferredTime} onChange={e => update('preferredTime', e.target.value)} /></div>
+            <div className="space-y-2"><Label htmlFor="booking-preferredDate">Önskat datum *</Label><SwedishDateInput type="date" id="booking-preferredDate" name="preferredDate" aria-invalid={invalidField === 'preferredDate'} aria-describedby={invalidField === 'preferredDate' ? 'booking-error' : undefined} aria-required="true" value={form.preferredDate} onValueChange={value => update('preferredDate', value)} /></div>
+            <div className="space-y-2"><Label htmlFor="booking-preferredTime">Önskad tid</Label><SwedishDateInput type="time" id="booking-preferredTime" name="preferredTime" value={form.preferredTime} onValueChange={value => update('preferredTime', value)} /></div>
             <label className="flex items-center gap-2 rounded-xl border p-3 text-sm"><input type="checkbox" checked={form.urgent} onChange={e => update('urgent', e.target.checked)} /> Brådskande uppdrag</label>
           </CardContent>
         </Card>
@@ -260,7 +286,11 @@ export default function PublicBookingPage() {
             <div className="space-y-2"><Label htmlFor="booking-phone">Telefon *</Label><Input id="booking-phone" name="phone" aria-invalid={invalidField === 'phone'} aria-describedby={invalidField === 'phone' ? 'booking-error' : undefined} autoComplete="tel" type="tel" aria-required="true" value={form.phone} onChange={e => update('phone', e.target.value)} /></div>
             <div className="space-y-2"><Label htmlFor="booking-email">E-post *</Label><Input type="email" id="booking-email" name="email" aria-invalid={invalidField === 'email'} aria-describedby={invalidField === 'email' ? 'booking-error' : undefined} autoComplete="email" aria-required="true" value={form.email} onChange={e => update('email', e.target.value)} /></div>
             <div className="space-y-2"><Label htmlFor="booking-orgNumber">Organisationsnummer</Label><Input id="booking-orgNumber" name="orgNumber" value={form.orgNumber} onChange={e => update('orgNumber', e.target.value)} /></div>
-            <div className="space-y-2"><Label htmlFor="booking-files">Bilagor</Label><Input id="booking-files" type="file" aria-describedby="booking-file-help" accept="image/jpeg,image/png,image/webp,application/pdf" multiple onChange={e => handleFiles(Array.from(e.target.files || []))} /></div>
+            <div className="space-y-2"><Label htmlFor="booking-files">Bilagor</Label>
+              <div className="relative flex cursor-pointer items-center gap-2 rounded-md border p-3 text-sm focus-within:ring-2">
+                <UploadCloud size={18} aria-hidden="true" /> Välj filer
+                <input className="absolute inset-0 h-full w-full cursor-pointer opacity-0" id="booking-files" type="file" aria-describedby="booking-file-help" accept="image/jpeg,image/png,image/webp,application/pdf" multiple onChange={e => handleFiles(Array.from(e.target.files || []))} />
+              </div></div>
             <p id="booking-file-help" className="text-xs text-muted-foreground md:col-span-2">Högst 5 filer och 10 MB per fil. JPG, PNG, WebP eller PDF.</p>
             <div className="space-y-2 md:col-span-2"><Label htmlFor="booking-notes">Övrigt</Label><Textarea id="booking-notes" name="notes" value={form.notes} onChange={e => update('notes', e.target.value)} /></div>
             {files.length > 0 && <div className="md:col-span-2 rounded-xl bg-slate-50 p-3 text-sm"><UploadCloud className="mr-2 inline h-4 w-4" /> {files.length} fil(er) valda</div>}

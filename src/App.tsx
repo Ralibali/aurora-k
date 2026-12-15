@@ -20,6 +20,7 @@ import AuthConfirmationPage from "@/pages/AuthConfirmationPage";
 
 import { StandaloneDemoPage } from './components/MobileConversionShell';
 import LandingPage from "./pages/LandingPageV3";
+const FortnoxPage = lazy(() => import("./pages/FortnoxPage"));
 const PublicBookingPage = lazy(() => import("./pages/PublicBookingPage"));
 const PublicDemoPage = lazy(() => import("./pages/PublicDemoPage"));
 const PublicTrackingPage = lazy(() => import("./pages/PublicTrackingPage"));
@@ -186,6 +187,9 @@ const App = () => (
                   <Route path="/pindeliver-alternativ" element={<BuyerComparisonPage />} />
                   <Route path="/alystra-alternativ" element={<BuyerComparisonPage />} />
                   <Route path="/tjanster" element={<TjansterPage />} />
+                  <Route path="/fortnox" element={<FortnoxPage />} />
+                  <Route path="/pris" element={<Navigate to="/vad-kostar-transportledningssystem" replace />} />
+                  <Route path="/priser" element={<Navigate to="/vad-kostar-transportledningssystem" replace />} />
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/register" element={<RegisterPage />} />
                   <Route path="/kontakt" element={<ContactPage />} />
@@ -230,6 +234,8 @@ const App = () => (
                     <Route index element={<AdminDashboard />} />
                     <Route path="assignments" element={<AdminAssignments />} />
                     <Route path="assignments/new" element={<AdminNewAssignment />} />
+                    <Route path="assignment/:id" element={<AdminAssignmentDetail />} />
+                    <Route path="uppdrag/:id" element={<AdminAssignmentDetail />} />
                     <Route path="assignments/:id" element={<AdminAssignmentDetail />} />
                     <Route path="customers" element={<AdminCustomers />} />
                     <Route path="customers/new" element={<AdminNewCustomer />} />

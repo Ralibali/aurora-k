@@ -1,3 +1,4 @@
+import { SwedishDateInput } from '@/components/ui/swedish-date-input';
 import { useMemo, useRef, useState } from 'react';
 import { FileText, Loader2, Upload } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -80,7 +81,7 @@ export function PdfOrderImportDialog() {
         <div className="space-y-1"><Label>Kund</Label><Input value={order.customerName} onChange={event => update('customerName', event.target.value)} /></div>
         <div className="space-y-1"><Label>Hämtning</Label><Input value={order.pickupAddress} onChange={event => update('pickupAddress', event.target.value)} /></div>
         <div className="space-y-1"><Label>Leverans</Label><Input value={order.deliveryAddress} onChange={event => update('deliveryAddress', event.target.value)} /></div>
-        <div className="space-y-1"><Label>Datum och tid</Label><Input type="datetime-local" value={order.scheduledStart} onChange={event => update('scheduledStart', event.target.value)} /></div>
+        <div className="space-y-1"><Label htmlFor="pdf-order-date">Datum och tid</Label><SwedishDateInput id="pdf-order-date" type="datetime-local" value={order.scheduledStart} onValueChange={value => update('scheduledStart', value)} /></div>
         <Button className="h-11 w-full" onClick={continueToAssignment}>Fortsätt till uppdrag</Button>
       </div>}
     </DialogContent>

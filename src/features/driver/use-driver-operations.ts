@@ -29,9 +29,11 @@ export function useDriverOperations(assignmentId?: string) {
     return () => { active = false; window.removeEventListener('aurora-offline-queue-change', changed); };
   }, [assignmentId, user?.id, scope, queryClient]);
   const operations = snapshot.scope === scope ? snapshot.operations : [];
+  const pendingStart = operations.find(row => row.operationType === 'assignment_status' && row.metadata.status === 'active' && !row.rejected);
   return {
     operations, loading: snapshot.scope !== scope, error: snapshot.scope === scope ? snapshot.error : '',
-    queuedStart: operations.some(row => row.operationType === 'assignment_status' && row.metadata.status === 'active' && !row.rejected),
+    queuedStart: Boolean(pendingStart),
+    sendingStart: navigator.onLine && pendingStart?.attempts === 0,
     proof: operations.find(row => row.operationType === 'delivery_proof'),
     rejected: operations.find(row => row.rejected),
   };

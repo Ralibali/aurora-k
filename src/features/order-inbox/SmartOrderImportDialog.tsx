@@ -1,3 +1,4 @@
+import { SwedishDateInput } from '@/components/ui/swedish-date-input';
 import { useMemo, useRef, useState } from 'react';
 import { Sparkles, Upload } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -76,7 +77,7 @@ export function SmartOrderImportDialog() {
               <div className="space-y-1"><Label>Kund</Label><Input value={order.customerName} onChange={event => update('customerName', event.target.value)} /></div>
               <div className="space-y-1"><Label>Hämtning</Label><Input value={order.pickupAddress} onChange={event => update('pickupAddress', event.target.value)} /></div>
               <div className="space-y-1"><Label>Leverans</Label><Input value={order.deliveryAddress} onChange={event => update('deliveryAddress', event.target.value)} /></div>
-              <div className="space-y-1"><Label>Datum</Label><Input type="datetime-local" value={order.scheduledStart} onChange={event => update('scheduledStart', event.target.value)} /></div>
+              <div className="space-y-1"><Label htmlFor="smart-order-date">Datum</Label><SwedishDateInput id="smart-order-date" type="datetime-local" value={order.scheduledStart} onValueChange={value => update('scheduledStart', value)} /></div>
               <Button className="h-11 w-full" onClick={continueToAssignment}>Fortsätt till uppdrag</Button>
             </>}
           </div>

@@ -2145,7 +2145,7 @@
 .aurora-brand.aurora-brand-inverse { color: #fff; }
 .aurora-brand-compact .aurora-brand-name { font-size: 21px; }
 .marketing-page { --background: 0 0% 100%; --foreground: 120 6% 6%; --card: 0 0% 100%; --card-foreground: 120 6% 6%; --popover: 0 0% 100%; --popover-foreground: 120 6% 6%; --primary: 212 100% 44%; --primary-foreground: 0 0% 100%; --secondary: 120 4% 96%; --secondary-foreground: 120 6% 6%; --muted: 120 4% 96%; --muted-foreground: 120 3% 39%; --accent: 212 100% 96%; --accent-foreground: 212 100% 35%; --border: 120 4% 89%; --input: 120 4% 86%; --ring: 212 100% 44%; min-height: 100vh; color: #111310; background: #fff; font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; -webkit-font-smoothing: antialiased; }
-.marketing-page h1, .marketing-page h2, .marketing-page h3 { font-family: inherit; text-wrap: balance; }
+.marketing-page h1, .marketing-page h2, .marketing-page h3 { font-family: inherit; text-wrap: balance; hyphens: auto; overflow-wrap: anywhere; }
 .marketing-page :where(a, button, input, summary, [tabindex]):focus-visible, .marketing-mobile-menu :where(a, button):focus-visible { outline: 3px solid #2588f8; outline-offset: 4px; }
 .marketing-page { color-scheme: light; }
 .marketing-page [id] { scroll-margin-top: 96px; }

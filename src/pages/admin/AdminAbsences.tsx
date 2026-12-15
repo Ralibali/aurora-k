@@ -1,3 +1,4 @@
+import { SwedishDateInput } from '@/components/ui/swedish-date-input';
 import { useState } from 'react';
 import { AdminLayout } from '@/components/AdminLayout';
 import { Card, CardContent } from '@/components/ui/card';
@@ -59,8 +60,8 @@ export default function AdminAbsences() {
                   </Select>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2"><Label>Från *</Label><Input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} required /></div>
-                  <div className="space-y-2"><Label>Till *</Label><Input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} required /></div>
+                  <div className="space-y-2"><Label htmlFor="absence-start">Från *</Label><SwedishDateInput id="absence-start" type="date" value={startDate} onValueChange={setStartDate} required /></div>
+                  <div className="space-y-2"><Label htmlFor="absence-end">Till *</Label><SwedishDateInput id="absence-end" type="date" value={endDate} onValueChange={setEndDate} required /></div>
                 </div>
                 <div className="space-y-2"><Label>Anteckning</Label><Input value={note} onChange={e => setNote(e.target.value)} placeholder="Valfritt" /></div>
                 <div className="flex gap-2 justify-end"><Button type="button" variant="outline" onClick={() => setOpen(false)}>Avbryt</Button><Button type="submit">Registrera</Button></div>

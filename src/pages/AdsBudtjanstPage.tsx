@@ -1,10 +1,10 @@
+import { SUBSCRIPTION_PRICE } from '@/lib/transport-pricing';
 import { ClipboardList, MapPin, Camera, PenTool, Clock, FileText } from 'lucide-react';
 import { AdsLanding, type AdsLandingContent } from '@/components/AdsLanding';
 
 const content: AdsLandingContent = {
-  title: "Budtjänst-app — Dispatch & realtidsspårning | Aurora Transport",
-  description: "Hantera bud, leveranser och förare digitalt. Realtidsspårning, kvittens med foto & signatur, och automatisk tidrapportering. 449 kr/mån.",
-  schemaDescription: "Budtjänst-app med realtidsspårning, leveranskvittens och tidrapportering.",
+  title: "Budtjänst med digital kvittens | Aurora Transport",
+  description: `Hantera buduppdrag, signaturer och tidrapporter i mobilen. ${SUBSCRIPTION_PRICE}`,
   path: "/ads/budtjanst",
   breadcrumb: "Budtjänst-app",
   eyebrow: "För budtjänster och leveransföretag",

@@ -1,10 +1,10 @@
+import { SUBSCRIPTION_PRICE } from '@/lib/transport-pricing';
 import { Truck, MapPin, Users, Wrench, Clock, BarChart3 } from 'lucide-react';
 import { AdsLanding, type AdsLandingContent } from '@/components/AdsLanding';
 
 const content: AdsLandingContent = {
-  title: "Fordonshantering & Flottaöversikt — GPS & service | Aurora Transport",
-  description: "Hantera din fordonsflotta digitalt. GPS-spårning, serviceplanering, förarschema och kostnadsanalys. 449 kr/mån.",
-  schemaDescription: "Fordonshantering med GPS-spårning, serviceplanering och kostnadsanalys.",
+  title: "Fordonshantering och service | Aurora Transport",
+  description: `Samla fordonsuppgifter, förarkoppling och servicehistorik. ${SUBSCRIPTION_PRICE}`,
   path: "/ads/flotta",
   breadcrumb: "Fordonshantering",
   eyebrow: "För transportföretag med egen fordonsflotta",

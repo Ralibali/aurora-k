@@ -1,9 +1,12 @@
+import { ProductScreenshot } from '@/components/ProductScreenshot';
 import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
-import { formatSek, MONTHLY_FEE_SEK, SETUP_FEE_SEK } from '@/lib/transport-pricing';
+import { MarketingOffer } from '@/components/MarketingOffer';
+import { TRIAL_DAYS } from '@/lib/trial';
+import { formatSek, MONTHLY_FEE_SEK, SETUP_FEE_SEK, SUBSCRIPTION_PRICE } from '@/lib/transport-pricing';
 import { Link } from 'react-router-dom';
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Button } from '@/components/ui/button';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { MarketingFaq } from '@/components/MarketingFaq';
 import {
   Truck, MapPin, Smartphone, FileText, Users, BarChart3,
   Car, CalendarDays, Globe, Check, ArrowRight, Zap,
@@ -34,12 +37,12 @@ const services = [
   {
     icon: MapPin,
     title: 'GPS & Live-karta',
-    desc: 'Se var alla fordon befinner sig i realtid. Geofencing-stöd, hastighets- och riktningsdata, samt fullständig positionshistorik.',
+    desc: 'Följ den senast delade positionen under pågående uppdrag när föraren delar sin plats.',
   },
   {
     icon: FileText,
-    title: 'Fakturering',
-    desc: 'Generera fakturor direkt från slutförda uppdrag. Stöd för kundspecifika prislistor, artikelregister, momssatser och PDF-export.',
+    title: 'Fakturaunderlag',
+    desc: 'Ta fram uppdragets tider, artiklar och kundpriser för avstämning inför fakturering.',
   },
   {
     icon: Globe,
@@ -63,42 +66,36 @@ const services = [
   },
 ];
 
-const monthlyPrice = `${formatSek(MONTHLY_FEE_SEK)}/mån`;
 const setupPrice = formatSek(SETUP_FEE_SEK);
-const priceSummary = `${monthlyPrice} + ${setupPrice} i engångsstartavgift, exkl. moms.`;
 
 const pricing = [
-  { label: 'Månadsavgift', value: monthlyPrice },
-  { label: 'Startavgift', value: `${setupPrice} (engångsavgift)` },
   { label: 'Antal förare', value: 'Obegränsat' },
-  { label: 'Antal fordon', value: 'Obegränsat' },
-  { label: 'Uppdrag / månad', value: 'Obegränsat' },
   { label: 'GPS & Live-karta', value: 'Ingår' },
   { label: 'Kundportal', value: 'Ingår' },
-  { label: 'Fakturering', value: 'Ingår' },
-  { label: 'Support', value: 'E-post & chatt' },
+  { label: 'Fakturaunderlag', value: 'Ingår' },
+  { label: 'Support', value: 'E-post på vardagar' },
 ];
 
 const steps = [
-  { num: '1', title: 'Registrera företaget', desc: 'Gå till auroratransport.se och klicka "Kom igång". Fyll i företagsnamn och organisationsnummer.' },
-  { num: '2', title: 'Betala startavgift', desc: 'Slutför betalningen via Stripe. Du får omedelbar tillgång till systemet.' },
+  { num: '1', title: 'Registrera företaget', desc: 'Fyll i företagsuppgifter, skapa ett konto och bekräfta din e-postadress.' },
+  { num: '2', title: 'Starta provperioden', desc: `Prova gratis i ${TRIAL_DAYS} dagar utan betalkort. Kontot pausas om ni inte startar en prenumeration.` },
   { num: '3', title: 'Lägg till förare', desc: 'Bjud in dina chaufförer via e-post. De får en länk och kan börja direkt i mobilen.' },
   { num: '4', title: 'Skapa kunder & uppdrag', desc: 'Lägg in era kunder, skapa uppdrag och börja dispatcha.' },
-  { num: '5', title: 'Fakturera', desc: 'När uppdraget är klart genererar du en faktura med ett klick.' },
+  { num: '5', title: 'Granska fakturaunderlaget', desc: 'När uppdraget är klart kan ni kontrollera tider, kundpris och tillägg.' },
 ];
 
 const advantages = [
-  'Fast, låg månadskostnad utan per-användare-prissättning',
+  'Fast månadspris för obegränsat antal förare',
   'Personlig hjälp att lägga upp företaget och komma igång',
   'Modern mobilupplevelse för förare (PWA, ingen app att ladda ner)',
-  'Svensk support, svenskt gränssnitt, svenska fakturor',
+  'Gränssnitt och support på svenska',
   'Inga dolda avgifter, ingen bindningstid',
 ];
 
 export default function TjansterPage() {
   usePageMeta({
     title: 'Tjänster — Transportledning & GPS | Aurora Transport',
-    description: `Transportledningssystem med körorder, förarapp och fakturaunderlag. ${priceSummary}`,
+    description: `Transportledningssystem med körorder, förarapp och fakturaunderlag. ${SUBSCRIPTION_PRICE}`,
     canonical: 'https://auroratransport.se/tjanster',
     ogImage: 'https://auroratransport.se/og-image.png',
   });
@@ -113,6 +110,8 @@ export default function TjansterPage() {
       <Navbar />
       <main id="main-content">
       <Hero />
+
+      <ProductScreenshot view="calendar" />
       <ServicesGrid />
       <PricingSection />
       <Advantages />
@@ -122,41 +121,6 @@ export default function TjansterPage() {
       <FinalCta />
       </main>
       <Footer />
-
-      {/* JSON-LD SoftwareApplication */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'SoftwareApplication',
-            name: 'Aurora Transport',
-            applicationCategory: 'BusinessApplication',
-            operatingSystem: 'Web',
-            offers: { '@id': 'https://auroratransport.se/#offer' },
-            description: 'Komplett transportledningssystem för svenska åkerier och bemanningsföretag.',
-          }),
-        }}
-      />
-
-      {/* JSON-LD FAQPage */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            mainEntity: faqs.map((faq) => ({
-              '@type': 'Question',
-              name: faq.q,
-              acceptedAnswer: {
-                '@type': 'Answer',
-                text: faq.a,
-              },
-            })),
-          }),
-        }}
-      />
     </div>
   );
 }
@@ -168,7 +132,7 @@ function Hero() {
     <section className="pt-20 pb-20 bg-background" style={{ backgroundImage: 'radial-gradient(circle, hsl(var(--border)) 1px, transparent 1px)', backgroundSize: '20px 20px' }}>
       <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
         <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="inline-flex px-4 py-1.5 rounded-full bg-primary/10 text-sm font-medium text-primary mb-6">
-          Alla funktioner · Fast pris · Obegränsat
+          Fast pris per företag · Obegränsat antal förare
         </motion.span>
         <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-4xl sm:text-5xl font-bold text-foreground leading-tight mb-6">
           Allt du behöver för att driva ditt åkeri — i ett system.
@@ -176,10 +140,10 @@ function Hero() {
         <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="text-xl text-muted-foreground leading-relaxed mb-8 max-w-2xl mx-auto">
           Aurora Transport digitaliserar hela kedjan från order till faktura. Planera på kontoret, följ upp körningen i mobilen och samla underlaget till fakturan.
         </motion.p>
-        <p className="mb-4 text-sm font-medium text-foreground">{priceSummary}</p>
+        <MarketingOffer />
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="flex flex-col sm:flex-row gap-3 justify-center">
           <Button size="lg" asChild className="rounded-xl px-8 py-6 text-base font-semibold">
-            <Link to="/kontakt">Kom igång</Link>
+            <Link to="/register">Kom igång</Link>
           </Button>
           <Button size="lg" variant="outline" asChild className="rounded-xl px-8 py-6 text-base font-semibold">
             <Link to="/boka-demo">Boka en genomgång</Link>
@@ -245,11 +209,11 @@ function PricingSection() {
           <div className="bg-primary p-6 text-center">
             <h3 className="text-xl font-bold text-primary-foreground">Aurora Transport</h3>
             <p className="text-4xl font-bold text-primary-foreground mt-2">{formatSek(MONTHLY_FEE_SEK)}<span className="text-lg font-normal opacity-80">/mån</span></p>
-            <p className="text-sm text-primary-foreground/70 mt-1">+ {setupPrice} i engångsstartavgift, exkl. moms</p>
+            <p className="text-sm text-primary-foreground/70 mt-1">+ {setupPrice} i startavgift, exkl. moms</p>
           </div>
           {/* Rows */}
           <div className="divide-y divide-border">
-            {pricing.slice(2).map((row) => (
+            {pricing.map((row) => (
               <div key={row.label} className="flex items-center justify-between px-6 py-3.5">
                 <span className="text-sm font-medium text-foreground">{row.label}</span>
                 <span className="text-sm text-muted-foreground">{row.value}</span>
@@ -258,7 +222,7 @@ function PricingSection() {
           </div>
           <div className="p-6 text-center">
             <Button size="lg" asChild className="rounded-xl px-10 py-5 text-base font-semibold">
-              <Link to="/kontakt">Kom igång nu <ArrowRight className="ml-2 h-4 w-4" /></Link>
+              <Link to="/register">Kom igång nu <ArrowRight className="ml-2 h-4 w-4" /></Link>
             </Button>
             <p className="text-xs text-muted-foreground mt-3">Ingen bindningstid. Avsluta när du vill.</p>
           </div>
@@ -277,7 +241,7 @@ function Advantages() {
             Varför välja Aurora Transport?
           </motion.h2>
           <motion.p custom={1} variants={fadeUp} className="text-lg text-muted-foreground">
-            Jämfört med Coredination och andra system — så här skiljer vi oss.
+            Det här får ni med en prenumeration.
           </motion.p>
         </motion.div>
 
@@ -310,7 +274,7 @@ function OnboardingSteps() {
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} className="text-center mb-12">
           <motion.h2 custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
-            Kom igång på 5 minuter
+            Så kommer ni igång
           </motion.h2>
         </motion.div>
 
@@ -341,14 +305,14 @@ function OnboardingSteps() {
 }
 
 const faqs = [
-  { q: 'Vad kostar Aurora Transport?', a: `${priceSummary} Obegränsat antal förare, fordon och uppdrag ingår.` },
+  { q: 'Vad kostar Aurora Transport?', a: `${SUBSCRIPTION_PRICE} Obegränsat antal förare ingår.` },
   { q: 'Behöver förarna ladda ner en app?', a: 'Nej. Aurora Transport använder PWA-teknik (Progressive Web App). Förarna öppnar en länk i mobilen och kan lägga till den på hemskärmen — fungerar som en vanlig app utan App Store.' },
-  { q: 'Hur lång tid tar det att komma igång?', a: 'Under 5 minuter. Registrera företaget, bjud in förare via e-post och börja skapa uppdrag direkt.' },
+  { q: 'Hur börjar jag prova?', a: 'Registrera företaget, bjud in en förare och testa ett uppdrag. Under provperioden behövs inget betalkort.' },
   { q: 'Finns det någon bindningstid?', a: 'Nej, ingen bindningstid. Du kan avsluta din prenumeration när som helst.' },
   { q: 'Kan mina kunder följa sina leveranser?', a: 'Ja. Via kundportalen kan era kunder lägga bokningsförfrågningar, följa leveransstatus i realtid och lämna nöjdhetsbetyg.' },
-  { q: 'Fungerar GPS-spårningen i realtid?', a: 'Ja. Alla förare som har förarappen öppen delar sin position. Administratörer ser alla fordon på en live-karta med hastighet, riktning och positionshistorik.' },
-  { q: 'Kan jag generera fakturor direkt från uppdrag?', a: 'Ja. När ett uppdrag är slutfört kan du generera en faktura med ett klick. Stöd för kundspecifika prislistor, artikelregister och PDF-export.' },
-  { q: 'Hur skiljer sig Aurora Transport från Coredination?', a: 'Aurora Transport erbjuder fast pris utan per-användare-avgifter, snabbare onboarding, modern mobilupplevelse och svenskt gränssnitt — till en lägre totalkostnad.' },
+  { q: 'Fungerar GPS-spårningen i realtid?', a: 'Föraren kan dela sin position under pågående uppdrag. Kartan visar den senast delade positionen. Uppdateringen kräver nätåtkomst.' },
+  { q: 'Kan jag få fakturaunderlag från uppdrag?', a: 'Ja. Gå igenom kundpriser, artiklar och tider på slutförda uppdrag innan ni använder fakturaunderlaget.' },
+  { q: 'Hur skiljer sig Aurora Transport från Coredination?', a: 'Coredination har flera paket med pris per användare. Aurora har en startavgift och ett fast månadspris per företag som inkluderar alla förare. Jämför första året utifrån hur många som behöver tillgång.' },
 ];
 
 function FaqSection() {
@@ -365,18 +329,7 @@ function FaqSection() {
         </motion.div>
 
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={2} variants={fadeUp}>
-          <Accordion type="single" collapsible className="space-y-3">
-            {faqs.map((faq, i) => (
-              <AccordionItem key={i} value={`faq-${i}`} className="bg-card rounded-lg border border-border px-5">
-                <AccordionTrigger className="text-left font-medium text-foreground hover:no-underline py-4">
-                  {faq.q}
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground leading-relaxed pb-4">
-                  {faq.a}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+          <MarketingFaq items={faqs} />
         </motion.div>
       </div>
     </section>
@@ -399,7 +352,7 @@ function DemoSection() {
           </motion.p>
           <motion.div custom={3} variants={fadeUp}>
             <Button size="lg" variant="outline" asChild className="rounded-xl px-8 py-5 text-base font-semibold">
-              <Link to="/login">Öppna demo <ArrowRight className="ml-2 h-4 w-4" /></Link>
+              <Link to="/demo">Öppna demo <ArrowRight className="ml-2 h-4 w-4" /></Link>
             </Button>
           </motion.div>
         </motion.div>
@@ -416,11 +369,11 @@ function FinalCta() {
           Redo att digitalisera ert åkeri?
         </motion.h2>
         <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-slate-400 mb-8">
-          {priceSummary} Ingen bindningstid.
+          {SUBSCRIPTION_PRICE} Ingen bindningstid.
         </motion.p>
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={2} variants={fadeUp}>
           <Button size="lg" asChild className="rounded-xl px-10 py-6 text-base font-semibold bg-white text-[hsl(222,47%,11%)] hover:bg-white/90">
-            <Link to="/kontakt">Skapa ditt konto nu</Link>
+            <Link to="/register">Skapa ditt konto nu</Link>
           </Button>
         </motion.div>
       </div>

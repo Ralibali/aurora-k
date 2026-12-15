@@ -1,7 +1,11 @@
-import { useState, useMemo, Fragment } from 'react';
+import { useState, useMemo, Fragment, useRef, type DragEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AdminLayout } from '@/components/AdminLayout';
 import { useAssignments, useDrivers } from '@/hooks/useData';
+import { toast } from 'sonner';
+import { RescheduleDialog } from '@/features/dispatch/RescheduleDialog';
+import { canReschedule, type PlannedJob, type PlanChange } from '@/features/dispatch/reschedule';
+import type { DispatchDriver } from '@/features/dispatch/AssignDriverDialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -27,6 +31,8 @@ import { demoCalendarAssignments, demoDrivers } from '@/lib/demo-data';
 import { CalendarDays } from 'lucide-react';
 
 type ViewMode = 'week' | 'month';
+type Move = { job: PlannedJob; date: string; driver?: DispatchDriver };
+const unassigned = { id: 'unassigned', full_name: 'Ej tilldelade' };
 
 const statusLabels: Record<string, string> = { pending: 'Planerad', active: 'Pågående', delayed: 'Försenad', completed: 'Slutförd', cancelled: 'Avbokad', unassigned: 'Ej tilldelad' };
 
@@ -39,17 +45,70 @@ export default function AdminCalendar() {
   const [viewMode, setViewMode] = useState<ViewMode>('week');
   const [driverFilter, setDriverFilter] = useState<string>('all');
 
-  const effectiveAssignments = useMemo(() => {
-    const real = assignments ?? [];
-    if (demoEnabled && real.length === 0) return demoCalendarAssignments as unknown as typeof real;
-    return real;
-  }, [assignments, demoEnabled]);
+  const [demoChanges, setDemoChanges] = useState<Record<string, PlanChange>>({});
+  const [move, setMove] = useState<Move | null>(null);
+  const dragged = useRef<PlannedJob | null>(null);
+  const [dropTarget, setDropTarget] = useState('');
+  const effectiveAssignments = useMemo<PlannedJob[]>(() => demoEnabled
+    ? demoCalendarAssignments.map(item => {
+      const updated = { ...item, ...demoChanges[item.id] };
+      return { ...updated, driver: demoDrivers.find(driver => driver.id === updated.assigned_driver_id) };
+    }) : assignments ?? [], [assignments, demoEnabled, demoChanges]);
+  const effectiveDrivers = demoEnabled ? demoDrivers : drivers ?? [];
+  const visibleDrivers = [unassigned, ...effectiveDrivers].filter(driver => driverFilter === 'all' || driver.id === driverFilter);
 
-  const effectiveDrivers = useMemo(() => {
-    const real = drivers ?? [];
-    if (demoEnabled && real.length === 0) return demoDrivers as unknown as typeof real;
-    return real;
-  }, [drivers, demoEnabled]);
+  function openJob(job: PlannedJob) {
+    const date = getStockholmDateKey(job.scheduled_start);
+    if (!demoEnabled) navigate(`/admin/assignments/${job.id}`);
+    else if (canReschedule(job)) setMove({ job, date, driver: effectiveDrivers.find(driver => driver.id === job.assigned_driver_id) });
+    else toast.info('Bara planerade exempeluppdrag kan flyttas.');
+  }
+
+  function dragSource(job: PlannedJob) {
+    const draggable = canReschedule(job);
+    return {
+      draggable,
+      onClick: () => openJob(job),
+      onDragStart: (event: DragEvent) => {
+        if (!draggable) return event.preventDefault();
+        dragged.current = job;
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('application/x-aurora-assignment', job.id);
+      },
+      onDragEnd: () => { dragged.current = null; setDropTarget(''); },
+    };
+  }
+
+  function dropZone(date: string, row?: DispatchDriver) {
+    const key = date + (row?.id ?? '');
+    return {
+      'data-date': date,
+      'data-driver': row?.id,
+      'data-over': dropTarget === key,
+      onDragOver: (event: DragEvent) => {
+        if (!dragged.current) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = 'move';
+        setDropTarget(key);
+      },
+      onDragLeave: (event: DragEvent) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropTarget('');
+      },
+      onDrop: (event: DragEvent) => {
+        const job = dragged.current;
+        if (!job) return;
+        event.preventDefault();
+        dragged.current = null;
+        setDropTarget('');
+        if (row === unassigned && job.assigned_driver_id) {
+          toast.info('Välj en förare eller släpp på förarens nuvarande rad för att bara ändra datum.');
+          return;
+        }
+        const driver = row ?? effectiveDrivers.find(driver => driver.id === job.assigned_driver_id);
+        setMove({ job, date, driver: driver === unassigned ? undefined : driver });
+      },
+    };
+  }
 
   const filteredAssignments = useMemo(() => {
     if (!effectiveAssignments.length) return [];
@@ -185,18 +244,41 @@ export default function AdminCalendar() {
           </div>
         )}
 
+        {effectiveAssignments.some(canReschedule) && <p className="text-sm text-muted-foreground">
+          <span className="hidden md:inline">Dra ett planerat uppdrag till en dag{viewMode === 'week' && ' eller förare'} och bekräfta flytten. </span>
+          {demoEnabled ? 'Öppna ett exempeluppdrag för att prova en tidsändring.' : 'Öppna ett planerat uppdrag och välj Ändra tid för att justera klockslaget.'}
+        </p>}
+        {move && <RescheduleDialog job={move.job} targetDate={move.date} driver={move.driver}
+          onClose={() => setMove(null)}
+          demo={demoEnabled ? {
+            jobs: effectiveAssignments,
+            save: change => setDemoChanges(previous => ({ ...previous, [move.job.id]: { ...previous[move.job.id], ...change } })),
+          } : undefined}
+        />}
         {viewMode === 'week' && <>
          <div className="hidden md:block overflow-x-auto rounded-2xl border" role="region" aria-label="Veckoplanering per förare" tabIndex={0}>
           <div className="admin-calendar-grid"><div className="bg-muted/30 text-sm font-medium">Förare</div>{days.map(day => <div key={day.toISOString()} className={cn('text-sm', format(day,'yyyy-MM-dd') === today && 'bg-muted/60')}><p className="text-xs text-muted-foreground">{sentenceCaseDateLabel(format(day,'EEE',{locale:sv}))}</p><p className="mt-1 font-semibold">{format(day,'d MMM',{locale:sv})}</p></div>)}
-           {[{id:'unassigned',full_name:'Ej tilldelade'},...effectiveDrivers].filter(driver => driverFilter === 'all' || driver.id === driverFilter).map(driver => <Fragment key={driver.id}><div className="text-sm font-medium">{driver.full_name}</div>{days.map(day => {
-            const key=format(day,'yyyy-MM-dd');const jobs=(assignmentsByDay.get(key)||[]).filter(a=>driver.id === 'unassigned' ? !a.assigned_driver_id : a.assigned_driver_id === driver.id);
-            return <div key={key} className="min-h-28">{jobs.map(a=><button key={a.id} className="admin-calendar-job" data-status={a.status} data-unassigned={!a.assigned_driver_id} onClick={()=>navigate(a.id.startsWith('demo-') ? `/admin/assignments?date=${key}` : `/admin/assignments/${a.id}`)}><span className="block font-medium tabular-nums">{formatStockholmTime(a.scheduled_start)}</span><span className="mt-1 block">{a.title}</span></button>)}</div>;
-           })}</Fragment>)}
+           {visibleDrivers.map(driver => <Fragment key={driver.id}>
+             <div className="text-sm font-medium">{driver.full_name}</div>
+             {days.map(day => {
+               const key = format(day, 'yyyy-MM-dd');
+               const jobs = (assignmentsByDay.get(key) ?? []).filter(a => driver === unassigned ? !a.assigned_driver_id : a.assigned_driver_id === driver.id);
+               return <div key={key} {...dropZone(key, driver)} className="min-h-28 data-[over=true]:bg-primary/10 data-[over=true]:ring-2 data-[over=true]:ring-inset data-[over=true]:ring-primary">
+                 {jobs.map(a => <button key={a.id} {...dragSource(a)}
+                   className="admin-calendar-job break-words [&[draggable=true]]:cursor-grab"
+                   aria-label={`${key} ${formatStockholmTime(a.scheduled_start)} ${a.title}, ${statusLabels[a.status] ?? a.status}, ${driver.full_name}`}
+                   data-status={a.status} data-unassigned={!a.assigned_driver_id}>
+                   <span className="block font-medium tabular-nums">{formatStockholmTime(a.scheduled_start)}</span>
+                   <span className="mt-1 block">{a.title}</span>
+                 </button>)}
+               </div>;
+             })}
+           </Fragment>)}
           </div>
          </div>
-         <div className="space-y-4 md:hidden">{[{id:'unassigned',full_name:'Ej tilldelade'},...effectiveDrivers].filter(driver => driverFilter === 'all' || driver.id === driverFilter).map(driver => {
+         <div className="space-y-4 md:hidden">{visibleDrivers.map(driver => {
           const jobs=days.flatMap(day=>(assignmentsByDay.get(format(day,'yyyy-MM-dd'))||[])).filter(a=>driver.id==='unassigned' ? !a.assigned_driver_id : a.assigned_driver_id===driver.id);
-          return <section key={driver.id} className="rounded-2xl border p-4"><h2 className="mb-3 text-sm font-semibold">{driver.full_name}</h2>{jobs.length ? jobs.map(a=><button key={a.id} className="admin-calendar-job" data-status={a.status} data-unassigned={!a.assigned_driver_id} onClick={()=>navigate(a.id.startsWith('demo-') ? `/admin/assignments?date=${getStockholmDateKey(a.scheduled_start)}` : `/admin/assignments/${a.id}`)}><span className="block text-xs text-muted-foreground">{sentenceCaseDateLabel(format(new Date(a.scheduled_start),'EEE d MMM',{locale:sv}))} · {formatStockholmTime(a.scheduled_start)}</span><span className="mt-1 block font-medium">{a.title}</span></button>) : <p className="text-sm text-muted-foreground">Inga uppdrag den här veckan.</p>}</section>;
+          return <section key={driver.id} className="rounded-2xl border p-4"><h2 className="mb-3 text-sm font-semibold">{driver.full_name}</h2>{jobs.length ? jobs.map(a=><button key={a.id} className="admin-calendar-job" data-status={a.status} data-unassigned={!a.assigned_driver_id} onClick={() => openJob(a)}><span className="block text-xs text-muted-foreground">{sentenceCaseDateLabel(format(new Date(getStockholmDateKey(a.scheduled_start) + 'T12:00:00'),'EEE d MMM',{locale:sv}))} · {formatStockholmTime(a.scheduled_start)}</span><span className="mt-1 block font-medium">{a.title}</span></button>) : <p className="text-sm text-muted-foreground">Inga uppdrag den här veckan.</p>}</section>;
          })}</div>
         </>}
         {viewMode === 'month' && <>
@@ -225,7 +307,9 @@ export default function AdminCalendar() {
               return (
                 <div
                   key={key}
+                  {...dropZone(key)}
                   className={cn(
+                    'data-[over=true]:bg-primary/10 data-[over=true]:ring-2 data-[over=true]:ring-inset data-[over=true]:ring-primary',
                     'border-r border-b last:border-r-0 p-1.5',
                     'min-h-[100px]',
                     !isCurrentMonth && viewMode === 'month' && 'bg-muted/30',
@@ -248,9 +332,9 @@ export default function AdminCalendar() {
                     {dayAssignments.slice(0, maxShow).map(a => (
                       <button
                         key={a.id}
-                        onClick={() => navigate(a.id.startsWith('demo-') ? `/admin/assignments?date=${key}` : `/admin/assignments/${a.id}`)}
+                        {...dragSource(a)}
                         className={cn(
-                          'w-full text-left text-[11px] leading-tight px-1.5 py-1.5 rounded border truncate block hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                          '[&[draggable=true]]:cursor-grab w-full text-left text-[11px] leading-tight px-1.5 py-1.5 rounded border truncate block hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                           statusColor(a.status),
                         )}
                         title={`${formatStockholmTime(a.scheduled_start)} ${a.title} — ${statusLabels[a.status] ?? a.status} — ${a.driver?.full_name || 'Ej tilldelad'}`}

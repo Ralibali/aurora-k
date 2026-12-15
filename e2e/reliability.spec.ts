@@ -1,4 +1,5 @@
-import { test, expect } from './dispatch-fixture';
+import type { Page } from '@playwright/test';
+import { test, expect, FIXED_NOW, type DispatchApi } from './dispatch-fixture';
 import { readFile } from 'node:fs/promises';
 import * as XLSX from 'xlsx';
 
@@ -123,4 +124,118 @@ test('bulk attestation retries a failed request and only approves pending report
   await expect(page.getByRole('cell', { name: 'Attesterad', exact: true })).toBeVisible();
   expect(writes).toEqual([{ id: 'approval-current', status: 'approved' }, { id: 'approval-current', status: 'approved' }]);
   expect(approvals[1].status).toBe('pending');
+});
+
+test('invoice review shows the 1 500 kr pending review without making it billable', async ({ page, dispatchApi }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const delivery = dispatchApi.assignments[4];
+  Object.assign(delivery, { cost: 1500 });
+  await page.goto('/admin/invoice-basis');
+  const review = page.locator('.admin-kpi').filter({ hasText: 'Att granska' });
+  await expect(review).toContainText('1 uppdrag');
+  await expect(review).toContainText('Preliminärt 1 500 kr');
+  await expect(page.getByRole('checkbox', { name: `Markera ${delivery.title}` })).toBeDisabled();
+  await page.getByRole('combobox', { name: 'Faktureringsstatus' }).click();
+  await page.getByRole('option', { name: 'Att granska' }).click();
+  await expect(page.getByText('Underskrift saknas')).toBeVisible();
+  expect(dispatchApi.writes).toHaveLength(0);
+});
+
+test('missing licenses show a warning instead of an all-clear', async ({ page }) => {
+  await page.goto('/admin/compliance');
+  await expect(page.getByText('3 förare saknar körkortsuppgifter')).toBeVisible();
+  await expect(page.getByText('Körkortsuppgifter saknas', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Allt giltigt|Inga varningar för registrerade datum/)).toHaveCount(0);
+});
+
+test('estimated stop times are separate from regular hours and approvals', async ({ page, dispatchApi }) => {
+  const job = dispatchApi.assignments[4];
+  job.actual_stop = null;
+  await page.route('**/rest/v1/assignment_logs?**', route =>
+    route.fulfill({ json: [{ assignment_id: job.id, created_at: '2026-09-08T06:30:00Z' }] }));
+  await page.route('**/rest/v1/assignment_approvals?**', route =>
+    route.fulfill({ json: [{ id: 'approval', assignment_id: job.id, status: 'pending' }] }));
+  await page.goto('/admin/reports');
+  await expect(page.getByText('Uppskattad tid från körstart till Klar: 1,5 h')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Attestera alla' })).toBeDisabled();
+  await expect(page.getByText('Ingen rapporterad tid under perioden.')).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Månad' }).click();
+  await expect(page.getByText('September 2026', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Nästa period' }).click();
+  await expect(page.getByText('Oktober 2026', { exact: true })).toBeVisible();
+  expect(dispatchApi.writes).toHaveLength(0);
+});
+
+async function prepareDriver(page: Page, dispatchApi: DispatchApi) {
+  const job = dispatchApi.assignments[2];
+  const driver = { id: '10000000-0000-4000-8000-000000000002', company_id: job.company_id, role: 'driver' };
+  job.assigned_driver_id = driver.id;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('**/rest/v1/user_roles*', route => route.fulfill({ json: [driver] }));
+  await page.route('**/rest/v1/profiles*', route => route.fulfill({ json: driver }));
+  return job;
+}
+
+test('mobile driver start retries one transient failure automatically and preserves the original operation', async ({ page, dispatchApi }) => {
+  const job = await prepareDriver(page, dispatchApi);
+  const attempts: Array<{ key: string; assignment: string; metadata: string }> = [];
+  await page.route('**/functions/v1/driver-sync', async route => {
+    const request = route.request();
+    const form = await new Response(request.postDataBuffer(), { headers: { 'content-type': request.headers()['content-type'] } }).formData();
+    attempts.push({ key: String(form.get('idempotencyKey')), assignment: String(form.get('assignmentId')), metadata: String(form.get('metadata')) });
+    if (attempts.length === 1) return route.fulfill({ status: 503, json: { error: 'Temporary outage' } });
+    job.status = 'active';
+    job.actual_start = JSON.parse(attempts[0].metadata).changedAt;
+    await route.fulfill({ json: { synced: true, result: { status: job.status } } });
+  });
+
+  await page.goto(`/driver/assignments/${job.id}`);
+  const start = page.getByRole('button', { name: 'Starta körning' });
+  await start.click();
+  await expect(page.getByText('Kunde inte nå servern.', { exact: false })).toBeVisible();
+  expect(attempts).toHaveLength(1);
+  expect(attempts[0].assignment).toBe(job.id);
+  expect(attempts[0].key).toMatch(/^[a-f0-9-]{36}$/);
+  expect(JSON.parse(attempts[0].metadata).status).toBe('active');
+  await expect(start).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  // The shared fixture freezes Date.now(). Move the clock past the backoff,
+  // leaving browser timers in charge of the retry.
+  await page.clock.setFixedTime(new Date(Date.parse(FIXED_NOW) + 8000));
+  await expect(page.getByText('Kunde inte nå servern.', { exact: false })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Slutför med leveransbevis' })).toBeEnabled();
+  expect(attempts).toEqual([attempts[0], attempts[0]]);
+  expect(job.actual_start).toBe(FIXED_NOW);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Slutför med leveransbevis' })).toBeEnabled();
+  expect(attempts).toHaveLength(2);
+  expect(dispatchApi.writes).toHaveLength(0);
+});
+
+test('mobile driver starts offline and syncs once when back online', async ({ context, page, dispatchApi }) => {
+  const job = await prepareDriver(page, dispatchApi);
+  let count = 0;
+  await page.route('**/functions/v1/driver-sync', async route => {
+    count++;
+    job.status = 'active';
+    job.actual_start = FIXED_NOW;
+    await route.fulfill({ json: { synced: true, result: { status: job.status } } });
+  });
+
+  await page.goto(`/driver/assignments/${job.id}`);
+  const start = page.getByRole('button', { name: 'Starta körning' });
+  await expect(start).toBeEnabled();
+  await context.setOffline(true);
+  await expect(page.getByText('Offline – anslut för att hämta aktuella uppdrag')).toBeVisible();
+  await start.click();
+  await expect(page.getByText('Offline – 1 ändring sparad i mobilen')).toBeVisible();
+  await expect(start).toHaveCount(0);
+  expect(count).toBe(0);
+  await context.setOffline(false);
+  await expect.poll(() => count).toBe(1);
+  await expect(page.getByRole('button', { name: 'Slutför med leveransbevis' })).toBeEnabled();
+  await expect(page.getByText(/Starten är sparad i mobilen och synkas automatiskt/)).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Slutför med leveransbevis' })).toBeEnabled();
+  expect(count).toBe(1);
 });

@@ -1,4 +1,5 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { authRequestSignal } from '@/integrations/supabase/auth-request';
 import { supabase } from '@/integrations/supabase/client';
 import { PlatformLayout } from '@/components/PlatformAdminLayout';
 import { Card } from '@/components/ui/card';
@@ -12,6 +13,8 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import { Plus, Megaphone, Info, AlertTriangle, Sparkles } from 'lucide-react';
+
+const PAGE_SIZE = 25;
 
 interface Announcement {
   id: string;
@@ -33,24 +36,39 @@ export default function PlatformAnnouncements() {
   const [target, setTarget] = useState('all');
   const [targetCompany, setTargetCompany] = useState('');
 
-  const { data: announcements } = useQuery({
-    queryKey: ['platform-announcements'],
-    queryFn: async () => {
-      const { data } = await (supabase
+  const messages = useInfiniteQuery({
+    queryKey: ['platform-announcements', user?.id],
+    initialPageParam: 0,
+    retry: false,
+    queryFn: async ({ pageParam }) => {
+      const { data, error } = await supabase
         .from('platform_announcements')
-        .select('*')
-        .order('created_at', { ascending: false }));
-      return (data || []) as Announcement[];
+        .select('id, title, message, type, active, created_at, target')
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .range(pageParam, pageParam + PAGE_SIZE - 1)
+        .abortSignal(authRequestSignal(4500));
+      if (error) throw error;
+      return data;
     },
+    getNextPageParam: (lastPage, _pages, offset) => lastPage.length === PAGE_SIZE ? offset + PAGE_SIZE : undefined,
   });
+  const announcements: Announcement[] = messages.data?.pages.flat() ?? [];
 
-  const { data: companies } = useQuery({
-    queryKey: ['platform-companies'],
+  // Most announcements go to everyone. Defer the company list until a
+  // specific recipient needs to be selected or displayed.
+  const recipients = useQuery({
+    queryKey: ['platform-companies', 'announcement-recipients', user?.id],
+    enabled: (showForm && target === 'company') || announcements.some(a => a.target && !['all', 'active'].includes(a.target)),
+    retry: false,
     queryFn: async () => {
-      const { data } = await supabase.from('companies').select('id, name').order('name');
-      return data || [];
+      const { data, error } = await supabase.from('companies').select('id, name').order('name')
+        .abortSignal(authRequestSignal(4500));
+      if (error) throw error;
+      return data;
     },
   });
+  const companies = recipients.data;
 
   const createMutation = useMutation({
     mutationFn: async () => {
@@ -85,6 +103,7 @@ export default function PlatformAnnouncements() {
       queryClient.invalidateQueries({ queryKey: ['platform-announcements'] });
       toast.success('Status uppdaterad');
     },
+    onError: () => toast.error('Kunde inte ändra meddelandets status. Försök igen.'),
   });
 
   const typeIcon = (t: string) => {
@@ -99,7 +118,7 @@ export default function PlatformAnnouncements() {
     if (!t || t === 'all') return 'Alla';
     if (t === 'active') return 'Aktiva';
     const company = companies?.find((c) => c.id === t);
-    return company?.name || t;
+    return company?.name || 'Specifikt företag';
   };
 
   return (
@@ -114,11 +133,11 @@ export default function PlatformAnnouncements() {
       {showForm && (
         <Card className="p-5 mb-6">
           <div className="space-y-4">
-            <Input placeholder="Rubrik" value={title} onChange={(e) => setTitle(e.target.value)} />
-            <Textarea placeholder="Meddelande..." value={message} onChange={(e) => setMessage(e.target.value)} rows={3} />
+            <Input aria-label="Rubrik" placeholder="Rubrik" value={title} onChange={(e) => setTitle(e.target.value)} />
+            <Textarea aria-label="Meddelande" placeholder="Meddelande…" value={message} onChange={(e) => setMessage(e.target.value)} rows={3} />
             <div className="flex flex-wrap gap-3">
               <Select value={type} onValueChange={setType}>
-                <SelectTrigger className="w-40">
+                <SelectTrigger aria-label="Typ av meddelande" className="w-40">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -128,7 +147,7 @@ export default function PlatformAnnouncements() {
                 </SelectContent>
               </Select>
               <Select value={target} onValueChange={(v) => { setTarget(v); if (v !== 'company') setTargetCompany(''); }}>
-                <SelectTrigger className="w-48">
+                <SelectTrigger aria-label="Målgrupp" className="w-48">
                   <SelectValue placeholder="Målgrupp" />
                 </SelectTrigger>
                 <SelectContent>
@@ -138,9 +157,9 @@ export default function PlatformAnnouncements() {
                 </SelectContent>
               </Select>
               {target === 'company' && (
-                <Select value={targetCompany} onValueChange={setTargetCompany}>
-                  <SelectTrigger className="w-56">
-                    <SelectValue placeholder="Välj företag..." />
+                <Select disabled={recipients.isPending || recipients.isError} value={targetCompany} onValueChange={setTargetCompany}>
+                  <SelectTrigger aria-label="Företag" className="w-56">
+                    <SelectValue placeholder={recipients.isPending ? 'Hämtar företag…' : 'Välj företag…'} />
                   </SelectTrigger>
                   <SelectContent>
                     {companies?.map((c) => (
@@ -153,7 +172,7 @@ export default function PlatformAnnouncements() {
             <div className="flex gap-2">
               <Button
                 onClick={() => createMutation.mutate()}
-                disabled={!title.trim() || !message.trim() || (target === 'company' && !targetCompany) || createMutation.isPending}
+                disabled={!title.trim() || !message.trim() || (target === 'company' && !companies?.some(c => c.id === targetCompany)) || createMutation.isPending}
               >
                 Publicera
               </Button>
@@ -164,10 +183,17 @@ export default function PlatformAnnouncements() {
       )}
 
       <div className="space-y-3">
-        {announcements?.map((a) => (
+        {messages.isPending && <p role="status" className="py-6 text-sm text-muted-foreground">
+          {messages.isPaused ? 'Väntar på internetanslutning…' : 'Hämtar systemmeddelanden…'}
+        </p>}
+        {recipients.isError && <div role="alert" className="space-y-2 rounded-lg border p-4 text-sm">
+          <p>Företagsnamnen kunde inte hämtas.</p>
+          <Button variant="outline" onClick={() => void recipients.refetch()}>Hämta företag igen</Button>
+        </div>}
+        {announcements.map((a) => (
           <Card key={a.id} className={`p-5 ${!a.active ? 'opacity-50' : ''}`}>
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-start gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex min-w-0 flex-1 basis-64 items-start gap-3 [overflow-wrap:anywhere]">
                 {typeIcon(a.type)}
                 <div>
                   <h3 className="font-semibold text-sm text-foreground">{a.title}</h3>
@@ -181,8 +207,10 @@ export default function PlatformAnnouncements() {
                 </div>
               </div>
               <div className="flex items-center gap-3 shrink-0">
-                <Badge variant="outline">{a.type}</Badge>
+                <Badge variant="outline">{a.type === 'warning' ? 'Varning' : a.type === 'update' ? 'Uppdatering' : 'Info'}</Badge>
                 <Switch
+                  aria-label={`Visa meddelandet ${a.title}`}
+                  disabled={toggleMutation.isPending || messages.isError}
                   checked={a.active}
                   onCheckedChange={(checked) => toggleMutation.mutate({ id: a.id, active: checked })}
                 />
@@ -190,7 +218,17 @@ export default function PlatformAnnouncements() {
             </div>
           </Card>
         ))}
-        {!announcements?.length && (
+        {messages.isError ? (
+          <div role="alert" className="space-y-2 rounded-lg border p-4 text-sm">
+            <p>{messages.isFetchNextPageError ? 'Kunde inte hämta fler meddelanden.' : 'Systemmeddelandena kunde inte hämtas.'}</p>
+            <Button variant="outline" disabled={messages.isFetching} onClick={() => messages.isFetchNextPageError ? void messages.fetchNextPage() : void messages.refetch()}>Försök igen</Button>
+          </div>
+        ) : messages.hasNextPage && (
+          <Button variant="outline" disabled={messages.isFetching} onClick={() => void messages.fetchNextPage()}>
+            {messages.isFetchingNextPage ? 'Hämtar fler…' : 'Visa fler meddelanden'}
+          </Button>
+        )}
+        {messages.isSuccess && !announcements.length && (
           <div className="text-center py-12">
             <Megaphone className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
             <p className="text-sm text-muted-foreground">Inga systemmeddelanden ännu.</p>

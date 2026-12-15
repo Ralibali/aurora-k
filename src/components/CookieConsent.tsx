@@ -58,7 +58,7 @@ export function CookieConsent() {
     <section className="cookie-consent" aria-label={english ? 'Cookie preferences' : 'Cookieinställningar'}>
       <div className="cookie-panel">
         <div className="cookie-panel-heading"><h2>{english ? 'Your cookie choices' : 'Dina val för cookies'}</h2><button type="button" onClick={handleReject} aria-label={english ? 'Close and use essential cookies only' : 'Stäng och använd endast nödvändiga cookies'}><X size={18} aria-hidden="true" /></button></div>
-        <p id="cookie-notice-description">{english ? 'We use essential cookies for sign-in. With your permission, we use Google Analytics 4 for visitor statistics and Sentry for technical error reports.' : 'Vi använder nödvändiga cookies för inloggning. Med ditt samtycke använder vi Google Analytics 4 för besöksstatistik och Sentry för teknisk feldiagnostik.'} <a href="/privacy">{english ? 'Privacy policy' : 'Läs integritetspolicyn'}</a></p>
+        <p id="cookie-notice-description">{english ? 'We use essential cookies for sign-in. With your permission, we use Google Analytics 4 for visitor statistics and Sentry for technical error reports.' : 'Vi använder nödvändiga cookies för inloggning. Med ditt samtycke använder vi Google Analytics 4 för besöksstatistik och Sentry för teknisk feldiagnostik.'} <a href="/privacy">{english ? 'Privacy policy (Swedish)' : 'Läs integritetspolicyn'}</a></p>
         <div className="cookie-actions" aria-describedby="cookie-notice-description">
           <Button size="sm" variant="outline" onClick={handleReject}>{english ? 'Essential only' : 'Endast nödvändiga'}</Button>
           <Button size="sm" variant="outline" onClick={handleAccept}>{english ? 'Accept statistics' : 'Acceptera statistik'}</Button>

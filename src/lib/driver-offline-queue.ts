@@ -111,8 +111,21 @@ async function updateOperation(operation: DriverOfflineOperation) {
 }
 
 function retryDelay(attempts: number) {
-  const seconds = Math.min(15 * 60, 5 * 2 ** Math.min(attempts, 8));
+  const seconds = Math.min(15 * 60, 5 * 2 ** Math.min(attempts - 1, 8));
   return seconds * 1000 + Math.floor(Math.random() * 1500);
+}
+
+// Only the first queued action for each assignment may be sent. A proof
+// behind a rejected or backed-off start must never wake a retry loop.
+export function nextDriverRetryAt(operations: DriverOfflineOperation[]) {
+  const seen = new Set<string>();
+  let due = Infinity;
+  for (const operation of operations) {
+    if (seen.has(operation.assignmentId)) continue;
+    seen.add(operation.assignmentId);
+    if (!operation.rejected) due = Math.min(due, operation.nextAttemptAt);
+  }
+  return Number.isFinite(due) ? due : null;
 }
 
 class DriverSyncError extends Error {
@@ -129,11 +142,18 @@ async function sendOperation(operation: DriverOfflineOperation) {
   body.append('metadata', JSON.stringify(operation.metadata));
   if (operation.photo) body.append('photo', new File([operation.photo], 'delivery-photo.jpg', { type: operation.photo.type || 'image/jpeg' }));
   if (operation.signature) body.append('signature', new File([operation.signature], 'signature.png', { type: operation.signature.type || 'image/png' }));
-  const { data, error } = await supabase.functions.invoke('driver-sync', { body, headers: { Authorization: `Bearer ${session.access_token}` } });
+  const { data, error } = await supabase.functions.invoke('driver-sync', {
+    body, headers: { Authorization: `Bearer ${session.access_token}` },
+    timeout: operation.operationType === 'assignment_status' ? 15_000 : 90_000,
+  });
   if (error) {
     const response = 'context' in error && error.context instanceof Response ? error.context : null;
     const details = response ? await response.clone().json().catch(() => null) as { error?: string } | null : null;
-    throw new DriverSyncError(details?.error || error.message, Boolean(response && [400, 403, 404, 409, 422].includes(response.status)));
+    const permanent = Boolean(response && [400, 403, 404, 409, 413, 422].includes(response.status));
+    if (permanent) throw new DriverSyncError(details?.error || 'Ändringen kunde inte godkännas. Kontakta kontoret.', true);
+    throw new DriverSyncError(response?.status === 401
+      ? 'Logga in igen för att synka ändringen.'
+      : 'Kunde inte nå servern. Ändringen är sparad och skickas igen automatiskt.');
   }
   const response = data as { synced?: boolean; result?: Record<string, unknown>; error?: string } | null;
   if (!response?.synced) throw new DriverSyncError(response?.error || 'Servern bekräftade inte synkningen');

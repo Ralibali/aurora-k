@@ -4,7 +4,11 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useAssignments, useDrivers, useCustomers, useInvoices, useSettings } from '@/hooks/useData';
-import { calculateDecimalHours } from '@/lib/format';
+import { ReportMonthPicker } from '@/features/reports/ReportMonthPicker';
+import { IncompleteTimes } from '@/features/reports/IncompleteTimes';
+import { reportPeriod, reportJobs, formatHours } from '@/features/reports/report-period';
+import { getStockholmDateKey } from '@/features/dispatch/dispatch-utils';
+import { workedHours } from '@/lib/salary-calculation';
 import { ClipboardList, Clock, Building2, Receipt, FileText } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -17,10 +21,7 @@ import { WaitingTimeReport } from '@/features/waiting-time/WaitingTimeReport';
 const COLORS = ['hsl(213, 52%, 25%)', 'hsl(142, 71%, 45%)', 'hsl(32, 95%, 55%)', 'hsl(0, 72%, 51%)'];
 
 export default function AdminStatistics() {
-  const [month, setMonth] = useState(() => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-  });
+  const [month, setMonth] = useState(() => getStockholmDateKey().slice(0, 7));
 
   const { data: assignments, isLoading: loadingA } = useAssignments();
   const { data: drivers } = useDrivers();
@@ -29,13 +30,10 @@ export default function AdminStatistics() {
   const { data: settings } = useSettings();
   const { enabled: demoEnabled } = useDemoMode();
 
-  // Filter by selected month
-  const monthAssignments = (assignments ?? []).filter(a => a.scheduled_start.startsWith(month));
-  const completed = monthAssignments.filter(a => a.status === 'completed');
-  const totalHours = completed.reduce((sum, a) => {
-    if (!a.actual_start || !a.actual_stop) return sum;
-    return sum + calculateDecimalHours(a.actual_start, a.actual_stop);
-  }, 0);
+  const period = reportPeriod('month', 0, new Date(`${month}-01T12:00:00Z`));
+  const { timed, incomplete } = reportJobs(assignments ?? [], period);
+  const completed = [...timed, ...incomplete];
+  const totalHours = workedHours(timed);
   const activeCustomers = new Set(completed.map(a => a.customer_id)).size;
 
   const monthInvoices = (invoices ?? []).filter(i => i.invoice_date.startsWith(month));
@@ -44,10 +42,8 @@ export default function AdminStatistics() {
   const hoursPerDriver = (drivers ?? []).map(d => ({
     name: d.full_name.split(' ')[0],
     fullName: d.full_name,
-    timmar: +(completed.filter(a => a.assigned_driver_id === d.id).reduce((sum, a) => {
-      if (!a.actual_start || !a.actual_stop) return sum;
-      return sum + calculateDecimalHours(a.actual_start, a.actual_stop);
-    }, 0)).toFixed(1),
+    timmar: workedHours(timed.filter(a => a.assigned_driver_id === d.id)),
+    timedCount: timed.filter(a => a.assigned_driver_id === d.id).length,
     deliveries: completed.filter(a => a.assigned_driver_id === d.id).length,
   }));
 
@@ -60,7 +56,8 @@ export default function AdminStatistics() {
   // Group deliveries per day of week
   const daysMap: Record<number, number> = {};
   completed.forEach(a => {
-    const day = new Date(a.scheduled_start).getDay();
+    const key = (a.actual_start && getStockholmDateKey(a.actual_start)) || (a.actual_stop && getStockholmDateKey(a.actual_stop)) || getStockholmDateKey(a.scheduled_start);
+    const day = new Date(`${key}T12:00:00Z`).getUTCDay();
     daysMap[day] = (daysMap[day] || 0) + 1;
   });
   const dayNames = ['Sön', 'Mån', 'Tis', 'Ons', 'Tor', 'Fre', 'Lör'];
@@ -79,7 +76,7 @@ export default function AdminStatistics() {
 
   const handleExportPdf = () => {
     const doc = new jsPDF();
-    const monthLabel = month;
+    const monthLabel = period.label;
     const companyName = settings?.company_name || 'Företag';
 
     doc.setFontSize(18);
@@ -92,12 +89,12 @@ export default function AdminStatistics() {
     doc.text('Per förare', 14, 40);
     autoTable(doc, {
       startY: 44,
-      head: [['Förare', 'Leveranser', 'Timmar', 'Snittid']],
+      head: [['Förare', 'Leveranser', 'Registrerad tid', 'Snittid']],
       body: hoursPerDriver.filter(d => d.deliveries > 0).map(d => [
         d.fullName ?? d.name,
         String(d.deliveries),
-        `${d.timmar}h`,
-        d.deliveries > 0 ? `${(d.timmar / d.deliveries).toFixed(1)}h` : '-',
+        formatHours(d.timmar),
+        d.timedCount > 0 ? formatHours(d.timmar / d.timedCount) : '-',
       ]),
     });
 
@@ -131,14 +128,14 @@ export default function AdminStatistics() {
         <p className="text-sm text-muted-foreground">
           Mätvärden för vald månad. Diagrammen uppdateras automatiskt när nya uppdrag slutförs och när tidrapporter sparas.
         </p>
-        <div className="flex items-center gap-3">
-          <input type="month" value={month} onChange={e => setMonth(e.target.value)}
-            className="border rounded-md px-3 py-2 text-sm bg-card" />
+        <div className="flex flex-wrap items-center gap-3">
+          <ReportMonthPicker value={month} onChange={setMonth} />
           <Button variant="outline" size="sm" onClick={handleExportPdf}>
             <FileText className="h-4 w-4 mr-1" /> Exportera månadsrapport
           </Button>
         </div>
 
+        {incomplete.length > 0 && <IncompleteTimes jobs={incomplete} />}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="stat-card">
             <div className="flex items-center gap-4">
@@ -153,8 +150,8 @@ export default function AdminStatistics() {
             <div className="flex items-center gap-4">
               <div className="stat-card-icon bg-success/10 text-success"><Clock className="h-5 w-5" /></div>
               <div>
-                {loadingA ? <Skeleton className="h-8 w-12" /> : <p className="stat-card-value font-mono">{displayHours.toFixed(1)}</p>}
-                <p className="stat-card-label">Körtimmar</p>
+                {loadingA ? <Skeleton className="h-8 w-12" /> : <p className="stat-card-value font-mono">{formatHours(displayHours)}</p>}
+                <p className="stat-card-label">Registrerad tid</p>
               </div>
             </div>
           </div>
@@ -227,30 +224,28 @@ export default function AdminStatistics() {
 
         <Card>
           <CardContent className="p-0">
-            <div className="p-4 border-b"><h3 className="font-semibold">Föraresstatistik</h3></div>
+            <div className="p-4 border-b"><h3 className="font-semibold">Förarstatistik</h3></div>
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Förare</TableHead>
                   <TableHead className="text-center">Leveranser</TableHead>
-                  <TableHead className="text-center">Totala timmar</TableHead>
+                  <TableHead className="text-center">Registrerad tid</TableHead>
                   <TableHead className="text-center">Snitt per leverans</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {(drivers ?? []).map(d => {
                   const driverAssignments = completed.filter(a => a.assigned_driver_id === d.id);
-                  const dHours = driverAssignments.reduce((sum, a) => {
-                    if (!a.actual_start || !a.actual_stop) return sum;
-                    return sum + calculateDecimalHours(a.actual_start, a.actual_stop);
-                  }, 0);
-                  const avg = driverAssignments.length > 0 ? dHours / driverAssignments.length : 0;
+                  const driverTimed = timed.filter(a => a.assigned_driver_id === d.id);
+                  const dHours = workedHours(driverTimed);
+                  const avg = driverTimed.length ? formatHours(dHours / driverTimed.length) : '–';
                   return (
                     <TableRow key={d.id}>
                       <TableCell className="font-medium">{d.full_name}</TableCell>
                       <TableCell className="text-center font-mono">{driverAssignments.length}</TableCell>
-                      <TableCell className="text-center font-mono">{dHours.toFixed(1)}h</TableCell>
-                      <TableCell className="text-center font-mono">{avg.toFixed(1)}h</TableCell>
+                      <TableCell className="text-center font-mono">{formatHours(dHours)}</TableCell>
+                      <TableCell className="text-center font-mono">{avg}</TableCell>
                     </TableRow>
                   );
                 })}

@@ -26,20 +26,24 @@ export class ErrorBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.hasError) {
+      const moduleUnavailable = /dynamically imported module|importing a module script failed|loading chunk|module script.*failed/i
+        .test(this.state.error?.message ?? '');
       return (
         <div className="min-h-screen flex items-center justify-center bg-background p-6">
-          <div className="text-center max-w-md space-y-4">
+          <div role="alert" className="min-w-0 text-center max-w-md space-y-4">
             <h1 className="text-2xl font-bold text-foreground">Något gick fel</h1>
             <p className="text-muted-foreground text-sm">
-              {this.state.error?.message || 'Ett oväntat fel uppstod.'}
+              {moduleUnavailable
+                ? 'Sidan kunde inte hämtas. Kontrollera internetanslutningen och ladda om sidan.'
+                : 'Vi kunde inte visa sidan. Försök igen eller ladda om sidan.'}
             </p>
-            <div className="flex gap-2 justify-center">
+            <div className="flex flex-wrap gap-2 justify-center">
               <Button onClick={() => window.location.reload()}>
                 Ladda om sidan
               </Button>
-              <Button variant="outline" onClick={() => { this.setState({ hasError: false, error: null }); }}>
+              {!moduleUnavailable && <Button variant="outline" onClick={() => { this.setState({ hasError: false, error: null }); }}>
                 Försök igen
-              </Button>
+              </Button>}
             </div>
           </div>
         </div>

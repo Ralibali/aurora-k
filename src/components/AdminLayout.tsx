@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import '@/styles/admin-geist.css';
 import { CommandPalette } from '@/components/admin/CommandPalette';
 import { DemoBanner } from '@/components/admin/DemoBanner';
-import { AssignmentCustomerStatusRuntime } from '@/components/admin/AssignmentCustomerStatusRuntime';
 import { DemoModeProvider, useDemoMode } from '@/hooks/useDemoMode';
 import { toast } from 'sonner';
 import { OPEN_ADMIN_COMMAND_EVENT } from '@/lib/admin-navigation';
@@ -25,7 +24,6 @@ export function AdminShell() {
         <AdminSidebar />
         <MobileTabBar />
         <CommandPalette />
-        <AssignmentCustomerStatusRuntime />
         <div className="admin-content-wrap md:ml-60 flex min-h-screen min-w-0 flex-col pb-16 md:pb-0">
           <Suspense fallback={<div role="status" className="flex flex-1 items-center justify-center gap-3 p-8 text-sm text-muted-foreground"><span className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-primary" />Laddar arbetsytan…</div>}>
             <Outlet />

@@ -1,6 +1,9 @@
+import { SwedishDateInput } from '@/components/ui/swedish-date-input';
 import { WeeklyCompensation } from '@/features/compensation/WeeklyCompensation';
 import { useState, useEffect, useMemo } from 'react';
-import { format, subMonths, startOfMonth, endOfMonth } from 'date-fns';
+import { ReportMonthPicker } from '@/features/reports/ReportMonthPicker';
+import { IncompleteTimes } from '@/features/reports/IncompleteTimes';
+import { reportPeriod, reportJobs, reportDate } from '@/features/reports/report-period';
 import { AdminLayout } from '@/components/AdminLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -23,7 +26,6 @@ import { Plus, Moon, Briefcase, Trash2, Wallet, Save, Users, Download } from 'lu
 import { toast } from 'sonner';
 import { UsageInfoCard } from '@/components/admin/UsageInfoCard';
 import { calculateObBreakdown, computeSalary, workedHours } from '@/lib/salary-calculation';
-import { formatSwedishDate } from '@/lib/format';
 import { buildPaxml, paxmlFileName, validatePaxml } from '@/lib/paxml-export';
 
 const COMP_LABELS: Record<string, string> = {
@@ -138,7 +140,7 @@ export default function AdminCompensation() {
                   <form onSubmit={handleCreateOb} className="space-y-4">
                     <div className="space-y-2"><Label>Namn *</Label><Input value={obName} onChange={e => setObName(e.target.value)} required placeholder="T.ex. Kväll vardag" /></div>
                     <div className="space-y-2"><Label>Tillägg per timme (kr) *</Label><Input type="number" step="0.01" value={obRate} onChange={e => setObRate(e.target.value)} required placeholder="75" /></div>
-                    <div className="grid grid-cols-2 gap-4"><div className="space-y-2"><Label>Starttid</Label><Input type="time" value={obStart} onChange={e => setObStart(e.target.value)} /></div><div className="space-y-2"><Label>Sluttid</Label><Input type="time" value={obEnd} onChange={e => setObEnd(e.target.value)} /></div></div>
+                    <div className="grid grid-cols-2 gap-4"><div className="space-y-2"><Label htmlFor="ob-start">Starttid</Label><SwedishDateInput id="ob-start" required type="time" value={obStart} onValueChange={setObStart} /></div><div className="space-y-2"><Label htmlFor="ob-end">Sluttid</Label><SwedishDateInput id="ob-end" required type="time" value={obEnd} onValueChange={setObEnd} /></div></div>
                     <div className="space-y-3"><Label>Gäller för</Label><div className="flex items-center gap-3"><Switch checked={obWeekday} onCheckedChange={setObWeekday} /><span className="text-sm">Vardagar</span></div><div className="flex items-center gap-3"><Switch checked={obSat} onCheckedChange={setObSat} /><span className="text-sm">Lördagar</span></div><div className="flex items-center gap-3"><Switch checked={obSun} onCheckedChange={setObSun} /><span className="text-sm">Sön- & helgdagar</span></div></div>
                     <div className="flex gap-2 justify-end"><Button type="button" variant="outline" onClick={() => setObDialog(false)}>Avbryt</Button><Button type="submit" disabled={createOb.isPending}>Skapa</Button></div>
                   </form>
@@ -175,33 +177,33 @@ export default function AdminCompensation() {
 }
 
 function SalaryExportTab() {
-  const defaultMonth = format(subMonths(new Date(), 1), 'yyyy-MM');
-  const [month, setMonth] = useState(defaultMonth);
+  const [month, setMonth] = useState(() => reportPeriod('month', -1).start.slice(0, 7));
   const [driverFilter, setDriverFilter] = useState('all');
-  const { data: assignments } = useAssignments();
-  const { data: drivers } = useDrivers();
-  const { data: compensations } = useDriverCompensations();
-  const { data: obRates } = useObRates();
-  const { data: perDiemRates } = usePerDiemRates();
+  const assignmentQuery = useAssignments();
+  const driverQuery = useDrivers();
+  const compensationQuery = useDriverCompensations();
+  const obQuery = useObRates();
+  const perDiemQuery = usePerDiemRates();
+  const queries = [assignmentQuery, driverQuery, compensationQuery, obQuery, perDiemQuery];
+  const ready = queries.every(q => q.isSuccess);
+  const failed = queries.some(q => q.isError);
+  const { data: assignments } = assignmentQuery;
+  const { data: drivers } = driverQuery;
+  const { data: compensations } = compensationQuery;
+  const { data: obRates } = obQuery;
+  const { data: perDiemRates } = perDiemQuery;
 
-  const periodStart = startOfMonth(new Date(`${month}-01T00:00:00`));
-  const periodEnd = endOfMonth(periodStart);
-
-  const periodAssignments = useMemo(() => (assignments ?? [])
-    .filter((item) => {
-      if (item.status !== 'completed' || !item.actual_start || !item.actual_stop) return false;
-      const start = new Date(item.actual_start);
-      if (start < periodStart || start > periodEnd) return false;
-      if (driverFilter !== 'all' && item.assigned_driver_id !== driverFilter) return false;
-      return true;
-    })
-    .sort((a, b) => String(a.actual_start).localeCompare(String(b.actual_start))),
-  [assignments, driverFilter, periodEnd, periodStart]);
+  const { start, end } = reportPeriod('month', 0, new Date(`${month}-01T12:00:00Z`));
+  const periodStart = new Date(`${start}T00:00:00`);
+  const periodEnd = new Date(`${end}T23:59:59.999`);
+  const { timed: periodAssignments, incomplete } = useMemo(() => reportJobs((assignments ?? [])
+    .filter(item => driverFilter === 'all' || item.assigned_driver_id === driverFilter), { start, end }),
+    [assignments, driverFilter, end, start]);
 
   const visibleDrivers = driverFilter === 'all' ? (drivers ?? []) : (drivers ?? []).filter((driver) => driver.id === driverFilter);
   const visibleCompensations = driverFilter === 'all' ? (compensations ?? []) : (compensations ?? []).filter((item) => item.driver_id === driverFilter);
   const salary = computeSalary(periodAssignments, visibleDrivers, visibleCompensations, obRates ?? [], perDiemRates ?? [], 'month');
-  const hasRows = periodAssignments.length > 0;
+  const hasRows = ready && periodAssignments.length > 0;
 
   const exportCsv = () => {
     const driverById = new Map((drivers ?? []).map((driver) => [driver.id, driver]));
@@ -223,7 +225,7 @@ function SalaryExportTab() {
         const row: (string | number)[] = [
           driver?.full_name ?? assignment.driver?.full_name ?? 'Okänd',
           ...(includePersonalNumber ? [getPersonalNumber(driver)] : []),
-          formatSwedishDate(assignment.actual_start),
+          reportDate(assignment.actual_start),
           `${orderNumberOf(assignment)}${assignment.title ?? ''}`.trim(),
           round2(workedHours([assignment])),
           round2(ob.hours),
@@ -309,9 +311,9 @@ function SalaryExportTab() {
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground">Välj månad och förare. Exporten använder samma löne-, OB- och traktamentelogik som ersättningsvyn. CSV = manuell hantering, PAXml 2.2 = direktimport i lönesystem (Visma, Kontek m.fl.).</p>
-        <div className="grid gap-4 sm:grid-cols-[180px_1fr_auto_auto] sm:items-end">
-          <div className="space-y-2"><Label>Månad</Label><Input type="month" value={month} onChange={e => setMonth(e.target.value)} /></div>
-          <div className="space-y-2"><Label>Förare</Label><Select value={driverFilter} onValueChange={setDriverFilter}><SelectTrigger><SelectValue placeholder="Välj förare" /></SelectTrigger><SelectContent><SelectItem value="all">Alla förare</SelectItem>{(drivers ?? []).map((driver) => <SelectItem key={driver.id} value={driver.id}>{driver.full_name}</SelectItem>)}</SelectContent></Select></div>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-[210px_1fr_auto_auto] sm:items-end">
+          <div className="space-y-2"><p className="text-sm font-medium">Månad</p><ReportMonthPicker value={month} onChange={setMonth} /></div>
+          <div className="space-y-2"><Label>Förare</Label><Select value={driverFilter} onValueChange={setDriverFilter}><SelectTrigger aria-label="Förare"><SelectValue placeholder="Välj förare" /></SelectTrigger><SelectContent><SelectItem value="all">Alla förare</SelectItem>{(drivers ?? []).map((driver) => <SelectItem key={driver.id} value={driver.id}>{driver.full_name}</SelectItem>)}</SelectContent></Select></div>
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -319,7 +321,7 @@ function SalaryExportTab() {
                   <Button onClick={exportCsv} disabled={!hasRows} className="gap-2"><Download className="h-4 w-4" /> Exportera CSV</Button>
                 </span>
               </TooltipTrigger>
-              {!hasRows && <TooltipContent>Perioden saknar slutförda uppdrag.</TooltipContent>}
+              {ready && !hasRows && <TooltipContent>Perioden saknar slutförda uppdrag med giltiga tider.</TooltipContent>}
             </Tooltip>
           </TooltipProvider>
           <TooltipProvider>
@@ -329,12 +331,15 @@ function SalaryExportTab() {
                   <Button onClick={exportPaxml} disabled={!hasRows} variant="secondary" className="gap-2"><Download className="h-4 w-4" /> PAXml 2.2</Button>
                 </span>
               </TooltipTrigger>
-              {!hasRows && <TooltipContent>Perioden saknar slutförda uppdrag.</TooltipContent>}
+              {ready && !hasRows && <TooltipContent>Perioden saknar slutförda uppdrag med giltiga tider.</TooltipContent>}
             </Tooltip>
           </TooltipProvider>
         </div>
-        <div className="rounded-lg border bg-muted/40 p-4 text-sm text-muted-foreground">
-          {hasRows ? `${periodAssignments.length} slutförda uppdrag hittades för vald period.` : 'Inga slutförda uppdrag för vald period.'}
+        {ready && incomplete.length > 0 && <IncompleteTimes jobs={incomplete} />}
+        <div className="rounded-lg border bg-muted/40 p-4 text-sm text-muted-foreground" role="status">
+          {failed ? <>Löneuppgifterna kunde inte hämtas.
+            <Button className="ml-2" size="sm" variant="outline" onClick={() => queries.filter(q => q.isError).forEach(q => void q.refetch())}>Försök igen</Button>
+          </> : !ready ? 'Hämtar löneunderlag…' : `${periodAssignments.length} uppdrag med registrerad tid för vald period.`}
         </div>
       </CardContent>
     </Card>

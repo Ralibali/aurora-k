@@ -1,10 +1,10 @@
+import { SUBSCRIPTION_PRICE } from '@/lib/transport-pricing';
 import { ClipboardList, MapPin, Globe, FileText, BarChart3, CalendarDays } from 'lucide-react';
 import { AdsLanding, type AdsLandingContent } from '@/components/AdsLanding';
 
 const content: AdsLandingContent = {
-  title: "Transportledningssystem — Planera, spåra & fakturera | Aurora Transport",
-  description: "Komplett transportledningssystem med uppdragsplanering, GPS-spårning, kundportal och fakturering. Allt i ett. 449 kr/mån.",
-  schemaDescription: "Transportledningssystem med uppdragsplanering, GPS-spårning, kundportal och fakturering.",
+  title: "System för transportledning | Aurora Transport",
+  description: `Planera uppdrag och samla kundförfrågningar och fakturaunderlag. ${SUBSCRIPTION_PRICE}`,
   path: "/ads/transport",
   breadcrumb: "Transportledningssystem",
   eyebrow: "Transportledning för små åkerier",

@@ -212,7 +212,7 @@ export function useDriverAssignments(driverId: string | undefined) {
   });
 }
 
-function deliverAssignmentNotifications() {
+export function deliverAssignmentNotifications() {
   void supabase.functions.invoke('dispatch-notifications').then(({ data, error }) => {
     if (error || data?.failed) toast.warning('Uppdraget är sparat. Mejlaviseringen väntar på ett nytt försök.');
   }).catch(() => toast.warning('Uppdraget är sparat. Mejlaviseringen väntar på ett nytt försök.'));

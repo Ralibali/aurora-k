@@ -1,3 +1,5 @@
+import { isSwedishDate } from '@/lib/swedish-date';
+import { SwedishDateInput } from '@/components/ui/swedish-date-input';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -40,7 +42,7 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
   const [reference, setReference] = useState('');
   const [message, setMessage] = useState(initialAssignments.length ? 'Faktura skapad från slutfört uppdrag.' : '');
   const [invoiceDate, setInvoiceDate] = useState(getStockholmDateKey());
-  const [dueDateOverride, setDueDateOverride] = useState('');
+  const [dueDateOverride, setDueDateOverride] = useState<string | null>(null);
   const [invoiceNumberOverride, setInvoiceNumberOverride] = useState<number | null>(null);
   const [autoBuildPending, setAutoBuildPending] = useState(Boolean(initial.customerId && initialAssignments.length));
   const [isBuilding, setIsBuilding] = useState(false);
@@ -176,12 +178,15 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
   const dueDateMs = invoiceDateMs + Number(customer?.payment_terms_days ?? 30) * 86400000;
   const defaultDueDate = Number.isFinite(dueDateMs) && Number.isFinite(new Date(dueDateMs).getTime())
     ? new Date(dueDateMs).toISOString().slice(0, 10) : '';
-  const dueDate = dueDateOverride || defaultDueDate;
+  const dueDate = dueDateOverride ?? defaultDueDate;
   const isBasis = settings?.invoice_mode === 'basis';
   const canReview = dataReady && isPrepared && !isBuilding && !invalidSelection;
 
   const validateLines = (status: 'draft' | 'sent' = 'draft') => {
     if (!canReview || !customer) return 'Kontrollera kunden och uppdragsvalet i steg 1.';
+    if (!isSwedishDate(invoiceDate) || !isSwedishDate(dueDate) || dueDate < invoiceDate) {
+      return 'Ange giltiga datum. Förfallodatum får inte vara före fakturadatum.';
+    }
     return invoiceLinesError(lines, sourceLines, selectedAssignments, zeroPricesApproved, status);
   };
   const preview = () => {
@@ -193,9 +198,6 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
     const error = validateLines(status);
     if (error) return toast.error(error);
     if (!Number.isInteger(invoiceNumber) || Number(invoiceNumber) <= 0) return toast.error('Ange ett giltigt fakturanummer.');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(invoiceDate) || !Number.isFinite(invoiceDateMs) || !/^\d{4}-\d{2}-\d{2}$/.test(dueDate) || !Number.isFinite(Date.parse(dueDate)) || dueDate < invoiceDate) {
-      return toast.error('Ange giltiga datum. Förfallodatum får inte vara före fakturadatum.');
-    }
     createInvoice.mutate({
       invoice_number: Number(invoiceNumber), customer_id: customerId, assignment_ids: selectedAssignments, status,
       invoice_date: invoiceDate, due_date: dueDate, total_ex_vat: totals.totalExVat,
@@ -254,8 +256,8 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
             {hasZeroPrices && <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950"><p className="mb-3 text-sm">En eller flera rader har 0 kr. Ett pris kan saknas. Fyll i rätt pris eller godkänn uttryckligen att dessa rader är kostnadsfria. En skickad faktura måste totalt överstiga 0 kr.</p><label className="flex items-center gap-2 text-sm"><Checkbox checked={zeroPricesApproved} onCheckedChange={checked => setZeroPricesApproved(checked === true)} />Jag har kontrollerat och godkänner samtliga rader med 0 kr</label></div>}
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2"><Label>Fakturanummer</Label><Input type="number" value={invoiceNumber} onChange={event => setInvoiceNumberOverride(Number(event.target.value))} /></div>
-              <div className="space-y-2"><Label>Fakturadatum</Label><Input type="date" value={invoiceDate} onChange={event => setInvoiceDate(event.target.value)} /></div>
-              <div className="space-y-2"><Label>Förfallodatum</Label><Input type="date" value={dueDate} onChange={event => setDueDateOverride(event.target.value)} /></div>
+              <div className="space-y-2"><Label htmlFor="invoice-date">Fakturadatum</Label><SwedishDateInput id="invoice-date" required type="date" value={invoiceDate} onValueChange={setInvoiceDate} /></div>
+              <div className="space-y-2"><Label htmlFor="due-date">Förfallodatum</Label><SwedishDateInput id="due-date" required type="date" value={dueDate} onValueChange={setDueDateOverride} /></div>
               <div className="space-y-2"><Label htmlFor="invoice-reference">Er referens</Label><Input id="invoice-reference" value={reference} onChange={event => setReference(event.target.value)} /></div>
             </div>
             <div className="space-y-2"><Label>Meddelande</Label><Textarea value={message} onChange={event => setMessage(event.target.value)} /></div>

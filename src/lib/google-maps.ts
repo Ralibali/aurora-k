@@ -8,6 +8,10 @@ import { supabase } from '@/integrations/supabase/client';
 // faller kartorna tillbaka på Leaflet/OpenStreetMap och manuella adressfält.
 const BUILD_TIME_KEY = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined) || '';
 
+declare global {
+  interface Window { gm_authFailure?: () => void }
+}
+
 const RETRY_AFTER_FAILURE_MS = 30_000;
 const REQUEST_TIMEOUT_MS = 10_000;
 
@@ -81,14 +85,36 @@ export function useGoogleMapsAvailable() {
   return available;
 }
 
+function disableGoogleMaps(requested: number) {
+  if (requested !== generation) return;
+  activeKey = null;
+  lastFailureAt = Date.now();
+  loaderPromise = null;
+  publish();
+}
+
 // Laddar Maps JavaScript API en gång (delat löfte) och gör den globala
 // google.maps-namnrymden tillgänglig för kartkomponenterna.
 export function loadGoogleMaps(): Promise<void> {
-  loaderPromise ??= (async () => {
+  if (loaderPromise) return loaderPromise;
+  const requested = generation;
+  loaderPromise = (async () => {
     const key = await ensureGoogleMapsKey();
-    if (!key) throw new Error('Google Maps-nyckel saknas');
+    if (!key || requested !== generation) throw new Error('Google Maps är inte tillgängligt');
+    // Credentials can fail after the script has loaded and a map is mounted.
+    // Notify all views so they switch back to the existing Leaflet maps.
+    window.gm_authFailure = () => disableGoogleMaps(requested);
     setOptions({ key, v: 'weekly', language: 'sv', region: 'SE' });
-    await Promise.all([importLibrary('maps'), importLibrary('marker'), importLibrary('core')]);
-  })().catch(error => { loaderPromise = null; throw error; });
+    let timer: number | undefined;
+    try {
+      await Promise.race([
+        Promise.all([importLibrary('maps'), importLibrary('marker'), importLibrary('core')]),
+        new Promise<never>((_, reject) => {
+          timer = window.setTimeout(() => reject(new Error('Google Maps svarade inte i tid')), REQUEST_TIMEOUT_MS);
+        }),
+      ]);
+      if (!activeKey || requested !== generation) throw new Error('Google Maps är inte tillgängligt');
+    } finally { window.clearTimeout(timer); }
+  })().catch(error => { disableGoogleMaps(requested); throw error; });
   return loaderPromise;
 }

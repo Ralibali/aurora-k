@@ -84,7 +84,7 @@ export default defineConfig(({ mode }) => ({
           /^\/~oauth/,
           /^\/blogg(?:\/|\?|$)/,
           /^\/(?:\?|$)/,
-          /^\/(?:en|boka|boka-demo|tidrapportering-transport|transportplanering|kororder-app|vad-kostar-transportledningssystem|[a-z-]+-alternativ)\/?(?:\?|$)/,
+          /^\/(?:en|boka|boka-demo|pris|priser|fortnox|kontakt|register|login|tjanster|om-oss|akeri-system|transportledningssystem|transportbemanning|dispatch-system|budtjanst-app|digital-foljesedel|privacy|villkor|personuppgiftsbitradesavtal|tidrapportering-transport|transportplanering|kororder-app|vad-kostar-transportledningssystem|[a-z-]+-alternativ)\/?(?:\?|$)/,
         ],
         runtimeCaching: [
           // Authenticated API responses are intentionally not cached. The app's

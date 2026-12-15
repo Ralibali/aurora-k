@@ -1,10 +1,11 @@
+import { ProductScreenshot } from '@/components/ProductScreenshot';
 import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
 import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Truck, CreditCard, Layers, Users, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { MarketingFaq } from '@/components/MarketingFaq';
 import { DemoBookingModal } from '@/components/DemoBookingModal';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 import { usePageMeta } from '@/lib/use-page-meta';
@@ -77,9 +78,9 @@ const pages: CompetitorPage[] = [
     ],
     faqs: [
       { q: 'Varför välja fast pris framför pris per användare?', a: 'För små transportföretag gör fast pris det enklare att bjuda in alla förare utan att kostnaden ändras varje gång teamet växer.' },
-      { q: 'Har Aurora obegränsat antal förare?', a: 'Ja. Förare och admins ingår i samma fasta månadspris.' },
+      { q: 'Har Aurora obegränsat antal förare?', a: 'Ja. Företagets månadspris gäller för obegränsat antal förare.' },
       { q: 'Är Aurora bara för transport?', a: 'Ja, Aurora Transport är renodlat för åkerier, budfirmor och transportbemanning.' },
-      { q: 'Kan jag säga upp när jag vill?', a: 'Ja. Aurora har ingen bindningstid.' },
+      { q: 'Kan jag säga upp när jag vill?', a: 'Ja. Ni kan säga upp när som helst. Abonnemanget avslutas vid betalperiodens slut.' },
     ],
   },
 
@@ -107,6 +108,8 @@ export default function KonkurrentAlternativPage() {
       <Navbar />
       <main id="main-content">
       <Hero page={page} onDemo={() => setDemoOpen(true)} />
+
+      <ProductScreenshot view="calendar" />
       <WhySwitch page={page} />
       <ComparisonTable page={page} />
       <aside aria-label="Underlag för jämförelsen" className="mx-auto max-w-3xl px-4 pb-10 text-sm">
@@ -122,15 +125,6 @@ export default function KonkurrentAlternativPage() {
       </main>
       <Footer />
       <DemoBookingModal open={demoOpen} onOpenChange={setDemoOpen} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'Aurora Transport',
-        applicationCategory: 'BusinessApplication',
-        operatingSystem: 'Web',
-        description: page.description,
-        offers: { '@id': 'https://auroratransport.se/#offer' },
-      }) }} />
     </div>
   );
 }
@@ -221,15 +215,7 @@ function FaqSection({ page }: { page: CompetitorPage }) {
     <section className="py-20 bg-muted">
       <div className="max-w-2xl mx-auto px-4 sm:px-6">
         <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-12">Vanliga frågor</motion.h2>
-        <Accordion type="single" collapsible className="space-y-3">
-          {page.faqs.map((faq, i) => (
-            <AccordionItem key={faq.q} value={`faq-${i}`} className="bg-background rounded-xl border border-border px-5">
-              <AccordionTrigger className="text-left font-medium text-foreground hover:no-underline py-4">{faq.q}</AccordionTrigger>
-              <AccordionContent className="text-muted-foreground pb-4">{faq.a}</AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: page.faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }) }} />
+        <MarketingFaq items={page.faqs} />
       </div>
     </section>
   );

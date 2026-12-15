@@ -1,3 +1,4 @@
+import { ProductScreenshot } from '@/components/ProductScreenshot';
 import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
 import { Link } from 'react-router-dom';
 import { useMemo, useState } from 'react';
@@ -21,8 +22,8 @@ export default function KororderAppPage() {
   const openLead = (src: string) => { track('cta_click', { cta: 'book_demo', source: src, page: 'kororder-app' }); setOpen(true); };
 
   usePageMeta({
-    title: 'Digital körorder app — uppdrag, signatur & GPS i mobilen | Aurora Transport',
-    description: 'Digital körorder app för förare: uppdrag, adresser, kundsignatur, foto och tidrapportering i mobilen. Sluta ringa — allt synkas automatiskt.',
+    title: 'Digital körorder i mobilen | Aurora Transport',
+    description: 'Föraren får uppdrag och adresser i mobilen, rapporterar tid och sparar foto och signatur som leveransbevis. Se hur körorderappen fungerar.',
     canonical: 'https://auroratransport.se/kororder-app',
   });
   useBreadcrumbJsonLd(useMemo(() => [
@@ -32,10 +33,10 @@ export default function KororderAppPage() {
 
   const features = [
     { icon: Smartphone, title: 'Uppdraget i mobilen', text: 'Föraren ser dagens uppdrag med adress, kontaktperson och instruktioner — inga utskrifter eller sms-trådar.' },
-    { icon: MapPin, title: 'GPS & geofence', text: 'Ankomst och avfärd registreras automatiskt. Du ser var bilen är utan att ringa.' },
-    { icon: Signature, title: 'Signatur på plats', text: 'Mottagaren signerar direkt på skärmen. Kvittensen sparas på uppdraget och skickas till kund.' },
+    { icon: MapPin, title: 'Positionsdelning', text: 'När föraren delar sin plats under pågående uppdrag kan kontoret se den senast delade positionen.' },
+    { icon: Signature, title: 'Signatur på plats', text: 'Mottagaren signerar direkt på skärmen. Kvittensen sparas på uppdraget.' },
     { icon: Camera, title: 'Foto vid leverans', text: 'Dokumentera gods, skador och leveransplats med bilder kopplade till uppdraget.' },
-    { icon: Clock, title: 'Tidrapport automatiskt', text: 'Start- och stopptider blir färdiga tidrapporter med OB och traktamente — klara för löneunderlag.' },
+    { icon: Clock, title: 'Tidrapport per körning', text: 'Kontoret granskar förarens tider, OB och traktamente innan underlaget används till lön.' },
     { icon: WifiOff, title: 'Funkar offline', text: 'Signera, fota och bekräfta utan täckning. Allt synkar när föraren är online igen.' },
   ];
 
@@ -48,10 +49,10 @@ export default function KororderAppPage() {
         <div className="max-w-3xl">
           <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 text-primary px-3 py-1 text-xs font-medium">Ingår i Aurora Transport</div>
           <h1 className="mt-5 text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] [hyphens:auto]">
-            Digital körorder app — körordern försvinner aldrig
+            Körorderappen samlar dagens uppdrag i mobilen
           </h1>
           <p className="mt-5 text-lg text-muted-foreground max-w-2xl">
-            Ge föraren allt i mobilen: uppdrag, adresser, signatur, foto och tidrapportering. Du ser status i realtid — och fakturaunderlaget skapar sig självt.
+            Föraren hittar adress och instruktioner, tar bilder och sparar signaturen på plats. Kontoret kan sedan stämma av tider och priser inför fakturering.
           </p>
           <p className="mt-4 text-sm text-muted-foreground max-w-2xl">
             Körorderappen ingår i Aurora Transport för {formatSek(MONTHLY_FEE_SEK)} per månad för hela bolaget, med {formatSek(SETUP_FEE_SEK)} i engångsavgift för uppstart. Priserna är exkl. moms.{' '}
@@ -62,12 +63,14 @@ export default function KororderAppPage() {
             <Button size="lg" variant="outline" asChild className="h-12 px-6"><Link to="/">Se hela produkten</Link></Button>
           </div>
           <ul className="mt-7 grid grid-cols-2 gap-y-2 gap-x-6 text-sm text-muted-foreground max-w-lg">
-            {['Uppdrag & signatur i appen', 'GPS och automatiska tider', 'Funkar offline', `Ingår i ${formatSek(MONTHLY_FEE_SEK)}/mån`].map(t => (
+            {['Uppdrag & signatur i appen', 'GPS och tidrapporter', 'Funkar offline', `Ingår i ${formatSek(MONTHLY_FEE_SEK)}/mån`].map(t => (
               <li key={t} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" />{t}</li>
             ))}
           </ul>
         </div>
       </section>
+      <ProductScreenshot view="driver" />
+
 
       <section className="bg-card border-y border-border py-16">
         <div className="container mx-auto px-4">
@@ -92,7 +95,7 @@ export default function KororderAppPage() {
             { q: 'Vad är en körorder?', a: 'Körordern är förarens arbetsorder: vad som ska hämtas, var det ska lämnas, hos vem och när. I Aurora Transport är den digital — alltid uppdaterad i förarens mobil.' },
             { q: 'Måste föraren ladda ner en app?', a: 'Nej, det fungerar direkt i mobilens webbläsare som en PWA. Föraren kan lägga den på hemskärmen som en vanlig app.' },
             { q: 'Vad händer om föraren saknar täckning?', a: 'Appen sparar signaturer, foton och status lokalt och synkar automatiskt när uppkoppling finns igen.' },
-            { q: 'Vad kostar körorder appen?', a: `Den ingår i Aurora Transport: ${formatSek(MONTHLY_FEE_SEK)} per månad för hela bolaget och ${formatSek(SETUP_FEE_SEK)} i engångsavgift för uppstart, exklusive moms. Ingen bindningstid. Boka en demo så visar vi hur den fungerar.` },
+            { q: 'Vad kostar körorderappen?', a: `Den ingår i Aurora Transport: ${formatSek(MONTHLY_FEE_SEK)} per månad för hela bolaget och ${formatSek(SETUP_FEE_SEK)} i engångsavgift för uppstart, exklusive moms. Ingen bindningstid. Boka en demo så visar vi hur den fungerar.` },
           ].map((f, i) => (
             <AccordionItem key={i} value={`q${i}`}>
               <AccordionTrigger className="text-left">{f.q}</AccordionTrigger>

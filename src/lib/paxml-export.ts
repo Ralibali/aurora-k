@@ -1,6 +1,7 @@
 // PAXml 2.2 löneexport – https://www.paxml.se
 // Genererar en <paxml>-fil (LÖNIN) från slutförda uppdrag + ersättningsregler.
-import { calculateObBreakdown, workedHours, type DriverCompensation, type ObRate, type PerDiemRate, type SalaryAssignment, type SalaryDriver } from './salary-calculation';
+import { getStockholmDateKey } from '@/features/dispatch/dispatch-utils';
+import { calculateObBreakdown, perDiemDays, type DriverCompensation, type ObRate, type PerDiemRate, type SalaryAssignment, type SalaryDriver } from './salary-calculation';
 
 export type PaxmlDriver = SalaryDriver & {
   personnummer?: string | null;
@@ -126,7 +127,6 @@ export function validatePaxml(input: PaxmlBuildInput): PaxmlValidation {
 export function buildPaxml(input: PaxmlBuildInput): string {
   const compByDriver = new Map(input.compensations.map((c) => [c.driver_id, c]));
   const driverById = new Map(input.drivers.map((d) => [d.id, d]));
-  const perDiem = (input.perDiemRates || []).filter((p) => p.active !== false);
 
   const lines: string[] = [];
   lines.push('<?xml version="1.0" encoding="UTF-8"?>');
@@ -159,7 +159,7 @@ export function buildPaxml(input: PaxmlBuildInput): string {
     // per-assignment lines: worked hours (TIM) + OB tillägg
     for (const a of driverAssignments) {
       const { start, hours } = daySpan(a.actual_start!, a.actual_stop!);
-      const dateStr = fmtDate(start);
+      const dateStr = getStockholmDateKey(start);
 
       if (comp?.compensation_type === 'hourly' && hours > 0) {
         const rate = Number(comp.hourly_rate || 0);
@@ -193,19 +193,17 @@ export function buildPaxml(input: PaxmlBuildInput): string {
         lines.push('      </salarytrans>');
       }
 
-      // Traktamente – matcha första nivå där hours >= min_hours (högsta först)
-      if (perDiem.length && hours > 0) {
-        const match = [...perDiem].sort((a, b) => b.min_hours - a.min_hours).find((p) => hours >= p.min_hours);
-        if (match) {
-          lines.push('      <salarytrans>');
-          lines.push(`        <empid>${empid}</empid>`);
-          lines.push('        <salarycode>TRAKT</salarycode>');
-          lines.push(`        <date>${dateStr}</date>`);
-          lines.push('        <units>1</units>');
-          lines.push(`        <price>${num(match.amount)}</price>`);
-          lines.push('      </salarytrans>');
-        }
-      }
+    }
+
+    // One threshold per Swedish calendar day, as in the salary report and CSV.
+    for (const { date, rate } of perDiemDays(driverAssignments, input.perDiemRates || [])) {
+      lines.push('      <salarytrans>');
+      lines.push(`        <empid>${empid}</empid>`);
+      lines.push('        <salarycode>TRAKT</salarycode>');
+      lines.push(`        <date>${date}</date>`);
+      lines.push('        <units>1</units>');
+      lines.push(`        <price>${num(rate.amount)}</price>`);
+      lines.push('      </salarytrans>');
     }
 
     // Månadslön: en post per period
@@ -220,10 +218,6 @@ export function buildPaxml(input: PaxmlBuildInput): string {
       lines.push('      </salarytrans>');
     }
   }
-
-  // fallback if no rows
-  const _totalWorked = workedHours(input.assignments);
-  void _totalWorked;
 
   lines.push('    </transactions>');
   lines.push('  </salary>');

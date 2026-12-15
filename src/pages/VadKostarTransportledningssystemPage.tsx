@@ -1,3 +1,4 @@
+import { ProductScreenshot } from '@/components/ProductScreenshot';
 import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, HelpCircle, Truck, Wallet } from 'lucide-react';
@@ -78,6 +79,8 @@ export default function VadKostarTransportledningssystemPage() {
           </div>
         </div>
       </section>
+      <ProductScreenshot view="invoice" />
+
 
       <section className="bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">

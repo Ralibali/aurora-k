@@ -1,10 +1,10 @@
+import { SUBSCRIPTION_PRICE } from '@/lib/transport-pricing';
 import { Truck, Users, MapPin, ClipboardList, Clock, FileText } from 'lucide-react';
 import { AdsLanding, type AdsLandingContent } from '@/components/AdsLanding';
 
 const content: AdsLandingContent = {
-  title: "Åkerisystem — Digital transportledning för åkerier | Aurora Transport",
-  description: "Komplett åkerisystem med fordonshantering, förarschema, GPS-spårning och fakturering. Digitalisera ditt åkeri idag. 449 kr/mån.",
-  schemaDescription: "Åkerisystem med fordonshantering, GPS-spårning och automatisk tidrapportering.",
+  title: "Åkerisystem för fordon och förare | Aurora Transport",
+  description: `Samla åkeriets fordon, körorder och fakturaunderlag. ${SUBSCRIPTION_PRICE}`,
   path: "/ads/akeri",
   breadcrumb: "Åkerisystem",
   eyebrow: "För åkerier och transportföretag",

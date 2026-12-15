@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { runInNewContext } from 'node:vm';
 import { existsSync, readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
@@ -14,7 +15,20 @@ const updated = new Map([...sitemapDocument.querySelectorAll('url')].map(entry =
   entry.querySelector('loc')?.textContent,
   entry.querySelector('lastmod')?.textContent ?? null,
 ]));
-assert.equal(updated.get(origin + '/'), null, 'A build must not mark the homepage as newly edited');
+assert.equal(updated.get(origin + '/'), '2026-12-15', 'Use the actual homepage revision, never the build date');
+for (const [url, revision] of updated) assert.match(revision ?? '', /^\d{4}-\d{2}-\d{2}$/, url);
+for (const path of ['/login', '/register', '/boka', '/pris', '/priser', '/404.html', '/app.html']) {
+  const name = path.endsWith('.html') ? path : path + '/index.html';
+  const doc = new JSDOM(readFileSync('dist' + name, 'utf8')).window.document;
+  assert.ok(!updated.has(origin + path), 'Must not list ' + path);
+  assert.match(doc.querySelector('meta[name="robots"]').content, /noindex/);
+  assert.notEqual(doc.querySelector('link[rel="canonical"]')?.href, origin + '/');
+  if (path === '/boka') {
+    assert.equal(doc.querySelectorAll('h1').length, 1);
+    assert.equal(doc.querySelector('form'), null, 'A booking requires a company link');
+  }
+  if (path === '/pris' || path === '/priser') assert.equal(doc.querySelector('link[rel="canonical"]').href, origin + price);
+}
 assert.equal(updated.get(origin + '/villkor'), '2026-11-30', 'Use the recorded revision of the terms');
 assert.match(updated.get(origin + invoice) ?? '', /^\d{4}-\d{2}-\d{2}$/, 'Keep dated article revisions');
 
@@ -33,6 +47,14 @@ function hasLink(document, path) {
   assert.ok([...document.querySelectorAll('a[href]')].some(a => a.getAttribute('href') === path), 'Missing internal link ' + path);
 }
 
+for (const path of ['/finnsinte123', '/en/finnsinte', '/login', '/admin/assignments']) {
+  const fallback = page('/');
+  runInNewContext(fallback.getElementById('app-fallback-head').textContent, {
+    document: fallback, location: { pathname: path },
+  });
+  assert.match(fallback.querySelector('meta[name="robots"]').content, /noindex/);
+  assert.equal(fallback.querySelector('link[rel="canonical"],link[hreflang],script[data-page-canonical]'), null);
+}
 const home = page('/');
 for (const path of [time, price, invoice, '/transportplanering', '/kororder-app', ...alternatives]) hasLink(home, path);
 for (const [doc, lang] of [[home, 'sv'], [page('/en'), 'en']]) {
@@ -138,5 +160,22 @@ assert.match(priceGuide.querySelector('h1 + p').textContent, /449 kr.*3 500 kr/)
 const booking = page('/boka-demo');
 assert.match(booking.querySelector('h1').textContent, /15 minuter/);
 assert.ok(booking.querySelector('a[href^="mailto:info@auroramedia.se?subject="]'));
-assert.match(page('/boka').querySelector('h1').textContent, /Boka transport/);
+assert.match(page('/fortnox').querySelector('h1').textContent, /Fortnox/);
+for (const url of updated.keys()) {
+  const path = new URL(url).pathname;
+  const doc = page(path);
+  const nodes = [...doc.querySelectorAll('script[type="application/ld+json"]')]
+    .flatMap(script => { const data = JSON.parse(script.textContent); return data['@graph'] ?? [data]; });
+  assert.equal(nodes.filter(n => n['@type'] === 'SoftwareApplication').length, 1, 'Duplicate application schema on ' + path);
+  if (path === '/' || path === '/coredination-alternativ') {
+    const questions = nodes.find(n => n['@type'] === 'FAQPage').mainEntity;
+    const visible = [...doc.querySelectorAll('details')].map(el => [el.querySelector('summary')?.textContent, el.querySelector('p')?.textContent]);
+    for (const q of questions) assert.ok(visible.some(([title, body]) => title === q.name && body === q.acceptedAnswer.text), q.name);
+  }
+  if (path.startsWith('/blogg/') || path.endsWith('-alternativ') || ['/','/akeri-system','/budtjanst-app','/dispatch-system','/transportplanering'].includes(path)) {
+    const shot = doc.querySelector('img[src^="/images/produkt/"],img[src^="/images/tidrapport/"]');
+    assert.ok(shot?.alt && existsSync('dist' + shot.getAttribute('src')), 'Missing product screenshot on ' + path);
+  }
+  if (['/kororder-app','/transportplanering','/transportledningssystem'].includes(path)) assert.ok(doc.title.length <= 60, doc.title);
+}
 console.log('Söksidor verifierade i byggd HTML: rubriker, länkar, priser, appbilder, FAQ, canonical, språkalternativ och sitemap.');

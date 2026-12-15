@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const invoke = vi.fn();
@@ -11,7 +11,7 @@ const load = async () => {
 };
 
 beforeEach(() => { invoke.mockReset(); vi.useRealTimers(); });
-afterEach(() => { vi.useRealTimers(); });
+afterEach(() => { vi.useRealTimers(); delete window.gm_authFailure; });
 
 describe('runtime Google Maps configuration', () => {
   it('starts unavailable and becomes available once an admin receives the key', async () => {
@@ -21,6 +21,31 @@ describe('runtime Google Maps configuration', () => {
     expect(result.current).toBe(false);
     await waitFor(() => expect(result.current).toBe(true));
     expect(invoke).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns live and route views to the base map after late authentication failure', async () => {
+    invoke.mockResolvedValue({ data: { configured: true, key: 'k' }, error: null });
+    const { useGoogleMapsAvailable, loadGoogleMaps, ensureGoogleMapsKey } = await load();
+    const live = renderHook(() => useGoogleMapsAvailable());
+    const route = renderHook(() => useGoogleMapsAvailable());
+    await act(async () => loadGoogleMaps());
+    expect(live.result.current).toBe(true);
+    act(() => window.gm_authFailure?.());
+    expect(live.result.current).toBe(false);
+    expect(route.result.current).toBe(false);
+    expect(await ensureGoogleMapsKey()).toBeNull();
+    expect(invoke).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns to the base map when the map script fails to download', async () => {
+    invoke.mockResolvedValue({ data: { configured: true, key: 'k' }, error: null });
+    const { useGoogleMapsAvailable, loadGoogleMaps } = await load();
+    const { importLibrary } = await import('@googlemaps/js-api-loader');
+    vi.mocked(importLibrary).mockRejectedValueOnce(new Error('offline'));
+    const { result } = renderHook(() => useGoogleMapsAvailable());
+    await waitFor(() => expect(result.current).toBe(true));
+    await act(async () => { await expect(loadGoogleMaps()).rejects.toThrow('offline'); });
+    expect(result.current).toBe(false);
   });
 
   it('shares one in-flight request between consumers', async () => {

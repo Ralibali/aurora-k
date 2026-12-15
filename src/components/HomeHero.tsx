@@ -23,11 +23,11 @@ export function HomeHero({ lang = 'sv', onBookDemo }: { lang?: 'sv' | 'en'; onBo
             <input id="home-trial-email" type="email" className="email-input" placeholder={copy('Din e-postadress', 'Your email address')} value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" maxLength={254} required />
             <button type="submit" className="email-submit">{copy('Prova gratis', 'Try for free')} <ArrowUpRight size={15} aria-hidden="true" /></button>
           </form>
-          <p className="hero-trial-note">{copy(`${TRIAL_DAYS} dagar utan kostnad. Inget betalkort.`, `${TRIAL_DAYS} days free. No credit card.`)}</p>
+          <p className="hero-trial-note">{copy(`${TRIAL_DAYS} dagar utan kostnad. Inget betalkort.`, `${TRIAL_DAYS} days free. No credit card. Sign-up and workspace in Swedish.`)}</p>
           <div className="hero-demo-link">{import.meta.env.SSR ? <a href={lang === 'en' ? 'mailto:info@auroramedia.se?subject=Aurora%20Transport%20demo' : '/boka-demo'}>{demoLabel}</a> : <button type="button" onClick={onBookDemo}>{demoLabel}</button>}</div>
           <HomeProductPreview lang={lang} />
           <div className="hero-segments"><span className="segment-mark"><Truck size={18} aria-hidden="true" />{copy('Åkerier', 'Hauliers')}</span><span className="segment-mark"><Package size={18} aria-hidden="true" />{copy('Budföretag', 'Couriers')}</span><span className="segment-mark"><Users size={18} aria-hidden="true" />{copy('Transportbemanning', 'Transport staffing')}</span></div>
-          <nav className="feature-tabs" aria-label={copy('Utforska funktionerna', 'Explore the features')}><a className="feature-tab" href="#bokning">{copy('Bokning', 'Booking')}</a><a className="feature-tab" href="#dispatch">{copy('Transportledning', 'Dispatch')}</a><a className="feature-tab" href="#korplan">{copy('Förarappen', 'Driver app')}</a><Link className="feature-tab" to="/tidrapportering-transport" hrefLang="sv">{copy('Tidrapportering', 'Time reporting')}</Link><a className="feature-tab" href="#ekonomi">{copy('Fakturering', 'Invoicing')}</a></nav>
+          <nav className="feature-tabs" aria-label={copy('Utforska funktionerna', 'Explore the features')}><a className="feature-tab" href="#bokning">{copy('Bokning', 'Booking')}</a><a className="feature-tab" href="#dispatch">{copy('Transportledning', 'Dispatch')}</a><a className="feature-tab" href="#korplan">{copy('Förarappen', 'Driver app')}</a><Link className="feature-tab" to={copy('/tidrapportering-transport', '#korplan')}>{copy('Tidrapportering', 'Time reporting')}</Link><a className="feature-tab" href="#ekonomi">{copy('Fakturering', 'Invoicing')}</a></nav>
         </div>
       </div>
     </section>

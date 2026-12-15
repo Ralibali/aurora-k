@@ -1,3 +1,4 @@
+import { SwedishDateInput } from '@/components/ui/swedish-date-input';
 import { useEffect, useRef, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -112,11 +113,11 @@ export function BookingRequestForm({ token, bookings, onCreated }: BookingReques
               </div>
               <div className="space-y-2">
                 <Label htmlFor="booking-date">Önskat datum</Label>
-                <Input
+                <SwedishDateInput
                   id="booking-date"
                   type="date"
                   value={preferredDate}
-                  onChange={(e) => setPreferredDate(e.target.value)}
+                  onValueChange={setPreferredDate}
                 />
               </div>
               <Button type="submit" disabled={submitting || !title.trim()} className="portal-primary w-full gap-2 sm:w-auto">

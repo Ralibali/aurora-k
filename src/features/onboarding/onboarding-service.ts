@@ -1,3 +1,4 @@
+import { stockholmDateTimeIso } from '@/lib/swedish-date';
 import { supabase } from '@/integrations/supabase/client';
 import { PUBLIC_SITE_URL } from '@/lib/constants';
 
@@ -66,7 +67,8 @@ export async function createOnboardingAssignment(input: {
   driverId: string;
 }) {
   if (!input.driverId) throw new Error('Välj en chaufför innan uppdraget skapas');
-  if (!input.customerName.trim() || !input.title.trim() || !Number.isFinite(new Date(input.scheduledStart).getTime())) throw new Error('Ange kund, uppdrag och en giltig starttid');
+  const scheduledStart = stockholmDateTimeIso(input.scheduledStart);
+  if (!input.customerName.trim() || !input.title.trim() || !scheduledStart) throw new Error('Ange kund, uppdrag och en giltig starttid i svensk tid');
 
   const { data: customer, error: customerError } = await supabase.from('customers').insert({
     company_id: input.companyId,
@@ -81,7 +83,7 @@ export async function createOnboardingAssignment(input: {
     customer_id: customer.id,
     assigned_driver_id: input.driverId,
     title: input.title.trim(),
-    scheduled_start: new Date(input.scheduledStart).toISOString(),
+    scheduled_start: scheduledStart,
     address: pickup || delivery || 'Ej angiven',
     pickup_address: pickup || null,
     delivery_address: delivery || null,

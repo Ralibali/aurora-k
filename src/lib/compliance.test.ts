@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysUntil, expiryStatus } from '@/lib/compliance';
+import { daysUntil, expiryStatus, complianceSummary } from '@/lib/compliance';
 
 function dateOffset(days: number) {
   const d = new Date();
@@ -13,6 +13,8 @@ function dateOffset(days: number) {
 describe('expiryStatus', () => {
   it('returnerar none utan datum', () => {
     expect(expiryStatus(null)).toBe('none');
+    expect(expiryStatus('202609-12-01')).toBe('none');
+    expect(expiryStatus('2027-02-29')).toBe('none');
   });
 
   it('returnerar expired för passerade datum', () => {
@@ -37,5 +39,21 @@ describe('daysUntil', () => {
     expect(daysUntil(null)).toBeNull();
     expect(daysUntil(dateOffset(10))).toBe(10);
     expect(daysUntil(dateOffset(-5))).toBe(-5);
+  });
+});
+
+describe('complianceSummary', () => {
+  const license = { driver_id: 'a', doc_type: 'korkort', expires_at: dateOffset(60) };
+  it('varnar för förare som bara har andra intyg', () => {
+    const stats = complianceSummary([{ id: 'a' }, { id: 'b' }], [license, { ...license, driver_id: 'b', doc_type: 'adr' }], []);
+    expect(stats.allClear).toBe(false);
+    expect(stats.driversWithoutLicense).toEqual([{ id: 'b' }]);
+  });
+  it('visar inget klartecken utan underlag, vid saknade datum eller utgångna intyg', () => {
+    expect(complianceSummary([], [], []).allClear).toBe(false);
+    expect(complianceSummary([{ id: 'a' }], [{ ...license, expires_at: null }], [])).toMatchObject({ none: 1, allClear: false });
+    expect(complianceSummary([{ id: 'a' }], [license], [{ due_date: null }]).allClear).toBe(false);
+    expect(complianceSummary([{ id: 'a' }], [license], [{ due_date: dateOffset(-2) }]).allClear).toBe(false);
+    expect(complianceSummary([{ id: 'a' }], [license], []).allClear).toBe(true);
   });
 });

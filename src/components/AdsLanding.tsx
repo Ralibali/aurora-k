@@ -5,7 +5,6 @@ import { MarketingFooter, MarketingHeader } from '@/components/MarketingChrome';
 import { BookingProductPreview, DispatchProductPreview, HomeProductPreview, RouteProductPreview } from '@/components/JuiceProductPreviews';
 import { usePageMeta } from '@/lib/use-page-meta';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
-import { useJsonLd } from '@/lib/use-json-ld';
 import { MONTHLY_FEE_SEK, SETUP_FEE_SEK, formatSek } from '@/lib/transport-pricing';
 import { TRIAL_DAYS } from '@/lib/trial';
 import { priceGuide } from '@/content/buyer-comparisons';
@@ -15,7 +14,6 @@ export type AdsLandingContent = {
   description: string;
   path: string;
   breadcrumb: string;
-  schemaDescription: string;
   eyebrow: string;
   headline: [string, string];
   lead: string;
@@ -36,15 +34,6 @@ export function AdsLanding({ content }: { content: AdsLandingContent }) {
     { name: 'Hem', url: 'https://auroratransport.se/' },
     { name: content.breadcrumb, url: canonical },
   ], [canonical, content.breadcrumb]));
-  useJsonLd('campaign-application', useMemo(() => ({
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Aurora Transport',
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Web',
-    description: content.schemaDescription,
-    offers: { '@id': 'https://auroratransport.se/#offer' },
-  }), [content.schemaDescription]));
 
   return (
     <div className="marketing-page juice-landing campaign-page">

@@ -1,8 +1,13 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createElement } from 'react';
+import { act, cleanup, render } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { DriverOfflineSyncRuntime } from '@/components/DriverOfflineSyncRuntime';
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: mocks.session.user }) }));
 import type { DriverOfflineOperation } from './driver-offline-queue';
 const mocks = vi.hoisted(() => ({ session: { user: { id: 'driver-a' }, access_token: 'token-a' }, invoke: vi.fn() }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { auth: { getSession: async () => ({ data: { session: mocks.session } }) }, functions: { invoke: mocks.invoke } } }));
-import { enqueueDriverOperation, flushDriverOfflineQueue, listDriverOperations, syncOrQueueDriverOperation, discardRejectedDriverOperation } from './driver-offline-queue';
+import { nextDriverRetryAt, enqueueDriverOperation, flushDriverOfflineQueue, listDriverOperations, syncOrQueueDriverOperation, discardRejectedDriverOperation } from './driver-offline-queue';
 
 // Deliberately separate request success from transaction completion: a successful
 // request followed by an aborted disk write must never be reported as durable.
@@ -49,7 +54,39 @@ beforeEach(() => {
   vi.stubGlobal('crypto', { randomUUID: () => `00000000-0000-4000-8000-${String(++nextId).padStart(12, '0')}` });
   Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
 });
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 describe('durable driver offline queue', () => {
+  it('retries an online driver start without a manual action or reconnect, with its original key', async () => {
+    vi.useFakeTimers();
+    const client = new QueryClient();
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    await act(async () => {
+      render(createElement(QueryClientProvider, { client }, createElement(DriverOfflineSyncRuntime)));
+    });
+    mocks.invoke.mockResolvedValueOnce({ data: null, error: new Error('Failed to fetch') });
+    await act(async () => { expect((await syncOrQueueDriverOperation(input())).queued).toBe(true); });
+    const [saved] = await listDriverOperations();
+    expect(saved.lastError).toContain('automatiskt');
+    expect(saved.nextAttemptAt - Date.now()).toBeLessThan(6500);
+    await act(async () => { await vi.advanceTimersByTimeAsync(saved.nextAttemptAt - Date.now() - 1); });
+    expect(mocks.invoke).toHaveBeenCalledTimes(1);
+    await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+    expect(mocks.invoke.mock.calls.map(call => call[1].body.get('idempotencyKey'))).toEqual([saved.id, saved.id]);
+    expect(rows.size).toBe(0);
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['assignments'] });
+  });
+
+  it('does not wake up for proof blocked by an earlier start or a rejected operation', async () => {
+    const start = await enqueueDriverOperation(input());
+    const proof = await enqueueDriverOperation({ assignmentId: start.assignmentId, operationType: 'delivery_proof', metadata: {} });
+    expect(nextDriverRetryAt([{ ...start, nextAttemptAt: 20 }, { ...proof, nextAttemptAt: 1 }])).toBe(20);
+    expect(nextDriverRetryAt([{ ...start, rejected: true }, proof])).toBeNull();
+    expect(nextDriverRetryAt([{ ...start, rejected: true }, proof, { ...start, assignmentId: 'independent', nextAttemptAt: 42 }])).toBe(42);
+  });
   it('waits for a committed write before declaring the operation saved', async () => {
     abortNextWrite = true;
     await expect(enqueueDriverOperation(input())).rejects.toThrow('Disk full');

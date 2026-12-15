@@ -15,13 +15,13 @@ export function MarketingHeader({ lang = 'sv', onBookDemo }: MarketingHeaderProp
   const home = lang === 'en' ? '/en' : '/';
   const isHome = pathname === home || pathname === '/en/book';
   const dashboardPath = user ? (isPlatformAdmin ? '/platform' : role === 'driver' ? '/driver' : '/admin') : '/login';
-  const dashboardLabel = user ? copy('Öppna arbetsytan', 'Open workspace') : copy('Logga in', 'Log in');
+  const dashboardLabel = user ? copy('Öppna arbetsytan', 'Workspace (Swedish)') : copy('Logga in', 'Log in (Swedish)');
   const demoPath = lang === 'en' ? '/en/book' : '/boka-demo';
   const links = [
     { label: copy('Funktioner', 'Features'), path: `${isHome ? '' : home}#funktioner`, anchor: true },
     { label: copy('Så fungerar det', 'How it works'), path: `${isHome ? '' : home}#flode`, anchor: true },
     { label: copy('Pris', 'Pricing'), path: lang === 'en' ? `${isHome ? '' : home}#pris` : priceGuide, anchor: lang === 'en' },
-    { label: copy('Kunskapsbank', 'Guides'), path: '/blogg' },
+    lang === 'sv' ? { label: 'Kunskapsbank', path: '/blogg' } : { label: 'FAQ', path: '#faq', anchor: true },
   ];
   const action = () => onBookDemo && !import.meta.env.SSR
     ? <button type="button" className="marketing-button" onClick={onBookDemo}>{copy('Boka demo', 'Book a demo')}<ArrowUpRight size={16} aria-hidden="true" /></button>
@@ -46,7 +46,7 @@ export function MarketingHeader({ lang = 'sv', onBookDemo }: MarketingHeaderProp
             <SheetHeader><SheetTitle><AuroraBrand /></SheetTitle><SheetDescription className="sr-only">{copy('Navigera på Aurora Transport', 'Navigate Aurora Transport')}</SheetDescription></SheetHeader>
             <nav aria-label={copy('Mobilmeny', 'Mobile navigation')}>
               {links.map(item => <SheetClose asChild key={item.path}>{item.anchor ? <a href={item.path}>{item.label}</a> : <Link to={item.path} aria-current={pathname === item.path ? 'page' : undefined}>{item.label}</Link>}</SheetClose>)}
-              <SheetClose asChild><Link to="/kontakt">{copy('Kontakt', 'Contact')}</Link></SheetClose>
+              <SheetClose asChild><Link to={copy('/kontakt', 'mailto:info@auroramedia.se')}>{copy('Kontakt', 'Contact')}</Link></SheetClose>
               <SheetClose asChild><Link to={dashboardPath}>{dashboardLabel}</Link></SheetClose>
               <SheetClose asChild><Link to={lang === 'sv' ? '/en' : '/'} hrefLang={lang === 'sv' ? 'en' : 'sv'}>{lang === 'sv' ? 'English' : 'Svenska'}</Link></SheetClose>
             </nav>
@@ -64,10 +64,10 @@ export function MarketingFooter({ lang = 'sv' }: { lang?: Lang }) {
     <footer className="marketing-footer">
       <div className="marketing-container marketing-footer-main">
         <div className="marketing-footer-brand"><Link to={lang === 'en' ? '/en' : '/'} aria-label={copy('Aurora Transport – startsida', 'Aurora Transport – home')}><AuroraBrand tone="inverse" /></Link><p>{copy('Ordning på körningarna.\nUtrymme för resten.', 'Your working day, in order.\nRoom for everything else.')}</p><a href="mailto:info@auroramedia.se">info@auroramedia.se</a></div>
-        <nav aria-label={copy('Produkten', 'Product')}><h3>{copy('Produkten', 'Product')}</h3><Link to="/tjanster">{copy('Alla funktioner', 'All features')}</Link><Link to="/transportplanering">{copy('Transportplanering', 'Transport planning')}</Link><Link to="/kororder-app">{copy('Körorder i appen', 'Mobile job orders')}</Link><Link to="/tidrapportering-transport">{copy('Tidrapportering', 'Time reporting')}</Link><Link to={lang === 'en' ? '/en#pris' : priceGuide}>{copy('Pris', 'Pricing')}</Link></nav>
-        <nav aria-label={copy('Lär dig mer', 'Learn more')}><h3>{copy('Lär dig mer', 'Learn more')}</h3><Link to="/blogg">{copy('Kunskapsbank', 'Guides')}</Link><Link to={buyerGuide}>{copy('Jämför systemen', 'Compare systems')}</Link><Link to="/om-oss">{copy('Om Aurora', 'About Aurora')}</Link><Link to="/kontakt">{copy('Kontakt', 'Contact')}</Link><Link to={lang === 'en' ? '/en/book' : '/boka-demo'}>{copy('Boka en demo', 'Book a demo')}</Link></nav>
+        <nav aria-label={copy('Produkten', 'Product')}><h3>{copy('Produkten', 'Product')}</h3><Link to={copy('/tjanster', '#funktioner')}>{copy('Alla funktioner', 'All features')}</Link><Link to={copy('/transportplanering', '#dispatch')}>{copy('Transportplanering', 'Transport planning')}</Link><Link to={copy('/kororder-app', '#korplan')}>{copy('Körorder i appen', 'Mobile job orders')}</Link><Link to={copy('/tidrapportering-transport', '#korplan')}>{copy('Tidrapportering', 'Time reporting')}</Link>{lang === 'sv' && <Link to="/fortnox">Fakturautkast i Fortnox</Link>}<Link to={lang === 'en' ? '/en#pris' : priceGuide}>{copy('Pris', 'Pricing')}</Link></nav>
+        <nav aria-label={copy('Lär dig mer', 'Learn more')}><h3>{copy('Lär dig mer', 'Learn more')}</h3><Link to={copy('/blogg', '#faq')}>{copy('Kunskapsbank', 'FAQ')}</Link><Link to={lang === 'sv' ? buyerGuide : '#flode'}>{copy('Jämför systemen', 'Getting started')}</Link><Link to={copy('/om-oss', '#om-aurora')}>{copy('Om Aurora', 'About Aurora')}</Link><Link to={copy('/kontakt', 'mailto:info@auroramedia.se')}>{copy('Kontakt', 'Contact')}</Link><Link to={lang === 'en' ? '/en/book' : '/boka-demo'}>{copy('Boka en demo', 'Book a demo')}</Link></nav>
       </div>
-      <div className="marketing-container marketing-footer-bottom"><p>© {new Date().getFullYear()} Aurora Media AB · 559272-0220</p><nav aria-label={copy('Avtal och integritet', 'Terms and privacy')}><Link to="/privacy">{copy('Integritetspolicy', 'Privacy policy')}</Link><Link to="/villkor">{copy('Villkor', 'Terms')}</Link><Link to="/personuppgiftsbitradesavtal">{copy('Personuppgiftsbiträdesavtal', 'Data processing agreement')}</Link></nav></div>
+      <div className="marketing-container marketing-footer-bottom"><p>© {new Date().getFullYear()} Aurora Media AB · 559272-0220</p><nav aria-label={copy('Avtal och integritet', 'Terms and privacy')}><Link to="/privacy">{copy('Integritetspolicy', 'Privacy policy (Swedish)')}</Link><Link to="/villkor">{copy('Villkor', 'Terms (Swedish)')}</Link><Link to="/personuppgiftsbitradesavtal">{copy('Personuppgiftsbiträdesavtal', 'Data processing agreement (Swedish)')}</Link></nav></div>
     </footer>
   );
 }

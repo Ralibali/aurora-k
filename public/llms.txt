@@ -13,6 +13,7 @@ Aurora Transport är en molnbaserad SaaS-plattform byggd av Aurora Media AB. Sys
 - [Dispatchsystem](/dispatch-system): Dispatch för förare och uppdrag.
 - [Budtjänst-app](/budtjanst-app): Förarapp och dispatch för budfirmor.
 - [Tidrapportering transport](/tidrapportering-transport): Digital tidrapportering för förare.
+- [Fortnox](/fortnox) beskriver hur företaget granskar fakturautkast och vilka förberedelser som krävs.
 - [Vad kostar ett TMS](/vad-kostar-transportledningssystem): Pris och jämförelse.
 - [Coredination-alternativ](/coredination-alternativ): Jämförelse mot Coredination.
 - [Om oss](/om-oss): Om Aurora Media AB.

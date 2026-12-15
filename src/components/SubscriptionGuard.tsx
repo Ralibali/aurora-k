@@ -10,6 +10,7 @@ import {
   type RawSubscriptionStatus,
   type SubscriptionViewStatus,
 } from '@/lib/subscription-status';
+import { formatSek, MONTHLY_FEE_SEK, SETUP_FEE_SEK } from '@/lib/transport-pricing';
 import { trialDaysLeft } from '@/lib/trial';
 
 function AccountCard({ icon, title, text, action, actionLabel, busy }: {
@@ -95,12 +96,15 @@ export function SubscriptionGuard({ children }: { children: React.ReactNode }) {
   if (rawStatus === 'trialing') {
     const daysLeft = trialDaysLeft(trialEndsAt);
     if (daysLeft <= 0) {
-      return <AccountCard icon={<Lock className="h-7 w-7" />} title="Provperioden har löpt ut" text="Dina 14 gratisdagar är slut. Uppgradera för att fortsätta använda Aurora Transport — all din data finns kvar." action={() => void redirect('create-checkout')} actionLabel="Uppgradera – 449 kr/mån" busy={redirecting} />;
+      return <AccountCard icon={<Lock className="h-7 w-7" />} title="Provperioden har löpt ut" text={`För att fortsätta betalar du ${formatSek(MONTHLY_FEE_SEK)} per månad och en startavgift på ${formatSek(SETUP_FEE_SEK)}. Moms tillkommer.`} action={() => void redirect('create-checkout')} actionLabel="Till betalning" busy={redirecting} />;
     }
     return (
       <>
-        <div className="flex items-center justify-between gap-3 border-b border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
-          <span className="flex items-center gap-2"><AlertTriangle className="h-4 w-4" />Provperiod: {daysLeft} {daysLeft === 1 ? 'dag' : 'dagar'} kvar</span>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+          <div>
+            <span className="flex items-center gap-2"><AlertTriangle className="h-4 w-4" />Provperiod: {daysLeft} {daysLeft === 1 ? 'dag' : 'dagar'} kvar</span>
+            <p className="mt-1 text-xs">Vid köp {formatSek(MONTHLY_FEE_SEK)}/mån och {formatSek(SETUP_FEE_SEK)} i startavgift exkl. moms.</p>
+          </div>
           <Button variant="outline" size="sm" disabled={redirecting} onClick={() => void redirect('create-checkout')}>Uppgradera nu</Button>
         </div>
         {children}

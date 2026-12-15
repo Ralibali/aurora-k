@@ -1,10 +1,13 @@
+import { ProductScreenshot } from '@/components/ProductScreenshot';
+import { MarketingOffer } from '@/components/MarketingOffer';
+import { SUBSCRIPTION_PRICE, MONTHLY_FEE_SEK, SETUP_FEE_SEK, formatSek } from '@/lib/transport-pricing';
 import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
 import { Link } from 'react-router-dom';
 import { useMemo } from 'react';
 import { Button } from '@/components/ui/button';
-import { Truck, CreditCard, Layers, Check, X, Users } from 'lucide-react';
+import { CreditCard, Layers, Check, X, Users } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { MarketingFaq } from '@/components/MarketingFaq';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 import { usePageMeta } from '@/lib/use-page-meta';
 
@@ -15,8 +18,8 @@ const fadeUp = {
 
 export default function CoredinationAlternativPage() {
   usePageMeta({
-    title: 'Coredination-alternativ — enklare | Aurora Transport',
-    description: 'Letar du efter alternativ till Coredination? Fast pris 449 kr/mån, obegränsat antal användare och ingen bindningstid.',
+    title: 'Alternativ till Coredination | Aurora Transport',
+    description: 'Jämför pris per användare hos Coredination med pris per företag hos Aurora Transport. Se startavgift, kostnad första året och villkor för uppsägning.',
     canonical: 'https://auroratransport.se/coredination-alternativ',
   });
 
@@ -30,6 +33,8 @@ export default function CoredinationAlternativPage() {
       <Navbar />
       <main id="main-content">
       <Hero />
+
+      <ProductScreenshot view="calendar" />
       <WhySwitch />
       <ComparisonTable />
       <ForWho />
@@ -38,21 +43,6 @@ export default function CoredinationAlternativPage() {
       <p className="py-6 text-center"><Link className="underline" to="/vad-kostar-transportledningssystem">Se pris och räkneexempel för Aurora Transport</Link></p>
       </main>
       <Footer />
-
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'SoftwareApplication',
-            name: 'Aurora Transport',
-            applicationCategory: 'BusinessApplication',
-            operatingSystem: 'Web',
-            description: 'Alternativ till Coredination. Enkelt transportledningssystem med fast pris, obegränsat antal användare och ingen bindningstid.',
-            offers: { '@id': 'https://auroratransport.se/#offer' },
-          }),
-        }}
-      />
     </div>
   );
 }
@@ -70,17 +60,18 @@ function Hero() {
           Ett tydligt <span className="text-primary">Coredination-alternativ</span> för svenska transportföretag
         </motion.h1>
         <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="text-xl text-muted-foreground leading-relaxed mb-8 max-w-2xl mx-auto">
-          Fast pris. Obegränsat antal användare. Renodlat för transport och bemanning.
+          Coredination tar betalt per användare. Hos Aurora ingår alla förare i företagets månadspris. Räkna med startavgiften när ni jämför första året.
         </motion.p>
+        <MarketingOffer />
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
           <Button size="lg" asChild className="rounded-xl px-8 py-6 text-base font-semibold">
-            <Link to="/kontakt">Testa Aurora Transport — 449 kr/mån</Link>
+            <Link to="/register">Starta gratis provperiod</Link>
           </Button>
         </motion.div>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="flex justify-center flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground mt-8">
           <span>✓ Ingen bindningstid</span>
-          <span>✓ Obegränsat antal användare</span>
-          <span>✓ Igång på 5 minuter</span>
+          <span>✓ Obegränsat antal förare</span>
+          <span>✓ Förarapp i webbläsaren</span>
         </motion.div>
       </div>
     </section>
@@ -89,18 +80,18 @@ function Hero() {
 
 function WhySwitch() {
   const cards = [
-    { icon: CreditCard, title: 'Fast pris för hela teamet', desc: 'Aurora Transport kostar 449 kr/mån oavsett antal förare och admins. Hos Coredination väljer man paket och skalar antalet användare efter behov.' },
-    { icon: Layers, title: 'Renodlat för transport och bemanning', desc: 'Aurora fokuserar på åkerier, budfirmor och transportbemanning. Coredination byggs bredare för transport, maskinuthyrning och service.' },
-    { icon: Users, title: 'Obegränsade användare utan bindningstid', desc: 'Alla förare och admins ingår i priset. Du kan växa, testa och avsluta utan att låsa upp dig i ett långt avtal.' },
+    { icon: CreditCard, title: 'Räkna på första året', desc: 'Ta med startavgiften hos Aurora och räkna på antalet användare hos Coredination. Jämför samma antal betalda månader.' },
+    { icon: Layers, title: 'Välj nivå per användare', desc: 'Hos Coredination kan ni kombinera abonnemang. Kontrollera till exempel vilka som behöver återkommande order eller attestering i Plus.' },
+    { icon: Users, title: 'Prova med en förare', desc: 'Låt föraren ta emot ett uppdrag, rapportera sin tid och bekräfta leveransen. Kontrollera sedan kontorets underlag i båda systemen.' },
   ];
   return (
     <section className="py-20 bg-muted">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-4">
-          Varför välja Aurora framför Coredination?
+          Så jämför ni systemen för ert åkeri
         </motion.h2>
         <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-center text-muted-foreground mb-12 max-w-xl mx-auto">
-          Tre tydliga skillnader för mindre och växande transportföretag.
+          Utgå från en vanlig arbetsvecka och de funktioner ni faktiskt använder.
         </motion.p>
         <div className="grid md:grid-cols-3 gap-6">
           {cards.map((c, i) => (
@@ -119,59 +110,50 @@ function WhySwitch() {
 }
 
 function ComparisonTable() {
-  type Row = { feature: string; aurora: string | true; core: string | true | false };
-  const rows: Row[] = [
-    { feature: 'Jobbdispatch', aurora: true, core: true },
-    { feature: 'Mobilapp', aurora: true, core: true },
-    { feature: 'Tidrapportering', aurora: true, core: true },
-    { feature: 'Fast pris oavsett antal användare', aurora: true, core: 'Paket och användarantal' },
-    { feature: 'Obegränsat antal användare ingår', aurora: true, core: 'Skalas med paket/användare' },
-    { feature: 'Renodlat för transport och bemanning', aurora: true, core: 'Transport, maskinuthyrning och service' },
-    { feature: 'Ingen bindningstid', aurora: true, core: 'Beror på avtal' },
+  const rows = [
+    ['Månadspris', `${formatSek(MONTHLY_FEE_SEK)} per företag, exkl. moms. Obegränsat antal förare.`, 'Per användare. Start 290 kr, Arbetsorder 375 kr och Plus 519 kr.'],
+    ['Uppstart', `${formatSek(SETUP_FEE_SEK)} i startavgift för konfiguration och genomgång, exkl. moms.`, 'Ingen installationsavgift.'],
+    ['Bindningstid', 'Ingen bindningstid.', 'Ingen bindningstid.'],
+    ['Uppsägning', 'När som helst. Abonnemanget avslutas vid betalperiodens slut.', 'Ingen uppsägningstid.'],
+    ['Kostnadsfri provperiod', '14 dagar.', '14 dagar.'],
   ];
-  const textRows: { feature: string; aurora: string; core: string }[] = [
-    { feature: 'Pris', aurora: '449 kr/mån', core: 'Paketbaserad prissättning' },
-    { feature: 'Användare', aurora: 'Obegränsat', core: 'Skalas efter paket/användarantal' },
-    { feature: 'Inriktning', aurora: 'Transport och bemanning', core: 'Transport, maskinuthyrning och service' },
-  ];
-
   return (
     <section className="py-20 bg-background">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-12">
-          Aurora Transport vs Coredination
-        </motion.h2>
-        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="overflow-x-auto rounded-xl border border-border">
-          <table className="w-full text-sm">
-            <thead>
+        <h2 className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-8">
+          Aurora Transport och Coredination
+        </h2>
+        <div className="overflow-x-auto rounded-xl border border-border" role="region" aria-label="Priser och villkor" tabIndex={0}>
+          <table className="w-full text-left text-sm leading-6">
+            <thead className="bg-muted">
               <tr>
-                <th className="text-left px-5 py-3.5 text-muted-foreground font-medium bg-muted">Funktion</th>
-                <th className="px-5 py-3.5 text-center font-semibold text-primary-foreground bg-primary">Aurora Transport</th>
-                <th className="px-5 py-3.5 text-center text-muted-foreground font-medium bg-muted">Coredination</th>
+                <th scope="col" className="p-4">Villkor</th>
+                <th scope="col" className="p-4 min-w-44">Aurora Transport</th>
+                <th scope="col" className="p-4 min-w-44">Coredination</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((r, i) => (
-                <tr key={r.feature} className={i % 2 === 0 ? 'bg-background' : 'bg-muted/50'}>
-                  <td className="px-5 py-3 text-foreground font-medium">{r.feature}</td>
-                  <td className="px-5 py-3 text-center bg-primary/5">
-                    {r.aurora === true ? <span className="text-green-600 font-bold">✓</span> : <span className="font-mono">{r.aurora}</span>}
-                  </td>
-                  <td className="px-5 py-3 text-center">
-                    {r.core === true ? <span className="text-green-600 font-bold">✓</span> : r.core === false ? <span className="text-muted-foreground/30">✗</span> : <span className="font-mono text-muted-foreground">{r.core}</span>}
-                  </td>
-                </tr>
-              ))}
-              {textRows.map((r) => (
-                <tr key={r.feature} className="border-t border-border">
-                  <td className="px-5 py-3 text-foreground font-semibold">{r.feature}</td>
-                  <td className="px-5 py-3 text-center bg-primary/5 font-mono font-bold text-primary">{r.aurora}</td>
-                  <td className="px-5 py-3 text-center font-mono text-muted-foreground">{r.core}</td>
+              {rows.map(([feature, aurora, core]) => (
+                <tr key={feature} className="border-t border-border align-top">
+                  <th scope="row" className="p-4 font-medium">{feature}</th>
+                  <td className="p-4">{aurora}</td>
+                  <td className="p-4">{core}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </motion.div>
+        </div>
+        <h3 className="mt-8 text-xl font-semibold">Vad kostar tolv betalda månader?</h3>
+        <p className="mt-3 leading-7">
+          Aurora kostar {formatSek(12 * MONTHLY_FEE_SEK + SETUP_FEE_SEK)} exkl. moms inklusive uppstart.
+          Med Coredination Start blir listpriset för en användare {formatSek(12 * 290)} och för fem användare {formatSek(12 * 290 * 5)}.
+          Räkneexemplet utgår från samma abonnemang hela året utan rabatter. Funktionerna skiljer sig mellan paketen.
+        </p>
+        <p className="mt-5 text-sm text-muted-foreground">
+          Aurora Media AB har gjort jämförelsen utifrån{' '}
+          <a className="underline" href="https://www.coredination.com/priser/">Coredinations prislista och vanliga frågor</a> och{' '}
+          <Link className="underline" to="/villkor">Aurora Transports villkor</Link>. Uppgifterna kontrollerades <time dateTime="2026-12-15">15 december 2026</time>.
+        </p>
       </div>
     </section>
   );
@@ -219,10 +201,10 @@ function ForWho() {
 
 function FaqSection() {
   const faqs = [
-    { q: 'Kan jag importera data från Coredination?', a: 'Vi hjälper dig att komma igång snabbt. Kontakta oss på info@auroramedia.se så assisterar vi med migrationen.' },
-    { q: 'Vad kostar det jämfört med Coredination?', a: 'Aurora Transport kostar 449 kr/mån oavsett antal användare. Coredination använder paket och användarantal, så jämför totalkostnaden utifrån hur många förare och admins ni vill ha i systemet.' },
-    { q: 'Förlorar jag funktioner?', a: 'Vi täcker kärnbehoven: dispatch, tidrapportering, GPS-spårning och export. Om du behöver bredare stöd för maskinuthyrning, service eller avancerade byggflöden kan Coredination passa bättre.' },
-    { q: 'Hur snabbt kan jag komma igång?', a: 'Under 5 minuter. Registrera dig, bjud in förare och börja tilldela uppdrag direkt.' },
+    { q: 'Kan jag importera data från Coredination?', a: 'Kontakta oss före bytet och beskriv vilka register och öppna uppdrag ni vill flytta. Vi går igenom vad som går att importera och vilka uppgifter ni behöver lägga in manuellt.' },
+    { q: 'Vad kostar det jämfört med Coredination?', a: `Aurora kostar ${SUBSCRIPTION_PRICE} Hos Coredination väljer ni ett abonnemang per användare och betalar ingen installationsavgift.` },
+    { q: 'Vilket system passar bäst?', a: 'Prova ett uppdrag som ställer krav på planering, tidrapportering och fakturaunderlag. Kontrollera vilka funktioner ni behöver i mobil och på kontor innan ni väljer abonnemang.' },
+    { q: 'Har något av systemen bindningstid?', a: 'Nej. Hos Aurora gäller uppsägningen från betalperiodens slut. Coredination anger att de saknar både bindningstid och uppsägningstid.' },
   ];
   return (
     <section className="py-20 bg-background">
@@ -230,15 +212,7 @@ function FaqSection() {
         <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-12">
           Vanliga frågor vid byte
         </motion.h2>
-        <Accordion type="single" collapsible className="space-y-3">
-          {faqs.map((faq, i) => (
-            <AccordionItem key={i} value={`faq-${i}`} className="bg-muted rounded-xl border border-border px-5">
-              <AccordionTrigger className="text-left font-medium text-foreground hover:no-underline py-4">{faq.q}</AccordionTrigger>
-              <AccordionContent className="text-muted-foreground pb-4">{faq.a}</AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }) }} />
+        <MarketingFaq items={faqs} />
       </div>
     </section>
   );
@@ -252,11 +226,11 @@ function FinalCta() {
           Redo att byta till enklare och mer förutsägbart?
         </motion.h2>
         <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-slate-400 mb-8">
-          449 kr/mån. Obegränsat antal användare. Ingen bindningstid.
+          {SUBSCRIPTION_PRICE} Obegränsat antal förare och ingen bindningstid.
         </motion.p>
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={2} variants={fadeUp}>
           <Button size="lg" asChild className="rounded-xl px-10 py-6 text-base font-semibold bg-white text-[hsl(222,47%,11%)] hover:bg-white/90">
-            <Link to="/kontakt">Skapa ditt konto nu</Link>
+            <Link to="/register">Skapa ditt konto nu</Link>
           </Button>
         </motion.div>
         <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={3} variants={fadeUp} className="mt-6">
