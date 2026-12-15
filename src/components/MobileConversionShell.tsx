@@ -72,22 +72,31 @@ function DemoLeadForm({ source }: { source: Extract<EventSource, 'standalone_dem
     const message = `Demobokning från ${source}. Kunden önskar kontakt för en kostnadsfri 15-minutersdemo.`;
 
     try {
-      const { error } = await supabase.from('leads').insert({
+      const baseLead = {
         contact_person: form.contactPerson.trim(), company_name: form.companyName.trim(),
         email: form.email.trim(), phone: form.phone.trim() || null, message,
         ...utmParams(), lead_score: 25,
+      };
+      const referralLabel = heardAboutLabel(heardAbout);
+      const notificationMessage = referralLabel ? `${message}\n\nHittade oss via: ${referralLabel}` : message;
+      const { error } = await supabase.from('leads').insert({
+        ...baseLead,
         ...(heardAbout ? { heard_about: heardAbout } : {}),
       });
-      if (error) throw error;
+      // Only a missing-column rejection guarantees that no row was created.
+      // Older installations can retain the referral in the lead message.
+      if (error && heardAbout && ['PGRST204', '42703'].includes(error.code) && /\bheard_about\b/.test(error.message)) {
+        const fallback = await supabase.from('leads').insert({ ...baseLead, message: notificationMessage });
+        if (fallback.error) throw fallback.error;
+      } else if (error) throw error;
 
       trackLeadSubmitted(source);
 
-      const referralLabel = heardAboutLabel(heardAbout);
       void supabase.functions.invoke('send-email', {
         body: { to: 'info@auroramedia.se', templateName: 'new-lead-notification', templateData: {
           companyName: form.companyName.trim(), contactPerson: form.contactPerson.trim(),
           email: form.email.trim(), phone: form.phone.trim() || null,
-          message: referralLabel ? `${message}\n\nHittade oss via: ${referralLabel}` : message,
+          message: notificationMessage,
         } },
       }).catch(() => { /* The lead is saved; notification retries must not resubmit it. */ });
 

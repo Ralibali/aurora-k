@@ -57,7 +57,8 @@ const GoogleMap = lazy(() => import('./AdminLiveMapGoogle'));
 
 export default function AdminLiveMap() {
   const mapsAvailable = useGoogleMapsAvailable();
-  const [baseMap, setBaseMap] = useState(false);
+  const [googleRequested, setGoogleRequested] = useState(false);
+  const showGoogle = googleRequested && mapsAvailable;
   const navigate = useNavigate();
   const [locations, setLocations] = useState<DriverLocation[]>([]);
   const [loading, setLoading] = useState(true);
@@ -141,15 +142,20 @@ export default function AdminLiveMap() {
             {loadError ? 'Positioner kunde inte hämtas' : loading ? 'Hämtar positioner…' : `${effectiveLocations.length} aktiv${effectiveLocations.length !== 1 ? 'a' : ''}`}
           </Badge>
           {mapsAvailable && (
-            <Button size="sm" variant="outline" onClick={() => setBaseMap(value => !value)}>
-              {baseMap ? 'Visa Google Maps' : 'Visa grundkarta'}
+            <Button size="sm" variant="outline" onClick={() => setGoogleRequested(value => !value)}>
+              {showGoogle ? 'Visa grundkarta' : 'Visa Google Maps'}
             </Button>
           )}
           <Button size="sm" variant="outline" asChild>
             <Link to="/admin/assignments/new"><Plus className="h-3.5 w-3.5 mr-1" /> Skapa uppdrag</Link>
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground">Positioner visas när förarna har ett aktivt uppdrag.</p>
+        <p className="text-xs text-muted-foreground">
+          <span aria-live="polite">
+            {showGoogle ? 'Google Maps.' : googleRequested ? 'Google Maps kunde inte laddas. Grundkartan visas.' : 'Grundkarta med OpenStreetMap.'}
+          </span>{' '}
+          Positioner visas när förarna har ett aktivt uppdrag.
+        </p>
 
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-4">
           {/* Map */}
@@ -161,13 +167,13 @@ export default function AdminLiveMap() {
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
                   </div>
                 ) : (
-                  <MapErrorBoundary>
+                  <MapErrorBoundary key={showGoogle ? 'google' : 'leaflet'}>
                     <Suspense fallback={
                       <div className="h-full flex items-center justify-center">
                         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
                       </div>
                     }>
-                      {mapsAvailable && !baseMap ? (
+                      {showGoogle ? (
                         <GoogleMap locations={effectiveLocations} navigate={navigate} />
                       ) : (
                         <LeafletMap locations={effectiveLocations} navigate={navigate} />

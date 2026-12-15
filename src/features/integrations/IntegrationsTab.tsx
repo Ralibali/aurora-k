@@ -41,7 +41,13 @@ export default function IntegrationsTab() {
         <Badge variant={connected ? 'default' : 'secondary'}>{connected ? 'Anslutet' : status.data.configured ? 'Inte anslutet' : 'Väntar på konfiguration'}</Badge>
         <p className="text-sm">{status.data.company.name} · {status.data.company.organizationNumber || 'Organisationsnummer saknas'}</p>
         {!status.data.organizationValid && <p className="text-sm text-amber-700">Företagets organisationsnummer behöver rättas innan anslutningen kan godkännas. Kontakta den som ansvarar för företagskontot.</p>}
-        {!status.data.configured && <p className="text-sm text-muted-foreground">Fortnox-appen behöver aktiveras för Aurora. När den är klar godkänner du åtkomsten genom att logga in hos Fortnox.</p>}
+        {!status.data.configured && <div className="space-y-2 text-sm text-muted-foreground">
+          <p>Kontakta <a href="mailto:info@auroramedia.se?subject=Aktivera%20Fortnox%20i%20Aurora%20Transport" className="underline">Aurora</a> för att aktivera kopplingen. När den är klar kan du godkänna åtkomsten hos Fortnox.</p>
+          <Button size="sm" variant="outline" disabled={status.isFetching || busy} onClick={() => void status.refetch()}>
+            <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
+            {status.isFetching ? 'Hämtar status…' : 'Uppdatera status'}
+          </Button>
+        </div>}
         {status.data.connection && <p className="text-sm">Fortnox: {status.data.connection.fortnox_company_name} · {status.data.connection.fortnox_organization_number}</p>}
         {status.data.connection?.last_error && <p role="alert" className="text-sm text-amber-700">{status.data.connection.last_error}</p>}
         <div className="flex flex-wrap gap-2">

@@ -92,6 +92,7 @@ export default function PublicBookingPage() {
   const [uploadNonce] = useState(() => crypto.randomUUID());
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderNumber, setOrderNumber] = useState('');
+  const [missingUploads, setMissingUploads] = useState(false);
   const [formError, setFormError] = useState('');
   const [invalidField, setInvalidField] = useState<keyof FormState | null>(null);
 
@@ -178,6 +179,13 @@ export default function PublicBookingPage() {
       if (!data?.order_number) throw new Error('Bokningen saknar ordernummer. Försök igen.');
 
       if (files.length) {
+        // Older booking endpoints can accept the request but provide no upload
+        // grants. Keep the receipt and never attempt an unsigned upload.
+        if (!Array.isArray(data.uploads) || data.uploads.length === 0) {
+          setMissingUploads(true);
+          setOrderNumber(data.order_number);
+          return;
+        }
         const grants = Array.isArray(data.uploads) ? data.uploads : [];
         if (grants.length !== files.length) throw Error(`Förfrågan ${data.order_number} är mottagen. Bilagorna kunde inte sparas. Behåll filvalet och försök igen.`);
         for (const [index,file] of files.entries()) {
@@ -222,6 +230,9 @@ export default function PublicBookingPage() {
             <CheckCircle2 className="mx-auto mb-5 h-12 w-12 text-success" aria-hidden="true" />
             <h1 className="text-3xl font-bold">Tack! Vi har tagit emot din förfrågan.</h1>
             <p className="mt-3 text-muted-foreground">Ordernummer: <span className="font-mono font-semibold text-foreground">{orderNumber}</span></p>
+            {missingUploads && <p role="alert" className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-left text-sm text-amber-950">
+              Bilagorna kunde inte skickas. Kontakta transportören och ange ordernumret för att komplettera med filerna. Du behöver inte skicka förfrågan igen.
+            </p>}
             <p className="mt-4 text-muted-foreground">Vi granskar uppdraget och återkommer med bekräftelse, pris eller kompletterande frågor.</p>
             <Button asChild className="mt-6"><a href={`/boka/${encodeURIComponent(slug)}`}>Skicka ny förfrågan</a></Button>
           </CardContent>

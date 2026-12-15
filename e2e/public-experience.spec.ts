@@ -233,7 +233,9 @@ test('the example demo displays fictional orders without asking for a shared log
   expect(sharedLogins).toBe(0);
 });
 
-test('a PDF attachment uploads only after the accepted booking returns a signed grant', async ({ page }) => {
+for (const signed of [true, false]) {
+test(signed ? 'a PDF attachment uploads only after the accepted booking returns a signed grant' :
+  'an older booking server gives a receipt and instructions without an unsigned upload', async ({ page }) => {
   const events: string[] = [];
   let attachmentPath: string | undefined;
   const headers = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST, PUT, OPTIONS', 'access-control-allow-headers': '*' };
@@ -249,7 +251,7 @@ test('a PDF attachment uploads only after the accepted booking returns a signed 
       expect(body.attachment_paths).toEqual([`public/${body.request_id}/0-underlag.pdf`]);
       attachmentPath = body.attachment_paths[0];
       return route.fulfill({ status: 201, headers, json: {
-        order_number: 'AT-PDF123456', uploads: [{ path: attachmentPath, token: 'test-grant' }],
+        order_number: 'AT-PDF123456', ...(signed ? { uploads: [{ path: attachmentPath, token: 'test-grant' }] } : {}),
       } });
     }
     if (path.startsWith('/storage/v1/object/')) {
@@ -273,8 +275,10 @@ test('a PDF attachment uploads only after the accepted booking returns a signed 
   expect(events).toHaveLength(0);
   await page.getByRole('button', { name: 'Skicka transportförfrågan', exact: true }).click();
   await expect(page.getByText('AT-PDF123456', { exact: true })).toBeVisible();
-  expect(events).toEqual(['booking', 'upload']);
+  if (!signed) await expect(page.getByRole('alert')).toContainText('Bilagorna kunde inte skickas');
+  expect(events).toEqual(signed ? ['booking', 'upload'] : ['booking']);
 });
+}
 
 test('booking requests require a specific transport company link', async ({ page }) => {
   await page.goto('/boka');

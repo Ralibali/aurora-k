@@ -93,6 +93,30 @@ it('does not infer a new lead from thank-you text appearing on a page', async ()
 });
 
 describe.each(cases.filter(({ source }) => source === 'standalone_demo' || source === 'mobile_demo'))('optional lead source: $source', (testCase) => {
+  it('keeps the referral and confirms just once when the server does not yet know the optional column', async () => {
+    insert.mockResolvedValueOnce({ error: { code: 'PGRST204', message: "Could not find the 'heard_about' column of 'leads' in the schema cache" } })
+      .mockResolvedValueOnce({ error: null });
+    const form = fillForm(testCase);
+    fireEvent.change(screen.getByLabelText('Hur hittade du oss? (valfritt)'), { target: { value: 'tips' } });
+    await act(async () => fireEvent.submit(form));
+    expect(insert).toHaveBeenCalledTimes(2);
+    expect(insert.mock.calls[0][0].heard_about).toBe('tips');
+    expect(insert.mock.calls[1][0]).not.toHaveProperty('heard_about');
+    expect(insert.mock.calls[1][0].message).toContain('Hittade oss via: Tips från någon');
+    expect(invoke).toHaveBeenCalledTimes(1);
+    expect(trackEvent.mock.calls.filter(([event]) => event === 'Generate Lead')).toHaveLength(1);
+  });
+
+  it.each([['PGRST204', 'company_name'], ['42501', 'heard_about'], ['504', 'heard_about']])('never repeats unrelated or uncertain failures (%s)', async (code, message) => {
+    insert.mockResolvedValueOnce({ error: { code, message } });
+    const form = fillForm(testCase);
+    fireEvent.change(screen.getByLabelText('Hur hittade du oss? (valfritt)'), { target: { value: 'tips' } });
+    await act(async () => fireEvent.submit(form));
+    expect(insert).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
   it.each([null, 'tips'] as const)('submits with source %s', async (value) => {
     insert.mockResolvedValueOnce({ error: null });
     const form = fillForm(testCase);
