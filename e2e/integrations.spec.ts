@@ -1,4 +1,52 @@
-import { test, expect } from './dispatch-fixture';
+import { test, expect, drivers, FIXED_NOW } from './dispatch-fixture';
+
+test('one admin action after a legacy conflict creates only the missing days once', async ({ page }) => {
+  const driver = drivers[0];
+  const customer = { id: '40000000-0000-4000-8000-000000000001', company_id: driver.company_id };
+  const series = {
+    id: '60000000-0000-4000-8000-000000000001', company_id: driver.company_id, title: 'Morgontur',
+    customer_id: customer.id, assigned_driver_id: driver.id, vehicle_id: null, address: 'Testgatan 1',
+    frequency: 'daily', scheduled_time: '10:30:00', duration_minutes: 45, active: true,
+    start_date: '2026-09-08', end_date: '2026-09-10', priority: 'normal', updated_at: FIXED_NOW,
+  };
+  const saved = ['2026-09-09'];
+  let writes = 0;
+  await page.route('**/rest/v1/recurring_assignment_series*', route => {
+    const url = new URL(route.request().url());
+    const joined = url.searchParams.has('updated_at');
+    expect(url.searchParams.get('company_id')).toBe('eq.' + driver.company_id);
+    return route.fulfill({ json: joined ? [{ ...series, driver, customer, vehicle: null }] : [series] });
+  });
+  await page.route('**/functions/v1/generate-recurring-assignments', route => route.fulfill({
+    status: 500, json: { error: 'there is no unique or exclusion constraint matching the ON CONFLICT specification' },
+  }));
+  await page.route('**/rest/v1/assignments?*', route => {
+    const req = route.request();
+    if (req.method() === 'GET' && new URL(req.url()).searchParams.has('series_id')) {
+      return route.fulfill({ json: saved.map(series_date => ({ series_date })) });
+    }
+    if (req.method() !== 'POST') return route.fallback();
+    writes++;
+    const rows = req.postDataJSON();
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatchObject({ company_id: driver.company_id, series_id: series.id, scheduled_start: '2026-09-08T08:30:00.000Z' });
+    saved.push(rows[0].series_date, rows[1].series_date);
+    return route.fulfill({ status: 201, json: [{ id: 'a' }, { id: 'b' }] });
+  });
+  await page.goto('/admin/recurring-series');
+  const create = page.getByRole('button', { name: 'Generera nu: Morgontur' });
+  await create.click();
+  const manual = page.getByRole('button', { name: /Skapa manuellt/ });
+  await expect(manual).toBeVisible();
+  expect(writes).toBe(0);
+  await manual.click();
+  await expect(page.getByText(/2 uppdrag skapades manuellt/)).toBeVisible();
+  await create.click();
+  await manual.click();
+  await expect(page.getByText(/Alla uppdrag för serien finns redan/)).toBeVisible();
+  expect(writes).toBe(1);
+  expect(saved.sort()).toEqual(['2026-09-08', '2026-09-09', '2026-09-10']);
+});
 
 test('integration settings report missing setup on desktop and mobile', async ({ page }) => {
   await page.route('**/functions/v1/maps-config', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ configured: false }) }));
@@ -18,6 +66,24 @@ test('integration settings report missing setup on desktop and mobile', async ({
   await expect(page.locator('main .max-w-3xl > div')).toHaveCSS('opacity', '1');
   await page.screenshot({ path: '../outputs/fortnox-settings-mobile.png' });
   expect(errors).toEqual([]);
+});
+
+test('a configured Fortnox account can be detected without starting OAuth or exporting an invoice', async ({ page }) => {
+  let configured = false;
+  const actions: string[] = [];
+  await page.route('**/functions/v1/fortnox', async route => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204 });
+    actions.push(route.request().postDataJSON().action);
+    await route.fulfill({ json: { configured, organizationValid: true, company: { name: 'Testbolag', organizationNumber: '5591234567' }, connection: null } });
+  });
+  await page.goto('/admin/settings?section=integrations');
+  const connect = page.getByRole('button', { name: 'Anslut Fortnox', exact: true });
+  await expect(connect).toBeDisabled();
+  configured = true;
+  await page.getByRole('button', { name: 'Uppdatera status', exact: true }).click();
+  await expect(connect).toBeEnabled();
+  await expect(page.getByText('Inte anslutet', { exact: true })).toBeVisible();
+  expect(actions).toEqual(['status', 'status']);
 });
 
 test('callback scrubs code before scripts and waits for explicit confirmation', async ({ page, context }) => {

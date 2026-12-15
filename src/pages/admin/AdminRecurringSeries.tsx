@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SwedishDateInput } from '@/components/ui/swedish-date-input';
 import { isSwedishDate, isSwedishTime } from '@/lib/swedish-date';
+import { createManually, legacyConflict } from '@/features/recurring/manual-generation';
 import { generationErrorMessage } from '../../../supabase/functions/generate-recurring-assignments/messages';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -66,19 +67,22 @@ const emptyForm = (): FormState => ({
   end_date: null, active: true,
 });
 
-async function describeFailure(error: unknown) {
+async function describeFailure(error: unknown, offerManual: () => void) {
   const response = error && typeof error === 'object' && 'context' in error ? error.context : null;
   if (response instanceof Response) {
     if (response.status === 401) return 'Logga in igen för att skapa uppdrag.';
     if (response.status === 403) return 'Endast företagsadministratörer kan skapa återkommande uppdrag.';
     const body = response.bodyUsed ? null : await response.json().catch(() => null);
+    if (legacyConflict(response.status, body)) offerManual();
     return generationErrorMessage(body?.error);
   }
   return 'Kunde inte bekräfta om uppdragen skapades. Kontrollera anslutningen och försök igen.';
 }
 
 export default function AdminRecurringSeries() {
-  const { companyId } = useAuth();
+  const { companyId, role } = useAuth();
+  const [manual, setManual] = useState<Series[]>([]);
+  const [manualResult, setManualResult] = useState('');
   const qc = useQueryClient();
   const { data: customers } = useCustomers();
   const { data: drivers } = useDrivers();
@@ -169,6 +173,8 @@ export default function AdminRecurringSeries() {
 
   const generate = async (seriesId?: string) => {
     if (!companyId || generating) return;
+    setManual([]);
+    setManualResult('');
     setGenerating(true);
     setNotice('');
     try {
@@ -186,11 +192,34 @@ export default function AdminRecurringSeries() {
       if (data.logged === false) setNotice(`${message} Historiken kunde inte uppdateras.`);
       qc.invalidateQueries({ queryKey: ['assignments'] });
     } catch (e) {
-      const message = await describeFailure(e);
+      const message = await describeFailure(e, () => {
+        if (role === 'admin') setManual((series ?? []).filter(s => s.active && s.company_id === companyId && (!seriesId || s.id === seriesId)));
+      });
       toast.error(message);
       setNotice(message);
     } finally {
       qc.invalidateQueries({ queryKey: ['recurring-generation-runs', companyId] });
+      setGenerating(false);
+    }
+  };
+
+  const generateManually = async (item: Series) => {
+    if (role !== 'admin' || !companyId || item.company_id !== companyId || generating || !manual.includes(item)) return;
+    setGenerating(true);
+    setNotice('');
+    setManualResult('');
+    try {
+      const result = await createManually(item);
+      if (result.error) setNotice(result.error);
+      if (result.message) {
+        setManualResult(`${item.title} · ${result.message} Det manuella försöket visas inte i serverns historik.`);
+        setManual(items => items.filter(s => s.id !== item.id));
+      }
+    } catch {
+      setNotice('Kunde inte bekräfta resultatet. Kontrollera tiderna och planeringen innan du försöker igen.');
+    } finally {
+      qc.invalidateQueries({ queryKey: ['assignments'] });
+      qc.invalidateQueries({ queryKey: ['recurring-series', companyId] });
       setGenerating(false);
     }
   };
@@ -232,6 +261,17 @@ export default function AdminRecurringSeries() {
         </div>
 
         {notice && <p role="alert" className="rounded-md border p-3 text-sm text-destructive">{notice}</p>}
+        {manualResult && <p role="status" className="rounded-md border p-3 text-sm">{manualResult}</p>}
+        {role === 'admin' && manual.some(s => s.company_id === companyId) && (
+          <section className="grid gap-2 rounded-md border p-3 text-sm">
+            <p>Du kan skapa saknade uppdrag manuellt för de närmaste 14 dagarna. Förarna kan få aviseringar. Endast försök via serverfunktionen visas i historiken.</p>
+            {manual.filter(s => s.company_id === companyId).map(s => (
+              <Button key={s.id} disabled={generating} className="h-auto whitespace-normal" onClick={() => generateManually(s)}>
+                Skapa manuellt · {s.title} · {s.scheduled_time.slice(0, 5)}
+              </Button>
+            ))}
+          </section>
+        )}
         <div className="admin-table-card">
           <Table>
             <TableHeader>

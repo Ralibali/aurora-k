@@ -6,11 +6,14 @@ import AdminRecurringSeries from './AdminRecurringSeries';
 
 const mocks = vi.hoisted(() => ({
   invoke: vi.fn(), series: vi.fn(), logs: vi.fn(), scope: vi.fn(), update: vi.fn(),
-  success: vi.fn(), error: vi.fn(),
+  success: vi.fn(), error: vi.fn(), manual: vi.fn(),
+}));
+vi.mock('@/features/recurring/manual-generation', async importOriginal => ({
+  ...await importOriginal<typeof import('@/features/recurring/manual-generation')>(), createManually: mocks.manual,
 }));
 vi.mock('@/components/AdminLayout', () => ({ AdminLayout: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
 vi.mock('sonner', () => ({ toast: { success: mocks.success, error: mocks.error } }));
-vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ companyId: 'company-a' }) }));
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ companyId: 'company-a', role: 'admin' }) }));
 vi.mock('@/hooks/useData', () => ({ useCustomers: () => ({ data: [] }), useDrivers: () => ({ data: [] }) }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {
   functions: { invoke: mocks.invoke },
@@ -27,7 +30,7 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: {
 
 const legacyError = 'there is no unique or exclusion constraint matching the ON CONFLICT specification';
 const series = {
-  id: 'series-a', title: 'Morgontur', frequency: 'daily', active: true, scheduled_time: '13:45:00',
+  id: 'series-a', company_id: 'company-a', updated_at: 'version', title: 'Morgontur', frequency: 'daily', active: true, scheduled_time: '13:45:00',
   priority: 'normal', start_date: '2026-12-15', address: 'Test', duration_minutes: 60,
   customer_id: 'customer-a', assigned_driver_id: 'driver-a',
 };
@@ -69,6 +72,28 @@ describe('Återkommande uppdrag', () => {
     expect(mocks.scope).toHaveBeenCalledWith('recurring_generation_runs', 'company_id', 'company-a');
     expect(client.getQueryData(['recurring-generation-runs', 'company-a'])).toEqual([history]);
     expect(document.body).not.toHaveTextContent(/Inga fel|constraint|non-2xx|Codemagic|cron|Idempotens/i);
+  });
+
+  it('requires a separate admin click for the failed series and identifies manual results', async () => {
+    mocks.invoke.mockResolvedValue({ error: { context: new Response(JSON.stringify({ error: legacyError }), { status: 500 }) } });
+    mocks.manual.mockResolvedValue({ message: 'Ett uppdrag skapades manuellt.' });
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Generera nu: Morgontur' }));
+    const button = await screen.findByRole('button', { name: /Skapa manuellt/ });
+    expect(mocks.manual).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    expect(await screen.findByRole('status')).toHaveTextContent('visas inte i serverns historik');
+    expect(mocks.manual).toHaveBeenCalledWith(series);
+    expect(screen.queryByRole('button', { name: /Skapa manuellt/ })).toBeNull();
+  });
+
+  it.each([401, 403, 503, 0])('never offers manual creation for unrelated errors %d', async status => {
+    mocks.invoke.mockResolvedValue({ error: status ? { context: new Response(JSON.stringify({ error: legacyError }), { status }) } : new Error('offline') });
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Generera nu: Morgontur' }));
+    await screen.findByRole('alert');
+    expect(screen.queryByRole('button', { name: /Skapa manuellt/ })).toBeNull();
+    expect(mocks.manual).not.toHaveBeenCalled();
   });
 
   it('distinguishes existing assignments from a new generation and warns when history could not be saved', async () => {
