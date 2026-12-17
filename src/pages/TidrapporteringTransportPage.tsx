@@ -24,7 +24,7 @@ const link = 'font-medium underline underline-offset-4';
 export default function TidrapporteringTransportPage() {
   usePageMeta({
     title: 'Tidrapportering för åkerier i mobilen | Aurora Transport',
-    description: 'Se hur chauffören rapporterar tid i mobilen och hur åkeriet får löneunderlag och fakturaunderlag. Tre appbilder, pris och ett räkneexempel för nattpass.',
+    description: 'Se hur chauffören tidrapporterar i mobilen. Räkna ut timmar efter rast, även över midnatt, och se resultatet i timmar, minuter och decimaltimmar.',
     canonical,
     ogImage: 'https://auroratransport.se/og-image.png',
   });
@@ -44,6 +44,7 @@ export default function TidrapporteringTransportPage() {
           <p className="mt-5 text-lg leading-8">Chauffören öppnar sin körorder i mobilen och registrerar när körningen börjar och slutar. Åkeriet får tiderna samlade per förare och uppdrag som grund för löneunderlag och fakturaunderlag.</p>
           <div className="mt-6 flex flex-wrap items-center gap-5">
             <Link to="/boka-demo" className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">Boka en demo på 15 minuter</Link>
+            <a className={link} href="#rakna-timmar">Räkna ut timmar efter rast</a>
             <a className={link} href="#pris">Se priset</a>
           </div>
         </section>
@@ -67,10 +68,11 @@ export default function TidrapporteringTransportPage() {
             <p>Välj efter vad som ska hända med tiderna. En fristående tidapp kan räcka om ni bara behöver ett löneunderlag. Aurora passar när en rapporterad körning också ska gå att hitta på kundens fakturaunderlag. Har ni många leveransstopp eller entreprenadorder, jämför även pinDeliver och Hogia Moveit med en av era egna körningar.</p>
             <Link className={link} to={buyerGuide}>Jämför systemen för små åkerier</Link>
           </section>
-          <section>
-            <h2 className={heading}>Raster, väntetid och pass över midnatt</h2>
+          <section id="rakna-timmar" className="scroll-mt-24">
+            <h2 className={heading}>Räkna ut timmar efter rast, även över midnatt</h2>
             <p>Appen visar tiden mellan uppdragets start och stopp. Anteckna när en rast eller väntan började och slutade i förarkommentaren så att kontoret kan stämma av den. För ett nattpass behöver både startdatum och slutdatum följa med underlaget.</p>
             <ShiftExample />
+            <p className="mt-4"><strong>Exempel på en tidrapport.</strong> Från 22.00 till 02.00 går det fyra timmar. Med 30 minuters rast återstår 3 timmar och 30 minuter. Dela minuterna med 60 för att skriva tiden i decimalform. En halvtimme är 0,50 timmar, så hela passet efter rast blir 3,50 timmar.</p>
             <p className="mt-4">Se hur ni <Link className={link} to="/blogg/dokumentera-vantetid-transportuppdrag">dokumenterar väntetid</Link> och <Link className={link} to="/blogg/transportunderlag-pass-over-midnatt">skriver datum för pass över midnatt</Link>.</p>
           </section>
           <section>

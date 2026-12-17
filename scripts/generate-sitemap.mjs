@@ -38,7 +38,7 @@ const STATIC_ROUTES = [
   { path: "/fortnox", priority: "0.9", changefreq: "monthly", lastmod: "2026-12-15" },
   { path: "/tjanster", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
   { path: "/transportledningssystem", priority: "0.9", changefreq: "monthly", lastmod: "2026-12-15" },
-  { path: "/tidrapportering-transport", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-06" },
+  { path: "/tidrapportering-transport", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-17" },
   { path: "/vad-kostar-transportledningssystem", priority: "0.9", changefreq: "monthly", lastmod: "2026-12-15" },
   { path: "/coredination-alternativ", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
   { path: "/opter-alternativ", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
