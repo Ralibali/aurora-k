@@ -142,6 +142,9 @@ for (const path of ['/boka-demo', '/kororder-app', '/villkor']) hasLink(priceGui
 const report = page(time);
 assert.equal(report.querySelector('h1').textContent, 'Tidrapportering för åkerier');
 assert.ok(report.title.length <= 60);
+hasLink(report, '#rakna-timmar');
+assert.match(report.querySelector('#rakna-timmar output').textContent, /3 h 30 min efter rast.*3,50 h/);
+assert.match(report.querySelector('meta[name="description"]').content, /decimaltimmar/);
 const images = [...report.querySelectorAll('figure img')];
 assert.equal(new Set(images.map(image => image.src)).size, 3);
 for (const image of images) assert.ok(image.alt && existsSync('dist' + image.getAttribute('src')));
