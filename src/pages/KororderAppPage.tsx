@@ -22,13 +22,13 @@ export default function KororderAppPage() {
   const openLead = (src: string) => { track('cta_click', { cta: 'book_demo', source: src, page: 'kororder-app' }); setOpen(true); };
 
   usePageMeta({
-    title: 'Digital körorder i mobilen | Aurora Transport',
-    description: 'Föraren får uppdrag och adresser i mobilen, rapporterar tid och sparar foto och signatur som leveransbevis. Se hur körorderappen fungerar.',
+    title: 'Körorder och tidrapport i mobilen | Aurora Transport',
+    description: 'Se hur föraren öppnar en körorder, registrerar start och stopp och sparar foto och signatur i mobilen. Följ körningen till förarens tidrapport.',
     canonical: 'https://auroratransport.se/kororder-app',
   });
   useBreadcrumbJsonLd(useMemo(() => [
     { name: 'Hem', url: 'https://auroratransport.se/' },
-    { name: 'Körorder app', url: 'https://auroratransport.se/kororder-app' },
+    { name: 'Körorderappen', url: 'https://auroratransport.se/kororder-app' },
   ], []));
 
   const features = [
@@ -52,7 +52,11 @@ export default function KororderAppPage() {
             Körorderappen samlar dagens uppdrag i mobilen
           </h1>
           <p className="mt-5 text-lg text-muted-foreground max-w-2xl">
-            Föraren hittar adress och instruktioner, tar bilder och sparar signaturen på plats. Kontoret kan sedan stämma av tider och priser inför fakturering.
+            Föraren ser adress och instruktioner i mobilen. Starttid, sluttid, foto och mottagarens signatur hör till samma körorder.
+          </p>
+          <p className="mt-3 text-base text-muted-foreground max-w-2xl">
+            I tidrapporten ser föraren sina slutförda uppdrag för veckan eller månaden.{' '}
+            <Link to="/tidrapportering-transport" className="font-medium text-primary underline underline-offset-4">Se hur tidrapporteringen fungerar och räkna ut timmar efter rast</Link>.
           </p>
           <p className="mt-4 text-sm text-muted-foreground max-w-2xl">
             Körorderappen ingår i Aurora Transport för {formatSek(MONTHLY_FEE_SEK)} per månad för hela bolaget, med {formatSek(SETUP_FEE_SEK)} i engångsavgift för uppstart. Priserna är exkl. moms.{' '}
@@ -74,7 +78,7 @@ export default function KororderAppPage() {
 
       <section className="bg-card border-y border-border py-16">
         <div className="container mx-auto px-4">
-          <h2 className="text-2xl md:text-3xl font-bold tracking-tight">En körorder app som gör hela jobbet</h2>
+          <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Vad ser föraren och kontoret på en körorder?</h2>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             {features.map((f, i) => (
               <motion.div key={f.title} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={i}

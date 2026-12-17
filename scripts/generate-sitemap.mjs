@@ -51,7 +51,7 @@ const STATIC_ROUTES = [
   { path: "/dispatch-system", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
   { path: "/transportplanering", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
   { path: "/digital-foljesedel", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
-  { path: "/kororder-app", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
+  { path: "/kororder-app", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-17" },
   { path: "/transportbemanning", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
   { path: "/om-oss", priority: "0.5", changefreq: "yearly", lastmod: "2026-12-15" },
   { path: "/kontakt", priority: "0.6", changefreq: "yearly", lastmod: "2026-12-06" },

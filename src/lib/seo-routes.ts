@@ -29,7 +29,7 @@ export const SEO_ROUTES: SeoRoute[] = [
   { path: "/budtjanst-app", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
   { path: "/akeri-system", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
   { path: "/dispatch-system", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
-  { path: "/kororder-app", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
+  { path: "/kororder-app", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-17" },
   { path: "/transportbemanning", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
 
   { path: "/om-oss", priority: "0.7", changefreq: "monthly", lastmod: "2026-12-15" },

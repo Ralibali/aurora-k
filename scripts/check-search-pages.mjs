@@ -139,6 +139,15 @@ assert.deepEqual([...costs.querySelectorAll('tbody tr, tfoot tr')].map(row => [.
 ]);
 assert.match(priceGuide.querySelector('#arskostnad + p').textContent, /14 dagar.*tolv betalda månader/i);
 for (const path of ['/boka-demo', '/kororder-app', '/villkor']) hasLink(priceGuide, path);
+const orderApp = page('/kororder-app');
+assert.match(orderApp.title, /körorder.*tidrapport/i);
+assert.match(orderApp.querySelector('meta[name="description"]').content, /tidrapport/i);
+const reportLink = orderApp.querySelector(`main section:first-of-type p a[href="${time}"]`);
+assert.match(reportLink?.textContent ?? '', /tidrapport.*efter rast/i, 'Keep the driver’s route to the time example in the introduction');
+const orderPrice = orderApp.querySelector(`main p a[href="${price}"]`)?.closest('p')?.textContent ?? '';
+assert.ok(orderPrice.includes(sek(monthlyFee)) && orderPrice.includes(sek(setupFee)), 'Keep the price link and both fees');
+assert.match(orderPrice, /exkl\. moms/);
+assert.equal(updated.get(origin + '/kororder-app'), '2026-12-17');
 const report = page(time);
 assert.equal(report.querySelector('h1').textContent, 'Tidrapportering för åkerier');
 assert.ok(report.title.length <= 60);
