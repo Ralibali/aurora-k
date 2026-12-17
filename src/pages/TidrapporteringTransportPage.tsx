@@ -51,7 +51,7 @@ export default function TidrapporteringTransportPage() {
 
         <section className="border-t py-8">
           <h2 className={heading}>Hur tidrapporterar chaufförer i mobilen?</h2>
-          <p className="max-w-3xl leading-7">Under Mina uppdrag väljer chauffören en körning och trycker på Starta körning när arbetet börjar. Vid avslut sparas sluttiden på samma uppdrag. I Tidrapport kan föraren sedan gå från veckans summa till en enskild körning.</p>
+          <p className="max-w-3xl leading-7">Under Mina uppdrag väljer chauffören en körning och trycker på Starta körning när arbetet börjar. Vid avslut sparas sluttiden på samma uppdrag. I Tidrapport listas slutförda uppdrag per vecka eller månad. Om åkeriet har aktiverat visning av totaltimmar ser föraren också tiden per uppdrag och summan för perioden.</p>
           <div className="mt-6 grid gap-6 sm:grid-cols-3">
             {screenshots.map(shot => (
               <figure key={shot.file} className="mx-auto w-full max-w-72">
