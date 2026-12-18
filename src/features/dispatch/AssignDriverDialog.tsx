@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { formatStockholmTime, getDriverConflicts, getStockholmDateKey, isAssignableAssignment, isOpenAssignment, type DispatchAssignment } from './dispatch-utils';
+import { suggestDriver, formatStockholmTime, getDriverConflicts, getStockholmDateKey, isAssignableAssignment, isOpenAssignment, type DispatchAssignment } from './dispatch-utils';
 
 export type DispatchDriver = { id: string; full_name: string; is_available?: boolean | null };
 
@@ -36,6 +36,8 @@ export function AssignDriverDialog({ assignments, selectedIds, drivers, initialD
   const plannedCount = assignments.filter(item => item.assigned_driver_id === driverId && isOpenAssignment(item) && dates.has(getStockholmDateKey(item.scheduled_start)) && !selectedIds.includes(item.id)).length;
   const validSelection = selected.length === selectedIds.length && selected.length > 0 && selected.every(isAssignableAssignment);
 
+  const suggestion = !driverId && validSelection ? suggestDriver(assignments, selectedIds, drivers, Date.now()) : null;
+
   async function submit() {
     if (!driver || !validSelection || saving || (needsAcknowledgement && acceptedWarnings !== warningKey)) return;
     setSaving(true);
@@ -62,6 +64,16 @@ export function AssignDriverDialog({ assignments, selectedIds, drivers, initialD
           {selected.map(item => <div key={item.id} className="flex items-start justify-between gap-4 px-3 py-2.5 text-sm"><div className="min-w-0"><p className="truncate font-medium">{item.title}</p><p className="text-xs text-muted-foreground">{item.driver?.full_name ? `Nu: ${item.driver.full_name}` : 'Saknar förare'}</p></div><div className="shrink-0 text-right font-mono text-xs"><p>{getStockholmDateKey(item.scheduled_start)}</p><p className="mt-1 text-muted-foreground">{formatStockholmTime(item.scheduled_start)}{item.scheduled_end ? `–${formatStockholmTime(item.scheduled_end)}` : ' · sluttid saknas'}</p></div></div>)}
         </div>
         <div className="space-y-2">
+          {suggestion && <div className="space-y-1 rounded-lg bg-muted/40 p-3 text-sm">
+            <p><strong>Förslag utifrån schemat</strong></p>
+            <p>{suggestion.driver.full_name} är markerad som tillgänglig och har {suggestion.planned} andra öppna uppdrag med start på de valda datumen. Inga kända tidsöverlapp.</p>
+            <p className="text-xs text-muted-foreground">Kontrollera restid, raster och fordon innan du tilldelar.</p>
+            <Button type="button" size="sm" variant="outline" disabled={saving} onClick={() => {
+              setDriverId(suggestion.driver.id);
+              setAcceptedWarnings('');
+              setError('');
+            }}>Välj för granskning</Button>
+          </div>}
           <Label htmlFor="dispatch-driver">Förare</Label>
           <Select value={driverId} onValueChange={value => { setDriverId(value); setAcceptedWarnings(''); setError(''); }} disabled={saving}>
             <SelectTrigger id="dispatch-driver"><SelectValue placeholder="Välj förare" /></SelectTrigger>

@@ -206,3 +206,35 @@ export function getDriverConflicts<T extends DispatchAssignment>(
     return conflictsWith.length ? [{ assignment, conflictsWith }] : [];
   });
 }
+
+/** One candidate for the entire selection. No changes to the dispatcher’s choice. */
+export function suggestDriver<T extends { id: string; full_name: string; is_available?: boolean | null }>(
+  assignments: readonly DispatchAssignment[],
+  selectedIds: readonly string[],
+  drivers: readonly T[],
+  now: number,
+) {
+  const ids = new Set(selectedIds);
+  const jobs = assignments.filter(a => ids.has(a.id));
+  if (!jobs.length || jobs.length !== selectedIds.length || ids.size !== jobs.length ||
+    jobs.some(a => !isAssignableAssignment(a) || !plannedInterval(a) || Date.parse(a.scheduled_start) < now)) return null;
+
+  const days = new Set(jobs.map(job => getStockholmDateKey(job.scheduled_start)));
+  const byDriver = new Map<string, DispatchAssignment[]>();
+  for (const job of assignments) {
+    if (!job.assigned_driver_id || ids.has(job.id) || !isOpenAssignment(job)) continue;
+    const queue = byDriver.get(job.assigned_driver_id) ?? [];
+    queue.push(job);
+    byDriver.set(job.assigned_driver_id, queue);
+  }
+  const eligible = drivers.flatMap(driver => {
+    if (!driver.id || driver.is_available !== true) return [];
+    const others = byDriver.get(driver.id) ?? [];
+    if (others.some(a => !plannedInterval(a) || (['active', 'delayed'].includes(a.status) && Date.parse(a.scheduled_end!) <= now))) return [];
+    if (getDriverConflicts([...jobs, ...others], selectedIds, driver.id).length) return [];
+    const planned = others.filter(a => days.has(getStockholmDateKey(a.scheduled_start))).length;
+    return [{ driver, planned }];
+  });
+  return eligible.sort((a,b) => a.planned - b.planned ||
+    a.driver.full_name.localeCompare(b.driver.full_name, 'sv') || a.driver.id.localeCompare(b.driver.id))[0] ?? null;
+}
