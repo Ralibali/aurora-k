@@ -10,6 +10,7 @@ export interface TransportSystem {
   audience: string;
   app: string;
   invoicing: string;
+  invoicingGuide?: { href: string; label: string };
 }
 
 export const aurora: TransportSystem = {
@@ -17,7 +18,8 @@ export const aurora: TransportSystem = {
   price: SUBSCRIPTION_PRICE,
   audience: 'Mindre åkerier och budfirmor som planerar egna körningar.',
   app: 'Körorder, start och stopp, förarkommentar och tidrapport.',
-  invoicing: 'Granskning per uppdrag och CSV-export av fakturaunderlag.',
+  invoicing: 'Granskning per uppdrag och CSV-export av fakturaunderlag. Fakturautkast i Fortnox kräver konfiguration. Kontrollera först att kopplingen är tillgänglig för ert företag.',
+  invoicingGuide: { href: '/fortnox', label: 'Så fungerar kopplingen till Fortnox' },
 };
 
 export interface BuyerComparison extends TransportSystem {

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import type { TransportSystem } from '@/content/buyer-comparisons';
 
 const columns = [
@@ -19,7 +20,16 @@ export function TransportSystemTable({ systems }: { systems: TransportSystem[] }
           {systems.map(system => (
             <tr key={system.name} className="border-t align-top">
               <th scope="row" className="p-4">{system.name}</th>
-              {columns.map(([key]) => <td key={key} className="p-4">{system[key]}</td>)}
+              {columns.map(([key]) => (
+                <td key={key} className="p-4">
+                  {system[key]}
+                  {key === 'invoicing' && system.invoicingGuide && (
+                    <Link to={system.invoicingGuide.href} className="mt-2 block underline underline-offset-2">
+                      {system.invoicingGuide.label}
+                    </Link>
+                  )}
+                </td>
+              ))}
             </tr>
           ))}
         </tbody>
