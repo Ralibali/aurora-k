@@ -21,3 +21,9 @@ Transportledningssystem på React 18, Vite, TypeScript och Tailwind, med PWA/Cap
 - Håll `VITE_PUBLIC_SITE_URL` och backendens `SITE_URL`/`PUBLIC_SITE_URL` på samma kanoniska origin utan avslutande slash. Auth redirect-allowlist hanteras i dashboarden.
 - Resend använder normalt Lovables connector-gateway; direktläge kräver uttryckligt `RESEND_API_MODE=direct` och riktig Resend-nyckel. Aktivera orderinkorg först efter verifierad DNS, webhook och signeringsnyckel. Skicka inte tester till riktiga kundadresser.
 - Aktivera aviseringsschemat först efter deploy av `dispatch-notifications` och dess validerings-RPC; cronhemligheten finns endast i Vault. Skicka inte om historiska aviseringar eller automatiska mejl för demoföretag.
+
+## Arbeta så här
+- Läs öppna PR:er som rör samma sida. Har någon redan börjat, fortsätt där.
+- Skriv vad trafikledaren, föraren eller kunden ska kunna göra när ändringen är klar. Kör det flödet före ändringen och samma kontroll efter.
+- Syns ändringen för användaren, kontrollera den i 390 pixlars bredd och bifoga bilden i PR:en.
+- Skriv PR:er och svar på svenska.
