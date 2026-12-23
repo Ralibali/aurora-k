@@ -24,42 +24,43 @@ const ROOT = resolve(__dirname, "..");
 const DIST = resolve(ROOT, "dist");
 const BLOG_DATA = resolve(ROOT, "src/lib/blog-data.ts");
 const PRERENDER_SCRIPT = resolve(ROOT, "scripts/generate-static-pages.mjs");
+const SEO_ROUTES = resolve(ROOT, "src/lib/seo-routes.ts");
 const BASE_URL = "https://auroratransport.se";
 
 /**
- * Publika routes med prioritet och uppdateringsfrekvens.
+ * Publika routes med prioritet och uppdateringsfrekvens. Datumet för senaste
+ * ändring står bara i src/lib/seo-routes.ts, så att det inte kan bli två datum.
  * Måste hållas i synk med STATIC_PAGES i generate-static-pages.mjs —
  * assertRoutesInSync() nedan larmar om de glider isär.
  */
 const STATIC_ROUTES = [
-  { path: "/", priority: "1.0", changefreq: "weekly", lastmod: "2026-12-15" },
-  { path: "/en", priority: "0.7", changefreq: "monthly", lastmod: "2026-12-15" },
-  { path: "/boka-demo", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
-  { path: "/fortnox", priority: "0.9", changefreq: "monthly", lastmod: "2026-12-15" },
-  { path: "/tjanster", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
-  { path: "/transportledningssystem", priority: "0.9", changefreq: "monthly", lastmod: "2026-12-15" },
-  { path: "/tidrapportering-transport", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-17" },
-  { path: "/vad-kostar-transportledningssystem", priority: "0.9", changefreq: "monthly", lastmod: "2026-12-15" },
-  { path: "/coredination-alternativ", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
-  { path: "/opter-alternativ", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
-  { path: "/workify-alternativ", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
-  { path: "/hogia-transport-alternativ", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
-  { path: "/pindeliver-alternativ", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
-  { path: "/alystra-alternativ", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
-  { path: "/budtjanst-app", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
-  { path: "/akeri-system", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
-  { path: "/dispatch-system", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
-  { path: "/transportplanering", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
-  { path: "/digital-foljesedel", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
-  { path: "/kororder-app", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-17" },
-  { path: "/transportbemanning", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
-  { path: "/om-oss", priority: "0.5", changefreq: "yearly", lastmod: "2026-12-15" },
-  { path: "/kontakt", priority: "0.6", changefreq: "yearly", lastmod: "2026-12-06" },
-  { path: "/privacy", priority: "0.3", changefreq: "yearly", lastmod: "2026-12-06" },
-  { path: "/villkor", priority: "0.3", changefreq: "yearly", lastmod: "2026-11-30" },
-  { path: "/personuppgiftsbitradesavtal", priority: "0.3", changefreq: "yearly", lastmod: "2026-11-30" },
+  { path: "/", priority: "1.0", changefreq: "weekly" },
+  { path: "/en", priority: "0.7", changefreq: "monthly" },
+  { path: "/boka-demo", priority: "0.8", changefreq: "monthly" },
+  { path: "/fortnox", priority: "0.9", changefreq: "monthly" },
+  { path: "/tjanster", priority: "0.8", changefreq: "monthly" },
+  { path: "/transportledningssystem", priority: "0.9", changefreq: "monthly" },
+  { path: "/tidrapportering-transport", priority: "0.8", changefreq: "monthly" },
+  { path: "/vad-kostar-transportledningssystem", priority: "0.9", changefreq: "monthly" },
+  { path: "/coredination-alternativ", priority: "0.8", changefreq: "monthly" },
+  { path: "/opter-alternativ", priority: "0.8", changefreq: "monthly" },
+  { path: "/workify-alternativ", priority: "0.8", changefreq: "monthly" },
+  { path: "/hogia-transport-alternativ", priority: "0.8", changefreq: "monthly" },
+  { path: "/pindeliver-alternativ", priority: "0.8", changefreq: "monthly" },
+  { path: "/alystra-alternativ", priority: "0.8", changefreq: "monthly" },
+  { path: "/budtjanst-app", priority: "0.8", changefreq: "monthly" },
+  { path: "/akeri-system", priority: "0.8", changefreq: "monthly" },
+  { path: "/dispatch-system", priority: "0.8", changefreq: "monthly" },
+  { path: "/transportplanering", priority: "0.8", changefreq: "monthly" },
+  { path: "/digital-foljesedel", priority: "0.8", changefreq: "monthly" },
+  { path: "/kororder-app", priority: "0.8", changefreq: "monthly" },
+  { path: "/transportbemanning", priority: "0.8", changefreq: "monthly" },
+  { path: "/om-oss", priority: "0.5", changefreq: "yearly" },
+  { path: "/kontakt", priority: "0.6", changefreq: "yearly" },
+  { path: "/privacy", priority: "0.3", changefreq: "yearly" },
+  { path: "/villkor", priority: "0.3", changefreq: "yearly" },
+  { path: "/personuppgiftsbitradesavtal", priority: "0.3", changefreq: "yearly" },
   { path: "/blogg", priority: "0.7", changefreq: "weekly" },
-  
 ];
 
 /**
@@ -90,6 +91,13 @@ function assertRoutesInSync() {
   }
 }
 
+function loadRevisions() {
+  const source = readFileSync(SEO_ROUTES, "utf8");
+  return new Map(
+    [...source.matchAll(/\{ path: "([^"]+)",[^}]*?lastmod: "(\d{4}-\d{2}-\d{2})"/g)].map((m) => [m[1], m[2]])
+  );
+}
+
 function urlEntry({ loc, lastmod, changefreq, priority }) {
   return [
     "  <url>",
@@ -113,10 +121,17 @@ function main() {
 
   const posts = loadBlogPosts(BLOG_DATA);
   const latestArticle = posts.map(post => post.modifiedDate ?? post.publishDate).sort().at(-1);
+  const revisions = loadRevisions();
+  const undated = STATIC_ROUTES.filter((route) => route.path !== "/blogg" && !revisions.has(route.path));
+  if (undated.length) {
+    throw new Error(
+      `[generate-sitemap] Dessa sidor saknar datum i seo-routes.ts: ${undated.map((r) => r.path).join(", ")}`
+    );
+  }
   const entries = STATIC_ROUTES.map((route) =>
     urlEntry({
       loc: `${BASE_URL}${route.path}`,
-      lastmod: route.path === "/blogg" ? latestArticle : route.lastmod,
+      lastmod: route.path === "/blogg" ? latestArticle : revisions.get(route.path),
       changefreq: route.changefreq,
       priority: route.priority,
     })
