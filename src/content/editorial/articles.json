@@ -159,7 +159,7 @@
       },
       {
         "heading": "För vidare fakta till rätt beslut",
-        "content": "Denna genomgång väljer inte fordon, beräknar lastkapacitet eller bedömer lastsäkring. När mängduppgifterna är tydliga behöver den ansvariga transportplaneringen fortfarande bedöma uppdraget utifrån hela underlaget.\n\nSamla bekräftade mängder, öppna frågor och kontaktvägen för komplettering i samma överlämning. Läs om [Aurora Transports tjänster](/tjanster) när ni går vidare med hur verksamhetens uppdrag ska hanteras. Gör tydligt vilka fakta ni redan har och vilka besked som saknas."
+        "content": "Denna genomgång väljer inte fordon, beräknar lastkapacitet eller bedömer lastsäkring. När mängduppgifterna är tydliga behöver den ansvariga transportplaneringen fortfarande bedöma uppdraget utifrån hela underlaget.\n\nSamla bekräftade mängder, öppna frågor och kontaktvägen för komplettering i samma överlämning. Läs om [digital följesedel](/digital-foljesedel) när mottagaren ska kvittera leveransen. Gör tydligt vilka fakta ni redan har och vilka besked som saknas."
       }
     ],
     "editorial": {
@@ -181,8 +181,8 @@
     ],
     "links": [
       {
-        "href": "/tjanster",
-        "label": "Se Aurora Transports tjänster"
+        "href": "/digital-foljesedel",
+        "label": "Se digital följesedel"
       }
     ],
     "publishDate": "2026-11-21"
@@ -207,7 +207,7 @@
       },
       {
         "heading": "Kontrollera underlaget före överlämning",
-        "content": "Låt nästa person läsa det uppdaterade underlaget och peka ut den bekräftade destinationen, ankomstuppgiften och kvarvarande frågor. Kontrollera att andra dokument som används i samma uppdrag inte fortfarande visar ett motstridigt besked utan förklaring.\n\nFördela ansvaret för öppna frågor och ange när de behöver följas upp. Ta del av [Aurora Transports tjänster](/tjanster) för att jämföra erbjudandet med ert arbetssätt. Mallen beskriver en manuell avstämning och påstår inte att systemet automatiskt validerar adresser, avgör färdväg eller garanterar tillträde."
+        "content": "Låt nästa person läsa det uppdaterade underlaget och peka ut den bekräftade destinationen, ankomstuppgiften och kvarvarande frågor. Kontrollera att andra dokument som används i samma uppdrag inte fortfarande visar ett motstridigt besked utan förklaring.\n\nFördela ansvaret för öppna frågor och ange när de behöver följas upp. Se hur föraren får adressen i en [digital körorder](/kororder-app). Mallen beskriver en manuell avstämning och påstår inte att systemet automatiskt validerar adresser, avgör färdväg eller garanterar tillträde."
       }
     ],
     "editorial": {
@@ -229,8 +229,8 @@
     ],
     "links": [
       {
-        "href": "/tjanster",
-        "label": "Se Aurora Transports tjänster"
+        "href": "/kororder-app",
+        "label": "Se digital körorder"
       }
     ],
     "publishDate": "2026-10-24"
@@ -255,7 +255,7 @@
       },
       {
         "heading": "Gör en kort kontroll före överlämningen",
-        "content": "Läs varje viktig tid och fråga: vad beskriver den, vilket stopp gäller den och vem har lämnat beskedet? Kontrollera sedan vilka tider som är bekräftade och vilka som fortfarande är planering eller öppna frågor. En gemensam genomgång kan göras även när underlaget består av flera dokument.\n\nSamla frågorna hos den ansvariga som ska följa upp dem och undvik att skapa parallella versioner utan tydlig ägare. Läs om [Aurora Transports tjänster](/tjanster) för att jämföra det aktuella erbjudandet med ert arbetssätt. Mallen beskriver hur ni kan formulera underlaget; den lovar inte särskilda tidsfält, automatiska avstämningar eller funktioner som inte har verifierats."
+        "content": "Läs varje viktig tid och fråga: vad beskriver den, vilket stopp gäller den och vem har lämnat beskedet? Kontrollera sedan vilka tider som är bekräftade och vilka som fortfarande är planering eller öppna frågor. En gemensam genomgång kan göras även när underlaget består av flera dokument.\n\nSamla frågorna hos den ansvariga som ska följa upp dem och undvik att skapa parallella versioner utan tydlig ägare. Läs om [tidrapportering för transport](/tidrapportering-transport) när den faktiska tiden ska bli underlag för lön och faktura. Mallen beskriver hur ni kan formulera underlaget; den lovar inte särskilda tidsfält, automatiska avstämningar eller funktioner som inte har verifierats."
       }
     ],
     "editorial": {
@@ -277,8 +277,8 @@
     ],
     "links": [
       {
-        "href": "/tjanster",
-        "label": "Se Aurora Transports tjänster"
+        "href": "/tidrapportering-transport",
+        "label": "Se tidrapportering för transport"
       }
     ],
     "publishDate": "2026-10-22"
@@ -303,7 +303,7 @@
       },
       {
         "heading": "Lämna över en lista som går att läsa utan gissningar",
-        "content": "Gå igenom varje stopp innan underlaget lämnas vidare. En användbar rad innehåller uppdragsreferens, stoppbeteckning, plats, relevant datum, tillgängliga dokument och kvarstående fråga. Använd tydliga ord som bekräftat, behöver kompletteras eller gäller hela uppdraget när det motsvarar det faktiska läget.\n\nKontrollera till sist att varje dokument går att hitta och att frågor har en mottagare. Läs om [Aurora Transports tjänster](/tjanster) när ni ser över hur informationen hålls samlad. AI-assisterad originalguide med en manuell arbetsmall. Texten påstår inte att en referens i sig bevisar genomförd leverans eller godkänner ett underlag för betalning."
+        "content": "Gå igenom varje stopp innan underlaget lämnas vidare. En användbar rad innehåller uppdragsreferens, stoppbeteckning, plats, relevant datum, tillgängliga dokument och kvarstående fråga. Använd tydliga ord som bekräftat, behöver kompletteras eller gäller hela uppdraget när det motsvarar det faktiska läget.\n\nKontrollera till sist att varje dokument går att hitta och att frågor har en mottagare. Läs om [transportplanering för åkerier](/transportplanering) när stoppen ska fördelas på förare och fordon. AI-assisterad originalguide med en manuell arbetsmall. Texten påstår inte att en referens i sig bevisar genomförd leverans eller godkänner ett underlag för betalning."
       }
     ],
     "editorial": {
@@ -325,8 +325,8 @@
     ],
     "links": [
       {
-        "href": "/tjanster",
-        "label": "Se Aurora Transports tjänster"
+        "href": "/transportplanering",
+        "label": "Se transportplanering för åkerier"
       }
     ],
     "publishDate": "2026-10-14"
@@ -355,7 +355,7 @@
       },
       {
         "heading": "Läs händelseförloppet som nästa mottagare",
-        "content": "Gå igenom raderna i datumordning och kontrollera att varje rad har referens, händelse, datum, klockslag och källa där det behövs. Markera vilka frågor som återstår och vem som följer upp dem. Be en kollega läsa utan muntliga förklaringar om underlaget fortfarande känns tvetydigt.\n\nPå sidan om [Aurora Transports tjänster](/tjanster) kan ni se det aktuella erbjudandet när ni ser över era arbetsrutiner. AI-assisterad originalguide med en manuell dokumentationsmall. Texten utlovar ingen automatisk korrigering av dygnsskiften eller kontroll av arbetstidsregler."
+        "content": "Gå igenom raderna i datumordning och kontrollera att varje rad har referens, händelse, datum, klockslag och källa där det behövs. Markera vilka frågor som återstår och vem som följer upp dem. Be en kollega läsa utan muntliga förklaringar om underlaget fortfarande känns tvetydigt.\n\nHar ni pass som går över midnatt? I guiden om [tidrapportering för transport och åkeri](/tidrapportering-transport) kan ni fylla i starttid, sluttid och rast och se hur lång tid som återstår efter rasten. AI-assisterad originalguide med en manuell dokumentationsmall. Texten utlovar ingen automatisk korrigering av dygnsskiften eller kontroll av arbetstidsregler."
       }
     ],
     "editorial": {
@@ -377,8 +377,8 @@
     ],
     "links": [
       {
-        "href": "/tjanster",
-        "label": "Se Aurora Transports tjänster"
+        "href": "/tidrapportering-transport",
+        "label": "Räkna ut timmar över midnatt"
       }
     ],
     "publishDate": "2026-10-10"
@@ -407,7 +407,7 @@
       },
       {
         "heading": "Avsluta sökningen med ett tydligt besked",
-        "content": "När rätt underlag har kommit in, kontrollera kopplingen till uppdraget och meddela dem som annars skulle fortsätta leta. Om något fortfarande saknas ska det stå kvar som en öppen fråga inför nästa steg. Använd [avstämningen före fakturering](/blogg/stam-av-transportunderlag-fore-fakturering) om frågan hör till det arbetet.\n\nLäs om [Aurora Transports tjänster](/tjanster) när ni ser över hur transportunderlagen ska hållas samlade. AI-assisterad originalguide med en manuell arbetsmall. Texten utlovar ingen automatisk dokumentinhämtning eller kontroll av avtalskrav."
+        "content": "När rätt underlag har kommit in, kontrollera kopplingen till uppdraget och meddela dem som annars skulle fortsätta leta. Om något fortfarande saknas ska det stå kvar som en öppen fråga inför nästa steg. Använd [avstämningen före fakturering](/blogg/stam-av-transportunderlag-fore-fakturering) om frågan hör till det arbetet.\n\nLäs om [digital följesedel](/digital-foljesedel) när signatur och foto ska sparas redan vid leveransen. AI-assisterad originalguide med en manuell arbetsmall. Texten utlovar ingen automatisk dokumentinhämtning eller kontroll av avtalskrav."
       }
     ],
     "editorial": {
@@ -429,8 +429,8 @@
     ],
     "links": [
       {
-        "href": "/tjanster",
-        "label": "Se Aurora Transports tjänster"
+        "href": "/digital-foljesedel",
+        "label": "Se digital följesedel"
       }
     ],
     "publishDate": "2026-10-08"
@@ -525,7 +525,7 @@
       },
       {
         "heading": "Håll samman ändringar efter överlämningen",
-        "content": "När ett nytt besked kommer efter att planeringen har börjat kan det föras in i [ändringsloggen för transportuppdrag](/blogg/andringslogg-transportuppdrag). Beskriv vad som har ändrats och vilka tidigare uppgifter som berörs, så att nästa person kan följa sammanhanget.\n\nLäs om [Aurora Transports tjänster](/tjanster) när ni ser över stödet för uppdragshantering. Ta med ett anonymiserat orderunderlag som exempel på ert behov. AI-assisterad originalguide med en arbetsmall; texten utlovar ingen automatisk validering av kundens uppgifter."
+        "content": "När ett nytt besked kommer efter att planeringen har börjat kan det föras in i [ändringsloggen för transportuppdrag](/blogg/andringslogg-transportuppdrag). Beskriv vad som har ändrats och vilka tidigare uppgifter som berörs, så att nästa person kan följa sammanhanget.\n\nLäs om [transportplanering för åkerier](/transportplanering) när ordern ska bli en körning. Ta med ett anonymiserat orderunderlag som exempel på ert behov. AI-assisterad originalguide med en arbetsmall; texten utlovar ingen automatisk validering av kundens uppgifter."
       }
     ],
     "editorial": {
@@ -547,8 +547,8 @@
     ],
     "links": [
       {
-        "href": "/tjanster",
-        "label": "Se Aurora Transports tjänster"
+        "href": "/transportplanering",
+        "label": "Se transportplanering för åkerier"
       }
     ],
     "publishDate": "2026-10-01"
@@ -633,7 +633,7 @@
       },
       {
         "heading": "Börja med en plats ni använder ofta",
-        "content": "Välj en återkommande plats och pröva mallen i ert befintliga arbetssätt. Justera fälten utifrån de frågor som faktiskt uppstår. Lägg inte till ett stort register innan ni vet vem som håller informationen aktuell och hur gamla instruktioner hanteras.\n\nLäs om [Aurora Transports tjänster](/tjanster) när ni går igenom ert stöd för transportledning. Ta med platskortet som exempel i dialogen om behovet. AI-assisterad originalguide med en redaktionell arbetsmall."
+        "content": "Välj en återkommande plats och pröva mallen i ert befintliga arbetssätt. Justera fälten utifrån de frågor som faktiskt uppstår. Lägg inte till ett stort register innan ni vet vem som håller informationen aktuell och hur gamla instruktioner hanteras.\n\nLäs om [transportplanering för åkerier](/transportplanering) när platsen ska in i nästa körning. Ta med platskortet som exempel i dialogen om behovet. AI-assisterad originalguide med en redaktionell arbetsmall."
       }
     ],
     "editorial": {
@@ -655,8 +655,8 @@
     ],
     "links": [
       {
-        "href": "/tjanster",
-        "label": "Se Aurora Transports tjänster"
+        "href": "/transportplanering",
+        "label": "Se transportplanering för åkerier"
       }
     ],
     "publishDate": "2026-09-25"
@@ -689,7 +689,7 @@
       },
       {
         "heading": "Behåll spåret när uppdraget är avslutat",
-        "content": "Markera när ändringsfrågan har fått ett avslut och låt hänvisningen finnas kvar tillsammans med uppdraget. Underlaget kan sedan användas i [avstämningen före fakturering](/blogg/stam-av-transportunderlag-fore-fakturering). Vilka belopp eller villkor som gäller bedöms i den ordinarie processen.\n\nSe [Aurora Transports tjänster](/tjanster) när ni granskar ert stöd för uppdragshantering. Använd ändringsloggen som ett eget underlag i dialogen om arbetssättet. AI-assisterad originalguide; mallen beskriver ingen särskild automatisk ändringsfunktion eller garanterad effekt i produkten."
+        "content": "Markera när ändringsfrågan har fått ett avslut och låt hänvisningen finnas kvar tillsammans med uppdraget. Underlaget kan sedan användas i [avstämningen före fakturering](/blogg/stam-av-transportunderlag-fore-fakturering). Vilka belopp eller villkor som gäller bedöms i den ordinarie processen.\n\nSe hur föraren får en [digital körorder](/kororder-app) i mobilen. Använd ändringsloggen som ett eget underlag i dialogen om arbetssättet. AI-assisterad originalguide; mallen beskriver ingen särskild automatisk ändringsfunktion eller garanterad effekt i produkten."
       }
     ],
     "editorial": {
@@ -711,8 +711,8 @@
     ],
     "links": [
       {
-        "href": "/tjanster",
-        "label": "Se Aurora Transports tjänster"
+        "href": "/kororder-app",
+        "label": "Se digital körorder"
       }
     ],
     "publishDate": "2026-09-23"

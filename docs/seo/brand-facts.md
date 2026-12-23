@@ -26,7 +26,11 @@ Detta underlag bekräftar vad den granskade koden säger. Det är inte ett kvitt
 
 Körordersidans svar på prisfrågan saknade uppstartsavgift och momsangivelse. Heroavsnitt och FAQ använder nu samma prisvariabler som prissidan och länkar till hela kostnadsbilden. Inga faktiska priser eller betalflöden ändras.
 
-Tidrapportering, demoinnehåll och andra internlänkar har redan öppna förslag i [PR 80](https://github.com/Ralibali/aurora-k/pull/80), [PR 81](https://github.com/Ralibali/aurora-k/pull/81) och [PR 82](https://github.com/Ralibali/aurora-k/pull/82). Granska dem före mer arbete i samma område.
+Läget för PR 80, 81 och 82 står i [LAGE.md](LAGE.md).
+
+## Arbetstid 2026-12-22
+
+Reglerna på `/tidrapportering-transport` kommer från [Transportstyrelsens sida om vägarbetstid](https://www.transportstyrelsen.se/sv/vagtrafik/yrkestrafik/vagarbetstid/regler-om-vagarbetstid/). Appen sparar start och stopp per uppdrag. Den har inget fält för rast eller för arbete mellan uppdragen. Skriv inte att den ensam uppfyller kravet på register.
 
 ## Nästa datapunkt
 

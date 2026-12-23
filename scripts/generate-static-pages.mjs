@@ -67,8 +67,6 @@ const BLOG_COMPONENTS = {
   "basta-transportledningssystemet-for-sma-akerier-2026": "BlogBastaTransportledningssystemSmaaAkerier",
   "basta-dispatchsystemet-for-akeri-2026": "BlogBastaDispatch",
   "hur-digitaliserar-man-sin-budtjanst": "BlogDigitaliseraBudtjanst",
-  "vad-kostar-ett-transportledningssystem": "BlogVadKostarTms",
-  "transportledningssystem-for-sma-akerier": "BlogTmsSmaaAkerier",
   "dispatch-app-forare-transport": "BlogDispatchAppForare",
   "bemanningsbolag-transport-system": "BlogBemanningsbolag",
   "skillnad-tms-dispatch-system": "BlogTmsVsDispatch",
@@ -336,12 +334,20 @@ async function generate(server) {
     description: 'Sidan saknas eller har flyttats.', canonical: null, noindex: true,
     bodyHtml: '<main><h1>Sidan hittades inte</h1><a href="/">Till startsidan</a></main>',
   }));
-  for (const route of ['/pris', '/priser']) {
-    const target = '/vad-kostar-transportledningssystem';
+  // The host serves files, so an old address moves with an immediate refresh and the new canonical.
+  // Merged articles stay indexable: a noindex would stop the move from passing on.
+  const price = '/vad-kostar-transportledningssystem';
+  for (const [route, target, noindex] of [
+    ['/pris', price, true],
+    ['/priser', price, true],
+    ['/blogg/vad-kostar-ett-transportledningssystem', price, false],
+    ['/blogg/transportledningssystem-for-sma-akerier', '/transportledningssystem', false],
+  ]) {
     const redirect = template.replace('</head>', '<meta http-equiv="refresh" content="0;url=' + target + '" /></head>');
     written.push(renderPage(redirect, {
-      route, title: 'Priser | Aurora Transport', description: 'Se pris och startavgift för Aurora Transport.',
-      canonical: BASE_URL + target, noindex: true, bodyHtml: '<a href="' + target + '">Se priser</a>',
+      route, title: target === price ? 'Priser | Aurora Transport' : 'Transportledningssystem | Aurora Transport',
+      description: target === price ? 'Se pris och startavgift för Aurora Transport.' : 'Se vad ett transportledningssystem är.',
+      canonical: BASE_URL + target, noindex, bodyHtml: '<a href="' + target + '">' + (target === price ? 'Se priser' : 'Läs guiden') + '</a>',
     }));
   }
 

@@ -29,6 +29,17 @@ for (const path of ['/login', '/register', '/boka', '/pris', '/priser', '/404.ht
   }
   if (path === '/pris' || path === '/priser') assert.equal(doc.querySelector('link[rel="canonical"]').href, origin + price);
 }
+// Two articles answered the same question as a product page. Their addresses now lead there.
+for (const [from, to] of [
+  ['/blogg/vad-kostar-ett-transportledningssystem', price],
+  ['/blogg/transportledningssystem-for-sma-akerier', '/transportledningssystem'],
+]) {
+  const doc = new JSDOM(readFileSync('dist' + from + '/index.html', 'utf8')).window.document;
+  assert.ok(!updated.has(origin + from), 'Must not list the merged article ' + from);
+  assert.equal(doc.querySelector('meta[http-equiv="refresh"]').content, '0;url=' + to);
+  assert.equal(doc.querySelector('link[rel="canonical"]').href, origin + to);
+  assert.doesNotMatch(doc.querySelector('meta[name="robots"]').content, /noindex/, 'A noindex would stop the move');
+}
 assert.equal(updated.get(origin + '/villkor'), '2026-11-30', 'Use the recorded revision of the terms');
 assert.match(updated.get(origin + invoice) ?? '', /^\d{4}-\d{2}-\d{2}$/, 'Keep dated article revisions');
 
@@ -86,8 +97,6 @@ for (const path of [
 const articleHeadings = {
   'basta-dispatchsystemet-for-akeri-2026': 'Vad är ett dispatchsystem?',
   'hur-digitaliserar-man-sin-budtjanst': 'Steg 1 – Kartlägg flödet du har idag',
-  'vad-kostar-ett-transportledningssystem': 'Tre prisnivåer på marknaden',
-  'transportledningssystem-for-sma-akerier': 'Vad behöver ett litet åkeri egentligen?',
   'dispatch-app-forare-transport': 'Vad gör en förare-app bra?',
   'bemanningsbolag-transport-system': 'Utmaningarna du känner igen',
   'skillnad-tms-dispatch-system': 'TMS – Transport Management System',
@@ -139,21 +148,25 @@ assert.deepEqual([...costs.querySelectorAll('tbody tr, tfoot tr')].map(row => [.
 ]);
 assert.match(priceGuide.querySelector('#arskostnad + p').textContent, /14 dagar.*tolv betalda månader/i);
 for (const path of ['/boka-demo', '/kororder-app', '/villkor']) hasLink(priceGuide, path);
+// One page per search: the work order page answers "körorder", the report page answers "tidrapport".
 const orderApp = page('/kororder-app');
-assert.match(orderApp.title, /körorder.*tidrapport/i);
-assert.match(orderApp.querySelector('meta[name="description"]').content, /tidrapport/i);
-const reportLink = orderApp.querySelector(`main section:first-of-type p a[href="${time}"]`);
-assert.match(reportLink?.textContent ?? '', /tidrapport.*efter rast/i, 'Keep the driver’s route to the time example in the introduction');
+assert.match(orderApp.title, /körorder/i);
+assert.doesNotMatch(orderApp.title, /tidrapport/i, 'The time report page answers that search');
+assert.match(orderApp.querySelector('main h2').textContent, /vad ska stå på en körorder/i);
+assert.match(orderApp.querySelector(`main section:first-of-type p a[href="${time}"]`)?.textContent ?? '', /tidrapport/i, 'Keep the route to time reporting in the introduction');
 const orderPrice = orderApp.querySelector(`main p a[href="${price}"]`)?.closest('p')?.textContent ?? '';
 assert.ok(orderPrice.includes(sek(monthlyFee)) && orderPrice.includes(sek(setupFee)), 'Keep the price link and both fees');
 assert.match(orderPrice, /exkl\. moms/);
-assert.equal(updated.get(origin + '/kororder-app'), '2026-12-17');
 const report = page(time);
-assert.equal(report.querySelector('h1').textContent, 'Tidrapportering för åkerier');
+assert.equal(report.querySelector('h1').textContent, 'Tidrapportering för transport och åkeri');
+assert.match(report.title, /tidrapportering.*transport.*app/i);
 assert.ok(report.title.length <= 60);
+assert.ok(report.querySelector('#innehall a[href^="https://www.transportstyrelsen.se/"]'), 'Working time rules need their source');
+assert.equal(report.querySelectorAll('#innehall tbody tr').length, 5);
+assert.equal(report.querySelectorAll('#appar tbody tr').length, 3);
 hasLink(report, '#rakna-timmar');
 assert.match(report.querySelector('#rakna-timmar output').textContent, /3 h 30 min efter rast.*3,50 h/);
-assert.match(report.querySelector('meta[name="description"]').content, /decimaltimmar/);
+assert.match(report.querySelector('meta[name="description"]').content, /Transportstyrelsen/);
 const images = [...report.querySelectorAll('figure img')];
 assert.equal(new Set(images.map(image => image.src)).size, 3);
 for (const image of images) assert.ok(image.alt && existsSync('dist' + image.getAttribute('src')));
@@ -173,9 +186,16 @@ const booking = page('/boka-demo');
 assert.match(booking.querySelector('h1').textContent, /15 minuter/);
 assert.ok(booking.querySelector('a[href^="mailto:info@auroramedia.se?subject="]'));
 assert.match(page('/fortnox').querySelector('h1').textContent, /Fortnox/);
+const linked = new Set();
 for (const url of updated.keys()) {
   const path = new URL(url).pathname;
   const doc = page(path);
+  for (const link of doc.querySelectorAll('a[href^="/"]')) {
+    const target = link.getAttribute('href').split(/[?#]/)[0] || '/';
+    if (target !== path) linked.add(target);
+  }
+  // A closed accordion leaves its answer out of the HTML, so a search engine never reads it.
+  assert.equal(doc.querySelector('main button[aria-expanded="false"]'), null, 'Hidden answer on ' + path + ', use MarketingFaq');
   const nodes = [...doc.querySelectorAll('script[type="application/ld+json"]')]
     .flatMap(script => { const data = JSON.parse(script.textContent); return data['@graph'] ?? [data]; });
   assert.equal(nodes.filter(n => n['@type'] === 'SoftwareApplication').length, 1, 'Duplicate application schema on ' + path);
@@ -190,4 +210,6 @@ for (const url of updated.keys()) {
   }
   if (['/kororder-app','/transportplanering','/transportledningssystem'].includes(path)) assert.ok(doc.title.length <= 60, doc.title);
 }
+for (const url of updated.keys()) assert.ok(linked.has(new URL(url).pathname), 'No other page links to ' + url);
+for (const path of linked) assert.ok(!path.startsWith('/blogg/') || updated.has(origin + path), 'Link to an article that has moved: ' + path);
 console.log('Söksidor verifierade i byggd HTML: rubriker, länkar, priser, appbilder, FAQ, canonical, språkalternativ och sitemap.');

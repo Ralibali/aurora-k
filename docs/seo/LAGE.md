@@ -1,6 +1,48 @@
 # SEO-läge Aurora Transport
 
-Ögonblicksbild 2026-12-02, uppföljd 2026-12-05. Märkning: **V** = kontrollerad 2026-12-02, **T** = tidigare uppgift som inte är kontrollerad i dag, **?** = okänd.
+## Läge 2026-12-23
+
+Avsnittet ersätter äldre uppgifter längre ned där de skiljer sig åt. Repot är publikt: spara siffror från Search Console någon annanstans.
+
+### En sida per sökning
+
+| Sökning | Sida som ska svara |
+|---|---|
+| tidrapportering eller tidrapport + transport, åkeri, chaufför, lastbil, app | `/tidrapportering-transport` |
+| körorder | `/kororder-app` |
+| transportplanering, planeringssystem för åkeri | `/transportplanering` |
+| följesedel, transportsedel | `/digital-foljesedel` |
+| åkerisystem | `/akeri-system` |
+| vad är ett transportledningssystem, TMS | `/transportledningssystem` |
+| vad kostar ett transportledningssystem | `/vad-kostar-transportledningssystem` |
+| transportledningssystem för små åkerier | `/` |
+| fakturaunderlag transport | `/blogg/stam-av-transportunderlag-fore-fakturering` |
+
+Skapa inte en ny sida för en sökning som redan har en. Bygg ut sidan i tabellen. Körordersidan ska inte ha ordet tidrapport i titeln, eftersom Google då väljer mellan två sidor.
+
+### Det här ändrades
+
+- Tidrapportsidan visar vad en tidrapport ska innehålla enligt Transportstyrelsen, ett exempel på en dag och tre slags appar. Kontrollera reglerna igen senast i juni 2027.
+- Svaren på vanliga frågor låg gömda på fyra sidor. `MarketingFaq` skriver dem i sidans HTML.
+- Åkerisystem, digital följesedel och transportbemanning saknade länkar från andra sidor. De ligger nu i sidfoten.
+- Nio guider länkar till den produktsida som hör till ämnet i stället för till `/tjanster`.
+- Två artiklar svarade på samma fråga som en produktsida. Deras adresser leder nu till `/vad-kostar-transportledningssystem` och `/transportledningssystem`.
+
+### Kontroll
+
+`npm run build` kör `scripts/check-search-pages.mjs`. Den stoppar bygget om en sida i sitemap saknar länkar, om ett svar är gömt eller om körorder och tidrapport blandas ihop.
+
+### Öppna PR:er som berörs
+
+| PR | Läge |
+|---|---|
+| #80 | Länken från körordersidan finns sedan #93. Länken från guiden om nattpass ingår nu. |
+| #81 | Ersatt av uppdelningen 2026-12-23. |
+| #82 | Rör samma tidrapportsida. Exemplet i demon är kvar att granska. |
+
+## Ögonblicksbild 2026-12-02
+
+Uppföljd 2026-12-05. Märkning: **V** = kontrollerad 2026-12-02, **T** = tidigare uppgift som inte är kontrollerad i dag, **?** = okänd.
 
 ## Projektregister
 
@@ -26,7 +68,7 @@ Den äldre #51 överlappar delvis. Bedöm adminrättelserna separat när #67 har
 ## Prioriterade åtgärder
 
 1. **Slutför och verifiera #67 mot senaste `main`.** Vid godkänd publicering: kör migrationen före frontend och kontrollera både HTML utan JavaScript och demoflödet.
-2. **Ge åtkomst till Search Console** för auroratransport.se, så att effekten av #67 går att mäta. Baslinjen behöver hämtas före publiceringen.
+2. **Åtkomst till Search Console** finns sedan 2026-12-22.
 3. Kontrollera registrering, betalning och aktivering i ett testflöde innan sidorna marknadsförs mer. Beskriv bara funktioner, integrationer, exportformat och priser som finns.
 
 ## Portföljregister 2026-12-02 (historisk ögonblicksbild)

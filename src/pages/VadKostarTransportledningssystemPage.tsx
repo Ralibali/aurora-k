@@ -37,9 +37,15 @@ const costFactors = [
   },
 ];
 
+const priceModels = [
+  { title: 'Fast pris per företag', text: `Ni betalar lika mycket när ni får fler förare. Aurora Transport kostar ${monthlyPrice} per månad och ${setupPrice} i uppstart, exkl. moms.` },
+  { title: 'Pris per användare', text: 'Räkna förare, trafikledare och administratörer var för sig. De kan behöva olika abonnemang.', href: '/coredination-alternativ', label: 'Räkneexempel för Coredination' },
+  { title: 'Pris per stopp', text: 'En runda kan ha många stopp. Räkna på en lugn och en intensiv månad.', href: '/pindeliver-alternativ', label: 'Prisvillkor för pinDeliver' },
+];
+
 export default function VadKostarTransportledningssystemPage() {
   usePageMeta({
-    title: `Pris för åkerier – ${monthlyPrice}/mån | Aurora Transport`,
+    title: 'Vad kostar ett transportledningssystem? Pris och exempel',
     description: `Aurora Transport kostar ${monthlyPrice}/mån för hela åkeriet och ${setupPrice} i startavgift, exkl. moms. Se vad som ingår och räkna på första årets kostnad.`,
     canonical: 'https://auroratransport.se/vad-kostar-transportledningssystem',
     ogImage: 'https://auroratransport.se/og-image.png',
@@ -121,7 +127,27 @@ export default function VadKostarTransportledningssystemPage() {
 
       <section className="bg-[#f7f9fc] py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Vad påverkar kostnaden?</h2>
+          <h2 className="text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Tre sätt att ta betalt</h2>
+          <p className="mt-5 max-w-3xl text-lg leading-8 text-slate-600">System för åkerier har olika prismodeller. Räkna på samma månad i alla, med era egna förare och körningar.</p>
+          <div className="mt-6 grid gap-6 lg:grid-cols-3">
+            {priceModels.map(model => (
+              <article key={model.title} className="rounded-[2rem] border border-slate-200 bg-white p-7">
+                <h3 className="text-xl font-black tracking-tight text-slate-950">{model.title}</h3>
+                <p className="mt-3 leading-7 text-slate-600">{model.text}</p>
+                {model.href && <Link to={model.href} className="mt-3 inline-block font-bold text-[#123b88] underline underline-offset-2">{model.label}</Link>}
+              </article>
+            ))}
+          </div>
+          <h3 className="mt-10 text-2xl font-black tracking-tight text-slate-950">Be om svar i offerten</h3>
+          <ul className="mt-4 list-disc space-y-2 pl-5 leading-7 text-slate-600">
+            <li>Tillkommer en avgift per körorder, fordon eller användare?</li>
+            <li>Ingår förarens app?</li>
+            <li>Måste ni köpa support eller konsulthjälp?</li>
+            <li>Vad kostar uppstart och uppgraderingar?</li>
+            <li>Hur säger ni upp avtalet?</li>
+          </ul>
+
+          <h2 className="mt-16 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Vad påverkar kostnaden?</h2>
           <div className="mt-10 grid gap-6 lg:grid-cols-3">
             {costFactors.map((factor) => (
               <article key={factor.title} className="rounded-[2rem] border border-slate-200 bg-white p-7 shadow-[0_20px_70px_rgba(15,23,42,0.06)]">

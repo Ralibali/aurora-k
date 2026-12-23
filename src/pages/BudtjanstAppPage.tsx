@@ -111,7 +111,7 @@ function SolutionSection() {
     { icon: MapPin, title: 'Realtidsspårning', desc: 'Följ den senast delade positionen under pågående uppdrag när föraren delar sin plats.' },
     { icon: Camera, title: 'Fotobevis vid leverans', desc: 'Föraren tar ett foto vid avlämning. Beviset sparas automatiskt på uppdraget.' },
     { icon: PenTool, title: 'Digital signatur', desc: 'Mottagaren signerar direkt i mobilen. Ingen pappershantering.' },
-    { icon: Clock, title: 'Automatisk tidrapport', desc: 'Förare stämplar in och ut. Timmar beräknas automatiskt. Exportera till lönesystem.' },
+    { icon: Clock, title: 'Tidrapport per uppdrag', desc: 'Föraren registrerar start och stopp på uppdraget. Kontoret granskar timmarna och exporterar löneunderlaget.' },
     { icon: FileText, title: 'Fakturaunderlag', desc: 'Kontrollera kundens pris och eventuella tillägg för leveransen innan ni fakturerar.' },
   ];
   return (

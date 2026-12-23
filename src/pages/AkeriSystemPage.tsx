@@ -18,8 +18,8 @@ const fadeUp = {
 
 export default function AkeriSystemPage() {
   usePageMeta({
-    title: 'System för åkerier — enkelt och prisvärt | Aurora Transport',
-    description: `Hantera åkeriets körorder, förare och tidrapporter på ett ställe. ${SUBSCRIPTION_PRICE}`,
+    title: 'Åkerisystem för mindre åkerier | Aurora Transport',
+    description: `Ett åkerisystem samlar körorder, förare, tidrapporter och fakturaunderlag. ${SUBSCRIPTION_PRICE}`,
     canonical: 'https://auroratransport.se/akeri-system',
   });
 
@@ -56,10 +56,10 @@ function Hero() {
           Byggt för svenska åkerier
         </motion.span>
         <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-4xl sm:text-5xl font-bold text-foreground leading-tight mb-6">
-          Åkerisystem som föraren faktiskt använder
+          Åkerisystem för mindre åkerier
         </motion.h1>
         <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="text-xl text-muted-foreground leading-relaxed mb-8 max-w-2xl mx-auto">
-          Planera uppdragen, följ förarnas tidrapporter och granska tillägg och kundpriser innan ni fakturerar.
+          Ett åkerisystem samlar körorder, förare, tider och fakturaunderlag på ett ställe. I Aurora Transport planerar ni uppdragen, följer förarnas tidrapporter och granskar tillägg och priser innan ni fakturerar.
         </motion.p>
         <MarketingOffer />
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>

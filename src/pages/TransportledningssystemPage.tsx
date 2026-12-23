@@ -18,8 +18,8 @@ const fadeUp = {
 
 export default function TransportledningssystemPage() {
   usePageMeta({
-    title: 'Transportledningssystem för åkerier | Aurora Transport',
-    description: `Samla åkeriets körorder, tidrapporter och fakturaunderlag. ${SUBSCRIPTION_PRICE}`,
+    title: 'Vad är ett transportledningssystem (TMS)? | Aurora Transport',
+    description: 'Ett transportledningssystem samlar planering, körorder, tider och fakturaunderlag. Se vad ett litet åkeri behöver och vilka misstag ni kan undvika.',
     canonical: 'https://auroratransport.se/transportledningssystem',
   });
 
@@ -35,11 +35,11 @@ export default function TransportledningssystemPage() {
       <Hero />
 
       <ProductScreenshot view="calendar" />
+      <NeedsSection />
       <ProblemSection />
       <HowItWorks />
       <FeaturesGrid />
       <ComparisonTable />
-      <SeoTextSection />
       <FaqSection />
       <FinalCta />
       </main>
@@ -58,10 +58,10 @@ function Hero() {
           Enkelt · Svenskt · Fast pris
         </motion.span>
         <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-4xl sm:text-5xl font-bold text-foreground leading-tight mb-6">
-          Transportledningssystem för åkerier som vill slippa Excel-kaos
+          Vad är ett transportledningssystem?
         </motion.h1>
         <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="text-xl text-muted-foreground leading-relaxed mb-8 max-w-2xl mx-auto">
-          Planera uppdrag, tilldela förare, följ arbetet i realtid och skapa tydliga tid- och fakturaunderlag — i ett system som teamet faktiskt orkar använda.
+          Ett transportledningssystem (TMS) samlar planering, körorder, tider och fakturaunderlag på ett ställe. Trafikledaren ser vad som ska köras och vem som kör. Föraren ser sina uppdrag i mobilen.
         </motion.p>
         <MarketingOffer />
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
@@ -74,6 +74,39 @@ function Hero() {
           <span>✓ Hjälp med onboarding</span>
           <span>✓ Support på svenska</span>
         </motion.div>
+      </div>
+    </section>
+  );
+}
+
+function NeedsSection() {
+  const mistakes = [
+    ['Välja den längsta funktionslistan', 'Varje funktion ni inte använder är en knapp till att lära sig.'],
+    ['Glömma föraren', 'Föraren arbetar i bilen. Prova appen med en riktig körning innan ni bestämmer er.'],
+    ['Jämföra bara månadspriset', 'Räkna med startavgift, extra förare under högsäsong och licenser för kontoret.'],
+  ];
+  return (
+    <section className="py-20 bg-background">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 leading-relaxed">
+        <h2 className="text-3xl font-bold text-foreground">Vad behöver ett litet åkeri?</h2>
+        <p className="mt-4 text-muted-foreground">På ett litet åkeri kan samma person planera körningarna, svara kunden och förbereda fakturan. Börja med det som måste fungera under ett arbetspass:</p>
+        <ul className="mt-4 list-disc space-y-2 pl-5 text-muted-foreground">
+          <li>en vy över alla körorder som pågår</li>
+          <li>ett enkelt sätt att ge en körning till en förare</li>
+          <li>körordern i förarens egen telefon</li>
+          <li>tider och leveransbevis som följer med till fakturan</li>
+          <li>ett pris ni kan räkna ut i förväg.</li>
+        </ul>
+        <p className="mt-4 text-muted-foreground">Prova med en vanlig dag: kunden ändrar lossningstiden. Hur får föraren veta det, och syns ändringen på fakturaunderlaget?</p>
+        <h2 className="mt-12 text-3xl font-bold text-foreground">Tre misstag att undvika</h2>
+        <ol className="mt-4 list-decimal space-y-3 pl-5 text-muted-foreground">
+          {mistakes.map(([title, text]) => <li key={title}><strong className="text-foreground">{title}.</strong> {text}</li>)}
+        </ol>
+        <p className="mt-6 text-muted-foreground">
+          <Link className="underline" to="/blogg/basta-transportledningssystemet-for-sma-akerier-2026">Jämför fyra system för små åkerier</Link>,{' '}
+          <Link className="underline" to="/vad-kostar-transportledningssystem">räkna på vad ett system kostar</Link> eller läs{' '}
+          <Link className="underline" to="/blogg/skillnad-tms-dispatch-system">skillnaden mellan TMS och dispatchsystem</Link>.
+        </p>
       </div>
     </section>
   );
@@ -112,7 +145,7 @@ function HowItWorks() {
     { num: '01', title: 'Skapa konto', desc: '2 minuter' },
     { num: '02', title: 'Bjud in förare', desc: 'De får mail' },
     { num: '03', title: 'Skapa uppdrag', desc: 'Föraren ser det direkt' },
-    { num: '04', title: 'Rapportera', desc: 'Tidrapport automatiskt' },
+    { num: '04', title: 'Rapportera', desc: 'Tiderna sparas på uppdraget' },
   ];
   return (
     <section className="py-20 bg-background">
@@ -137,7 +170,7 @@ function HowItWorks() {
 function FeaturesGrid() {
   const features = [
     { icon: Zap, title: 'Jobbdispatch i realtid', desc: 'Tilldela körningen och låt föraren se den i mobilens uppdragslista.' },
-    { icon: Clock, title: 'Automatisk tidrapportering', desc: 'Förare stämplar in och ut. Timmar beräknas automatiskt.' },
+    { icon: Clock, title: 'Tidrapport per uppdrag', desc: 'Föraren registrerar start och stopp. Kontoret granskar timmarna.' },
     { icon: Users, title: 'Obegränsat antal förare', desc: 'Lägg till hela teamet. Ingen extra kostnad oavsett storlek.' },
     { icon: MapPin, title: 'GPS-spårning', desc: 'Se den senast delade positionen när föraren delar sin plats under pågående uppdrag.' },
     { icon: Smartphone, title: 'Mobilapp utan installation', desc: 'PWA — fungerar direkt i webbläsaren. Inga app-installationer.' },
@@ -208,41 +241,8 @@ function ComparisonTable() {
   );
 }
 
-function SeoTextSection() {
-  return (
-    <section className="py-20 bg-background border-t border-border">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6">
-        <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-6">
-          Vad är ett transportledningssystem?
-        </h2>
-        <div className="prose prose-slate max-w-none text-muted-foreground leading-relaxed space-y-4">
-          <p>
-            Ett transportledningssystem hjälper åkerier, budföretag och transportteam att samla planering,
-            uppdrag, förare, tidrapportering och fakturaunderlag på ett ställe. Istället för att jobba
-            med telefon, SMS, WhatsApp och kalkylark får transportledaren en tydlig översikt över vad som
-            ska göras, vem som kör och vilka uppdrag som är klara.
-          </p>
-          <p>
-            Aurora Transport är byggt för svenska transportföretag som vill ha ett enkelt system utan
-            lång implementation, dyra användarlicenser eller krångliga utbildningar. Förare kan använda
-            systemet direkt i mobilen, och administratörer får bättre kontroll över uppdrag, tider och
-            underlag.
-          </p>
-          <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">Transportledning utan tung implementation</h3>
-          <p>
-            Många traditionella transportledningssystem är byggda för stora organisationer. Aurora Transport
-            fokuserar istället på små och medelstora företag som behöver komma igång snabbt,
-            arbeta mer strukturerat och minska tiden som läggs på manuell administration.
-          </p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function FaqSection() {
   const faqs = [
-    { q: 'Vad är ett transportledningssystem?', a: 'Ett system som hjälper transportföretag att planera, tilldela och följa upp uppdrag digitalt — istället för via telefon, SMS eller kalkylark.' },
     { q: 'Passar det för mitt lilla åkeri?', a: 'Absolut. Aurora Transport är byggt specifikt för små och medelstora transport- och bemanningsföretag. Fast pris oavsett storlek.' },
     { q: 'Vad skiljer er från Coredination?', a: 'Coredination har abonnemang per användare. Hos Aurora ingår alla förare i månadspriset per företag, och en startavgift tillkommer.' },
     { q: 'Behöver mina förare ladda ner en app?', a: 'Nej. Aurora Transport är en PWA som fungerar direkt i mobilens webbläsare utan installation.' },
