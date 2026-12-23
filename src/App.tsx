@@ -105,8 +105,6 @@ const EditorialBlogPost = lazy(() => import("./pages/blog/EditorialBlogPost"));
 const BlogIndex = lazy(() => import("./pages/BlogIndex"));
 const BlogBastaDispatch = lazy(() => import("./pages/blog/BlogBastaDispatch"));
 const BlogDigitaliseraBudtjanst = lazy(() => import("./pages/blog/BlogDigitaliseraBudtjanst"));
-const BlogVadKostarTms = lazy(() => import("./pages/blog/BlogVadKostarTms"));
-const BlogTmsSmaaAkerier = lazy(() => import("./pages/blog/BlogTmsSmaaAkerier"));
 const BlogBastaTransportledningssystemSmaaAkerier = lazy(() => import("./pages/blog/BlogBastaTransportledningssystemSmaaAkerier"));
 const BlogDispatchAppForare = lazy(() => import("./pages/blog/BlogDispatchAppForare"));
 const BlogBemanningsbolag = lazy(() => import("./pages/blog/BlogBemanningsbolag"));
@@ -219,10 +217,10 @@ const App = () => (
                   <Route path="/blogg/:slug" element={<EditorialBlogPost />} />
                   <Route path="/blogg/basta-dispatchsystemet-for-akeri-2026" element={<BlogBastaDispatch />} />
                   <Route path="/blogg/hur-digitaliserar-man-sin-budtjanst" element={<BlogDigitaliseraBudtjanst />} />
-                  <Route path="/blogg/vad-kostar-ett-transportledningssystem" element={<BlogVadKostarTms />} />
-                  <Route path="/blogg/transportledningssystem-for-sma-akerier" element={<BlogTmsSmaaAkerier />} />
+                  <Route path="/blogg/vad-kostar-ett-transportledningssystem" element={<Navigate to="/vad-kostar-transportledningssystem" replace />} />
+                  <Route path="/blogg/transportledningssystem-for-sma-akerier" element={<Navigate to="/transportledningssystem" replace />} />
                   <Route path="/blogg/basta-transportledningssystemet-for-sma-akerier-2026" element={<BlogBastaTransportledningssystemSmaaAkerier />} />
-                  <Route path="/blogg/transportledningssystem-for-sma-akeries" element={<Navigate to="/blogg/transportledningssystem-for-sma-akerier" replace />} />
+                  <Route path="/blogg/transportledningssystem-for-sma-akeries" element={<Navigate to="/transportledningssystem" replace />} />
                   <Route path="/blogg/dispatch-app-forare-transport" element={<BlogDispatchAppForare />} />
                   <Route path="/blogg/bemanningsbolag-transport-system" element={<BlogBemanningsbolag />} />
                   <Route path="/blogg/skillnad-tms-dispatch-system" element={<BlogTmsVsDispatch />} />

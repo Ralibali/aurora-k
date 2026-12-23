@@ -8,11 +8,15 @@ Aurora Transport är en molnbaserad SaaS-plattform byggd av Aurora Media AB. Sys
 
 - [Startsida](/): Översikt av Aurora Transport, funktioner och pris.
 - [Tjänster](/tjanster): Vad som ingår i plattformen.
-- [Transportledningssystem](/transportledningssystem): TMS för åkerier och transportbolag.
+- [Vad är ett transportledningssystem](/transportledningssystem): Vad ett litet åkeri behöver och misstag att undvika.
 - [Åkerisystem](/akeri-system): System anpassat för åkerier.
+- [Digital körorder](/kororder-app): Vad en körorder ska innehålla och hur föraren får den i mobilen.
+- [Transportplanering](/transportplanering): Planera en dag steg för steg.
+- [Digital följesedel](/digital-foljesedel): Vad en följesedel ska innehålla, signatur och foto.
+- [Transportbemanning](/transportbemanning): Förare, uppdrag och tider för bemanningsbolag.
 - [Dispatchsystem](/dispatch-system): Dispatch för förare och uppdrag.
 - [Budtjänst-app](/budtjanst-app): Förarapp och dispatch för budfirmor.
-- [Tidrapportering transport](/tidrapportering-transport): Digital tidrapportering för förare.
+- [Tidrapportering för transport](/tidrapportering-transport): Tidrapport i mobilen, vad den ska innehålla enligt Transportstyrelsen och en räknare för timmar efter rast.
 - [Fortnox](/fortnox) beskriver hur företaget granskar fakturautkast och vilka förberedelser som krävs.
 - [Vad kostar ett TMS](/vad-kostar-transportledningssystem): Pris och jämförelse.
 - [Coredination-alternativ](/coredination-alternativ): Jämförelse mot Coredination.
@@ -25,8 +29,6 @@ Aurora Transport är en molnbaserad SaaS-plattform byggd av Aurora Media AB. Sys
 - [Blogg](/blogg): Artiklar om transportbranschen, digitalisering och systemval.
 - [Bästa dispatchsystemet för åkeri 2026](/blogg/basta-dispatchsystemet-for-akeri-2026)
 - [Hur digitaliserar man sin budtjänst](/blogg/hur-digitaliserar-man-sin-budtjanst)
-- [Vad kostar ett transportledningssystem](/blogg/vad-kostar-ett-transportledningssystem)
-- [Transportledningssystem för små åkerier](/blogg/transportledningssystem-for-sma-akerier)
 - [Dispatch-app för förare](/blogg/dispatch-app-forare-transport)
 - [System för bemanningsbolag inom transport](/blogg/bemanningsbolag-transport-system)
 - [TMS vs dispatchsystem – skillnaden](/blogg/skillnad-tms-dispatch-system)

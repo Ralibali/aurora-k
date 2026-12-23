@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Truck, ArrowRight, CircleCheck as CheckCircle2, Users, CalendarClock, FileSpreadsheet, Building2, BadgeCheck, Zap } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { MarketingFaq } from '@/components/MarketingFaq';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 import { usePageMeta } from '@/lib/use-page-meta';
 import { LeadFormModal } from '@/components/LeadFormModal';
@@ -17,6 +17,13 @@ const fadeUp = {
   hidden: { opacity: 0, y: 24 },
   visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.06, duration: 0.5, ease: 'easeOut' as const } }),
 };
+
+const faqs = [
+  { q: 'Passar det för bemanning och inte bara åkerier?', a: 'Ja. Aurora Transport hanterar både egna uppdrag och uthyrda förare — förarpool, tillgänglighet, tidrapporter och kundportal är byggda för bemanningsflödet.' },
+  { q: 'Hur fungerar löneunderlaget?', a: 'Välj förare och period. Kontrollera de rapporterade tiderna och eventuella tillägg mot era avtal. Exportera sedan underlaget för lönekörningen.' },
+  { q: 'Kan våra kunder boka förare själva?', a: 'Ja, i kundportalen lägger uppdragsgivaren in bokningsförfrågningar som du bekräftar. De följer uppdraget och hämtar underlag själva.' },
+  { q: 'Vad kostar det?', a: `${SUBSCRIPTION_PRICE} Obegränsat antal förare ingår. Ingen bindningstid.` },
+];
 
 export default function TransportbemanningPage() {
   const [open, setOpen] = useState(false);
@@ -88,19 +95,7 @@ export default function TransportbemanningPage() {
 
       <section className="container mx-auto px-4 py-16">
         <h2 className="text-2xl md:text-3xl font-bold tracking-tight max-w-2xl">Vanliga frågor från bemanningsbolag</h2>
-        <Accordion type="single" collapsible className="mt-8 max-w-3xl">
-          {[
-            { q: 'Passar det för bemanning och inte bara åkerier?', a: 'Ja. Aurora Transport hanterar både egna uppdrag och uthyrda förare — förarpool, tillgänglighet, tidrapporter och kundportal är byggda för bemanningsflödet.' },
-            { q: 'Hur fungerar löneunderlaget?', a: 'Välj förare och period. Kontrollera de rapporterade tiderna och eventuella tillägg mot era avtal. Exportera sedan underlaget för lönekörningen.' },
-            { q: 'Kan våra kunder boka förare själva?', a: 'Ja, i kundportalen lägger uppdragsgivaren in bokningsförfrågningar som du bekräftar. De följer uppdraget och hämtar underlag själva.' },
-            { q: 'Vad kostar det?', a: `${SUBSCRIPTION_PRICE} Obegränsat antal förare ingår. Ingen bindningstid.` },
-          ].map((f, i) => (
-            <AccordionItem key={i} value={`q${i}`}>
-              <AccordionTrigger className="text-left">{f.q}</AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">{f.a}</AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+        <div className="mt-8 max-w-3xl"><MarketingFaq items={faqs} /></div>
       </section>
 
       <section className="bg-sidebar text-sidebar-foreground py-16">

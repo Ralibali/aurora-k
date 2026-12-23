@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Truck, ArrowRight, CircleCheck as CheckCircle2, Smartphone, MapPin, Signature, Camera, Clock, WifiOff } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { MarketingFaq } from '@/components/MarketingFaq';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 import { usePageMeta } from '@/lib/use-page-meta';
 import { LeadFormModal } from '@/components/LeadFormModal';
@@ -17,18 +17,36 @@ const fadeUp = {
   visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.06, duration: 0.5, ease: 'easeOut' as const } }),
 };
 
+const exampleOrder = [
+  ['Order och kundens referens', 'Order 1042, projekt 7715'],
+  ['Hämtning', 'Terminalgatan 4, Norrköping. Tisdag 07.00'],
+  ['Lämning', 'Verkstadsgatan 12, Linköping. Senast 10.00'],
+  ['Kontakt på plats', 'Kim, 070-174 06 05'],
+  ['Gods', '6 pallar, 3 200 kg'],
+  ['Fordon', 'Lastbil med bakgavellyft'],
+  ['Instruktion', 'Ring 20 minuter före ankomst'],
+  ['Kvittens', 'Mottagarens namn och signatur'],
+];
+
+const faqs = [
+  { q: 'Vad är skillnaden mellan körorder, följesedel och fraktsedel?', a: 'Körordern säger vad föraren ska göra. Följesedeln beskriver godset som levereras. Fraktsedeln hör till avtalet om själva transporten.' },
+  { q: 'Måste föraren ladda ner en app?', a: 'Nej, det fungerar direkt i mobilens webbläsare som en PWA. Föraren kan lägga den på hemskärmen som en vanlig app.' },
+  { q: 'Vad händer om föraren saknar täckning?', a: 'Appen sparar signaturer, foton och status lokalt och synkar automatiskt när uppkoppling finns igen.' },
+  { q: 'Vad kostar körorderappen?', a: `Den ingår i Aurora Transport: ${formatSek(MONTHLY_FEE_SEK)} per månad för hela bolaget och ${formatSek(SETUP_FEE_SEK)} i engångsavgift för uppstart, exklusive moms. Ingen bindningstid. Boka en demo så visar vi hur den fungerar.` },
+];
+
 export default function KororderAppPage() {
   const [open, setOpen] = useState(false);
   const openLead = (src: string) => { track('cta_click', { cta: 'book_demo', source: src, page: 'kororder-app' }); setOpen(true); };
 
   usePageMeta({
-    title: 'Körorder och tidrapport i mobilen | Aurora Transport',
-    description: 'Se hur föraren öppnar en körorder, registrerar start och stopp och sparar foto och signatur i mobilen. Följ körningen till förarens tidrapport.',
+    title: 'Digital körorder i mobilen för åkerier | Aurora Transport',
+    description: 'En körorder säger vad som ska hämtas, var det ska lämnas och när. Se vad den ska innehålla, ett exempel och hur föraren får den i mobilen.',
     canonical: 'https://auroratransport.se/kororder-app',
   });
   useBreadcrumbJsonLd(useMemo(() => [
     { name: 'Hem', url: 'https://auroratransport.se/' },
-    { name: 'Körorderappen', url: 'https://auroratransport.se/kororder-app' },
+    { name: 'Digital körorder', url: 'https://auroratransport.se/kororder-app' },
   ], []));
 
   const features = [
@@ -49,14 +67,14 @@ export default function KororderAppPage() {
         <div className="max-w-3xl">
           <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 text-primary px-3 py-1 text-xs font-medium">Ingår i Aurora Transport</div>
           <h1 className="mt-5 text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] [hyphens:auto]">
-            Körorderappen samlar dagens uppdrag i mobilen
+            Digital körorder i förarens mobil
           </h1>
           <p className="mt-5 text-lg text-muted-foreground max-w-2xl">
-            Föraren ser adress och instruktioner i mobilen. Starttid, sluttid, foto och mottagarens signatur hör till samma körorder.
+            En körorder är förarens arbetsorder. Den säger vad som ska hämtas, var det ska lämnas, hos vem och när. I Aurora Transport får föraren den i mobilen och sparar starttid, sluttid, foto och signatur på samma order.
           </p>
           <p className="mt-3 text-base text-muted-foreground max-w-2xl">
-            I tidrapporten ser föraren sina slutförda uppdrag för veckan eller månaden.{' '}
-            <Link to="/tidrapportering-transport" className="font-medium text-primary underline underline-offset-4">Se hur tidrapporteringen fungerar och räkna ut timmar efter rast</Link>.
+            Letar du efter en app för tidrapport?{' '}
+            <Link to="/tidrapportering-transport" className="font-medium text-primary underline underline-offset-4">Se hur tidrapportering för transport fungerar</Link>.
           </p>
           <p className="mt-4 text-sm text-muted-foreground max-w-2xl">
             Körorderappen ingår i Aurora Transport för {formatSek(MONTHLY_FEE_SEK)} per månad för hela bolaget, med {formatSek(SETUP_FEE_SEK)} i engångsavgift för uppstart. Priserna är exkl. moms.{' '}
@@ -71,6 +89,18 @@ export default function KororderAppPage() {
               <li key={t} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" />{t}</li>
             ))}
           </ul>
+        </div>
+      </section>
+      <section className="container mx-auto px-4 pb-14">
+        <div className="max-w-3xl">
+          <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Vad ska stå på en körorder?</h2>
+          <p className="mt-4 text-muted-foreground">Föraren ska kunna köra utan att ringa kontoret. Då behöver ordern svara på de här frågorna.</p>
+          <table className="mt-5 w-full text-left text-sm sm:text-base [&_td]:py-3 [&_td]:align-top [&_th]:py-3 [&_th]:pr-4 [&_th]:align-top [&_tr]:border-b">
+            <caption className="pb-1 text-left font-semibold">Exempel på en körorder</caption>
+            <thead><tr><th scope="col">Uppgift</th><th scope="col">Exempel</th></tr></thead>
+            <tbody>{exampleOrder.map(([field, example]) => <tr key={field}><th scope="row" className="font-medium">{field}</th><td>{example}</td></tr>)}</tbody>
+          </table>
+          <p className="mt-3 text-sm text-muted-foreground">Exemplet är påhittat. Saknas en uppgift? Så <Link to="/blogg/orderunderlag-infor-transportplanering" className="font-medium text-primary underline underline-offset-4">samlar ni orderunderlaget</Link> innan körningen planeras.</p>
         </div>
       </section>
       <ProductScreenshot view="driver" />
@@ -94,19 +124,7 @@ export default function KororderAppPage() {
 
       <section className="container mx-auto px-4 py-16">
         <h2 className="text-2xl md:text-3xl font-bold tracking-tight max-w-2xl">Vanliga frågor om digital körorder</h2>
-        <Accordion type="single" collapsible className="mt-8 max-w-3xl">
-          {[
-            { q: 'Vad är en körorder?', a: 'Körordern är förarens arbetsorder: vad som ska hämtas, var det ska lämnas, hos vem och när. I Aurora Transport är den digital — alltid uppdaterad i förarens mobil.' },
-            { q: 'Måste föraren ladda ner en app?', a: 'Nej, det fungerar direkt i mobilens webbläsare som en PWA. Föraren kan lägga den på hemskärmen som en vanlig app.' },
-            { q: 'Vad händer om föraren saknar täckning?', a: 'Appen sparar signaturer, foton och status lokalt och synkar automatiskt när uppkoppling finns igen.' },
-            { q: 'Vad kostar körorderappen?', a: `Den ingår i Aurora Transport: ${formatSek(MONTHLY_FEE_SEK)} per månad för hela bolaget och ${formatSek(SETUP_FEE_SEK)} i engångsavgift för uppstart, exklusive moms. Ingen bindningstid. Boka en demo så visar vi hur den fungerar.` },
-          ].map((f, i) => (
-            <AccordionItem key={i} value={`q${i}`}>
-              <AccordionTrigger className="text-left">{f.q}</AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">{f.a}</AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+        <div className="mt-8 max-w-3xl"><MarketingFaq items={faqs} /></div>
       </section>
 
       <section className="bg-sidebar text-sidebar-foreground py-16">

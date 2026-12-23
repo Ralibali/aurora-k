@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Truck, ArrowRight, CircleCheck as CheckCircle2, FileText, Camera, Signature, Smartphone, Shield, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { MarketingFaq } from '@/components/MarketingFaq';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 import { usePageMeta } from '@/lib/use-page-meta';
 import { LeadFormModal } from '@/components/LeadFormModal';
@@ -17,13 +17,23 @@ const fadeUp = {
   visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.06, duration: 0.5, ease: 'easeOut' as const } }),
 };
 
+const guideLink = 'font-medium text-primary underline underline-offset-4';
+
+const faqs = [
+  { q: 'Är en transportsedel samma sak som en följesedel?', a: 'Inte alltid. Ordet används på olika sätt, så fråga kunden vilket dokument som krävs. En följesedel beskriver godset. En fraktsedel hör till avtalet om transporten. Farligt gods och farligt avfall har egna krav på dokument.' },
+  { q: 'Hur dokumenterar vi att godset har tagits emot?', a: 'Föraren kan spara mottagarens namn och signatur på uppdraget. Stäm av med beställaren vilka handlingar och bevis som krävs för körningen.' },
+  { q: 'Vad händer om föraren saknar täckning?', a: 'Leveransbevis kan sparas lokalt i väntan på nät. Kontrollera att synkningen är klar innan ni räknar med att kontoret har fått underlaget.' },
+  { q: 'Vad betyder POD?', a: 'POD står för Proof of Delivery, ett leveransbevis som exempelvis kan innehålla en signatur eller ett foto.' },
+  { q: 'Hur förbereder vi en provkörning?', a: 'Välj ett exempeluppdrag, fyll i kundreferens och låt en förare registrera leveransen. Kontrollera sedan vilka uppgifter som syns på kontoret.' },
+];
+
 export default function DigitalFoljesedelPage() {
   const [open, setOpen] = useState(false);
   const openLead = (src: string) => { track('cta_click', { cta: 'book_demo', source: src, page: 'foljesedel' }); setOpen(true); };
 
   usePageMeta({
     title: 'Digital följesedel med foto och signatur | Aurora Transport',
-    description: 'Dokumentera leveransen med signatur och foton i förarens mobil. Kontoret kan följa upp leveransbeviset före fakturering.',
+    description: 'Se vad en följesedel ska innehålla och hur föraren sparar signatur och foto i mobilen. Kontoret kan stämma av leveransen före fakturering.',
     canonical: 'https://auroratransport.se/digital-foljesedel',
   });
   useBreadcrumbJsonLd(useMemo(() => [
@@ -49,10 +59,10 @@ export default function DigitalFoljesedelPage() {
         <div className="max-w-3xl">
           <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 text-primary px-3 py-1 text-xs font-medium">Ingår i Aurora Transport</div>
           <h1 className="mt-5 text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] [hyphens:auto]">
-            Slut på papperssedlar — digital följesedel i mobilen
+            Digital följesedel i förarens mobil
           </h1>
           <p className="mt-5 text-lg text-muted-foreground max-w-2xl">
-            Föraren får kundens signatur, tar foton och bekräftar leveransen direkt i appen. Kontoret ser leveransbeviset när uppdraget har synkats.
+            En följesedel beskriver vad som levereras och till vem. Med Aurora Transport skriver mottagaren under i förarens mobil. Föraren kan också ta foton. Kontoret ser leveransbeviset när uppdraget har synkats.
           </p>
           <MarketingOffer />
           <div className="mt-7 flex flex-col sm:flex-row gap-3">
@@ -64,6 +74,20 @@ export default function DigitalFoljesedelPage() {
               <li key={t} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" />{t}</li>
             ))}
           </ul>
+        </div>
+      </section>
+      <section className="container mx-auto px-4 pb-14">
+        <div className="max-w-3xl">
+          <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Vad ska stå på en följesedel?</h2>
+          <ul className="mt-5 list-disc space-y-2 pl-5 text-muted-foreground">
+            <li>Avsändare, mottagare och leveransadress</li>
+            <li>Ordernummer och kundens referens</li>
+            <li>Vad som levereras: innehåll, antal kolli och vikt</li>
+            <li>Datum och klockslag för leveransen</li>
+            <li>Skador och annat som avviker</li>
+            <li>Mottagarens namn och signatur</li>
+          </ul>
+          <p className="mt-5 text-muted-foreground">I Aurora Transport finns adress och referens på <Link className={guideLink} to="/kororder-app">körordern</Link>. Föraren lägger till namn, signatur och foto vid leveransen. Fattas något i efterhand kan ni följa guiden för <Link className={guideLink} to="/blogg/saknat-leveransunderlag-transport">saknat leveransunderlag</Link>.</p>
         </div>
       </section>
       <ProductScreenshot view="driver" />
@@ -87,19 +111,7 @@ export default function DigitalFoljesedelPage() {
 
       <section className="container mx-auto px-4 py-16">
         <h2 className="text-2xl md:text-3xl font-bold tracking-tight max-w-2xl">Vanliga frågor om digital följesedel</h2>
-        <Accordion type="single" collapsible className="mt-8 max-w-3xl">
-          {[
-            { q: 'Hur dokumenterar vi att godset har tagits emot?', a: 'Föraren kan spara mottagarens namn och signatur på uppdraget. Stäm av med beställaren vilka handlingar och bevis som krävs för körningen.' },
-            { q: 'Vad händer om föraren saknar täckning?', a: 'Leveransbevis kan sparas lokalt i väntan på nät. Kontrollera att synkningen är klar innan ni räknar med att kontoret har fått underlaget.' },
-            { q: 'Vad betyder POD?', a: 'POD står för Proof of Delivery, ett leveransbevis som exempelvis kan innehålla en signatur eller ett foto.' },
-            { q: 'Hur förbereder vi en provkörning?', a: 'Välj ett exempeluppdrag, fyll i kundreferens och låt en förare registrera leveransen. Kontrollera sedan vilka uppgifter som syns på kontoret.' },
-          ].map((f, i) => (
-            <AccordionItem key={i} value={`q${i}`}>
-              <AccordionTrigger className="text-left">{f.q}</AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">{f.a}</AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+        <div className="mt-8 max-w-3xl"><MarketingFaq items={faqs} /></div>
       </section>
 
       <section className="bg-sidebar text-sidebar-foreground py-16">
