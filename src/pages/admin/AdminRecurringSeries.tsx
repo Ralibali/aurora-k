@@ -577,7 +577,7 @@ function GenerationRunsPanel({ companyId }: { companyId: string | null }) {
                   <TableCell>
                     <span className="sr-only">{r.status === 'success' ? 'Klart' : 'Fel'}</span>
                     {r.status === 'success'
-                      ? <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                      ? <CheckCircle2 className="h-4 w-4 text-success" />
                       : <XCircle className="h-4 w-4 text-destructive" />}
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-xs">

@@ -78,11 +78,11 @@ export default function PlatformRevenue() {
   const recentActivations = active.slice(0, 10);
 
   const kpis = [
-    { label: 'MRR', value: `${mrr.toLocaleString('sv-SE')} kr`, icon: DollarSign, color: 'text-green-600 bg-green-50' },
-    { label: 'ARR', value: `${arr.toLocaleString('sv-SE')} kr`, icon: TrendingUp, color: 'text-blue-600 bg-blue-50' },
-    { label: 'Aktiva kunder', value: active.length, icon: Users, color: 'text-violet-600 bg-violet-50' },
-    { label: 'Churn denna månad', value: churnThisMonth, icon: BarChart3, color: churnThisMonth > 0 ? 'text-red-600 bg-red-50' : 'text-green-600 bg-green-50' },
-    { label: 'Snitt kundålder', value: `${avgAgeDays} dagar`, icon: Calendar, color: 'text-amber-600 bg-amber-50' },
+    { label: 'MRR', value: `${mrr.toLocaleString('sv-SE')} kr`, icon: DollarSign, color: 'text-success bg-success/10' },
+    { label: 'ARR', value: `${arr.toLocaleString('sv-SE')} kr`, icon: TrendingUp, color: 'text-info bg-info/10' },
+    { label: 'Aktiva kunder', value: active.length, icon: Users, color: 'text-[hsl(var(--bill))] bg-[hsl(var(--bill)/.12)]' },
+    { label: 'Churn denna månad', value: churnThisMonth, icon: BarChart3, color: churnThisMonth > 0 ? 'text-destructive bg-destructive/10' : 'text-success bg-success/10' },
+    { label: 'Snitt kundålder', value: `${avgAgeDays} dagar`, icon: Calendar, color: 'text-warning bg-warning/10' },
   ];
 
   if (isLoading) {

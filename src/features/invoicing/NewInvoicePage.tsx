@@ -211,8 +211,8 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
     <AdminLayout title={isBasis ? 'Skapa fakturaunderlag' : 'Skapa faktura'}>
       <div className="max-w-5xl space-y-4">
         {initialAssignments.length > 0 && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950">
-            <div className="flex gap-3"><Zap className="mt-0.5 h-5 w-5" /><div><p className="font-semibold">Snabbfakturering från uppdrag</p><p className="text-sm text-emerald-800">Kontrollera de frysta fakturaraderna innan du sparar.</p></div></div>
+          <div className="rounded-xl border border-success/30 bg-success/10 p-4 text-success">
+            <div className="flex gap-3"><Zap className="mt-0.5 h-5 w-5" /><div><p className="font-semibold">Snabbfakturering från uppdrag</p><p className="text-sm text-success">Kontrollera de frysta fakturaraderna innan du sparar.</p></div></div>
           </div>
         )}
 
@@ -253,7 +253,7 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
           <Card><CardHeader><CardTitle>2. Fakturarader och villkor</CardTitle></CardHeader><CardContent className="space-y-6">
             <InvoiceLineEditor lines={lines} onChange={updateLines} articles={articles ?? []} articlePrices={articlePrices} />
             {missingSources.length > 0 && <div role="alert" className="rounded-lg border border-destructive/30 p-4"><p>{missingSources.length} uppdragsrad saknas. Alla artikelrader måste följa med när uppdraget faktureras. Ta bort hela uppdraget i steg 1 om det ska faktureras senare.</p><Button variant="outline" className="mt-2" onClick={() => updateLines([...lines, ...missingSources])}>Återställ borttagna uppdragsrader</Button></div>}
-            {hasZeroPrices && <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950"><p className="mb-3 text-sm">En eller flera rader har 0 kr. Ett pris kan saknas. Fyll i rätt pris eller godkänn uttryckligen att dessa rader är kostnadsfria. En skickad faktura måste totalt överstiga 0 kr.</p><label className="flex items-center gap-2 text-sm"><Checkbox checked={zeroPricesApproved} onCheckedChange={checked => setZeroPricesApproved(checked === true)} />Jag har kontrollerat och godkänner samtliga rader med 0 kr</label></div>}
+            {hasZeroPrices && <div className="rounded-lg border border-warning/30 bg-warning/10 p-4 text-warning"><p className="mb-3 text-sm">En eller flera rader har 0 kr. Ett pris kan saknas. Fyll i rätt pris eller godkänn uttryckligen att dessa rader är kostnadsfria. En skickad faktura måste totalt överstiga 0 kr.</p><label className="flex items-center gap-2 text-sm"><Checkbox checked={zeroPricesApproved} onCheckedChange={checked => setZeroPricesApproved(checked === true)} />Jag har kontrollerat och godkänner samtliga rader med 0 kr</label></div>}
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2"><Label>Fakturanummer</Label><Input type="number" value={invoiceNumber} onChange={event => setInvoiceNumberOverride(Number(event.target.value))} /></div>
               <div className="space-y-2"><Label htmlFor="invoice-date">Fakturadatum</Label><SwedishDateInput id="invoice-date" required type="date" value={invoiceDate} onValueChange={setInvoiceDate} /></div>

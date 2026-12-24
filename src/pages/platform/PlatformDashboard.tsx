@@ -8,9 +8,9 @@ import { Building2, Users, HeadphonesIcon, TrendingUp, AlertCircle, CheckCircle,
 
 const statusBadge = (status: string | null) => {
   switch (status) {
-    case 'active': return <Badge className="bg-green-100 text-green-700 hover:bg-green-100">Aktiv</Badge>;
-    case 'past_due': return <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100">Förfallen</Badge>;
-    case 'cancelled': return <Badge className="bg-red-100 text-red-700 hover:bg-red-100">Avslutad</Badge>;
+    case 'active': return <Badge className="bg-success/10 text-success hover:bg-success/10">Aktiv</Badge>;
+    case 'past_due': return <Badge className="bg-warning/10 text-warning hover:bg-warning/10">Förfallen</Badge>;
+    case 'cancelled': return <Badge className="bg-destructive/10 text-destructive hover:bg-destructive/10">Avslutad</Badge>;
     default: return <Badge variant="outline">Väntar</Badge>;
   }
 };
@@ -56,11 +56,11 @@ export default function PlatformDashboard() {
   const cancelled = companies?.filter((c) => c.subscription_status === 'cancelled') || [];
 
   const stats = [
-    { label: 'Totalt företag', value: totalCompanies, icon: Building2, color: 'text-blue-600 bg-blue-50' },
-    { label: 'Aktiva prenumerationer', value: activeCompanies, icon: CheckCircle, color: 'text-green-600 bg-green-50' },
-    { label: 'Totalt användare', value: totalUsers, icon: Users, color: 'text-violet-600 bg-violet-50' },
-    { label: 'MRR', value: `${mrr.toLocaleString('sv-SE')} kr`, icon: TrendingUp, color: 'text-amber-600 bg-amber-50' },
-    { label: 'Öppna supportärenden', value: openTickets, icon: openTickets > 0 ? AlertCircle : HeadphonesIcon, color: openTickets > 0 ? 'text-red-600 bg-red-50' : 'text-slate-600 bg-slate-50' },
+    { label: 'Totalt företag', value: totalCompanies, icon: Building2, color: 'text-info bg-info/10' },
+    { label: 'Aktiva prenumerationer', value: activeCompanies, icon: CheckCircle, color: 'text-success bg-success/10' },
+    { label: 'Totalt användare', value: totalUsers, icon: Users, color: 'text-[hsl(var(--bill))] bg-[hsl(var(--bill)/.12)]' },
+    { label: 'MRR', value: `${mrr.toLocaleString('sv-SE')} kr`, icon: TrendingUp, color: 'text-warning bg-warning/10' },
+    { label: 'Öppna supportärenden', value: openTickets, icon: openTickets > 0 ? AlertCircle : HeadphonesIcon, color: openTickets > 0 ? 'text-destructive bg-destructive/10' : 'text-muted-foreground bg-muted' },
   ];
 
   return (

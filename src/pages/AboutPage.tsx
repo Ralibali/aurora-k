@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { ArrowRight, Building2, Globe, Shield, Users, Truck, Heart, Send, Loader2 } from 'lucide-react';
+import { Building2, Globe, Shield, Users, Truck, Heart, Send, Loader2 } from 'lucide-react';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 import { usePageMeta } from '@/lib/use-page-meta';
 import { supabase } from '@/integrations/supabase/client';
@@ -257,7 +257,7 @@ export default function AboutPage() {
                 setSubmitting(false);
               }
             }}
-            className="space-y-5 bg-background rounded-xl p-6 md:p-8 border border-border shadow-sm"
+            className="space-y-5 bg-background rounded-[24px] p-6 md:p-8 border border-border shadow-sm"
           >
             <div className="grid sm:grid-cols-2 gap-5">
               <div className="space-y-2">
@@ -289,14 +289,14 @@ export default function AboutPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 bg-primary text-primary-foreground">
+      <section className="py-16">
         <div className="max-w-3xl mx-auto px-4 text-center space-y-6">
           <h2 className="text-2xl md:text-3xl font-bold">Redo att komma igång?</h2>
-          <p className="text-primary-foreground/80 text-lg">Prova Aurora Transport gratis i {TRIAL_DAYS} dagar.</p>
-          <Button asChild size="lg" variant="secondary" className="gap-2">
-            <Link to="/register">Kom igång gratis <ArrowRight className="w-4 h-4" /></Link>
+          <p className="text-muted-foreground text-lg">Prova Aurora Transport gratis i {TRIAL_DAYS} dagar.</p>
+          <Button asChild size="lg">
+            <Link to="/register">Kom igång gratis</Link>
           </Button>
-          <p className="text-sm text-primary-foreground/60">
+          <p className="text-sm text-muted-foreground">
             Aurora Media AB · Org.nr 559272-0220 · Sverige
           </p>
         </div>

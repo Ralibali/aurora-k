@@ -54,7 +54,7 @@ function TimelineStep({ label, time, completed, isLast }: { label: string; time?
   return (
     <div className="flex gap-3">
       <div className="flex flex-col items-center">
-        <div className={`w-3 h-3 rounded-full border-2 shrink-0 ${completed ? 'bg-primary border-primary' : 'bg-white border-slate-300'}`} />
+        <div className={`w-3 h-3 rounded-full border-2 shrink-0 ${completed ? 'bg-primary border-primary' : 'bg-white border-border'}`} />
         {!isLast && <div className={`w-0.5 flex-1 min-h-[24px] ${completed ? 'bg-primary' : 'bg-border'}`} />}
       </div>
       <div className="pb-4">
@@ -260,7 +260,7 @@ function AssignmentDetails({ id }: { id: string }) {
           <AssignmentDeviations assignmentId={assignment.id} canResolve legacyComment={assignment.driver_comment} />
           <AdminWaitingTimes key={`waiting-${assignment.id}`} assignmentId={assignment.id} customer={assignment.customer} invoiced={assignment.invoiced} cancelled={assignment.status === 'cancelled'} />
           {flags.deviation && (
-            <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900">
+            <div className="rounded-xl border border-warning/30 bg-warning/10 p-4 text-warning">
               <div className="flex items-start gap-3">
                 <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
                 <div>
@@ -272,11 +272,11 @@ function AssignmentDetails({ id }: { id: string }) {
           )}
 
           {canInvoice && (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950">
+            <div className="rounded-xl border border-success/30 bg-success/10 p-4 text-success">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="font-semibold">Klart för fakturering</p>
-                  <p className="mt-1 text-sm text-emerald-800">Uppdraget är slutfört och kan göras om till faktura direkt.</p>
+                  <p className="mt-1 text-sm text-success">Uppdraget är slutfört och kan göras om till faktura direkt.</p>
                 </div>
                 <Button onClick={() => navigate('/admin/invoices/new', { state: { customerId: assignment.customer_id, assignmentIds: [assignment.id], startAtStep: 3 } })}>
                   <Receipt className="mr-2 h-4 w-4" /> Skapa faktura
@@ -305,10 +305,10 @@ function AssignmentDetails({ id }: { id: string }) {
               </Select>
             </div>
             <div className="grid gap-2 sm:grid-cols-4">
-              <div className={`rounded-lg border p-3 text-sm ${flags.onWay ? 'border-green-300 bg-green-50 text-green-800' : 'text-muted-foreground'}`}>På väg</div>
-              <div className={`rounded-lg border p-3 text-sm ${flags.arrived ? 'border-green-300 bg-green-50 text-green-800' : 'text-muted-foreground'}`}>Framme</div>
-              <div className={`rounded-lg border p-3 text-sm ${flags.working ? 'border-green-300 bg-green-50 text-green-800' : 'text-muted-foreground'}`}>Arbete pågår</div>
-              <div className={`rounded-lg border p-3 text-sm ${flags.deviation ? 'border-amber-300 bg-amber-50 text-amber-800' : 'text-muted-foreground'}`}>Avvikelse</div>
+              <div className={`rounded-lg border p-3 text-sm ${flags.onWay ? 'border-success/30 bg-success/10 text-success' : 'text-muted-foreground'}`}>På väg</div>
+              <div className={`rounded-lg border p-3 text-sm ${flags.arrived ? 'border-success/30 bg-success/10 text-success' : 'text-muted-foreground'}`}>Framme</div>
+              <div className={`rounded-lg border p-3 text-sm ${flags.working ? 'border-success/30 bg-success/10 text-success' : 'text-muted-foreground'}`}>Arbete pågår</div>
+              <div className={`rounded-lg border p-3 text-sm ${flags.deviation ? 'border-warning/30 bg-warning/10 text-warning' : 'text-muted-foreground'}`}>Avvikelse</div>
             </div>
           </div>
 

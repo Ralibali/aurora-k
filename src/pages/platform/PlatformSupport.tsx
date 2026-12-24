@@ -159,9 +159,9 @@ export default function PlatformSupport() {
             <p className="text-sm text-muted-foreground mb-3 whitespace-pre-wrap">{ticket.message}</p>
 
             {ticket.admin_reply && (
-              <div className="bg-blue-50 rounded-lg p-3 mb-3 border border-blue-100">
-                <p className="text-xs font-medium text-blue-700 mb-1">Svar från Aurora Media:</p>
-                <p className="text-sm text-blue-900 whitespace-pre-wrap">{ticket.admin_reply}</p>
+              <div className="bg-info/10 rounded-lg p-3 mb-3 border border-blue-100">
+                <p className="text-xs font-medium text-info mb-1">Svar från Aurora Media:</p>
+                <p className="text-sm text-info whitespace-pre-wrap">{ticket.admin_reply}</p>
               </div>
             )}
 

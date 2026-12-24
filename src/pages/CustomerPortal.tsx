@@ -91,7 +91,7 @@ function DeliveryProofCard({ assignment }: { assignment: PortalAssignment }) {
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-xl border bg-white p-3">
+          <div className="rounded-[24px] border bg-card p-3">
             <div className="mb-2 flex items-center gap-2 text-sm font-semibold"><Camera className="h-4 w-4" /> Fraktsedel / foto</div>
             {assignment.consignment_photo_url ? (
               <a href={assignment.consignment_photo_url} target="_blank" rel="noreferrer" className="block" aria-label={`Öppna fraktsedelsfoto för ${assignment.title} i ny flik`}>
@@ -99,11 +99,11 @@ function DeliveryProofCard({ assignment }: { assignment: PortalAssignment }) {
               </a>
             ) : <p className="text-sm text-muted-foreground">Inget foto uppladdat.</p>}
           </div>
-          <div className="rounded-xl border bg-white p-3">
+          <div className="rounded-[24px] border bg-card p-3">
             <div className="mb-2 flex items-center gap-2 text-sm font-semibold"><FileSignature className="h-4 w-4" /> Mottagarsignatur</div>
             {assignment.signature_url ? (
               <a href={assignment.signature_url} target="_blank" rel="noreferrer" className="block" aria-label={`Öppna mottagarsignatur för ${assignment.title} i ny flik`}>
-                <img src={assignment.signature_url} alt="Mottagarsignatur" loading="lazy" className="max-h-72 w-full rounded-lg border bg-white object-contain p-3" />
+                <img src={assignment.signature_url} alt="Mottagarsignatur" loading="lazy" className="max-h-72 w-full rounded-[24px] border bg-white object-contain p-3" />
               </a>
             ) : <p className="text-sm text-muted-foreground">Ingen signatur registrerad.</p>}
           </div>
@@ -225,8 +225,8 @@ export default function CustomerPortal() {
         <div className="portal-topbar"><AuroraBrand /><span>Kundportal</span></div>
         <div className="portal-container">
           <div className="portal-heading"><div><p className="portal-eyebrow">{settings?.company_name || 'Aurora Transport'}</p><h1>{customer?.name}</h1><p className="portal-description">Dina transporter, underlag och förfrågningar.</p></div><div className="portal-actions"><Button className="portal-primary" onClick={() => { setActiveTab('booking'); document.getElementById('portal-tabs')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }); }}><CalendarPlus aria-hidden="true" />Ny bokning</Button><Button variant="outline" disabled={copyStatus === 'copying'} onClick={() => void copyPortalLink()}>{copyStatus === 'copied' ? 'Länken är kopierad' : copyStatus === 'copying' ? 'Kopierar…' : 'Kopiera portallänk'}</Button></div></div>
-          {copyStatus === 'copied' && <p role="status" className="mb-5 text-sm text-[#555]">Portallänken har kopierats.</p>}
-          {copyStatus === 'failed' && <p role="alert" className="mb-5 text-sm text-[#a62626]">Länken kunde inte kopieras. Kopiera adressen från webbläsarens adressfält.</p>}
+          {copyStatus === 'copied' && <p role="status" className="mb-5 text-sm text-muted-foreground">Portallänken har kopierats.</p>}
+          {copyStatus === 'failed' && <p role="alert" className="mb-5 text-sm text-destructive">Länken kunde inte kopieras. Kopiera adressen från webbläsarens adressfält.</p>}
           <div className="portal-stats">
             <button type="button" onClick={() => setActiveTab('assignments')}><span>Aktiva uppdrag</span><strong>{stats.activeAssignments}</strong></button>
             <button type="button" onClick={() => setActiveTab('proof')}><span>Leveransbevis</span><strong>{proofAssignments.length}</strong></button>

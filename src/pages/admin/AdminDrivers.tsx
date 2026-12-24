@@ -648,7 +648,7 @@ export default function AdminDrivers() {
           </div>
         </div>
 
-        {assignmentsError && !showingDemo && <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><AlertTriangle className="h-4 w-4 shrink-0" /><p className="min-w-0 flex-1">Uppdragsläget och timmarna kunde inte hämtas.</p><Button variant="outline" size="sm" disabled={assignmentsFetching} onClick={() => void refetchAssignments()}>Försök igen</Button></div>}
+        {assignmentsError && !showingDemo && <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning"><AlertTriangle className="h-4 w-4 shrink-0" /><p className="min-w-0 flex-1">Uppdragsläget och timmarna kunde inte hämtas.</p><Button variant="outline" size="sm" disabled={assignmentsFetching} onClick={() => void refetchAssignments()}>Försök igen</Button></div>}
 
         {/* Tabs: Drivers / Invitations */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>

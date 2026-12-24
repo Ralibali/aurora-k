@@ -171,9 +171,9 @@ export default function PlatformLeads() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
         {[
           { label: 'Totalt', value: counts.total, color: 'text-foreground' },
-          { label: 'Nya', value: counts.new, color: 'text-blue-600' },
-          { label: 'Kontaktade', value: counts.contacted, color: 'text-amber-600' },
-          { label: 'Konverterade', value: counts.converted, color: 'text-emerald-600' },
+          { label: 'Nya', value: counts.new, color: 'text-info' },
+          { label: 'Kontaktade', value: counts.contacted, color: 'text-warning' },
+          { label: 'Konverterade', value: counts.converted, color: 'text-success' },
         ].map((s) => (
           <Card key={s.label}>
             <CardContent className="py-3 px-4">

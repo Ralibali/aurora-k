@@ -113,9 +113,9 @@ function DemoLeadForm({ source }: { source: Extract<EventSource, 'standalone_dem
 
   if (submitted) return (
     <div className="py-8 text-center" role="status" aria-live="polite">
-      <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-600" />
-      <h2 className="mt-4 text-2xl font-black text-slate-950">Tack! Vi har fått din förfrågan.</h2>
-      <p className="mx-auto mt-3 max-w-md text-slate-600">Vi återkommer via e-post eller telefon för att bekräfta en tid som passar.</p>
+      <CheckCircle2 className="mx-auto h-14 w-14 text-success" />
+      <h2 className="mt-4 text-2xl font-bold text-foreground">Tack! Vi har fått din förfrågan.</h2>
+      <p className="mx-auto mt-3 max-w-md text-muted-foreground">Vi återkommer via e-post eller telefon för att bekräfta en tid som passar.</p>
     </div>
   );
 
@@ -147,11 +147,11 @@ function DemoLeadForm({ source }: { source: Extract<EventSource, 'standalone_dem
           {HEARD_ABOUT_OPTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
         </select>
       </div>
-      {errorMessage && <p id={`${source}-error`} className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700" role="alert">{errorMessage}</p>}
-      <Button type="submit" size="lg" disabled={submitting} className="h-12 w-full rounded-xl bg-[#123b88] text-base font-black text-white hover:bg-[#0f2f6e]">
+      {errorMessage && <p id={`${source}-error`} className="rounded-xl bg-destructive/15 px-4 py-3 text-sm font-semibold text-destructive" role="alert">{errorMessage}</p>}
+      <Button type="submit" size="lg" disabled={submitting} className="h-12 w-full rounded-xl text-base">
         <Send className="mr-2 h-4 w-4" />{submitting ? 'Skickar...' : 'Boka kostnadsfri demo'}
       </Button>
-      <p className="text-center text-xs text-slate-500">15 minuter · Ingen bindningstid · Ingen betalning</p>
+      <p className="text-center text-xs text-muted-foreground">15 minuter · Ingen bindningstid · Ingen betalning</p>
     </form>
   );
 }
@@ -220,20 +220,20 @@ export function MobileConversionShell() {
 
   return (
     <>
-      {menuOpen && <div id="mobile-conversion-navigation" className="fixed inset-x-0 top-16 z-[70] border-b border-slate-200 bg-white p-4 shadow-xl md:hidden">
+      {menuOpen && <div id="mobile-conversion-navigation" className="fixed inset-x-0 top-16 z-[70] border-b border-border bg-card p-4 shadow-xl md:hidden">
         <nav className="grid gap-2" aria-label="Mobilmeny">
-          {[['funktioner', 'Funktioner'], ['flode', 'Så fungerar det'], ['pris', 'Pris'], ['faq', 'Vanliga frågor']].map(([id, label]) => <button key={id} onClick={() => scrollTo(id)} className="rounded-xl px-4 py-3 text-left text-sm font-black text-slate-700 hover:bg-slate-50">{label}</button>)}
-          <Button onClick={() => openDemo('mobile_menu')} className="mt-2 h-12 rounded-xl bg-[#123b88] font-black text-white hover:bg-[#0f2f6e]">Boka demo</Button>
-          <a href="/login" className="rounded-xl px-4 py-3 text-center text-sm font-black text-slate-600">Logga in</a>
+          {[['funktioner', 'Funktioner'], ['flode', 'Så fungerar det'], ['pris', 'Pris'], ['faq', 'Vanliga frågor']].map(([id, label]) => <button key={id} onClick={() => scrollTo(id)} className="rounded-xl px-4 py-3 text-left text-sm font-bold text-muted-foreground hover:bg-muted">{label}</button>)}
+          <Button onClick={() => openDemo('mobile_menu')} className="mt-2 h-12 rounded-xl">Boka demo</Button>
+          <a href="/login" className="rounded-xl px-4 py-3 text-center text-sm font-bold text-muted-foreground">Logga in</a>
         </nav>
       </div>}
-      <div className="home-mobile-cta fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-12px_36px_rgba(15,23,42,0.14)] backdrop-blur md:hidden">
-        <Button onClick={() => openDemo('mobile_sticky')} className="h-12 w-full rounded-xl bg-[#123b88] text-base font-black text-white hover:bg-[#0f2f6e]">Boka kostnadsfri demo <ArrowRight className="ml-2 h-4 w-4" /></Button>
+      <div className="home-mobile-cta fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+        <Button onClick={() => openDemo('mobile_sticky')} className="h-12 w-full rounded-xl text-base">Boka kostnadsfri demo <ArrowRight className="ml-2 h-4 w-4" /></Button>
       </div>
       {demoOpen && <div className="fixed inset-0 z-[200] overflow-y-auto bg-slate-950/70 p-4 backdrop-blur-sm md:hidden" role="dialog" aria-modal="true" aria-labelledby="mobile-demo-title">
-        <div className="mx-auto mt-8 max-w-lg rounded-[2rem] bg-white p-6 shadow-2xl">
-          <div className="flex items-start justify-between gap-4"><div><h2 id="mobile-demo-title" className="text-2xl font-black text-slate-950">Boka 15 min demo</h2><p className="mt-2 text-sm leading-6 text-slate-600">Tre obligatoriska fält. Vi återkommer och bekräftar en tid.</p></div>
-            <button onClick={() => setDemoOpen(false)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Stäng demoformulär"><X className="h-5 w-5" /></button></div>
+        <div className="mx-auto mt-8 max-w-lg rounded-[2rem] bg-card p-6 shadow-2xl">
+          <div className="flex items-start justify-between gap-4"><div><h2 id="mobile-demo-title" className="text-2xl font-bold text-foreground">Boka 15 min demo</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Tre obligatoriska fält. Vi återkommer och bekräftar en tid.</p></div>
+            <button onClick={() => setDemoOpen(false)} className="rounded-lg p-2 text-muted-foreground hover:bg-muted" aria-label="Stäng demoformulär"><X className="h-5 w-5" /></button></div>
           <div className="mt-6"><DemoLeadForm source="mobile_demo" /></div>
         </div>
       </div>}

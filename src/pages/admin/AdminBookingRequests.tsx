@@ -86,9 +86,9 @@ export default function AdminBookingRequests() {
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
-          <Card><CardContent className="flex items-center gap-4 p-5"><div className="rounded-2xl bg-blue-50 p-3 text-blue-600"><Inbox className="h-5 w-5" /></div><div><p className="text-2xl font-bold">{pending}</p><p className="text-sm text-muted-foreground">Nya förfrågningar</p></div></CardContent></Card>
-          <Card><CardContent className="flex items-center gap-4 p-5"><div className="rounded-2xl bg-amber-50 p-3 text-amber-600"><AlertTriangle className="h-5 w-5" /></div><div><p className="text-2xl font-bold">{urgent}</p><p className="text-sm text-muted-foreground">Brådskande</p></div></CardContent></Card>
-          <Card><CardContent className="flex items-center gap-4 p-5"><div className="rounded-2xl bg-emerald-50 p-3 text-emerald-600"><Check className="h-5 w-5" /></div><div><p className="text-2xl font-bold">{accepted}</p><p className="text-sm text-muted-foreground">Accepterade</p></div></CardContent></Card>
+          <Card><CardContent className="flex items-center gap-4 p-5"><div className="rounded-2xl bg-info/10 p-3 text-info"><Inbox className="h-5 w-5" /></div><div><p className="text-2xl font-bold">{pending}</p><p className="text-sm text-muted-foreground">Nya förfrågningar</p></div></CardContent></Card>
+          <Card><CardContent className="flex items-center gap-4 p-5"><div className="rounded-2xl bg-warning/10 p-3 text-warning"><AlertTriangle className="h-5 w-5" /></div><div><p className="text-2xl font-bold">{urgent}</p><p className="text-sm text-muted-foreground">Brådskande</p></div></CardContent></Card>
+          <Card><CardContent className="flex items-center gap-4 p-5"><div className="rounded-2xl bg-success/10 p-3 text-success"><Check className="h-5 w-5" /></div><div><p className="text-2xl font-bold">{accepted}</p><p className="text-sm text-muted-foreground">Accepterade</p></div></CardContent></Card>
         </div>
 
         <Card>
@@ -140,10 +140,10 @@ export default function AdminBookingRequests() {
                   {filtered.map((r) => {
                     const urgentRequest = isUrgent(r.description);
                     return (
-                      <TableRow key={r.id} className={r.status === 'pending' ? 'bg-blue-50/40' : undefined}>
+                      <TableRow key={r.id} className={r.status === 'pending' ? 'bg-info/10' : undefined}>
                         <TableCell className="font-medium">
                           {r.customer_name}
-                          {urgentRequest && <Badge variant="outline" className="mt-1 block w-fit border-amber-300 bg-amber-50 text-amber-700">Brådskande</Badge>}
+                          {urgentRequest && <Badge variant="outline" className="mt-1 block w-fit border-warning/30 bg-warning/10 text-warning">Brådskande</Badge>}
                         </TableCell>
                         <TableCell className="max-w-[380px]">
                           <p className="font-medium">{r.title}</p>
@@ -162,7 +162,7 @@ export default function AdminBookingRequests() {
                             </Button>
                             {r.status === 'pending' && (
                               <>
-                                <Button variant="ghost" size="icon" title="Acceptera" onClick={() => update.mutate({ id: r.id, status: 'accepted' })}><Check className="h-3.5 w-3.5 text-green-600" /></Button>
+                                <Button variant="ghost" size="icon" title="Acceptera" onClick={() => update.mutate({ id: r.id, status: 'accepted' })}><Check className="h-3.5 w-3.5 text-success" /></Button>
                                 <Button variant="ghost" size="icon" title="Avvisa" onClick={() => update.mutate({ id: r.id, status: 'rejected' })}><X className="h-3.5 w-3.5 text-destructive" /></Button>
                               </>
                             )}

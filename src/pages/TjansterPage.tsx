@@ -9,8 +9,7 @@ import { Button } from '@/components/ui/button';
 import { MarketingFaq } from '@/components/MarketingFaq';
 import {
   Truck, MapPin, Smartphone, FileText, Users, BarChart3,
-  Car, CalendarDays, Globe, Check, ArrowRight, Zap,
-} from 'lucide-react';
+  Car, CalendarDays, Globe, Check, Zap } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 import { usePageMeta } from '@/lib/use-page-meta';
@@ -129,7 +128,7 @@ function Navbar() { return <MarketingHeader />; }
 
 function Hero() {
   return (
-    <section className="pt-20 pb-20 bg-background" style={{ backgroundImage: 'radial-gradient(circle, hsl(var(--border)) 1px, transparent 1px)', backgroundSize: '20px 20px' }}>
+    <section className="pt-20 pb-20 bg-background">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
         <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="inline-flex px-4 py-1.5 rounded-full bg-primary/10 text-sm font-medium text-primary mb-6">
           Fast pris per företag · Obegränsat antal förare
@@ -142,10 +141,10 @@ function Hero() {
         </motion.p>
         <MarketingOffer />
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="flex flex-col sm:flex-row gap-3 justify-center">
-          <Button size="lg" asChild className="rounded-xl px-8 py-6 text-base font-semibold">
+          <Button size="lg" asChild className="px-8 py-6 text-base font-semibold">
             <Link to="/register">Kom igång</Link>
           </Button>
-          <Button size="lg" variant="outline" asChild className="rounded-xl px-8 py-6 text-base font-semibold">
+          <Button size="lg" variant="outline" asChild className="px-8 py-6 text-base font-semibold">
             <Link to="/boka-demo">Boka en genomgång</Link>
           </Button>
         </motion.div>
@@ -176,7 +175,7 @@ function ServicesGrid() {
               viewport={{ once: true }}
               custom={i}
               variants={fadeUp}
-              className="bg-card rounded-xl border border-border p-6 hover:shadow-lg transition-shadow"
+              className="bg-card rounded-[24px] border border-border p-6 hover:shadow-lg transition-shadow"
             >
               <div className="w-11 h-11 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
                 <s.icon className="h-5 w-5 text-primary" />
@@ -204,12 +203,12 @@ function PricingSection() {
           </motion.p>
         </motion.div>
 
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={2} variants={fadeUp} className="bg-card rounded-2xl border border-border overflow-hidden shadow-sm">
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={2} variants={fadeUp} className="bg-card rounded-[24px] border border-border overflow-hidden shadow-sm">
           {/* Header */}
-          <div className="bg-primary p-6 text-center">
-            <h3 className="text-xl font-bold text-primary-foreground">Aurora Transport</h3>
-            <p className="text-4xl font-bold text-primary-foreground mt-2">{formatSek(MONTHLY_FEE_SEK)}<span className="text-lg font-normal opacity-80">/mån</span></p>
-            <p className="text-sm text-primary-foreground/70 mt-1">+ {setupPrice} i startavgift, exkl. moms</p>
+          <div className="bg-[image:var(--panel)] p-6 text-center">
+            <h3 className="text-xl font-bold">Aurora Transport</h3>
+            <p className="text-4xl font-bold mt-2">{formatSek(MONTHLY_FEE_SEK)}<span className="text-lg font-normal opacity-80">/mån</span></p>
+            <p className="text-sm text-muted-foreground mt-1">+ {setupPrice} i startavgift, exkl. moms</p>
           </div>
           {/* Rows */}
           <div className="divide-y divide-border">
@@ -222,7 +221,7 @@ function PricingSection() {
           </div>
           <div className="p-6 text-center">
             <Button size="lg" asChild className="rounded-xl px-10 py-5 text-base font-semibold">
-              <Link to="/register">Kom igång nu <ArrowRight className="ml-2 h-4 w-4" /></Link>
+              <Link to="/register">Kom igång nu</Link>
             </Button>
             <p className="text-xs text-muted-foreground mt-3">Ingen bindningstid. Avsluta när du vill.</p>
           </div>
@@ -254,7 +253,7 @@ function Advantages() {
               viewport={{ once: true }}
               custom={i}
               variants={fadeUp}
-              className="flex items-start gap-3 bg-card rounded-lg border border-border p-5"
+              className="flex items-start gap-3 bg-card rounded-[24px] border border-border p-5"
             >
               <div className="mt-0.5 w-6 h-6 rounded-full bg-[hsl(var(--success))]/10 flex items-center justify-center flex-shrink-0">
                 <Check className="h-3.5 w-3.5 text-[hsl(var(--success))]" />
@@ -352,7 +351,7 @@ function DemoSection() {
           </motion.p>
           <motion.div custom={3} variants={fadeUp}>
             <Button size="lg" variant="outline" asChild className="rounded-xl px-8 py-5 text-base font-semibold">
-              <Link to="/demo">Öppna demo <ArrowRight className="ml-2 h-4 w-4" /></Link>
+              <Link to="/demo">Öppna demo</Link>
             </Button>
           </motion.div>
         </motion.div>
@@ -363,16 +362,16 @@ function DemoSection() {
 
 function FinalCta() {
   return (
-    <section className="py-20 bg-[hsl(222,47%,11%)] text-white">
+    <section className="py-20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center">
         <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold mb-4">
           Redo att digitalisera ert åkeri?
         </motion.h2>
-        <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-slate-400 mb-8">
+        <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-muted-foreground mb-8">
           {SUBSCRIPTION_PRICE} Ingen bindningstid.
         </motion.p>
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={2} variants={fadeUp}>
-          <Button size="lg" asChild className="rounded-xl px-10 py-6 text-base font-semibold bg-white text-[hsl(222,47%,11%)] hover:bg-white/90">
+          <Button size="lg" asChild className="px-10 py-6 text-base font-semibold">
             <Link to="/register">Skapa ditt konto nu</Link>
           </Button>
         </motion.div>

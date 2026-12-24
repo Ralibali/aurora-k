@@ -34,8 +34,8 @@ export default function ForgotPasswordPage() {
     <AuthShell compact title={sent ? 'Kolla din inkorg' : 'Glömt lösenord?'} description={sent ? undefined : 'Ange din e-post så skickar vi en länk för att välja ett nytt lösenord.'} footer={<Link to="/login" className="inline-flex min-h-11 items-center gap-2"><ArrowLeft size={15} />Tillbaka till inloggning</Link>}>
       {sent ? <div className="space-y-5" role="status">
         <CheckCircle2 className="auth-success-icon" aria-hidden="true" />
-        <p className="text-sm leading-7 text-[#555]">Om kontot finns skickas ett e-postmeddelande till <strong className="break-all text-[#111]">{email}</strong> med en länk för att återställa lösenordet.</p>
-        <p className="text-xs leading-6 text-[#666]">Hittar du inte mejlet? Titta i skräpposten och kontrollera att adressen stämmer.</p>
+        <p className="text-sm leading-7 text-muted-foreground">Om kontot finns skickas ett e-postmeddelande till <strong className="break-all text-foreground">{email}</strong> med en länk för att återställa lösenordet.</p>
+        <p className="text-xs leading-6 text-muted-foreground">Hittar du inte mejlet? Titta i skräpposten och kontrollera att adressen stämmer.</p>
         <Button variant="outline" className="w-full" onClick={() => setSent(false)}>Ange en annan e-post</Button>
       </div> : <form onSubmit={handleSubmit} className="space-y-5">
         {formError && <p role="alert" className="auth-error">{formError}</p>}

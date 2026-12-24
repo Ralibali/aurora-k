@@ -4,7 +4,7 @@ import { useNavigate, Link, useSearchParams, useLocation } from 'react-router-do
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Mail, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { Mail, Eye, EyeOff } from 'lucide-react';
 import { AuthShell } from '@/components/auth/AuthShell';
 import { SUBSCRIPTION_PRICE } from '@/lib/transport-pricing';
 import { TRIAL_DAYS } from '@/lib/trial';
@@ -23,11 +23,11 @@ function getPasswordStrength(pw: string): { label: string; pct: number; color: s
   if (/[A-Z]/.test(pw)) score++;
   if (/[0-9]/.test(pw)) score++;
   if (/[^A-Za-z0-9]/.test(pw)) score++;
-  if (score <= 1) return { label: 'Svagt', pct: 20, color: 'bg-red-500' };
+  if (score <= 1) return { label: 'Svagt', pct: 20, color: 'bg-destructive/150' };
   if (score <= 2) return { label: 'Okej', pct: 40, color: 'bg-orange-500' };
   if (score <= 3) return { label: 'Bra', pct: 60, color: 'bg-yellow-500' };
-  if (score <= 4) return { label: 'Starkt', pct: 80, color: 'bg-emerald-500' };
-  return { label: 'Mycket starkt', pct: 100, color: 'bg-emerald-600' };
+  if (score <= 4) return { label: 'Starkt', pct: 80, color: 'bg-success' };
+  return { label: 'Mycket starkt', pct: 100, color: 'bg-success' };
 }
 
 export default function RegisterPage() {
@@ -154,7 +154,7 @@ export default function RegisterPage() {
   if (confirmationEmail && !session) return <AuthShell compact title="Bekräfta din e-post" footer={<Link to="/forgot-password">Återställ lösenord</Link>}>
     <Mail className="auth-success-icon" aria-hidden="true" />
     {registrationError && <p role="alert" className="auth-error mb-5">{registrationError}</p>}
-    <div className="space-y-5"><p className="text-sm leading-7 text-[#555]">Om adressen kan registreras skickas en bekräftelselänk till <strong className="break-all text-[#111]">{confirmationEmail}</strong>. Öppna länken för att slutföra registreringen. Provperioden börjar när företaget har skapats.</p><p className="text-sm leading-6 text-[#666]">Har du redan ett konto? Logga in eller återställ ditt lösenord.</p><Button className="auth-submit" disabled={submitting} onClick={() => void resendConfirmation()}>{submitting ? 'Skickar…' : 'Skicka mejlet igen'}</Button><Button asChild variant="outline" className="w-full"><Link to="/login">Jag har bekräftat — logga in</Link></Button></div>
+    <div className="space-y-5"><p className="text-sm leading-7 text-muted-foreground">Om adressen kan registreras skickas en bekräftelselänk till <strong className="break-all text-foreground">{confirmationEmail}</strong>. Öppna länken för att slutföra registreringen. Provperioden börjar när företaget har skapats.</p><p className="text-sm leading-6 text-muted-foreground">Har du redan ett konto? Logga in eller återställ ditt lösenord.</p><Button className="auth-submit" disabled={submitting} onClick={() => void resendConfirmation()}>{submitting ? 'Skickar…' : 'Skicka mejlet igen'}</Button><Button asChild variant="outline" className="w-full"><Link to="/login">Jag har bekräftat — logga in</Link></Button></div>
   </AuthShell>;
 
   const errorFor = (field: string) => ({ 'aria-invalid': Boolean(errors[field]), 'aria-describedby': errors[field] ? `${field}-error` : undefined });
@@ -164,7 +164,7 @@ export default function RegisterPage() {
     <AuthShell wide title={session ? 'Slutför ditt konto' : 'Testa Aurora i 14 dagar'} description="Inget betalkort behövs. Kontot pausas efter provperioden om du väljer att inte fortsätta." footer={<>Har du redan ett konto? <Link to="/login">Logga in</Link></>}>
       {cancelled && <p className="auth-note mb-5">Betalningen avbröts. Du kan försöka igen.</p>}
       {registrationError && <p role="alert" className="auth-error mb-5">{registrationError}</p>}
-      {session && <p className="mb-5 break-all text-sm text-[#666]">Slutför företagsregistreringen för {session.user.email}.</p>}
+      {session && <p className="mb-5 break-all text-sm text-muted-foreground">Slutför företagsregistreringen för {session.user.email}.</p>}
       <form onSubmit={handleSubmit} noValidate className="space-y-6">
         {Object.keys(errors).length > 0 && <p role="alert" className="auth-error">Kontrollera de markerade uppgifterna nedan.</p>}
         <fieldset className="auth-group" disabled={submitting}><legend>Företaget</legend><div className="auth-field-grid">
@@ -179,7 +179,7 @@ export default function RegisterPage() {
           <div className="auth-field"><Label htmlFor="confirmPassword">Bekräfta lösenord *</Label><Input id="confirmPassword" name="confirmPassword" autoComplete="new-password" type={showPassword ? 'text' : 'password'} required {...errorFor('confirmPassword')} placeholder="Upprepa lösenord" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} className="auth-input" />{fieldError('confirmPassword')}</div>
         </div></fieldset>}
         {!termsAlreadyAccepted && <div className="space-y-2"><label htmlFor="acceptTerms" className="auth-agreement"><input id="acceptTerms" type="checkbox" checked={acceptedTerms} onChange={event => setAcceptedTerms(event.target.checked)} required aria-invalid={Boolean(errors.terms)} aria-describedby={errors.terms ? 'acceptTerms-error' : undefined} /><span>Jag godkänner Aurora Transports <a href={TERMS_PATH} target="_blank" rel="noopener">allmänna villkor</a> och <a href={DPA_PATH} target="_blank" rel="noopener">personuppgiftsbiträdesavtal</a> för företaget och har rätt att ingå avtalet.</span></label>{errors.terms && <p id="acceptTerms-error" className="auth-field-error">{errors.terms}</p>}</div>}
-        <Button type="submit" className="auth-submit" disabled={submitting}>{submitting ? 'Skapar konto…' : session ? 'Slutför registreringen' : 'Starta gratis provperiod'}<ArrowRight size={16} aria-hidden="true" /></Button>
+        <Button type="submit" className="auth-submit" disabled={submitting}>{submitting ? 'Skapar konto…' : session ? 'Slutför registreringen' : 'Starta gratis provperiod'}</Button>
         <p className="auth-note">Om ni väljer en prenumeration betalar ni {SUBSCRIPTION_PRICE} Ingen bindningstid. <Link to="/#pris">Se hela prislistan.</Link></p>
       </form>
     </AuthShell>

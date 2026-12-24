@@ -67,7 +67,7 @@ export default function InvoicesPage() {
   return (
     <AdminLayout title="Fakturor">
       <div className="max-w-6xl space-y-5">
-        {showingDemo && <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">Demo-läge — statusändringar är avstängda.</div>}
+        {showingDemo && <div className="rounded-lg border border-warning/30 bg-warning/10 px-4 py-2.5 text-xs text-warning">Demo-läge — statusändringar är avstängda.</div>}
         <div className="flex flex-wrap gap-3">
           <div className="relative min-w-0 basis-full flex-1 sm:basis-auto"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input aria-label="Sök fakturanummer eller kund" className="pl-9" placeholder="Sök fakturanr eller kund" value={search} onChange={event => setSearch(event.target.value)} /></div>
           <Select value={statusFilter} onValueChange={setStatusFilter}><SelectTrigger aria-label="Filtrera fakturastatus" className="w-full sm:w-[160px]"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Alla statusar</SelectItem><SelectItem value="draft">Utkast</SelectItem><SelectItem value="sent">Skickad</SelectItem><SelectItem value="paid">Betald</SelectItem><SelectItem value="overdue">Förfallen</SelectItem></SelectContent></Select>

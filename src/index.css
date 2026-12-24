@@ -15,83 +15,86 @@ input:-webkit-autofill:focus {
 
 @layer base {
   :root {
-    /* Shared Juice visual system. Blue action colors meet text contrast. */
-    --background: 0 0% 97%;
-    --foreground: 0 0% 7%;
+    /* Daylight: the workspace for people who prefer a light screen. */
+    --background: 216 60% 96%;
+    --foreground: 220 62% 15%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 7%;
+    --card-foreground: 220 62% 15%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 7%;
-    --primary: 212 100% 44%;
+    --popover-foreground: 220 62% 15%;
+    --primary: 220 62% 25%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 95%;
-    --secondary-foreground: 0 0% 13%;
-    --muted: 0 0% 95%;
-    --muted-foreground: 0 0% 40%;
-    --accent: 212 100% 96%;
-    --accent-foreground: 212 100% 36%;
-    --destructive: 0 72% 45%;
+    --secondary: 216 52% 93%;
+    --secondary-foreground: 220 60% 20%;
+    --muted: 216 50% 94%;
+    --muted-foreground: 219 22% 38%;
+    --accent: 206 86% 92%;
+    --accent-foreground: 212 78% 28%;
+    --destructive: 354 66% 43%;
     --destructive-foreground: 0 0% 100%;
-    --success: 152 58% 30%;
+    --success: 156 70% 25%;
     --success-foreground: 0 0% 100%;
-    --warning: 31 92% 34%;
+    --warning: 32 92% 30%;
     --warning-foreground: 0 0% 100%;
-    --info: 212 100% 44%;
+    --info: 208 84% 34%;
     --info-foreground: 0 0% 100%;
-    --border: 0 0% 91%;
-    --input: 0 0% 82%;
-    --ring: 212 100% 44%;
-    --radius: 0.5rem;
-    --sidebar-background: 120 4% 4%;
-    --sidebar-foreground: 0 0% 94%;
-    --sidebar-primary: 212 100% 58%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 12%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 0 0% 17%;
-    --sidebar-ring: 212 100% 58%;
-    --sidebar-muted: 0 0% 66%;
-    --card-shadow: 0 8px 24px rgba(17, 17, 17, 0.05);
-    --card-shadow-soft: 0 1px 3px rgba(17, 17, 17, 0.035);
+    --bill: 256 48% 45%;
+    --border: 216 44% 87%;
+    --input: 216 30% 74%;
+    --ring: 208 84% 40%;
+    --radius: 0.875rem;
+    --sidebar-background: 220 66% 14%;
+    --sidebar-foreground: 214 100% 97%;
+    --sidebar-primary: 201 89% 67%;
+    --sidebar-primary-foreground: 220 60% 14%;
+    --sidebar-accent: 219 50% 24%;
+    --sidebar-accent-foreground: 214 100% 97%;
+    --sidebar-border: 218 40% 28%;
+    --sidebar-ring: 201 89% 67%;
+    --sidebar-muted: 215 45% 78%;
+    --card-shadow: 0 10px 30px rgb(16 38 77 / 0.07);
+    --card-shadow-soft: 0 1px 3px rgb(16 38 77 / 0.05);
   }
 
+  /* Night: the public pages, and the workspace in dark mode. */
   .dark {
-    --background: 120 4% 5%;
-    --foreground: 0 0% 96%;
-    --card: 120 3% 8%;
-    --card-foreground: 0 0% 96%;
-    --popover: 120 3% 8%;
-    --popover-foreground: 0 0% 96%;
-    --primary: 212 100% 67%;
-    --primary-foreground: 0 0% 7%;
-    --secondary: 0 0% 14%;
-    --secondary-foreground: 0 0% 94%;
-    --muted: 0 0% 13%;
-    --muted-foreground: 0 0% 68%;
-    --accent: 212 30% 16%;
-    --accent-foreground: 212 100% 80%;
-    --destructive: 0 76% 65%;
-    --destructive-foreground: 0 0% 7%;
-    --success: 152 57% 62%;
-    --success-foreground: 0 0% 7%;
-    --warning: 38 94% 63%;
-    --warning-foreground: 0 0% 7%;
-    --info: 212 100% 67%;
-    --info-foreground: 0 0% 7%;
-    --border: 0 0% 20%;
-    --input: 0 0% 29%;
-    --ring: 212 100% 67%;
-    --sidebar-background: 120 4% 4%;
-    --sidebar-foreground: 0 0% 94%;
-    --sidebar-primary: 212 100% 67%;
-    --sidebar-primary-foreground: 0 0% 7%;
-    --sidebar-accent: 0 0% 13%;
-    --sidebar-accent-foreground: 0 0% 94%;
-    --sidebar-border: 0 0% 20%;
-    --sidebar-ring: 212 100% 67%;
-    --sidebar-muted: 0 0% 66%;
-    --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
-    --card-shadow-soft: 0 1px 3px rgba(0, 0, 0, 0.12);
+    --background: 220 64% 11%;
+    --foreground: 214 100% 97%;
+    --card: 219 54% 19%;
+    --card-foreground: 214 100% 97%;
+    --popover: 219 54% 18%;
+    --popover-foreground: 214 100% 97%;
+    --primary: 214 100% 97%;
+    --primary-foreground: 220 62% 18%;
+    --secondary: 218 46% 27%;
+    --secondary-foreground: 214 100% 97%;
+    --muted: 218 46% 25%;
+    --muted-foreground: 215 52% 81%;
+    --accent: 214 46% 31%;
+    --accent-foreground: 201 100% 88%;
+    --destructive: 356 100% 78%;
+    --destructive-foreground: 220 62% 12%;
+    --success: 154 68% 66%;
+    --success-foreground: 220 62% 12%;
+    --warning: 41 100% 68%;
+    --warning-foreground: 220 62% 12%;
+    --info: 201 89% 70%;
+    --info-foreground: 220 62% 12%;
+    --bill: 256 100% 84%;
+    --border: 217 38% 34%;
+    --input: 216 36% 46%;
+    --ring: 201 89% 67%;
+    --sidebar-background: 220 66% 9%;
+    --sidebar-foreground: 214 100% 97%;
+    --sidebar-primary: 201 89% 67%;
+    --sidebar-primary-foreground: 220 60% 14%;
+    --sidebar-accent: 219 50% 22%;
+    --sidebar-accent-foreground: 214 100% 97%;
+    --sidebar-border: 218 40% 24%;
+    --sidebar-ring: 201 89% 67%;
+    --sidebar-muted: 215 45% 78%;
+    --card-shadow: 0 10px 30px rgb(2 8 22 / 0.28);
+    --card-shadow-soft: 0 1px 3px rgb(2 8 22 / 0.2);
   }
 }
 
@@ -102,7 +105,7 @@ input:-webkit-autofill:focus {
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: Figtree, Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -145,14 +148,14 @@ input:-webkit-autofill:focus {
     background:
       radial-gradient(circle at top left, hsl(var(--primary) / 0.10), transparent 34rem),
       radial-gradient(circle at 85% 12%, hsl(var(--success) / 0.08), transparent 30rem),
-      linear-gradient(180deg, hsl(var(--background)), hsl(210 45% 96%));
+      linear-gradient(180deg, hsl(var(--background)), hsl(var(--background)));
   }
 
   .dark .admin-nordic-shell {
     background:
       radial-gradient(circle at top left, hsl(var(--primary) / 0.18), transparent 34rem),
       radial-gradient(circle at 85% 12%, hsl(var(--success) / 0.10), transparent 30rem),
-      linear-gradient(180deg, hsl(var(--background)), hsl(222 47% 5%));
+      linear-gradient(180deg, hsl(var(--background)), hsl(var(--background)));
   }
 
   .nordic-card {
@@ -230,19 +233,6 @@ input:-webkit-autofill:focus {
   touch-action: pan-x pinch-zoom;
 }
 
-/* Landing page V3 — Midnight Indigo dark theme scope */
-.landing-v3 {
-  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
-  color-scheme: dark;
-}
-.landing-v3 h1,
-.landing-v3 h2,
-.landing-v3 h3,
-.landing-v3 .font-display {
-  font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-  letter-spacing: -0.02em;
-}
-
 /* Shimmer skeleton effect */
 @keyframes shimmer {
   0% { background-position: -200% 0; }
@@ -279,20 +269,18 @@ input[type="date"], input[type="time"] { min-width: 0; }
   :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select, [role="combobox"]) { font-size: 16px; }
 }
 
-/* One quiet statistics choice, above page chrome and outside the app workspace. */
-.cookie-consent { position: fixed; z-index: 100; bottom: 20px; left: 20px; width: min(440px, calc(100vw - 40px)); color: #111; font-family: Inter, system-ui, sans-serif; }
-.cookie-panel { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 18px 22px 22px; box-shadow: 0 10px 40px #00000014; }
+/* One quiet statistics choice. The link to change it closes the page, it never covers content. */
+.cookie-consent { position: fixed; z-index: 100; bottom: 20px; left: 20px; width: min(440px, calc(100vw - 40px)); color: #f2f8ff; font-family: Figtree, Inter, system-ui, sans-serif; }
+.cookie-panel { padding: 16px 20px 20px; border: 1px solid rgb(214 232 255 / .26); border-radius: 26px; background: linear-gradient(155deg, #2a4a88, #1a3163 55%, #13254d); box-shadow: 0 16px 50px rgb(2 8 22 / .5); }
 .cookie-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.cookie-panel-heading h2 { font-size: 15px; font-weight: 600; }
-.cookie-panel-heading button { display: flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 6px; color: #666; }
-.cookie-panel-heading button:hover { background: #f3f3f3; }
-.cookie-panel p { margin: 4px 0 18px; font-size: 12px; line-height: 1.65; color: #626262; }
-.cookie-panel p a { color: #005fc9; text-decoration: underline; text-underline-offset: 3px; }
+.cookie-panel-heading h2 { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.cookie-panel-heading button { display: flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: rgb(226 240 255 / .13); }
+.cookie-panel p { margin: 6px 0 16px; font-size: 14px; line-height: 1.5; color: #d2e0f5; }
+.cookie-panel p a { color: #d3f0ff; text-decoration: underline; text-underline-offset: 3px; }
 .cookie-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.cookie-actions button { min-height: 44px; height: auto; padding: 10px 8px; border-radius: 6px; background: #fff; color: #111; border-color: #ccc; font-size: 12px; white-space: normal; }
-.cookie-actions button:hover { background: #f3f3f3; }
-.cookie-preferences { position: fixed; left: 12px; bottom: 8px; z-index: 35; min-height: 44px; padding: 0 12px; background: #fff; border: 1px solid #e3e3e3; border-radius: 6px; color: #626262; font: 400 11px Inter, system-ui, sans-serif; box-shadow: 0 1px 5px #00000008; }
+.cookie-actions button { min-height: 48px; height: auto; padding: 10px 8px; border: 0; border-radius: 24px; background: #f2f8ff; color: #10264d; font-size: 15px; font-weight: 700; white-space: normal; }
+.cookie-actions button:hover { background: #fff; color: #10264d; }
+.cookie-preferences { display: block; min-height: 44px; margin: 0 auto; padding: 0 16px 14px; color: #b9cbe8; font: 500 14px Figtree, Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 760px) {
   .cookie-consent { left: 12px; bottom: max(12px, env(safe-area-inset-bottom)); width: calc(100vw - 24px); }
-  .cookie-panel { padding: 14px 18px 18px; }
 }

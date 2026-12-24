@@ -68,7 +68,7 @@ export default function PlatformCompanies() {
 
   const statusLabel = (c) => {
     const trial = trialDaysLeft(c);
-    if (trial !== null) return { label: `Trial — ${trial} dagar kvar`, variant: 'outline' as const, className: 'text-blue-600 border-blue-200' };
+    if (trial !== null) return { label: `Trial — ${trial} dagar kvar`, variant: 'outline' as const, className: 'text-info border-info/30' };
     switch (c.subscription_status) {
       case 'active': return { label: 'Aktiv', variant: 'default' as const, className: '' };
       case 'past_due': return { label: 'Förfallen', variant: 'destructive' as const, className: '' };
@@ -240,7 +240,7 @@ export default function PlatformCompanies() {
                   <div className="flex items-center gap-2">
                     <Badge variant={status.variant} className={status.className}>{status.label}</Badge>
                     {c.onboarding_completed && (
-                      <Badge variant="outline" className="text-green-600 border-green-200">Onboardad</Badge>
+                      <Badge variant="outline" className="text-success border-success/30">Onboardad</Badge>
                     )}
                     {isExpanded ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
                   </div>
@@ -325,7 +325,7 @@ export default function PlatformCompanies() {
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button variant="outline" size="sm" className="w-full gap-2 justify-start">
-                          <Power className="h-3.5 w-3.5 text-green-600" /> Manuellt aktivera
+                          <Power className="h-3.5 w-3.5 text-success" /> Manuellt aktivera
                         </Button>
                       </AlertDialogTrigger>
                       <AlertDialogContent>
@@ -371,7 +371,7 @@ export default function PlatformCompanies() {
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button variant="outline" size="sm" className="w-full gap-2 justify-start">
-                          <Gift className="h-3.5 w-3.5 text-blue-600" /> Ge 14 dagars trial
+                          <Gift className="h-3.5 w-3.5 text-info" /> Ge 14 dagars trial
                         </Button>
                       </AlertDialogTrigger>
                       <AlertDialogContent>

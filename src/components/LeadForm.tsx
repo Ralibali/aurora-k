@@ -130,7 +130,7 @@ export function LeadForm({ onSuccess, compact = false }: LeadFormProps) {
         >
           <div className="absolute inset-0 rounded-full bg-emerald-500/15 animate-pulse" />
           <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/20">
-            <CheckCircle2 className="h-9 w-9 text-emerald-500" />
+            <CheckCircle2 className="h-9 w-9 text-success" />
           </div>
         </motion.div>
 

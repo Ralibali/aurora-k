@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowUpRight, Menu } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { AuroraBrand } from '@/components/AuroraBrand';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useAuth } from '@/hooks/useAuth';
@@ -24,8 +24,8 @@ export function MarketingHeader({ lang = 'sv', onBookDemo }: MarketingHeaderProp
     lang === 'sv' ? { label: 'Kunskapsbank', path: '/blogg' } : { label: 'FAQ', path: '#faq', anchor: true },
   ];
   const action = () => onBookDemo && !import.meta.env.SSR
-    ? <button type="button" className="marketing-button" onClick={onBookDemo}>{copy('Boka demo', 'Book a demo')}<ArrowUpRight size={16} aria-hidden="true" /></button>
-    : <Link to={demoPath} className="marketing-button">{copy('Boka demo', 'Book a demo')}<ArrowUpRight size={16} aria-hidden="true" /></Link>;
+    ? <button type="button" className="marketing-button" onClick={onBookDemo}>{copy('Boka demo', 'Book a demo')}</button>
+    : <Link to={demoPath} className="marketing-button">{copy('Boka demo', 'Book a demo')}</Link>;
 
   return (
     <header className="marketing-header">
@@ -43,7 +43,7 @@ export function MarketingHeader({ lang = 'sv', onBookDemo }: MarketingHeaderProp
         <Sheet>
           <SheetTrigger asChild><button type="button" className="marketing-menu-trigger" aria-label={copy('Öppna meny', 'Open menu')}><Menu size={21} aria-hidden="true" /><span>{copy('Meny', 'Menu')}</span></button></SheetTrigger>
           <SheetContent side="right" className="marketing-mobile-menu" closeLabel={copy('Stäng', 'Close')} lang={lang}>
-            <SheetHeader><SheetTitle><AuroraBrand /></SheetTitle><SheetDescription className="sr-only">{copy('Navigera på Aurora Transport', 'Navigate Aurora Transport')}</SheetDescription></SheetHeader>
+            <SheetHeader><SheetTitle><AuroraBrand tone="inverse" /></SheetTitle><SheetDescription className="sr-only">{copy('Navigera på Aurora Transport', 'Navigate Aurora Transport')}</SheetDescription></SheetHeader>
             <nav aria-label={copy('Mobilmeny', 'Mobile navigation')}>
               {links.map(item => <SheetClose asChild key={item.path}>{item.anchor ? <a href={item.path}>{item.label}</a> : <Link to={item.path} aria-current={pathname === item.path ? 'page' : undefined}>{item.label}</Link>}</SheetClose>)}
               <SheetClose asChild><Link to={copy('/kontakt', 'mailto:info@auroramedia.se')}>{copy('Kontakt', 'Contact')}</Link></SheetClose>

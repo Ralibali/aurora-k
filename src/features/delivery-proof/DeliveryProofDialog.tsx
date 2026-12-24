@@ -63,7 +63,7 @@ export function DeliveryProofDialog({ open, onOpenChange, assignment, userId, co
           <div className="space-y-2"><Label htmlFor="delivery-recipient">Mottagarens namn {assignment.require_signature && '*'}</Label><Input id="delivery-recipient" value={recipientName} onChange={event => setRecipientName(event.target.value)} /></div>
           <div className="space-y-2"><Label className="flex gap-2"><PenLine className="h-4 w-4" />Signatur {assignment.require_signature && '*'}</Label><SignaturePad onChange={setSignature} /></div>
           <div className="space-y-2"><Label htmlFor="delivery-note">Leveranskommentar</Label><Textarea id="delivery-note" value={note} onChange={event => setNote(event.target.value)} /></div>
-          {blockedReason && <p role="status" className="text-sm text-amber-800">{blockedReason}</p>}
+          {blockedReason && <p role="status" className="text-sm text-warning">{blockedReason}</p>}
           <Button className="h-12 w-full bg-green-600 hover:bg-green-700" disabled={saving || Boolean(blockedReason)} onClick={() => void submit()}>{saving ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Sparar säkert…</> : <><CheckCircle2 className="mr-2 h-4 w-4" />Slutför uppdrag</>}</Button>
           <p className="text-center text-xs text-muted-foreground">Utan internet sparas beviset i mobilen. Uppdraget räknas som slutfört när servern har godkänt synkningen. Rapportera avvikelser separat i uppdragets avvikelsekort.</p>
         </div>

@@ -3,7 +3,7 @@ import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
 import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Truck, CreditCard, Layers, Users, ArrowRight } from 'lucide-react';
+import { Truck, CreditCard, Layers, Users } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { MarketingFaq } from '@/components/MarketingFaq';
 import { DemoBookingModal } from '@/components/DemoBookingModal';
@@ -133,9 +133,9 @@ function Navbar() { return <MarketingHeader />; }
 
 function Hero({ page, onDemo }: { page: CompetitorPage; onDemo: () => void }) {
   return (
-    <section className="pt-20 pb-20 bg-background" style={{ backgroundImage: 'radial-gradient(circle, hsl(var(--border)) 1px, transparent 1px)', backgroundSize: '20px 20px' }}>
+    <section className="pt-20 pb-20 bg-background">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
-        <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="inline-flex px-4 py-1.5 rounded-full bg-amber-500/10 text-sm font-medium text-amber-700 mb-6">
+        <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="inline-flex px-4 py-1.5 rounded-full bg-amber-500/10 text-sm font-medium text-warning mb-6">
           Letar du efter alternativ till {page.name}?
         </motion.span>
         <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-4xl sm:text-5xl font-bold text-foreground leading-tight mb-6">
@@ -145,8 +145,8 @@ function Hero({ page, onDemo }: { page: CompetitorPage; onDemo: () => void }) {
           {page.heroSub}
         </motion.p>
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="flex flex-col sm:flex-row items-center justify-center gap-3">
-          <Button size="lg" onClick={onDemo} className="rounded-xl px-8 py-6 text-base font-semibold">Boka demo <ArrowRight className="ml-2 h-4 w-4" /></Button>
-          <Button size="lg" variant="outline" asChild className="rounded-xl px-8 py-6 text-base font-semibold"><Link to="/register">Skapa konto</Link></Button>
+          <Button size="lg" onClick={onDemo} className="px-8 py-6 text-base font-semibold">Boka demo</Button>
+          <Button size="lg" variant="outline" asChild className="px-8 py-6 text-base font-semibold"><Link to="/register">Skapa konto</Link></Button>
         </motion.div>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="flex justify-center flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground mt-8">
           <span>{auroraPrice}</span>
@@ -171,8 +171,8 @@ function WhySwitch({ page }: { page: CompetitorPage }) {
           {page.arguments.map((arg, index) => {
             const Icon = icons[index] ?? Layers;
             return (
-              <motion.div key={arg.title} custom={index} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="bg-background rounded-xl border border-border p-6">
-                <div className="w-11 h-11 rounded-lg bg-amber-500/10 flex items-center justify-center mb-4"><Icon className="h-5 w-5 text-amber-600" /></div>
+              <motion.div key={arg.title} custom={index} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="bg-background rounded-[24px] border border-border p-6">
+                <div className="w-11 h-11 rounded-lg bg-amber-500/10 flex items-center justify-center mb-4"><Icon className="h-5 w-5 text-warning" /></div>
                 <h3 className="font-semibold text-foreground mb-2">{arg.title}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">{arg.desc}</p>
               </motion.div>
@@ -223,17 +223,17 @@ function FaqSection({ page }: { page: CompetitorPage }) {
 
 function FinalCta({ page, onDemo }: { page: CompetitorPage; onDemo: () => void }) {
   return (
-    <section className="py-20 bg-[hsl(222,47%,11%)] text-white">
+    <section className="py-20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center">
         <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold mb-4">
           Se om Aurora är rätt {page.name}-alternativ för dig
         </motion.h2>
-        <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-slate-400 mb-8">
+        <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-muted-foreground mb-8">
           {auroraPrice}. Ingen bindningstid.
         </motion.p>
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={2} variants={fadeUp} className="flex flex-col sm:flex-row justify-center gap-3">
-          <Button size="lg" onClick={onDemo} className="rounded-xl px-10 py-6 text-base font-semibold bg-white text-[hsl(222,47%,11%)] hover:bg-white/90">Boka demo</Button>
-          <Button size="lg" asChild variant="outline" className="rounded-xl px-10 py-6 text-base font-semibold border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"><Link to="/register">Skapa konto</Link></Button>
+          <Button size="lg" onClick={onDemo} className="px-10 py-6 text-base font-semibold">Boka demo</Button>
+          <Button size="lg" asChild variant="outline" className="px-10 py-6 text-base font-semibold"><Link to="/register">Skapa konto</Link></Button>
         </motion.div>
       </div>
     </section>

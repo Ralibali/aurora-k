@@ -80,7 +80,7 @@ export default function AdminAbsences() {
                 <TableCell className="text-sm">{a.start_date} → {a.end_date}</TableCell>
                 <TableCell>{a.approved ? <Badge variant="secondary">Godkänd</Badge> : <Badge variant="outline">Väntande</Badge>}</TableCell>
                 <TableCell><div className="flex gap-1 justify-end">
-                  {!a.approved && <Button variant="ghost" size="icon" onClick={() => updateAbsence.mutate({ id: a.id, approved: true })}><Check className="h-3.5 w-3.5 text-green-600" /></Button>}
+                  {!a.approved && <Button variant="ghost" size="icon" onClick={() => updateAbsence.mutate({ id: a.id, approved: true })}><Check className="h-3.5 w-3.5 text-success" /></Button>}
                   <Button variant="ghost" size="icon" onClick={() => deleteAbsence.mutate(a.id)}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
                 </div></TableCell>
               </TableRow>

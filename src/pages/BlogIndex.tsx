@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, Search, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { usePageMeta } from '@/lib/use-page-meta';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 import { blogPosts, type BlogPost } from '@/lib/blog-data';
@@ -65,7 +65,7 @@ export default function BlogIndex() {
           {filteredPosts.map((post, index) => (
             <article key={post.slug} className={`journal-card ${index === 0 && !query && topic === 'all' ? 'journal-card-featured' : ''}`}>
               <Link to={`/blogg/${post.slug}`}>
-                <div className="journal-card-top"><span>{post.tags[0]}</span><ArrowUpRight size={22} aria-hidden="true" /></div>
+                <div className="journal-card-top"><span>{post.tags[0]}</span></div>
                 <h2>{post.title}</h2>
                 <p>{post.excerpt}</p>
                 <div className="journal-card-meta"><time dateTime={post.modifiedDate ?? post.publishDate}>{post.modifiedDate ? 'Uppdaterad ' : ''}{formatDate(post.modifiedDate ?? post.publishDate)}</time><span>{post.readTime} läsning</span></div>
@@ -75,7 +75,7 @@ export default function BlogIndex() {
         </div>
         {filteredPosts.length === 0 && <div className="journal-empty"><h2>Ingen guide matchar just nu.</h2><p>Prova ett annat sökord eller visa alla ämnen.</p><button className="marketing-button marketing-button-outline" onClick={() => { setQuery(''); setTopic('all'); }}>Visa alla guider</button></div>}
 
-        <aside className="journal-cta"><div><p className="marketing-eyebrow">Från läsning till arbetsdag</p><h2>Se hur det fungerar för ert åkeri.</h2><p>Vi går igenom planering, förarapp och fakturaunderlag tillsammans.</p></div><Link to="/boka-demo" className="marketing-button">Boka en demo <ArrowUpRight size={18} aria-hidden="true" /></Link></aside>
+        <aside className="journal-cta"><div><p className="marketing-eyebrow">Från läsning till arbetsdag</p><h2>Se hur det fungerar för ert åkeri.</h2><p>Vi går igenom planering, förarapp och fakturaunderlag tillsammans.</p></div><Link to="/boka-demo" className="marketing-button">Boka en demo</Link></aside>
       </main>
       <MarketingFooter />
     </div>

@@ -100,7 +100,7 @@ export function SubscriptionGuard({ children }: { children: React.ReactNode }) {
     }
     return (
       <>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-info/30 bg-info/10 px-4 py-3 text-sm text-info">
           <div>
             <span className="flex items-center gap-2"><AlertTriangle className="h-4 w-4" />Provperiod: {daysLeft} {daysLeft === 1 ? 'dag' : 'dagar'} kvar</span>
             <p className="mt-1 text-xs">Vid köp {formatSek(MONTHLY_FEE_SEK)}/mån och {formatSek(SETUP_FEE_SEK)} i startavgift exkl. moms.</p>
@@ -113,7 +113,7 @@ export function SubscriptionGuard({ children }: { children: React.ReactNode }) {
   }
 
   if (status === 'active') return <>{children}</>;
-  if (status === 'past_due') return <><div className="flex items-center justify-between gap-3 border-b border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"><span className="flex items-center gap-2"><AlertTriangle className="h-4 w-4" />Betalningen misslyckades. Uppdatera betalningsmetoden.</span><Button variant="outline" size="sm" disabled={redirecting} onClick={() => void redirect('stripe-portal')}>Hantera betalning</Button></div>{children}</>;
+  if (status === 'past_due') return <><div className="flex items-center justify-between gap-3 border-b border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning"><span className="flex items-center gap-2"><AlertTriangle className="h-4 w-4" />Betalningen misslyckades. Uppdatera betalningsmetoden.</span><Button variant="outline" size="sm" disabled={redirecting} onClick={() => void redirect('stripe-portal')}>Hantera betalning</Button></div>{children}</>;
   if (status === 'paused') return <AccountCard icon={<Lock className="h-7 w-7" />} title="Prenumerationen är pausad" text="Öppna betalningsportalen för att återuppta tjänsten." action={() => void redirect('stripe-portal')} actionLabel="Hantera prenumeration" busy={redirecting} />;
   if (status === 'cancelled') return <AccountCard icon={<XCircle className="h-7 w-7 text-destructive" />} title="Prenumerationen är avslutad" text="Starta en ny prenumeration för att använda Aurora Transport igen." action={() => void redirect('create-checkout')} actionLabel="Återaktivera" busy={redirecting} />;
   return <AccountCard icon={<Lock className="h-7 w-7" />} title="Slutför betalningen" text="Kontot är skapat men betalningen är inte slutförd." action={() => void redirect('create-checkout')} actionLabel="Slutför betalning" busy={redirecting} />;
