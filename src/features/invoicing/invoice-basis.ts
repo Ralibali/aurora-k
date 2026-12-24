@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import type { Tables } from '@/integrations/supabase/types';
 import { assignmentInvoicePricing, invoiceReadiness, type InvoiceBasisAssignment } from '@/lib/invoice-readiness';
+import { invoiceLineTotals } from '@/lib/invoice-lines';
 import { shipmentFromRow } from '@/features/shipment/shipment';
 import { loadWaitingTimes } from '@/features/waiting-time/use-waiting-times';
 import { summarizeWaiting, waitingIssues, waitingTermsFromCustomer, type WaitingTime } from '@/features/waiting-time/waiting-time';
-import { assignmentInvoiceLines } from './invoice-preparation';
+import { assignmentInvoiceLines, invoiceLinesError } from './invoice-preparation';
 import { loadAssignmentArticles } from './load-assignment-articles';
 
 type Article = Pick<Tables<'assignment_articles'>, 'id' | 'article_id' | 'name' | 'quantity' | 'unit' | 'unit_price' | 'vat_rate'>;
@@ -36,9 +37,21 @@ export function basisSummary(
     { ...assignment, customer_reference: shipmentFromRow(assignment).customer_reference },
     assignment.customer, extras.articles, new Map(), finished,
   );
-  const total = Math.round(lines.reduce((sum, line) => sum + line.amount, 0) * 100) / 100;
+  // Waiting lines display rounded amounts. The invoice rounds the subtotal once.
+  const total = Math.round(invoiceLineTotals(lines).totalExVat * 100) / 100;
   const baseAmount = lines.find(line => line.id === `assignment-${assignment.id}`)?.amount ?? 0;
-  const amount = readiness.amount === null && !articlesCarryJob ? null : total;
+  // Only invoice preparation has current customer and catalogue prices.
+  // Never present a stored fallback as authoritative for a linked article.
+  const unverifiedPrice = extras.articles.some(article => article.article_id != null);
+  const knownBase = readiness.amount !== null || articlesCarryJob;
+  const validTotal = Number.isSafeInteger(Math.round(total * 100)) && total >= 0;
+  const amount = knownBase && !unverifiedPrice && validTotal ? total : null;
+  if (unverifiedPrice) issues.push('Kontrollera aktuellt artikelpris för kunden.');
+  if (knownBase) {
+    const lineIssue = invoiceLinesError(lines, lines, [assignment.id], false);
+    if (lineIssue) issues.push(lineIssue);
+    else if (!validTotal || total === 0) issues.push('Kontrollera fakturabeloppet.');
+  }
   const waiting = summarizeWaiting(extras.waits, waitingTermsFromCustomer(assignment.customer));
   return {
     hours: readiness.hours,
@@ -46,7 +59,7 @@ export function basisSummary(
     extrasAmount: amount === null ? 0 : Math.round((total - baseAmount) * 100) / 100,
     waitingMinutes: waiting.totalMinutes,
     issues,
-    ready: !assignment.invoiced && issues.length === 0,
+    ready: assignment.invoiced === false && amount !== null && amount > 0 && issues.length === 0,
   };
 }
 
