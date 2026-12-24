@@ -3,6 +3,7 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: {} }));
 import { basisSummary, invoiceBasisStats } from './invoice-basis';
 import { assignmentInvoiceLines } from './invoice-preparation';
 import { billingFollowUp } from './billing-followup';
+import { invoiceLineTotals } from '@/lib/invoice-lines';
 import type { WaitingTime } from '@/features/waiting-time/waiting-time';
 
 const assignment = {
@@ -25,6 +26,20 @@ describe('invoice basis summary', () => {
   it('adds unlinked driver extras and billable waiting time to the base price, like the invoice', () => {
     const summary = basisSummary(assignment, { articles: [article], waits: [wait()] }, 0, true);
     expect(summary).toMatchObject({ amount: 2300, extrasAmount: 800, waitingMinutes: 45, ready: true, issues: [] });
+  });
+
+  it('rounds two separately billed quarter hours only after calculating the invoice subtotal', () => {
+    const job = { ...assignment, cost: 1000, customer: { ...assignment.customer, waiting_price_per_hour: 300.54 } };
+    const waits = [
+      wait({ ended_at: '2026-11-30T08:35:00Z' }),
+      wait({ id: 'w2', started_at: '2026-11-30T09:00:00Z', ended_at: '2026-11-30T09:30:00Z' }),
+    ];
+    const lines = assignmentInvoiceLines(job, job.customer, [], new Map(), waits);
+    const expected = Math.round(invoiceLineTotals(lines).totalExVat * 100) / 100;
+    expect(expected).toBe(1150.27);
+    const check = () => basisSummary(job, { articles: [], waits }, 0, true);
+    expect(check()).toMatchObject({ amount: expected, extrasAmount: 150.27, ready: true });
+    expect(billingFollowUp([job], check, Date.parse('2026-12-10T00:00:00Z')).amount).toBe(expected);
   });
 
   it('blocks a running wait and keeps it out of the amount', () => {
