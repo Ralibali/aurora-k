@@ -39,6 +39,7 @@ function assignment(number: number, title: string, overrides: Record<string, unk
     actual_stop: null,
     signature_url: null,
     consignment_photo_url: null,
+    invoiced: false,
     require_signature: false,
     require_photo: false,
     created_at: FIXED_NOW,

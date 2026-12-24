@@ -1,4 +1,5 @@
-import { needsBillingReview } from '@/features/invoicing/billing-followup';
+import { useAuth } from '@/hooks/useAuth';
+import { billingFollowUp, companyBillingJobs } from '@/features/invoicing/billing-followup';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -23,7 +24,7 @@ import { basisSummary, invoiceBasisStats, useInvoiceExtras } from '@/features/in
 import { shipmentFromRow } from '@/features/shipment/shipment';
 import { formatMinutes } from '@/features/waiting-time/waiting-time';
 
-type StatusFilter = 'aged' | 'uninvoiced' | 'review' | 'ready' | 'invoiced' | 'all';
+type StatusFilter = 'aged-ready' | 'aged-review' | 'aged' | 'uninvoiced' | 'review' | 'ready' | 'invoiced' | 'all';
 
 const fmtSek = (v: number) =>
   new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK', maximumFractionDigits: 0 }).format(v || 0);
@@ -39,9 +40,10 @@ export default function AdminInvoiceBasis() {
   const deviations=useAssignmentDeviations();
   const openCounts=useMemo(()=>{const counts=new Map<string,number>();for(const d of deviations.data??[])counts.set(d.assignment_id,(counts.get(d.assignment_id)??0)+1);return counts;},[deviations.data]);
 
-  const completedAssignments = useMemo(() => {
-    return (assignments ?? []).filter((a) => a.status === 'completed');
-  }, [assignments]);
+  const { companyId } = useAuth();
+  const { jobs: completedAssignments, skipped } = useMemo(
+    () => companyBillingJobs(assignments ?? [], companyId), [assignments, companyId],
+  );
   // Driver extras and waiting time use the same line logic as the invoice, so the basis shows what will be invoiced.
   const uninvoicedIds = useMemo(() => completedAssignments.filter(a => !a.invoiced).map(a => a.id), [completedAssignments]);
   const extras = useInvoiceExtras(uninvoicedIds);
@@ -64,17 +66,19 @@ export default function AdminInvoiceBasis() {
   }, [completedAssignments, customerId, search]);
 
   const stats = useMemo(() => invoiceBasisStats(matching, readiness), [matching, readiness]);
-  const aged = useMemo(() => {
-    const now = Date.now();
-    return matching.filter(a => needsBillingReview(a, now))
-      .sort((a,b) => Date.parse(a.actual_stop!) - Date.parse(b.actual_stop!));
-  }, [matching]);
-  const filtered = useMemo(() => status === 'aged' ? aged : matching.filter(a => {
-    if (status === 'all') return true;
-    if (status === 'invoiced') return a.invoiced;
-    if (a.invoiced) return false;
-    return status === 'uninvoiced' || (status === 'ready' ? readiness(a).ready : !readiness(a).ready);
-  }), [matching, status, readiness, aged]);
+  const followUp = useMemo(() => billingFollowUp(matching, readiness, Date.now()), [matching, readiness]);
+  const { aged } = followUp;
+  const filtered = useMemo(() => {
+    if (status === 'aged') return aged;
+    if (status === 'aged-ready') return followUp.ready;
+    if (status === 'aged-review') return followUp.review;
+    return matching.filter(a => {
+      if (status === 'all') return true;
+      if (status === 'invoiced') return a.invoiced;
+      if (a.invoiced) return false;
+      return status === 'uninvoiced' || (status === 'ready' ? readiness(a).ready : !readiness(a).ready);
+    });
+  }, [matching, status, readiness, aged, followUp]);
 
   // Group by customer for the "skapa underlag" workflow
   const groupedByCustomer = useMemo(() => {
@@ -193,16 +197,32 @@ export default function AdminInvoiceBasis() {
         </div>
       </div>
 
-      {aged.length > 0 && (status === 'uninvoiced' || status === 'aged') && (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4 text-sm">
-          <div>
-            <p className="font-medium">Ofakturerat i minst sju dygn · {aged.length} uppdrag</p>
-            <p>Äldsta avslut {format(new Date(aged[0].actual_stop!), 'yyyy-MM-dd')}. Kontrollera avtalad fakturaperiod och eventuella hinder.</p>
+      {skipped > 0 && <p role="status" className="mb-4 text-sm">
+        {skipped} rader med oklar fakturastatus eller uppdragsidentitet visas inte. Kontrollera uppdragen innan fakturering.
+      </p>}
+      {aged.length > 0 && (status === 'uninvoiced' || status.startsWith('aged')) && (
+        <section aria-label="Ofakturerat i minst sju dygn" className="mb-6 space-y-3 rounded-xl border bg-card p-4 text-sm">
+          <h2 className="font-semibold">Ofakturerat i minst sju dygn · {aged.length} uppdrag</h2>
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <span className="text-2xl font-semibold tabular-nums">
+              {followUp.amount.toLocaleString('sv-SE', { maximumFractionDigits: 2 })} kr
+            </span>
+            <span>klart att fakturera</span>
           </div>
-          <Button type="button" size="sm" variant="outline" onClick={() => setStatus(status === 'aged' ? 'uninvoiced' : 'aged')}>
-            {status === 'aged' ? 'Visa alla ofakturerade' : 'Granska äldsta först'}
-          </Button>
-        </div>
+          <p>{followUp.review.length} behöver granskas{followUp.missing > 0 && <span> · {followUp.missing} saknar belopp</span>}</p>
+          <p className="text-muted-foreground">Äldsta avslut {format(new Date(aged[0].actual_stop!), 'd MMM yyyy', { locale: sv })}. Kontrollera avtalad fakturaperiod.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" size="sm" variant="outline" aria-pressed={status === 'aged-review'} disabled={!followUp.review.length} onClick={() => setStatus('aged-review')}>
+              Granska hinder ({followUp.review.length})
+            </Button>
+            <Button type="button" size="sm" variant="outline" aria-pressed={status === 'aged-ready'} disabled={!followUp.ready.length} onClick={() => setStatus('aged-ready')}>
+              Visa klara ({followUp.ready.length})
+            </Button>
+            <Button type="button" size="sm" variant="link" onClick={() => setStatus(status === 'uninvoiced' ? 'aged' : 'uninvoiced')}>
+              {status === 'uninvoiced' ? 'Granska äldsta först' : 'Visa alla ofakturerade'}
+            </Button>
+          </div>
+        </section>
       )}
 
       {/* Per-customer summary cards */}
@@ -256,6 +276,8 @@ export default function AdminInvoiceBasis() {
               <SelectContent>
                 <SelectItem value="uninvoiced">Ej fakturerade</SelectItem>
                 <SelectItem value="aged">Minst sju dygn</SelectItem>
+                <SelectItem value="aged-ready">Sju dygn · klara</SelectItem>
+                <SelectItem value="aged-review">Sju dygn · hinder</SelectItem>
                 <SelectItem value="ready">Att fakturera</SelectItem>
                 <SelectItem value="review">Att granska</SelectItem>
                 <SelectItem value="invoiced">Fakturerade</SelectItem>

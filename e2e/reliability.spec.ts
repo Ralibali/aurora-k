@@ -239,3 +239,41 @@ test('mobile driver starts offline and syncs once when back online', async ({ co
   await expect(page.getByRole('button', { name: 'Slutför med leveransbevis' })).toBeEnabled();
   expect(count).toBe(1);
 });
+
+test('billing follow-up splits old ready work from incomplete jobs without issuing an invoice', async ({ page, dispatchApi }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seed = dispatchApi.assignments[4];
+  const job = { ...seed, status: 'completed', actual_start: '2026-09-01T07:00:00Z', actual_stop: '2026-09-01T08:30:00Z', invoiced: false, require_signature: false };
+  dispatchApi.assignments = [
+    { ...job, id: 'ready', title: 'Leverans City', cost: 1625 },
+    { ...job, id: 'proof', title: 'Hämtning Centrum', cost: 1400, require_signature: true },
+    { ...job, id: 'no-price', title: 'Retur Gods', actual_start: '2026-08-31T07:00:00Z', actual_stop: '2026-08-31T08:00:00Z', customer: { ...job.customer, price_per_delivery: null } },
+    { ...job, id: 'fresh', title: 'Ny leverans', actual_stop: '2026-09-01T08:30:00.001Z' },
+    { ...job, id: 'billed', title: 'Fakturerad', invoiced: true },
+    { ...job, id: 'outside', title: 'Annat företag', company_id: 'another-company' },
+  ] as typeof dispatchApi.assignments;
+  await page.goto('/admin/invoice-basis');
+  const summary = page.getByRole('region', { name: 'Ofakturerat i minst sju dygn' });
+  await expect(summary).toContainText('1 625 kr');
+  await expect(summary).toContainText('1 saknar belopp');
+  await expect(page.getByRole('link', { name: 'Annat företag' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Ny leverans' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  if (process.env.BILLING_CAPTURE) {
+    await summary.evaluate(el => el.scrollIntoView({ block: 'center' }));
+    await page.screenshot({ path: 'docs/qa/fakturakontroll-390.png' });
+  }
+  await summary.getByRole('button', { name: 'Granska hinder (2)' }).click();
+  await expect(page.locator('tbody a')).toHaveText(['Retur Gods', 'Hämtning Centrum']);
+  await expect(page.getByText('Underskrift saknas')).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Markera alla färdiga uppdrag' })).toBeDisabled();
+  await summary.getByRole('button', { name: 'Visa klara (1)' }).click();
+  await expect(page.locator('tbody a')).toHaveText(['Leverans City']);
+  await page.getByRole('textbox', { name: 'Sök uppdrag, kund eller förare' }).fill('Retur');
+  await expect(summary).toContainText('1 saknar belopp');
+  await expect(summary).not.toContainText('1 625 kr');
+  await summary.getByRole('button', { name: 'Granska hinder (1)' }).click();
+  await expect(page.locator('tbody a')).toHaveText(['Retur Gods']);
+  expect(dispatchApi.writes).toHaveLength(0);
+  expect(dispatchApi.mailRequests).toHaveLength(0);
+});
