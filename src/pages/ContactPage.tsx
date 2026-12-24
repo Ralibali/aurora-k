@@ -68,7 +68,7 @@ export default function ContactPage() {
 
           {/* Right column — form */}
           <div className="md:col-span-3">
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
+            <div className="bg-card rounded-[24px] border border-border shadow-sm p-6 md:p-8">
               <h2 className="text-lg font-semibold text-foreground mb-1">Intresseanmälan</h2>
               <p className="text-sm text-muted-foreground mb-6">Alla fält markerade med * är obligatoriska.</p>
               <LeadForm />

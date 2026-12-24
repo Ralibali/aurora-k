@@ -40,7 +40,7 @@ export default function IntegrationsTab() {
       {status.data && <>
         <Badge variant={connected ? 'default' : 'secondary'}>{connected ? 'Anslutet' : status.data.configured ? 'Inte anslutet' : 'Väntar på konfiguration'}</Badge>
         <p className="text-sm">{status.data.company.name} · {status.data.company.organizationNumber || 'Organisationsnummer saknas'}</p>
-        {!status.data.organizationValid && <p className="text-sm text-amber-700">Företagets organisationsnummer behöver rättas innan anslutningen kan godkännas. Kontakta den som ansvarar för företagskontot.</p>}
+        {!status.data.organizationValid && <p className="text-sm text-warning">Företagets organisationsnummer behöver rättas innan anslutningen kan godkännas. Kontakta den som ansvarar för företagskontot.</p>}
         {!status.data.configured && <div className="space-y-2 text-sm text-muted-foreground">
           <p>Kontakta <a href="mailto:info@auroramedia.se?subject=Aktivera%20Fortnox%20i%20Aurora%20Transport" className="underline">Aurora</a> för att aktivera kopplingen. När den är klar kan du godkänna åtkomsten hos Fortnox.</p>
           <Button size="sm" variant="outline" disabled={status.isFetching || busy} onClick={() => void status.refetch()}>
@@ -49,7 +49,7 @@ export default function IntegrationsTab() {
           </Button>
         </div>}
         {status.data.connection && <p className="text-sm">Fortnox: {status.data.connection.fortnox_company_name} · {status.data.connection.fortnox_organization_number}</p>}
-        {status.data.connection?.last_error && <p role="alert" className="text-sm text-amber-700">{status.data.connection.last_error}</p>}
+        {status.data.connection?.last_error && <p role="alert" className="text-sm text-warning">{status.data.connection.last_error}</p>}
         <div className="flex flex-wrap gap-2">
           <Button disabled={busy || !status.data.configured || !status.data.organizationValid} onClick={() => act('connect')}>{connected ? 'Anslut på nytt' : 'Anslut Fortnox'}</Button>
           {status.data.connection && <><Button variant="outline" disabled={busy} onClick={() => act('verify')}><RefreshCw className="mr-2 h-4 w-4" /> Kontrollera anslutning</Button><Button variant="ghost" disabled={busy} onClick={() => { if (window.confirm('Koppla från Fortnox? Tidigare exporter finns kvar och nya exporter stoppas.')) void act('disconnect'); }}>Koppla från</Button></>}

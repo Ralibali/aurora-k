@@ -67,7 +67,7 @@ export function DriverNotificationCenter() {
               return (
                 <div key={notification.id} className={`rounded-xl border p-4 ${isUnread ? 'border-primary/30 bg-primary/5' : 'bg-card'}`}>
                   <div className="flex items-start gap-3">
-                    <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${notification.type === 'alert' ? 'text-destructive' : notification.type === 'warning' ? 'text-amber-600' : 'text-primary'}`} />
+                    <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${notification.type === 'alert' ? 'text-destructive' : notification.type === 'warning' ? 'text-warning' : 'text-primary'}`} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2"><p className="font-semibold">{notification.title}</p>{isUnread && <Badge variant="secondary" className="text-[10px]">Ny</Badge>}</div>
                       <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{notification.message}</p>

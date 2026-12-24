@@ -89,14 +89,14 @@ export function DriverOfflineSyncRuntime() {
     catch (error) { toast.error(error instanceof Error ? error.message : 'Kunde inte ta bort ändringen'); }
   };
   if (online && !count && !legacyCount && !storageError && !syncError) return null;
-  return <div role="status" className={`mx-3 my-3 rounded-xl border p-3 ${online ? 'border-amber-200 bg-amber-50' : 'border-slate-300 bg-slate-900 text-white'}`}>
+  return <div role="status" className={`mx-3 my-3 rounded-xl border p-3 ${online ? 'border-warning/30 bg-warning/10' : 'border-transparent bg-[image:var(--panel)] text-[var(--ink)]'}`}>
     <div className="flex items-center gap-3">
-      <div className="rounded-lg bg-white/15 p-2">{online ? <CloudUpload className="h-5 w-5 text-amber-700" /> : <WifiOff className="h-5 w-5" />}</div>
+      <div className="rounded-lg bg-white/15 p-2">{online ? <CloudUpload className="h-5 w-5 text-warning" /> : <WifiOff className="h-5 w-5" />}</div>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold">{message}</p>
-        {lastError && <p className={`text-xs ${online ? 'text-amber-800' : 'text-slate-300'}`}>{lastError}</p>}
+        {lastError && <p className={`text-xs ${online ? 'text-warning' : 'text-[var(--ink-2)]'}`}>{lastError}</p>}
       </div>
-      {online && count > 0 && !rejected && <Button size="sm" variant="outline" className="bg-white text-slate-900" aria-label={sending ? 'Synkar ändringar' : 'Försök igen'} disabled={sending} onClick={() => void flush(true)}>{sending ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Försök igen'}</Button>}
+      {online && count > 0 && !rejected && <Button size="sm" variant="outline" className="bg-card text-foreground" aria-label={sending ? 'Synkar ändringar' : 'Försök igen'} disabled={sending} onClick={() => void flush(true)}>{sending ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Försök igen'}</Button>}
     </div>
     {rejected && <div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="outline" asChild><Link to={driverAssignmentPath(rejected.assignmentId)}>Öppna uppdrag</Link></Button><Button size="sm" variant="outline" onClick={() => void discard()}>Ta bort avvisad ändring</Button></div>}
     {legacyCount > 0 && <p className="mt-2 text-xs">{legacyCount} äldre ändringar saknar föraridentitet och skickas inte automatiskt. Kontakta kontoret på denna mobil för att återställa dem säkert.</p>}

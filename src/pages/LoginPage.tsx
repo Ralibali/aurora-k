@@ -4,7 +4,7 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { AuthShell } from '@/components/auth/AuthShell';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -79,9 +79,9 @@ export default function LoginPage() {
             <button type="button" aria-label={showPassword ? 'Dölj lösenord' : 'Visa lösenord'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff /> : <Eye />}</button>
           </div>
         </div>
-        <Button type="submit" disabled={submitting} className="auth-submit">{submitting ? 'Loggar in…' : 'Logga in'}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>
+        <Button type="submit" disabled={submitting} className="auth-submit">{submitting ? 'Loggar in…' : 'Logga in'}</Button>
       </form>
-      <p className="mt-7 text-center text-sm text-[#666]">Vill du se hur det fungerar?<br /><Link className="auth-link mt-2 inline-flex min-h-11 items-center" to="/boka-demo">Boka en genomgång</Link><span aria-hidden="true"> · </span><Link className="auth-link mt-2 inline-flex min-h-11 items-center" to="/demo">Testa med exempeluppdrag</Link></p>
+      <p className="mt-7 text-center text-sm text-muted-foreground">Vill du se hur det fungerar?<br /><Link className="auth-link mt-2 inline-flex min-h-11 items-center" to="/boka-demo">Boka en genomgång</Link><span aria-hidden="true"> · </span><Link className="auth-link mt-2 inline-flex min-h-11 items-center" to="/demo">Testa med exempeluppdrag</Link></p>
     </AuthShell>
   );
 }

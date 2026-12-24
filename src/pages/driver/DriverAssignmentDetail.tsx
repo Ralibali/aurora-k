@@ -110,7 +110,7 @@ export default function DriverAssignmentDetail() {
     <div className="driver-detail">
       <header className="driver-detail-header">
         <div className="flex items-center gap-3">
-          <button type="button" onClick={() => navigate('/driver/assignments')} aria-label="Tillbaka till mina uppdrag" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border bg-white"><ArrowLeft className="h-5 w-5" /></button>
+          <button type="button" onClick={() => navigate('/driver/assignments')} aria-label="Tillbaka till mina uppdrag" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border bg-card"><ArrowLeft className="h-5 w-5" /></button>
           <div className="min-w-0 flex-1">
             <h1 className="break-words text-lg font-medium leading-snug">{assignment.title}</h1>
             <p className="mt-1 text-xs text-muted-foreground">#{assignment.id.slice(0, 8).toUpperCase()}</p>
@@ -121,13 +121,13 @@ export default function DriverAssignmentDetail() {
 
       <div className="driver-page space-y-5">
         <Card className="overflow-hidden">
-          <CardHeader className="bg-[#111] text-white">
+          <CardHeader className="driver-job-head">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <CardTitle className="flex items-center gap-2 text-xl font-medium"><Truck className="h-5 w-5" /> Ditt uppdrag</CardTitle>
-                <p className="mt-2 text-sm text-white/75">{formatSwedishDateTime(assignment.scheduled_start)}{assignment.scheduled_end ? ` – ${formatSwedishDateTime(assignment.scheduled_end)}` : ''}</p>
+                <p className="mt-2 text-sm">{formatSwedishDateTime(assignment.scheduled_start)}{assignment.scheduled_end ? ` – ${formatSwedishDateTime(assignment.scheduled_end)}` : ''}</p>
               </div>
-              {a.service_type && <Badge className="bg-white/15 text-white hover:bg-white/15">{a.service_type}</Badge>}
+              {a.service_type && <Badge className="bg-white/15 text-[var(--ink)] hover:bg-white/15">{a.service_type}</Badge>}
             </div>
           </CardHeader>
           <CardContent className="space-y-4 px-4 py-4">
@@ -148,7 +148,7 @@ export default function DriverAssignmentDetail() {
         <DriverVehicleCheck key={`${assignment.id}:${a.vehicle_id ?? ''}`} assignmentId={assignment.id} vehicleId={a.vehicle_id} vehicleName={[a.vehicle?.name, a.vehicle?.registration_number].filter(Boolean).join(' · ')} canReport={!isClosed} />
 
         {assignment.admin_comment && (
-          <Card className="border-blue-200 bg-blue-50"><CardContent className="p-4"><p className="text-xs font-semibold uppercase text-blue-700">Meddelande från admin</p><p className="mt-1 whitespace-pre-wrap text-sm text-slate-900">{assignment.admin_comment}</p></CardContent></Card>
+          <Card className="border-info/30 bg-info/10"><CardContent className="p-4"><p className="text-xs font-semibold uppercase text-info">Meddelande från admin</p><p className="mt-1 whitespace-pre-wrap text-sm text-slate-900">{assignment.admin_comment}</p></CardContent></Card>
         )}
 
         {!isClosed && (
@@ -174,7 +174,7 @@ export default function DriverAssignmentDetail() {
         <DriverExtraWorkCard assignmentId={assignment.id} companyId={companyId} customerId={assignment.customer_id} readOnly={isClosed} />
 
         {isCompleted && (
-          <Card className="border-green-200 bg-green-50"><CardContent className="space-y-3 p-5 text-center"><CheckCircle2 className="mx-auto h-12 w-12 text-green-600" /><p className="text-lg font-bold text-green-900">Uppdraget är slutfört</p>{assignment.actual_start && assignment.actual_stop && <p className="text-sm text-green-800">Tid: {calculateDuration(assignment.actual_start, assignment.actual_stop)}</p>}{a.consignment_photo_url && <img src={a.consignment_photo_url} alt="Fraktsedel" className="mx-auto mt-3 max-w-xs rounded-xl border bg-white" />}{a.signature_url && <img src={a.signature_url} alt="Mottagarsignatur" className="mx-auto mt-3 max-w-xs rounded-xl border bg-white p-3" />}</CardContent></Card>
+          <Card className="border-success/30 bg-success/10"><CardContent className="space-y-3 p-5 text-center"><CheckCircle2 className="mx-auto h-12 w-12 text-success" /><p className="text-lg font-bold text-success">Uppdraget är slutfört</p>{assignment.actual_start && assignment.actual_stop && <p className="text-sm text-success">Tid: {calculateDuration(assignment.actual_start, assignment.actual_stop)}</p>}{a.consignment_photo_url && <img src={a.consignment_photo_url} alt="Fraktsedel" className="mx-auto mt-3 max-w-xs rounded-xl border bg-white" />}{a.signature_url && <img src={a.signature_url} alt="Mottagarsignatur" className="mx-auto mt-3 max-w-xs rounded-xl border bg-white p-3" />}</CardContent></Card>
         )}
       </div>
     </div>

@@ -173,8 +173,8 @@ export default function AdminInvoiceBasis() {
 
   return (
     <AdminLayout title="Fakturaunderlag" description="Granska slutförda uppdrag, leveransbevis och avvikelser före fakturering">
-      {extras.isError&&<div role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-4 mb-5 text-sm text-amber-900">Förarens tillval och väntetid kunde inte kontrolleras. Fakturering från denna lista väntar tills kontrollen fungerar.<Button variant="outline" size="sm" className="ml-3" onClick={()=>void extras.refetch()}>Försök igen</Button></div>}
-      {(deviations.isPending||deviations.isError)&&<div role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-4 mb-5 text-sm text-amber-900">{deviations.isError?'Avvikelserna kunde inte kontrolleras. Fakturering från denna lista väntar tills kontrollen fungerar.':'Kontrollerar öppna avvikelser…'}{deviations.isError&&<Button variant="outline" size="sm" className="ml-3" onClick={()=>void deviations.refetch()}>Försök igen</Button>}</div>}
+      {extras.isError&&<div role="status" className="rounded-lg border border-warning/30 bg-warning/10 p-4 mb-5 text-sm text-warning">Förarens tillval och väntetid kunde inte kontrolleras. Fakturering från denna lista väntar tills kontrollen fungerar.<Button variant="outline" size="sm" className="ml-3" onClick={()=>void extras.refetch()}>Försök igen</Button></div>}
+      {(deviations.isPending||deviations.isError)&&<div role="status" className="rounded-lg border border-warning/30 bg-warning/10 p-4 mb-5 text-sm text-warning">{deviations.isError?'Avvikelserna kunde inte kontrolleras. Fakturering från denna lista väntar tills kontrollen fungerar.':'Kontrollerar öppna avvikelser…'}{deviations.isError&&<Button variant="outline" size="sm" className="ml-3" onClick={()=>void deviations.refetch()}>Försök igen</Button>}</div>}
       <p className="mb-2 text-sm text-muted-foreground">Översikten visar alla statusar för vald kund och sökning.</p>
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
         {[
@@ -182,7 +182,7 @@ export default function AdminInvoiceBasis() {
           ['Att fakturera', fmtSek(stats.readyAmount)],
           ['Kunder att fakturera', stats.customerCount],
           ['Fakturerade', stats.invoicedCount],
-        ].map(([label, value]) => <div key={label} className="admin-kpi"><p className="text-muted-foreground">{label}</p><p className="mt-4 text-2xl font-semibold tabular-nums">{value}</p></div>)}
+        ].map(([label, value]) => <div key={label} className="admin-kpi"><p className="text-muted-foreground">{label}</p><p className="admin-kpi-value" data-long={String(value).length > 4 || undefined}>{value}</p></div>)}
         <div className="admin-kpi col-span-2 lg:col-span-1">
           <p className="text-muted-foreground">Att granska</p>
           <p className="mt-4 text-2xl font-semibold tabular-nums">{stats.reviewCount} uppdrag</p>
@@ -355,7 +355,7 @@ export default function AdminInvoiceBasis() {
                               {readiness(a).ready ? 'Att fakturera' : 'Behöver granskas'}
                             </Badge>
                           )}
-                          {!a.invoiced&&readiness(a).issues.length>0&&<ul className="mt-2 text-xs text-amber-800 space-y-1">{readiness(a).issues.map(issue=><li key={issue}>{issue}</li>)}</ul>}
+                          {!a.invoiced&&readiness(a).issues.length>0&&<ul className="mt-2 text-xs text-warning space-y-1">{readiness(a).issues.map(issue=><li key={issue}>{issue}</li>)}</ul>}
                         </TableCell>
                       </TableRow>
                     );

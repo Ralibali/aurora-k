@@ -52,7 +52,7 @@ function DemoToggle() {
         disable();
         toast('Exempeldata borttagen', { description: 'Du ser nu din riktiga data.', duration: 3000 });
       }}
-      className="hidden h-11 gap-2 border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 lg:inline-flex"
+      className="hidden h-11 gap-2 border-warning/30 bg-warning/10 text-warning hover:bg-warning/10 lg:inline-flex"
       title="Ta bort exempeldata"
     >
       <CircleOff className="h-3.5 w-3.5" />

@@ -230,7 +230,7 @@ export default function PublicBookingPage() {
             <CheckCircle2 className="mx-auto mb-5 h-12 w-12 text-success" aria-hidden="true" />
             <h1 className="text-3xl font-bold">Tack! Vi har tagit emot din förfrågan.</h1>
             <p className="mt-3 text-muted-foreground">Ordernummer: <span className="font-mono font-semibold text-foreground">{orderNumber}</span></p>
-            {missingUploads && <p role="alert" className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-left text-sm text-amber-950">
+            {missingUploads && <p role="alert" className="mt-4 rounded-[24px] border border-amber-300 bg-amber-50 p-4 text-left text-sm text-amber-950">
               Bilagorna kunde inte skickas. Kontakta transportören och ange ordernumret för att komplettera med filerna. Du behöver inte skicka förfrågan igen.
             </p>}
             <p className="mt-4 text-muted-foreground">Vi granskar uppdraget och återkommer med bekräftelse, pris eller kompletterande frågor.</p>
@@ -304,11 +304,11 @@ export default function PublicBookingPage() {
               </div></div>
             <p id="booking-file-help" className="text-xs text-muted-foreground md:col-span-2">Högst 5 filer och 10 MB per fil. JPG, PNG, WebP eller PDF.</p>
             <div className="space-y-2 md:col-span-2"><Label htmlFor="booking-notes">Övrigt</Label><Textarea id="booking-notes" name="notes" value={form.notes} onChange={e => update('notes', e.target.value)} /></div>
-            {files.length > 0 && <div className="md:col-span-2 rounded-xl bg-slate-50 p-3 text-sm"><UploadCloud className="mr-2 inline h-4 w-4" /> {files.length} fil(er) valda</div>}
+            {files.length > 0 && <div className="md:col-span-2 rounded-xl bg-muted p-3 text-sm"><UploadCloud className="mr-2 inline h-4 w-4" /> {files.length} fil(er) valda</div>}
           </CardContent>
         </Card>
 
-        {formError && <p id="booking-error" role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{formError}</p>}
+        {formError && <p id="booking-error" role="alert" className="rounded-[24px] border border-red-200 bg-destructive/15 p-4 text-sm text-red-800">{formError}</p>}
         <p className="workflow-submit-note">Detta är en förfrågan. Transporten bokas först när ni har fått en bekräftelse.</p>
         <Button type="submit" size="lg" disabled={isSubmitting} className="workflow-submit h-14 w-full text-base">
           {isSubmitting ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Send className="mr-2 h-5 w-5" />}

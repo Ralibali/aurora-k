@@ -34,7 +34,7 @@ export function ShipmentSummary({ details, variant = 'admin', className }: { det
   return (
     <section aria-label="Gods och referens" className={cn('space-y-3', className)}>
       {details.dangerous_goods && (
-        <div role="note" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-amber-950">
+        <div role="note" className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-warning">
           <p className="flex items-center gap-2 text-sm font-semibold"><AlertTriangle className="h-4 w-4" /> Farligt gods</p>
           {details.dangerous_goods_note && <p className="mt-1 whitespace-pre-wrap text-sm">{details.dangerous_goods_note}</p>}
         </div>
@@ -58,7 +58,7 @@ export function ShipmentInline({ details, className }: { details: ShipmentDetail
     <p className={cn('flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground', className)}>
       {quantities.length > 0 && <span className="inline-flex items-center gap-1"><Package className="h-3.5 w-3.5" />{quantities.join(' · ')}</span>}
       {details.customer_reference && <span className="font-mono">Ref {details.customer_reference}</span>}
-      {details.dangerous_goods && <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-900"><AlertTriangle className="h-3 w-3" />Farligt gods</span>}
+      {details.dangerous_goods && <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 font-semibold text-warning"><AlertTriangle className="h-3 w-3" />Farligt gods</span>}
     </p>
   );
 }

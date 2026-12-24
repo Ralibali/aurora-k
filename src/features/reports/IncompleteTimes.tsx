@@ -38,7 +38,7 @@ export function IncompleteTimes({ jobs, driverView = false, showHours = true }: 
   });
   if (!jobs.length) return null;
   return (
-    <section className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+    <section className="space-y-2 rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
       <h2 className="font-semibold">Tid att kontrollera · {jobs.length} uppdrag</h2>
       <p>Här saknas giltig start- eller stopptid. Dessa tider ingår inte i timsumman, löneberäkningen eller exporten.</p>
       {enabled && completion.isPending && <p role="status">Hämtar tid för statusändringen…</p>}

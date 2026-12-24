@@ -51,9 +51,9 @@ function Navbar() { return <MarketingHeader />; }
 
 function Hero() {
   return (
-    <section className="pt-20 pb-20 bg-background" style={{ backgroundImage: 'radial-gradient(circle, hsl(var(--border)) 1px, transparent 1px)', backgroundSize: '20px 20px' }}>
+    <section className="pt-20 pb-20 bg-background">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
-        <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="inline-flex px-4 py-1.5 rounded-full bg-amber-500/10 text-sm font-medium text-amber-700 mb-6">
+        <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="inline-flex px-4 py-1.5 rounded-full bg-amber-500/10 text-sm font-medium text-warning mb-6">
           Byter från Coredination?
         </motion.span>
         <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-4xl sm:text-5xl font-bold text-foreground leading-tight mb-6">
@@ -64,7 +64,7 @@ function Hero() {
         </motion.p>
         <MarketingOffer />
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-          <Button size="lg" asChild className="rounded-xl px-8 py-6 text-base font-semibold">
+          <Button size="lg" asChild className="px-8 py-6 text-base font-semibold">
             <Link to="/register">Starta gratis provperiod</Link>
           </Button>
         </motion.div>
@@ -95,9 +95,9 @@ function WhySwitch() {
         </motion.p>
         <div className="grid md:grid-cols-3 gap-6">
           {cards.map((c, i) => (
-            <motion.div key={c.title} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="bg-background rounded-xl border border-border p-6">
+            <motion.div key={c.title} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="bg-background rounded-[24px] border border-border p-6">
               <div className="w-11 h-11 rounded-lg bg-amber-500/10 flex items-center justify-center mb-4">
-                <c.icon className="h-5 w-5 text-amber-600" />
+                <c.icon className="h-5 w-5 text-warning" />
               </div>
               <h3 className="font-semibold text-foreground mb-2">{c.title}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">{c.desc}</p>
@@ -177,15 +177,15 @@ function ForWho() {
           Är Aurora Transport rätt för dig?
         </motion.h2>
         <div className="grid sm:grid-cols-2 gap-6">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="bg-background rounded-xl border border-border p-6">
-            <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2"><Check className="h-5 w-5 text-green-600" /> Perfekt för dig om du…</h3>
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="bg-background rounded-[24px] border border-border p-6">
+            <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2"><Check className="h-5 w-5 text-success" /> Perfekt för dig om du…</h3>
             <ul className="space-y-3">
               {good.map(g => (
-                <li key={g} className="flex items-start gap-2 text-sm text-muted-foreground"><Check className="h-4 w-4 text-green-600 mt-0.5 shrink-0" />{g}</li>
+                <li key={g} className="flex items-start gap-2 text-sm text-muted-foreground"><Check className="h-4 w-4 text-success mt-0.5 shrink-0" />{g}</li>
               ))}
             </ul>
           </motion.div>
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="bg-background rounded-xl border border-border p-6">
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="bg-background rounded-[24px] border border-border p-6">
             <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2"><X className="h-5 w-5 text-muted-foreground" /> Kanske inte rätt om du behöver…</h3>
             <ul className="space-y-3">
               {notFor.map(n => (
@@ -220,21 +220,21 @@ function FaqSection() {
 
 function FinalCta() {
   return (
-    <section className="py-20 bg-[hsl(222,47%,11%)] text-white">
+    <section className="py-20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center">
         <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold mb-4">
           Redo att byta till enklare och mer förutsägbart?
         </motion.h2>
-        <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-slate-400 mb-8">
+        <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-muted-foreground mb-8">
           {SUBSCRIPTION_PRICE} Obegränsat antal förare och ingen bindningstid.
         </motion.p>
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={2} variants={fadeUp}>
-          <Button size="lg" asChild className="rounded-xl px-10 py-6 text-base font-semibold bg-white text-[hsl(222,47%,11%)] hover:bg-white/90">
+          <Button size="lg" asChild className="px-10 py-6 text-base font-semibold">
             <Link to="/register">Skapa ditt konto nu</Link>
           </Button>
         </motion.div>
         <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={3} variants={fadeUp} className="mt-6">
-          <a href="mailto:info@auroramedia.se" className="text-slate-400 text-sm hover:text-white transition-colors">info@auroramedia.se</a>
+          <a href="mailto:info@auroramedia.se" className="text-muted-foreground text-sm hover:text-foreground transition-colors">info@auroramedia.se</a>
         </motion.p>
       </div>
     </section>

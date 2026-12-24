@@ -154,7 +154,7 @@ export default function OrderInboxPage() {
             <CardContent className="space-y-4">
               {!current && <div className="py-16 text-center text-sm text-muted-foreground"><Inbox className="mx-auto mb-3 h-9 w-9 opacity-30" />Tolkade order visas här.</div>}
               {batch.length > 1 && <div className="flex gap-2 overflow-x-auto pb-1">{batch.map((order, index) => <Button key={`${order.title}-${index}`} size="sm" variant={selectedIndex === index ? 'default' : 'outline'} onClick={() => setSelectedIndex(index)}>#{index + 1}</Button>)}</div>}
-              {current && <><OrderReview order={current} onChange={updateCurrent} />{current.customerName && <div className={`rounded-lg border p-3 text-sm ${matchedCustomerId ? 'border-green-200 bg-green-50 text-green-800' : 'border-amber-200 bg-amber-50 text-amber-800'}`}>{matchedCustomerId ? `Kunden “${current.customerName}” matchades automatiskt.` : `Kunden “${current.customerName}” finns inte exakt i registret. Välj eller skapa kunden i nästa steg.`}</div>}<Button className="h-12 w-full" onClick={openAssignment}>Öppna färdigifyllt uppdrag</Button></>}
+              {current && <><OrderReview order={current} onChange={updateCurrent} />{current.customerName && <div className={`rounded-lg border p-3 text-sm ${matchedCustomerId ? 'border-success/30 bg-success/10 text-success' : 'border-warning/30 bg-warning/10 text-warning'}`}>{matchedCustomerId ? `Kunden “${current.customerName}” matchades automatiskt.` : `Kunden “${current.customerName}” finns inte exakt i registret. Välj eller skapa kunden i nästa steg.`}</div>}<Button className="h-12 w-full" onClick={openAssignment}>Öppna färdigifyllt uppdrag</Button></>}
             </CardContent>
           </Card>
         </div>

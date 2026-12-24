@@ -30,7 +30,7 @@ export default function AdminApprovals() {
                 <TableCell>{a.assignment?.driver?.full_name}</TableCell>
                 <TableCell><Badge variant={a.status === 'approved' ? 'secondary' : a.status === 'rejected' ? 'destructive' : 'outline'}>{statusLabels[a.status] || a.status}</Badge></TableCell>
                 <TableCell>{a.status === 'pending' && <div className="flex gap-1 justify-end">
-                  <Button variant="ghost" size="icon" onClick={() => updateApproval.mutate({ id: a.id, status: 'approved', approved_by: user?.id })}><Check className="h-3.5 w-3.5 text-green-600" /></Button>
+                  <Button variant="ghost" size="icon" onClick={() => updateApproval.mutate({ id: a.id, status: 'approved', approved_by: user?.id })}><Check className="h-3.5 w-3.5 text-success" /></Button>
                   <Button variant="ghost" size="icon" onClick={() => updateApproval.mutate({ id: a.id, status: 'rejected', approved_by: user?.id })}><X className="h-3.5 w-3.5 text-destructive" /></Button>
                 </div>}</TableCell>
               </TableRow>

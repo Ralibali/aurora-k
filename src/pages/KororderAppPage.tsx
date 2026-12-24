@@ -3,7 +3,7 @@ import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
 import { Link } from 'react-router-dom';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Truck, ArrowRight, CircleCheck as CheckCircle2, Smartphone, MapPin, Signature, Camera, Clock, WifiOff } from 'lucide-react';
+import { Truck, CircleCheck as CheckCircle2, Smartphone, MapPin, Signature, Camera, Clock, WifiOff } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { MarketingFaq } from '@/components/MarketingFaq';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
@@ -81,7 +81,7 @@ export default function KororderAppPage() {
             <Link to="/vad-kostar-transportledningssystem" className="font-medium text-primary underline underline-offset-4">Se vad som ingår och första årets kostnad</Link>.
           </p>
           <div className="mt-7 flex flex-col sm:flex-row gap-3">
-            <Button size="lg" onClick={() => openLead('hero')} className="h-12 px-6">Boka 15 min demo <ArrowRight className="ml-1 h-4 w-4" /></Button>
+            <Button size="lg" onClick={() => openLead('hero')} className="h-12 px-6">Boka 15 min demo</Button>
             <Button size="lg" variant="outline" asChild className="h-12 px-6"><Link to="/">Se hela produkten</Link></Button>
           </div>
           <ul className="mt-7 grid grid-cols-2 gap-y-2 gap-x-6 text-sm text-muted-foreground max-w-lg">
@@ -112,7 +112,7 @@ export default function KororderAppPage() {
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             {features.map((f, i) => (
               <motion.div key={f.title} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={i}
-                className="rounded-xl border border-border bg-background p-6">
+                className="rounded-[24px] border border-border bg-background p-6">
                 <f.icon className="h-6 w-6 text-primary" />
                 <h3 className="mt-4 font-semibold">{f.title}</h3>
                 <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{f.text}</p>
@@ -132,7 +132,7 @@ export default function KororderAppPage() {
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight">Släng papperskörordrarna idag</h2>
           <p className="mt-4 text-sidebar-foreground/80">Vi visar hur era förare får allt i mobilen — på 15 minuter.</p>
           <Button size="lg" onClick={() => openLead('final')} className="mt-7 h-12 px-8 bg-primary-foreground text-primary hover:bg-primary-foreground/90">
-            Boka 15 min demo <ArrowRight className="ml-1 h-4 w-4" />
+            Boka 15 min demo
           </Button>
         </div>
       </section>

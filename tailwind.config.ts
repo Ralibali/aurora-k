@@ -2,7 +2,8 @@ import type { Config } from "tailwindcss";
 import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
-  darkMode: ["class"],
+  // The public pages are always dark. The workspace follows the user's theme.
+  darkMode: ["variant", ["&:is(.dark *)", "&:is(.marketing-page *)", "&:is(.marketing-dialog *)", "&:is(.auth-shell *)", "&:is(.aurora-public-workflow *)"]],
   content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
   prefix: "",
   theme: {
@@ -15,8 +16,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
+        sans: ["Figtree", "Inter", "system-ui", "-apple-system", "sans-serif"],
         mono: ["JetBrains Mono", "monospace"],
+        dots: ["Doto", "Figtree", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -27,7 +29,7 @@ export default {
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
-          hover: "hsl(224 76% 48%)",
+          hover: "hsl(var(--primary) / 0.9)",
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
