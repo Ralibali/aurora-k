@@ -255,6 +255,7 @@ test('billing follow-up splits old ready work from incomplete jobs without issui
   await page.goto('/admin/invoice-basis');
   const summary = page.getByRole('region', { name: 'Ofakturerat i minst sju dygn' });
   await expect(summary).toContainText('1 625 kr');
+  await expect(summary).toContainText('Vid samlingsfakturering kan det skilja några ören.');
   await expect(summary).toContainText('1 saknar belopp');
   await expect(page.getByRole('link', { name: 'Annat företag' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Ny leverans' })).toBeVisible();
