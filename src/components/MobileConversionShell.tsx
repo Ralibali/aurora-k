@@ -33,8 +33,10 @@ function utmParams() {
 }
 
 function DemoLeadForm({ source }: { source: Extract<EventSource, 'standalone_demo' | 'mobile_demo'> }) {
-  const timeReport = source === 'standalone_demo' && typeof window !== 'undefined'
-    && new URLSearchParams(window.location.search).get('amne') === 'tidrapportering';
+  const requestedTopics = source === 'standalone_demo' && typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).getAll('amne')
+    : [];
+  const timeReport = requestedTopics.length === 1 && requestedTopics[0] === 'tidrapportering';
   const [form, setForm] = useState(EMPTY_FORM);
   const [heardAbout, setHeardAbout] = useState<HeardAbout | null>(null);
   const [submitting, setSubmitting] = useState(false);
