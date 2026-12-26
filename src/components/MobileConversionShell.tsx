@@ -33,6 +33,10 @@ function utmParams() {
 }
 
 function DemoLeadForm({ source }: { source: Extract<EventSource, 'standalone_demo' | 'mobile_demo'> }) {
+  const requestedTopics = source === 'standalone_demo' && typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).getAll('amne')
+    : [];
+  const timeReport = requestedTopics.length === 1 && requestedTopics[0] === 'tidrapportering';
   const [form, setForm] = useState(EMPTY_FORM);
   const [heardAbout, setHeardAbout] = useState<HeardAbout | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -69,7 +73,8 @@ function DemoLeadForm({ source }: { source: Extract<EventSource, 'standalone_dem
 
     track('demo_submit_attempt', { source, has_phone: Boolean(form.phone.trim()), page: window.location.pathname });
     setSubmitting(true);
-    const message = `Demobokning från ${source}. Kunden önskar kontakt för en kostnadsfri 15-minutersdemo.`;
+    const message = `Demobokning från ${source}. Kunden önskar kontakt för en kostnadsfri 15-minutersdemo.`
+      + (timeReport ? ' Visa tidrapportering för ett pass över midnatt med rast.' : '');
 
     try {
       const baseLead = {
@@ -128,6 +133,7 @@ function DemoLeadForm({ source }: { source: Extract<EventSource, 'standalone_dem
 
   return (
     <form onSubmit={submit} className="space-y-4" noValidate aria-describedby={errorMessage ? `${source}-error` : undefined}>
+      {timeReport && <p className="text-sm font-semibold">Vi går igenom tidrapportering för ett pass över midnatt med rast.</p>}
       <div className="grid gap-4 sm:grid-cols-2">
         {fields.map(({ key, label, placeholder, type }) => (
           <div key={key} className="space-y-1.5">

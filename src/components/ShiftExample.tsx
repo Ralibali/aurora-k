@@ -29,15 +29,22 @@ export function ShiftExample() {
         <label>Slut<SwedishDateInput className={inputClass} type="time" value={end} onValueChange={setEnd} /></label>
         <label>Rast (min)<input className={inputClass} type="number" inputMode="numeric" min="0" max="1439" value={breakTime} onChange={e => setBreakTime(e.target.value)} /></label>
       </div>
-      <output className="mt-4 block font-semibold" aria-live="polite">
+      <output className="mt-4 block rounded-xl border bg-background p-4" aria-live="polite" aria-atomic="true">
         {valid ? (
           <>
-            {duration(gross)} mellan start och slut · {duration(net)} efter rast
-            <span className="block">Efter rast i decimaltimmar: {(net / 60).toFixed(2).replace('.', ',')} h</span>
+            <span className="block font-semibold">Exempel på en tidrapport</span>
+            <span className="block tabular-nums">{start}–{end}{difference < 0 && ' nästa dag'}</span>
+            <span className="block text-sm">{rest} min rast</span>
+            <span className="mt-2 block text-sm">
+              {duration(gross)} mellan start och slut · <span className="whitespace-nowrap">{duration(net)} efter rast</span>
+            </span>
+            <span className="mt-2 flex flex-wrap justify-between gap-x-2 border-t pt-2 font-semibold">
+              <span>Decimaltimmar</span>{" "}<span>{(net / 60).toFixed(2).replace('.', ',')} h</span>
+            </span>
           </>
         ) : 'Ange två olika klockslag och en rast som ryms inom passet.'}
       </output>
-      <p className="mt-2 text-sm text-muted-foreground">Decimaltimmar visas med två decimaler. En tidigare sluttid räknas som nästa dag. Exemplet använder klocktid och förutsätter ett dygn utan tidsomställning.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Decimaltimmarna är avrundade till två decimaler. En tidigare sluttid räknas som nästa dag. Exemplet förutsätter ett dygn utan tidsomställning.</p>
     </fieldset>
   );
 }
