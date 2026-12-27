@@ -6,6 +6,7 @@ import { useEffectiveDriverSettings } from '@/hooks/useDriverSettings';
 import { workedHours } from '@/lib/salary-calculation';
 import { formatHours, reportDate, reportJobs, reportPeriod } from '@/features/reports/report-period';
 import { IncompleteTimes } from '@/features/reports/IncompleteTimes';
+import { DriverBreaks } from '@/features/breaks/DriverBreaks';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -29,6 +30,7 @@ export default function DriverTimeReport() {
   return (
       <div className="driver-page space-y-5">
         <header className="driver-page-heading"><h1>Tidrapport</h1><p>Dina slutförda uppdrag under veckan och månaden.</p></header>
+        {user && <DriverBreaks driverId={user.id} />}
 
         {isLoading ? (
           <div role="status"><span className="sr-only">Hämtar tidrapporten…</span><Skeleton className="h-48 w-full rounded-lg" /></div>

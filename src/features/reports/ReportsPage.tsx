@@ -19,6 +19,8 @@ import { computeSalary, workedHours, type SalaryPeriodMode } from '@/lib/salary-
 import { formatStockholmTime, getStockholmDateKey } from '@/features/dispatch/dispatch-utils';
 import { formatHours, reportDate, reportJobs, reportPeriod } from './report-period';
 import { IncompleteTimes } from './IncompleteTimes';
+import { breakMinutes, breaksByDay, stockholmMoment } from '@/features/breaks/breaks';
+import { useBreaks } from '@/features/breaks/use-breaks';
 
 type AssignmentRecord = NonNullable<ReturnType<typeof useAssignments>['data']>[number];
 
@@ -43,13 +45,15 @@ export default function ReportsPage() {
   const { data: obRates } = obRateQuery;
   const perDiemQuery = usePerDiemRates();
   const { data: perDiemRates } = perDiemQuery;
-  const payrollQueries = [assignmentQuery, driverQuery, compensationQuery, obRateQuery, perDiemQuery];
+  const { start, end, label: periodLabel } = reportPeriod(viewMode, viewMode === 'week' ? weekOffset : monthOffset);
+  // One extra day covers a night shift that began on the last day of the period.
+  const breaksQuery = useBreaks(stockholmMoment(start, '00:00').toISOString(), new Date(stockholmMoment(end, '00:00').getTime() + 2 * 86_400_000).toISOString());
+  const payrollQueries = [assignmentQuery, driverQuery, compensationQuery, obRateQuery, perDiemQuery, breaksQuery];
   const payrollReady = payrollQueries.every(query => query.isSuccess);
   const payrollFailed = payrollQueries.some(query => query.isError);
   const payrollFetching = payrollQueries.some(query => query.isFetching);
   const retryPayroll = () => { payrollQueries.forEach(query => { void query.refetch(); }); };
 
-  const { start, end, label: periodLabel } = reportPeriod(viewMode, viewMode === 'week' ? weekOffset : monthOffset);
   const { timed: periodAssignments, incomplete } = useMemo(() => reportJobs((assignments ?? [])
     .filter(item => (driverFilter === 'all' || item.assigned_driver_id === driverFilter)
       && (customerFilter === 'all' || item.customer_id === customerFilter)), { start, end }),
@@ -68,6 +72,10 @@ export default function ReportsPage() {
   const totalHours = workedHours(periodAssignments);
   const daily = new Map<string, {driver: string; date: string; jobs: AssignmentRecord[]}>();
   periodAssignments.forEach(a=>{const date=getStockholmDateKey(a.actual_start!);const key=`${a.assigned_driver_id}:${date}`;const row=daily.get(key)||{driver:a.driver?.full_name||'Förare',date,jobs:[]};row.jobs.push(a);daily.set(key,row);});
+  const dayBreaks = breaksByDay(breaksQuery.data ?? [], new Map(Array.from(daily, ([key, row]) => [key, {
+    driverId: row.jobs[0].assigned_driver_id ?? '', date: row.date, start: row.jobs[0].actual_start!,
+    stop: row.jobs.map(a => a.actual_stop!).reduce((last, stop) => Date.parse(stop) > Date.parse(last) ? stop : last),
+  }])));
   const pendingApprovals=(approvalQuery.data||[]).filter(a=>a.status==='pending' && periodAssignments.some(job=>job.id===a.assignment_id));
   const attestAll=async()=>{if(attesting||!user)return;setAttesting(true);try{for(const a of pendingApprovals) await updateApproval.mutateAsync({id:a.id,status:'approved',approved_by:user.id});}catch{toast.error('Alla rader kunde inte attesteras. Kontrollera status och försök igen.');}finally{setAttesting(false);}};
 
@@ -96,6 +104,18 @@ export default function ReportsPage() {
     }));
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(timeRows), 'Tidrapport');
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(salaryRows), 'Löneunderlag');
+    const shiftBreaks = new Set(Array.from(dayBreaks.values()).flat());
+    const breakRows = (breaksQuery.data ?? [])
+      .filter(rest => (driverFilter === 'all' || rest.driver_id === driverFilter)
+        && (shiftBreaks.has(rest) || (getStockholmDateKey(rest.started_at) >= start && getStockholmDateKey(rest.started_at) <= end)))
+      .map(rest => ({
+        Förare: drivers?.find(driver => driver.id === rest.driver_id)?.full_name ?? '',
+        Datum: reportDate(rest.started_at),
+        Började: formatStockholmTime(rest.started_at),
+        Slutade: rest.ended_at ? formatStockholmTime(rest.ended_at) : 'Pågår',
+        Minuter: breakMinutes(rest),
+      }));
+    if (breakRows.length) XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(breakRows), 'Raster');
     XLSX.writeFile(workbook, `rapporter-${start}.xlsx`);
     toast.success('Excel exporterad');
   };
@@ -149,9 +169,9 @@ export default function ReportsPage() {
         <section className="overflow-hidden rounded-2xl border"><div className="flex flex-wrap items-center justify-between gap-3 border-b p-5"><h2 className="text-lg">Tid per förare och dag</h2><Button disabled={attesting || approvalQuery.isLoading || !pendingApprovals.length} onClick={()=>void attestAll()}>{attesting ? 'Attesterar…' : 'Attestera alla'}{pendingApprovals.length ? ` (${pendingApprovals.length})` : ''}</Button></div>
           {assignmentsError || approvalQuery.isError ? <p role="alert" className="p-5 text-sm">Alla tidsuppgifter kunde inte hämtas. <Link className="underline" to="/admin/approvals">Öppna attestering</Link></p> : assignmentsLoading ? <p role="status" className="p-5">Hämtar tidrapporter…</p> : <Table><TableHeader><TableRow><TableHead>Förare</TableHead><TableHead>Dag</TableHead><TableHead>In</TableHead><TableHead>Ut</TableHead><TableHead>Rast</TableHead><TableHead className="text-right">Totalt</TableHead><TableHead>Status</TableHead></TableRow></TableHeader><TableBody>{Array.from(daily.entries()).map(([key,row])=>{
             const entries=(approvalQuery.data||[]).filter(a=>row.jobs.some(job=>job.id===a.assignment_id));const approved=entries.length===row.jobs.length&&entries.every(a=>a.status==='approved');const pending=entries.some(a=>a.status==='pending');const rejected=entries.some(a=>a.status==='rejected');const starts=row.jobs.map(a=>a.actual_start!);const stops=row.jobs.map(a=>a.actual_stop!).sort((a,b)=>Date.parse(a)-Date.parse(b));
-            return <TableRow key={key}><TableCell className="font-medium">{row.driver}</TableCell><TableCell>{row.date}</TableCell><TableCell>{formatStockholmTime(starts[0])}</TableCell><TableCell>{formatStockholmTime(stops[stops.length-1])}</TableCell><TableCell className="text-muted-foreground">Ej registrerad</TableCell><TableCell className="text-right">{formatHours(workedHours(row.jobs))}</TableCell><TableCell><span className="admin-status" data-tone={approved?'green':rejected?'red':pending?'orange':'gray'}>{approved?'Attesterad':rejected?'Avslagen':pending?'Väntar':'Ej begärd'}</span></TableCell></TableRow>;
+            return <TableRow key={key}><TableCell className="font-medium">{row.driver}</TableCell><TableCell>{row.date}</TableCell><TableCell>{formatStockholmTime(starts[0])}</TableCell><TableCell>{formatStockholmTime(stops[stops.length-1])}</TableCell><TableCell>{dayBreaks.has(key) ? <>{dayBreaks.get(key)!.reduce((sum,rest)=>sum+breakMinutes(rest),0)} min{dayBreaks.get(key)!.map(rest=><span key={rest.id} className="block whitespace-nowrap text-xs text-muted-foreground">{formatStockholmTime(rest.started_at)}–{rest.ended_at ? formatStockholmTime(rest.ended_at) : 'pågår'}</span>)}</> : <span className="text-muted-foreground">{breaksQuery.isError ? 'Kunde inte hämtas' : 'Ej registrerad'}</span>}</TableCell><TableCell className="text-right">{formatHours(workedHours(row.jobs))}</TableCell><TableCell><span className="admin-status" data-tone={approved?'green':rejected?'red':pending?'orange':'gray'}>{approved?'Attesterad':rejected?'Avslagen':pending?'Väntar':'Ej begärd'}</span></TableCell></TableRow>;
           })}{!daily.size&&<TableRow><TableCell colSpan={7} className="py-10 text-center"><p>{incomplete.length ? 'Inga uppdrag med både körstart och giltigt stopp.' : 'Ingen rapporterad tid under perioden.'}</p><Button className="mt-4" variant="outline" asChild><Link to="/admin/assignments">Visa uppdrag</Link></Button></TableCell></TableRow>}</TableBody></Table>}
-         <p className="border-t p-4 text-xs text-muted-foreground">In och ut visar första körstart och sista stopp i svensk tid. Totalt summerar registrerad uppdragstid. Raster registreras inte separat. Kontrollera tider och atteststatus före lönekörning.</p>
+         <p className="border-t p-4 text-xs text-muted-foreground">In och ut visar första körstart och sista stopp i svensk tid. Totalt summerar registrerad uppdragstid. Raster som föraren har registrerat dras inte av. Kontrollera tider och atteststatus före lönekörning.</p>
         </section>
         {payrollReady && <details><summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">Löneunderlag och uppdragsdetaljer</summary><div className="space-y-6 pt-4">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
