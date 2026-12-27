@@ -5,7 +5,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Badge } from '@/components/ui/badge';
+import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ClipboardList, ShoppingCart, Receipt, Search, CalendarPlus, MessageCircle, Clock, MapPin, Route, AlertTriangle, CheckCircle2, FileSignature, Camera, ExternalLink } from 'lucide-react';
@@ -50,12 +50,12 @@ const statusLabels: Record<string, string> = {
   cancelled: 'Avbruten', draft: 'Utkast', sent: 'Skickad', paid: 'Betald', overdue: 'Förfallen',
 };
 
-const statusVariant = (s: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
-  if (s === 'completed' || s === 'paid') return 'secondary';
-  if (s === 'cancelled' || s === 'overdue') return 'destructive';
-  if (s === 'active' || s === 'in_progress' || s === 'sent') return 'default';
-  return 'outline';
+// Planned is blue, on the road green and done violet, as in the rest of the app.
+const statusVariants: Record<string, BadgeProps['variant']> = {
+  pending: 'info', unassigned: 'info', sent: 'info', active: 'success', in_progress: 'success', paid: 'success',
+  completed: 'bill', delayed: 'warning', overdue: 'destructive',
 };
+const statusVariant = (s: string) => statusVariants[s] ?? 'secondary';
 
 function routeText(a: PortalAssignment) {
   if (a.pickup_address && a.delivery_address) return `${a.pickup_address} → ${a.delivery_address}`;
@@ -91,7 +91,7 @@ function DeliveryProofCard({ assignment }: { assignment: PortalAssignment }) {
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-xl border bg-white p-3">
+          <div className="rounded-[24px] border bg-card p-3">
             <div className="mb-2 flex items-center gap-2 text-sm font-semibold"><Camera className="h-4 w-4" /> Fraktsedel / foto</div>
             {assignment.consignment_photo_url ? (
               <a href={assignment.consignment_photo_url} target="_blank" rel="noreferrer" className="block" aria-label={`Öppna fraktsedelsfoto för ${assignment.title} i ny flik`}>
@@ -99,11 +99,11 @@ function DeliveryProofCard({ assignment }: { assignment: PortalAssignment }) {
               </a>
             ) : <p className="text-sm text-muted-foreground">Inget foto uppladdat.</p>}
           </div>
-          <div className="rounded-xl border bg-white p-3">
+          <div className="rounded-[24px] border bg-card p-3">
             <div className="mb-2 flex items-center gap-2 text-sm font-semibold"><FileSignature className="h-4 w-4" /> Mottagarsignatur</div>
             {assignment.signature_url ? (
               <a href={assignment.signature_url} target="_blank" rel="noreferrer" className="block" aria-label={`Öppna mottagarsignatur för ${assignment.title} i ny flik`}>
-                <img src={assignment.signature_url} alt="Mottagarsignatur" loading="lazy" className="max-h-72 w-full rounded-lg border bg-white object-contain p-3" />
+                <img src={assignment.signature_url} alt="Mottagarsignatur" loading="lazy" className="max-h-72 w-full rounded-[24px] border bg-white object-contain p-3" />
               </a>
             ) : <p className="text-sm text-muted-foreground">Ingen signatur registrerad.</p>}
           </div>
@@ -213,8 +213,9 @@ export default function CustomerPortal() {
 
   if (error) {
     return (
-      <div className="portal-workspace min-h-screen flex items-center justify-center p-4">
-        <Card className="max-w-md"><CardContent className="pt-6 text-center"><AlertTriangle className="mx-auto mb-3 h-10 w-10 text-destructive" /><p role="alert" className="text-destructive font-medium">{error}</p><p className="text-sm text-muted-foreground mt-2">Kontakta oss om problemet kvarstår.</p><Button className="mt-4" variant="outline" onClick={() => setReload(value => value + 1)}>Försök igen</Button></CardContent></Card>
+      <div className="portal-workspace flex min-h-screen flex-col items-center justify-center gap-8 p-4">
+        <AuroraBrand />
+        <Card className="max-w-md rounded-[28px]"><CardContent className="p-8 text-center"><AlertTriangle className="mx-auto mb-4 h-10 w-10 text-destructive" /><div role="alert"><h1 className="text-xl font-bold leading-snug">{error}</h1></div><p className="mt-3 text-base text-muted-foreground">Kontakta oss om problemet kvarstår.</p><Button className="mt-6" variant="outline" onClick={() => setReload(value => value + 1)}>Försök igen</Button></CardContent></Card>
       </div>
     );
   }
@@ -225,8 +226,8 @@ export default function CustomerPortal() {
         <div className="portal-topbar"><AuroraBrand /><span>Kundportal</span></div>
         <div className="portal-container">
           <div className="portal-heading"><div><p className="portal-eyebrow">{settings?.company_name || 'Aurora Transport'}</p><h1>{customer?.name}</h1><p className="portal-description">Dina transporter, underlag och förfrågningar.</p></div><div className="portal-actions"><Button className="portal-primary" onClick={() => { setActiveTab('booking'); document.getElementById('portal-tabs')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }); }}><CalendarPlus aria-hidden="true" />Ny bokning</Button><Button variant="outline" disabled={copyStatus === 'copying'} onClick={() => void copyPortalLink()}>{copyStatus === 'copied' ? 'Länken är kopierad' : copyStatus === 'copying' ? 'Kopierar…' : 'Kopiera portallänk'}</Button></div></div>
-          {copyStatus === 'copied' && <p role="status" className="mb-5 text-sm text-[#555]">Portallänken har kopierats.</p>}
-          {copyStatus === 'failed' && <p role="alert" className="mb-5 text-sm text-[#a62626]">Länken kunde inte kopieras. Kopiera adressen från webbläsarens adressfält.</p>}
+          {copyStatus === 'copied' && <p role="status" className="mb-5 text-sm text-muted-foreground">Portallänken har kopierats.</p>}
+          {copyStatus === 'failed' && <p role="alert" className="mb-5 text-sm text-destructive">Länken kunde inte kopieras. Kopiera adressen från webbläsarens adressfält.</p>}
           <div className="portal-stats">
             <button type="button" onClick={() => setActiveTab('assignments')}><span>Aktiva uppdrag</span><strong>{stats.activeAssignments}</strong></button>
             <button type="button" onClick={() => setActiveTab('proof')}><span>Leveransbevis</span><strong>{proofAssignments.length}</strong></button>

@@ -211,8 +211,8 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
     <AdminLayout title={isBasis ? 'Skapa fakturaunderlag' : 'Skapa faktura'}>
       <div className="max-w-5xl space-y-4">
         {initialAssignments.length > 0 && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950">
-            <div className="flex gap-3"><Zap className="mt-0.5 h-5 w-5" /><div><p className="font-semibold">Snabbfakturering från uppdrag</p><p className="text-sm text-emerald-800">Kontrollera de frysta fakturaraderna innan du sparar.</p></div></div>
+          <div className="rounded-xl border border-success/30 bg-success/10 p-4 text-success">
+            <div className="flex gap-3"><Zap className="mt-0.5 h-5 w-5" /><div><p className="font-semibold">Snabbfakturering från uppdrag</p><p className="text-sm text-success">Kontrollera de frysta fakturaraderna innan du sparar.</p></div></div>
           </div>
         )}
 
@@ -253,7 +253,7 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
           <Card><CardHeader><CardTitle>2. Fakturarader och villkor</CardTitle></CardHeader><CardContent className="space-y-6">
             <InvoiceLineEditor lines={lines} onChange={updateLines} articles={articles ?? []} articlePrices={articlePrices} />
             {missingSources.length > 0 && <div role="alert" className="rounded-lg border border-destructive/30 p-4"><p>{missingSources.length} uppdragsrad saknas. Alla artikelrader måste följa med när uppdraget faktureras. Ta bort hela uppdraget i steg 1 om det ska faktureras senare.</p><Button variant="outline" className="mt-2" onClick={() => updateLines([...lines, ...missingSources])}>Återställ borttagna uppdragsrader</Button></div>}
-            {hasZeroPrices && <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950"><p className="mb-3 text-sm">En eller flera rader har 0 kr. Ett pris kan saknas. Fyll i rätt pris eller godkänn uttryckligen att dessa rader är kostnadsfria. En skickad faktura måste totalt överstiga 0 kr.</p><label className="flex items-center gap-2 text-sm"><Checkbox checked={zeroPricesApproved} onCheckedChange={checked => setZeroPricesApproved(checked === true)} />Jag har kontrollerat och godkänner samtliga rader med 0 kr</label></div>}
+            {hasZeroPrices && <div className="rounded-lg border border-warning/30 bg-warning/10 p-4 text-warning"><p className="mb-3 text-sm">En eller flera rader har 0 kr. Ett pris kan saknas. Fyll i rätt pris eller godkänn uttryckligen att dessa rader är kostnadsfria. En skickad faktura måste totalt överstiga 0 kr.</p><label className="flex items-center gap-2 text-sm"><Checkbox checked={zeroPricesApproved} onCheckedChange={checked => setZeroPricesApproved(checked === true)} />Jag har kontrollerat och godkänner samtliga rader med 0 kr</label></div>}
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2"><Label>Fakturanummer</Label><Input type="number" value={invoiceNumber} onChange={event => setInvoiceNumberOverride(Number(event.target.value))} /></div>
               <div className="space-y-2"><Label htmlFor="invoice-date">Fakturadatum</Label><SwedishDateInput id="invoice-date" required type="date" value={invoiceDate} onValueChange={setInvoiceDate} /></div>
@@ -268,7 +268,7 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
         {step === 3 && canReview && (
           <Card><CardHeader><CardTitle>3. Förhandsgranska</CardTitle></CardHeader><CardContent className="space-y-5">
             <div className="rounded-lg border p-6">
-              <div className="flex justify-between gap-6"><div><p className="text-lg font-bold">{settings?.company_name}</p><p className="text-sm text-muted-foreground">{settings?.address} {settings?.zip_city}</p></div><div className="text-right"><p className="text-2xl font-bold text-primary">{isBasis ? 'FAKTURAUNDERLAG' : 'FAKTURA'}</p><p>Nr {invoiceNumber}</p><p>{invoiceDate} · förfaller {dueDate}</p></div></div>
+              <div className="flex flex-wrap justify-between gap-6"><div><p className="text-lg font-bold">{settings?.company_name}</p><p className="text-sm text-muted-foreground">{settings?.address} {settings?.zip_city}</p></div><div className="sm:text-right"><p className="text-2xl font-bold text-primary">{isBasis ? 'FAKTURAUNDERLAG' : 'FAKTURA'}</p><p>Nr {invoiceNumber}</p><p>{invoiceDate} · förfaller {dueDate}</p></div></div>
               <div className="my-6"><p className="font-semibold">{customer?.name}</p><p className="text-sm text-muted-foreground">{customer?.invoice_address}</p></div>
               <Table><TableHeader><TableRow><TableHead>Beskrivning</TableHead><TableHead className="text-right">Antal</TableHead><TableHead className="text-right">À-pris</TableHead><TableHead className="text-right">Moms</TableHead><TableHead className="text-right">Belopp</TableHead></TableRow></TableHeader><TableBody>{lines.map(line => <TableRow key={line.id}><TableCell>{line.description}</TableCell><TableCell className="text-right">{line.quantity} {line.unit}</TableCell><TableCell className="text-right">{line.unitPrice.toLocaleString('sv-SE')} kr</TableCell><TableCell className="text-right">{line.vatRate}%</TableCell><TableCell className="text-right font-mono">{line.amount.toLocaleString('sv-SE')} kr</TableCell></TableRow>)}</TableBody></Table>
               <div className="mt-4 border-t pt-4 text-right"><p>Netto: {totals.totalExVat.toLocaleString('sv-SE')} kr</p><p>Moms: {totals.vatAmount.toLocaleString('sv-SE')} kr</p><p className="text-lg font-bold">Att betala: {totals.totalIncVat.toLocaleString('sv-SE')} kr</p></div>

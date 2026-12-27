@@ -134,7 +134,7 @@ export default function JoinPage() {
   if (loading) {
     return (
       <AuthShell compact title="Din inbjudan">
-        <p role="status" className="text-sm text-[#666]">Hämtar inbjudan…</p>
+        <p role="status" className="text-sm text-muted-foreground">Hämtar inbjudan…</p>
       </AuthShell>
     );
   }
@@ -143,7 +143,7 @@ export default function JoinPage() {
     return (
       <AuthShell compact title="Inbjudan kunde inte öppnas" footer={<Link to="/login">Till inloggningen</Link>}>
         <p role="alert" className="auth-error">{error}</p>
-        <p className="mt-5 text-sm leading-6 text-[#666]">Be ditt åkeri att skicka en ny inbjudningslänk.</p>
+        <p className="mt-5 text-sm leading-6 text-muted-foreground">Be ditt åkeri att skicka en ny inbjudningslänk.</p>
       </AuthShell>
     );
   }
@@ -152,7 +152,7 @@ export default function JoinPage() {
   const fieldError = (field: string) => formErrors[field] ? <p id={`join-${field}-error`} className="auth-field-error">{formErrors[field]}</p> : null;
 
   return (
-    <AuthShell compact title="Välkommen som förare" description={<>Gå med i <span className="font-medium text-[#111]">{invitation?.company_name}</span> och få dina uppdrag i mobilen.</>} footer={<Link to="/login">Till inloggningen</Link>}>
+    <AuthShell compact title="Välkommen som förare" description={<>Gå med i <span className="font-medium text-foreground">{invitation?.company_name}</span> och få dina uppdrag i mobilen.</>} footer={<Link to="/login">Till inloggningen</Link>}>
       <p className="auth-note mb-6">Har du redan ett konto? Använd ditt befintliga lösenord. <Link to="/forgot-password">Glömt lösenord?</Link></p>
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
         {submissionError && <p role="alert" className="auth-error">{submissionError}</p>}

@@ -58,17 +58,17 @@ test('the homepage keeps the hero styling while exposing the topic as its only H
   await page.goto('/');
   const title = page.getByRole('heading', { level: 1, name: 'Transportledningssystem för små åkerier', exact: true });
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-  await expect(title).toHaveClass('hero-eyebrow');
-  await expect(title).toHaveCSS('font-size', '11px');
+  await expect(title).toHaveClass('hero-topic');
+  await expect(title).toHaveCSS('font-size', '17px');
   const slogan = page.locator('p.hero-title');
   await expect(slogan).toHaveText('Allt ditt åkeri behöver, på ett ställe.');
-  await expect(slogan).toHaveCSS('font-weight', '500');
+  await expect(slogan).toHaveCSS('font-weight', '700');
   const mobileSize = await slogan.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
   expect(mobileSize).toBeGreaterThan(30);
 
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await expect(title).toHaveCSS('font-size', '12px');
-  await expect(slogan).toHaveCSS('font-size', '60px');
+  await expect(title).toHaveCSS('font-size', '18px');
+  await expect(slogan).toHaveCSS('font-size', '68px');
 });
 
 test('one mobile menu owns focus and its guide link reaches a searchable page', async ({ page }) => {

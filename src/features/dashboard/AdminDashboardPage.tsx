@@ -27,23 +27,24 @@ const demoRows = demoAssignments.map(item => ({
   assigned_driver_id: item.assigned_driver_id ?? demoDrivers.find(driver => driver.full_name === item.driver?.full_name)?.id ?? null,
 }));
 
-function Kpi({ icon: Icon, value, label, detail, href, loading, warning = false }: {
+function Kpi({ icon: Icon, value, label, detail, href, loading, tone, warning = false }: {
   icon: typeof Truck;
   value: string | number;
   label: string;
   detail: string;
   href: string;
   loading: boolean;
+  tone?: 'plan' | 'drive' | 'bill';
   warning?: boolean;
 }) {
   return (
-    <Link to={href} className="group rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
-      <Card className="admin-kpi h-full transition-colors group-hover:bg-muted/50">
+    <Link to={href} className="group rounded-[28px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+      <Card className={cn('admin-kpi h-full transition-colors group-hover:bg-muted/50', tone && `tone-${tone}`)}>
         <div className="flex items-center justify-between gap-3">
           <p className="text-xs font-medium text-muted-foreground">{label}</p>
           <span className={cn('admin-kpi-icon', warning ? 'text-warning' : 'text-muted-foreground')}><Icon className="h-4 w-4" /></span>
         </div>
-        {loading ? <Skeleton className="mt-2 h-9 w-16" /> : <p className="admin-kpi-value font-semibold tabular-nums">{value}</p>}
+        {loading ? <Skeleton className="mt-2 h-9 w-16" /> : <p className="admin-kpi-value" data-long={String(value).length > 4 || undefined}>{value}</p>}
         <p className="mt-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">{detail}<ArrowRight className="h-3.5 w-3.5 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" /></p>
       </Card>
     </Link>
@@ -140,10 +141,10 @@ export default function AdminDashboardPage() {
         )}
 
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          <Kpi icon={Truck} value={failed ? '–' : activeCount} label="Pågående" detail="Uppdrag just nu" href={`${todayHref}&filter=active`} loading={loading} />
-          <Kpi icon={CalendarDays} value={failed ? '–' : assignedPlannedCount} label="Planerade idag" detail="Tilldelade, kvar att starta" href={`${todayHref}&filter=pending`} loading={loading} />
+          <Kpi icon={Truck} value={failed ? '–' : activeCount} tone="drive" label="Pågående" detail="Uppdrag just nu" href={`${todayHref}&filter=active`} loading={loading} />
+          <Kpi icon={CalendarDays} value={failed ? '–' : assignedPlannedCount} tone="plan" label="Planerade idag" detail="Tilldelade, kvar att starta" href={`${todayHref}&filter=pending`} loading={loading} />
           <Kpi icon={Users} value={!demoOn && driverQuery.isError ? '–' : availableDrivers} label="Lediga förare" detail="Markerade som tillgängliga" href="/admin/drivers" loading={!demoOn && driverQuery.isLoading} />
-          <Kpi icon={Wallet} value={failed ? '–' : invoiceable.toLocaleString('sv-SE', { maximumFractionDigits: 0 })} label="Att fakturera (kr)" detail="Slutförda, ej fakturerade" href="/admin/invoice-basis" loading={loading} />
+          <Kpi icon={Wallet} value={failed ? '–' : invoiceable.toLocaleString('sv-SE', { maximumFractionDigits: 0 })} tone="bill" label="Att fakturera (kr)" detail="Slutförda, ej fakturerade" href="/admin/invoice-basis" loading={loading} />
         </div>
 
         <div className="admin-overview-grid">
@@ -184,7 +185,7 @@ export default function AdminDashboardPage() {
               {loading ? <Skeleton className="mt-4 h-20" /> : failed ? <p className="mt-3 text-sm text-muted-foreground">Väntar på uppdragsdata.</p> : (
                 <>
                   <div className="mt-5 flex items-end justify-between gap-2"><span className="admin-day-percentage text-4xl font-semibold tabular-nums">{completionPercent}<span className="ml-0.5 text-2xl text-muted-foreground">%</span></span><p className="pb-1 text-xs text-muted-foreground">{completedCount} av {dayTotal} slutförda</p></div>
-                  <div role="progressbar" aria-label="Slutförda transporter idag" aria-valuenow={completionPercent} aria-valuemin={0} aria-valuemax={100} className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${completionPercent}%` }} /></div>
+                  <div role="progressbar" aria-label="Slutförda transporter idag" aria-valuenow={completionPercent} aria-valuemin={0} aria-valuemax={100} className="mt-4 h-2.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-[hsl(var(--bill))] transition-all" style={{ width: `${completionPercent}%` }} /></div>
                   <dl className="mt-5 grid grid-cols-3 gap-3 border-t pt-4"><div><dt className="text-xs text-muted-foreground">Ej startade</dt><dd className="mt-1 text-lg font-medium tabular-nums">{notStartedCount}</dd></div><div><dt className="text-xs text-muted-foreground">Pågående</dt><dd className="mt-1 text-lg font-medium tabular-nums">{activeCount}</dd></div><div><dt className="text-xs text-muted-foreground">Försenade</dt><dd className={cn('mt-1 text-lg font-medium tabular-nums', delayedCount > 0 && 'text-destructive')}>{delayedCount}</dd></div></dl>
                 </>
               )}

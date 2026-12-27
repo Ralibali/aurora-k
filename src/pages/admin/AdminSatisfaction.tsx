@@ -8,9 +8,9 @@ import { useMemo } from 'react';
 
 function Stars({ rating }: { rating: number }) {
   return (
-    <div className="flex gap-0.5">
+    <div role="img" aria-label={`${rating} av 5`} className="flex gap-0.5">
       {[1,2,3,4,5].map(i => (
-        <Star key={i} className={`h-4 w-4 ${i <= rating ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/30'}`} />
+        <Star key={i} className={`h-4 w-4 ${i <= rating ? 'fill-[hsl(var(--chart-ask))] text-[hsl(var(--chart-ask))]' : 'text-muted-foreground/30'}`} />
       ))}
     </div>
   );
@@ -29,13 +29,13 @@ export default function AdminSatisfaction() {
       <div className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Card><CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">Genomsnitt</CardTitle></CardHeader>
-            <CardContent><div className="flex items-center gap-2"><span className="text-2xl font-bold">{avg.toFixed(1)}</span><Stars rating={Math.round(avg)} /></div></CardContent>
+            <CardContent><div className="flex flex-wrap items-center gap-x-4 gap-y-2"><span className="dot-figure">{avg.toFixed(1).replace('.', ',')}</span><Stars rating={Math.round(avg)} /></div></CardContent>
           </Card>
           <Card><CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">Antal svar</CardTitle></CardHeader>
-            <CardContent><span className="text-2xl font-bold">{ratings?.length || 0}</span></CardContent>
+            <CardContent><span className="dot-figure">{ratings?.length || 0}</span></CardContent>
           </Card>
           <Card><CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">5-stjärniga</CardTitle></CardHeader>
-            <CardContent><span className="text-2xl font-bold">{ratings?.filter(r => r.rating === 5).length || 0}</span></CardContent>
+            <CardContent><span className="dot-figure">{ratings?.filter(r => r.rating === 5).length || 0}</span></CardContent>
           </Card>
         </div>
         <Card><CardContent className="p-0">

@@ -66,18 +66,18 @@ export default function AdminBookingRequests() {
   return (
     <AdminLayout title="Bokningsförfrågningar">
       <div className="space-y-6">
-        <div className="rounded-2xl border bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 p-6 text-white shadow-xl">
+        <div className="admin-sky rounded-2xl border p-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
-              <Badge className="mb-3 bg-blue-500/20 text-blue-100 hover:bg-blue-500/20">
+              <Badge className="mb-3 bg-white/15 text-foreground">
                 <Sparkles className="mr-1 h-3 w-3" /> Kundernas väg in
               </Badge>
               <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Inkommande transportförfrågningar</h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-300">
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 Granska nya förfrågningar, prioritera brådskande uppdrag och skapa körbara uppdrag direkt till transportledningen.
               </p>
             </div>
-            {booking.data ? <Button variant="secondary" asChild>
+            {booking.data ? <Button className="bg-[var(--snow)] text-[var(--on-snow)] hover:bg-white" asChild>
               <a href={booking.data} target="_blank" rel="noreferrer"><ExternalLink className="mr-2 h-4 w-4" /> Öppna publik bokning</a>
             </Button> : booking.isError ? (
               <Button variant="secondary" onClick={() => void booking.refetch()}>Hämta bokningslänken igen</Button>
@@ -86,13 +86,13 @@ export default function AdminBookingRequests() {
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
-          <Card><CardContent className="flex items-center gap-4 p-5"><div className="rounded-2xl bg-blue-50 p-3 text-blue-600"><Inbox className="h-5 w-5" /></div><div><p className="text-2xl font-bold">{pending}</p><p className="text-sm text-muted-foreground">Nya förfrågningar</p></div></CardContent></Card>
-          <Card><CardContent className="flex items-center gap-4 p-5"><div className="rounded-2xl bg-amber-50 p-3 text-amber-600"><AlertTriangle className="h-5 w-5" /></div><div><p className="text-2xl font-bold">{urgent}</p><p className="text-sm text-muted-foreground">Brådskande</p></div></CardContent></Card>
-          <Card><CardContent className="flex items-center gap-4 p-5"><div className="rounded-2xl bg-emerald-50 p-3 text-emerald-600"><Check className="h-5 w-5" /></div><div><p className="text-2xl font-bold">{accepted}</p><p className="text-sm text-muted-foreground">Accepterade</p></div></CardContent></Card>
+          <Card><CardContent className="flex items-center gap-4 p-5"><div className="rounded-2xl bg-warning/10 p-3 text-warning"><Inbox className="h-5 w-5" /></div><div><p className="dot-figure">{pending}</p><p className="text-sm text-muted-foreground">Nya förfrågningar</p></div></CardContent></Card>
+          <Card><CardContent className="flex items-center gap-4 p-5"><div className="rounded-2xl bg-destructive/10 p-3 text-destructive"><AlertTriangle className="h-5 w-5" /></div><div><p className="dot-figure">{urgent}</p><p className="text-sm text-muted-foreground">Brådskande</p></div></CardContent></Card>
+          <Card><CardContent className="flex items-center gap-4 p-5"><div className="rounded-2xl bg-success/10 p-3 text-success"><Check className="h-5 w-5" /></div><div><p className="dot-figure">{accepted}</p><p className="text-sm text-muted-foreground">Accepterade</p></div></CardContent></Card>
         </div>
 
         <Card>
-          <CardHeader className="gap-4 md:flex-row md:items-center md:justify-between">
+          <CardHeader className="gap-4 xl:flex-row xl:items-center xl:justify-between">
             <div>
               <CardTitle>Intag</CardTitle>
               <p className="mt-1 text-sm text-muted-foreground">Sök, filtrera och gör om rätt förfrågan till uppdrag.</p>
@@ -140,29 +140,29 @@ export default function AdminBookingRequests() {
                   {filtered.map((r) => {
                     const urgentRequest = isUrgent(r.description);
                     return (
-                      <TableRow key={r.id} className={r.status === 'pending' ? 'bg-blue-50/40' : undefined}>
+                      <TableRow key={r.id} className={r.status === 'pending' ? 'bg-warning/5' : undefined}>
                         <TableCell className="font-medium">
                           {r.customer_name}
-                          {urgentRequest && <Badge variant="outline" className="mt-1 block w-fit border-amber-300 bg-amber-50 text-amber-700">Brådskande</Badge>}
+                          {urgentRequest && <Badge variant="destructive" className="mt-1 block w-fit">Brådskande</Badge>}
                         </TableCell>
                         <TableCell className="max-w-[380px]">
                           <p className="font-medium">{r.title}</p>
-                          <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-xs text-muted-foreground">{r.description || 'Ingen beskrivning'}</p>
+                          <p className="mt-1 line-clamp-2 whitespace-pre-wrap break-words text-xs text-muted-foreground">{r.description || 'Ingen beskrivning'}</p>
                         </TableCell>
-                        <TableCell>{r.preferred_date || '—'}</TableCell>
+                        <TableCell className="whitespace-nowrap">{r.preferred_date || '—'}</TableCell>
                         <TableCell className="text-sm">
                           <div className="flex items-center gap-1"><Mail className="h-3.5 w-3.5 text-muted-foreground" /> {r.customer_email || '—'}</div>
                           <div className="mt-1 flex items-center gap-1"><Phone className="h-3.5 w-3.5 text-muted-foreground" /> {r.customer_phone || '—'}</div>
                         </TableCell>
-                        <TableCell><Badge variant={r.status === 'accepted' ? 'secondary' : r.status === 'rejected' ? 'destructive' : 'outline'}>{statusLabels[r.status] || r.status}</Badge></TableCell>
+                        <TableCell><Badge variant={r.status === 'accepted' ? 'success' : r.status === 'rejected' ? 'destructive' : r.status === 'needs_info' ? 'info' : 'warning'}>{statusLabels[r.status] || r.status}</Badge></TableCell>
                         <TableCell>
-                          <div className="flex justify-end gap-1">
+                          <div className="flex flex-wrap justify-end gap-1 2xl:flex-nowrap">
                             <Button variant="outline" size="sm" onClick={() => createAssignmentFromRequest(r)}>
                               <ClipboardPlus className="mr-1 h-3.5 w-3.5" /> Skapa uppdrag
                             </Button>
                             {r.status === 'pending' && (
                               <>
-                                <Button variant="ghost" size="icon" title="Acceptera" onClick={() => update.mutate({ id: r.id, status: 'accepted' })}><Check className="h-3.5 w-3.5 text-green-600" /></Button>
+                                <Button variant="ghost" size="icon" title="Acceptera" onClick={() => update.mutate({ id: r.id, status: 'accepted' })}><Check className="h-3.5 w-3.5 text-success" /></Button>
                                 <Button variant="ghost" size="icon" title="Avvisa" onClick={() => update.mutate({ id: r.id, status: 'rejected' })}><X className="h-3.5 w-3.5 text-destructive" /></Button>
                               </>
                             )}

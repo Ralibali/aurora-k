@@ -114,7 +114,7 @@ export default function AdminArticles() {
           ]}
           nextStep={{ label: 'Skapa kundspecifik prislista', href: '/admin/customers' }}
         />
-        <div className="flex justify-between items-center">
+        <div className="flex items-center justify-between gap-4">
           <p className="text-sm text-muted-foreground">Hantera artiklar med priser för uppdrag och fakturering.</p>
           <Dialog open={dialogOpen} onOpenChange={(o) => { setDialogOpen(o); if (!o) resetForm(); }}>
             <DialogTrigger asChild>
@@ -184,7 +184,7 @@ export default function AdminArticles() {
             {isLoading ? (
               <div className="p-6 space-y-3">{[1,2,3].map(i => <Skeleton key={i} className="h-10 w-full" />)}</div>
             ) : !articles?.length ? (
-              <div className="text-center py-12 text-muted-foreground">
+              <div className="text-center px-5 py-12 text-muted-foreground">
                 <Package className="h-10 w-10 mx-auto mb-3 opacity-30" />
                 <p className="font-medium">Skapa din första artikel</p>
                 <p className="text-sm mt-1 max-w-sm mx-auto">När du skapat dina vanligaste tjänster eller produkter kan du återanvända dem i alla uppdrag och fakturor.</p>
@@ -193,7 +193,7 @@ export default function AdminArticles() {
                 </Button>
               </div>
             ) : !filtered.length ? (
-              <div className="text-center py-12 text-muted-foreground">
+              <div className="text-center px-5 py-12 text-muted-foreground">
                 <Search className="h-10 w-10 mx-auto mb-3 opacity-30" />
                 <p className="font-medium">Inga artiklar matchar</p>
                 <p className="text-sm mt-1">Prova att rensa sökning eller filter.</p>

@@ -54,7 +54,7 @@ export default function AdminInvoiceTemplates() {
           ]}
           nextStep={{ label: 'Skapa faktura', href: '/admin/invoices/new' }}
         />
-        <div className="flex justify-between items-center">
+        <div className="flex items-center justify-between gap-4">
           <p className="text-sm text-muted-foreground">Anpassa utseendet på dina fakturor.</p>
           <Dialog open={open} onOpenChange={o => { setOpen(o); if (!o) reset(); }}>
             <DialogTrigger asChild><Button size="sm"><Plus className="h-4 w-4 mr-1" /> Skapa standardmall</Button></DialogTrigger>

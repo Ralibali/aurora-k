@@ -24,7 +24,7 @@ export function AdminShell() {
         <AdminSidebar />
         <MobileTabBar />
         <CommandPalette />
-        <div className="admin-content-wrap md:ml-60 flex min-h-screen min-w-0 flex-col pb-16 md:pb-0">
+        <div className="admin-content-wrap lg:ml-60 flex min-h-screen min-w-0 flex-col pb-16 lg:pb-0">
           <Suspense fallback={<div role="status" className="flex flex-1 items-center justify-center gap-3 p-8 text-sm text-muted-foreground"><span className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-primary" />Laddar arbetsytan…</div>}>
             <Outlet />
           </Suspense>
@@ -52,7 +52,7 @@ function DemoToggle() {
         disable();
         toast('Exempeldata borttagen', { description: 'Du ser nu din riktiga data.', duration: 3000 });
       }}
-      className="hidden h-11 gap-2 border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 lg:inline-flex"
+      className="hidden h-11 gap-2 border-warning/30 bg-warning/10 text-warning hover:bg-warning/10 lg:inline-flex"
       title="Ta bort exempeldata"
     >
       <CircleOff className="h-3.5 w-3.5" />
@@ -98,7 +98,7 @@ export function AdminLayout({ children, title, description, actions }: AdminLayo
           </div>
         </div>
       </header>
-      <main id="admin-main" tabIndex={-1} className="admin-main flex-1 min-w-0 px-5 py-7 pb-24 md:px-9 md:py-9 md:pb-10">
+      <main id="admin-main" tabIndex={-1} className="admin-main flex-1 min-w-0 px-5 pb-24 pt-7 md:px-9 md:pt-9 lg:pb-10">
         <div className="mx-auto max-w-[1600px]">
           <PageTransition>{actions && <div className="mb-5 flex flex-wrap justify-end gap-2">{actions}</div>}{children}</PageTransition>
         </div>

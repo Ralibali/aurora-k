@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Check, type LucideIcon } from 'lucide-react';
+import { Check, type LucideIcon } from 'lucide-react';
 import { MarketingFooter, MarketingHeader } from '@/components/MarketingChrome';
-import { BookingProductPreview, DispatchProductPreview, HomeProductPreview, RouteProductPreview } from '@/components/JuiceProductPreviews';
+import { BookingProductPreview, DispatchProductPreview, HomeProductPreview, RouteProductPreview } from '@/components/ProductPreviews';
 import { usePageMeta } from '@/lib/use-page-meta';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 import { MONTHLY_FEE_SEK, SETUP_FEE_SEK, formatSek } from '@/lib/transport-pricing';
@@ -36,50 +36,56 @@ export function AdsLanding({ content }: { content: AdsLandingContent }) {
   ], [canonical, content.breadcrumb]));
 
   return (
-    <div className="marketing-page juice-landing campaign-page">
+    <div className="marketing-page">
       <MarketingHeader />
       <main id="main-content">
-        <section className="hero campaign-hero" aria-labelledby="campaign-title">
-          <div className="juice-container hero-center">
-            <p className="hero-eyebrow">{content.eyebrow}</p>
-            <h1 className="hero-title" id="campaign-title"><span className="hero-line">{content.headline[0]}{' '}</span><span className="hero-line">{content.headline[1]}</span></h1>
-            <p className="hero-sub">{content.lead}</p>
-            <div className="campaign-actions">
-              <Link to="/register" className="btn btn-blue">Prova gratis i {TRIAL_DAYS} dagar <ArrowUpRight size={16} aria-hidden="true" /></Link>
-              <Link to="/boka-demo" className="btn btn-dark">Boka demo <ArrowUpRight size={16} aria-hidden="true" /></Link>
+        <section className="hero" aria-labelledby="campaign-title">
+          <div className="marketing-container">
+            <div className="hero-top">
+              <div>
+                <p className="hero-topic">{content.eyebrow}</p>
+                <h1 className="hero-title" id="campaign-title"><span>{content.headline[0]}{' '}</span><span>{content.headline[1]}</span></h1>
+              </div>
+              <div className="hero-start">
+                <p className="hero-sub">{content.lead}</p>
+                <div className="hero-actions">
+                  <Link to="/register" className="marketing-button">Prova gratis i {TRIAL_DAYS} dagar</Link>
+                  <Link to="/boka-demo" className="marketing-button marketing-button-outline">Boka demo</Link>
+                </div>
+                <p className="hero-note">Inget betalkort under provperioden. Ingen bindningstid.</p>
+              </div>
             </div>
-            <p className="hero-trial-note">Inget betalkort under provperioden. Ingen bindningstid.</p>
             <HomeProductPreview />
           </div>
         </section>
 
-        <section className="campaign-features" aria-labelledby="campaign-features-title">
-          <div className="juice-container">
-            <div className="campaign-section-heading"><p className="chapter-eyebrow">En sammanhängande arbetsdag</p><h2 className="section-heading" id="campaign-features-title">{content.featuresTitle}</h2></div>
-            <div className="campaign-feature-grid">{content.features.map(feature => (
-              <article key={feature.title}><feature.icon size={22} aria-hidden="true" /><h3>{feature.title}</h3><p>{feature.description}</p></article>
+        <section className="section" aria-labelledby="campaign-features-title">
+          <div className="marketing-container">
+            <div className="section-head"><h2 id="campaign-features-title">{content.featuresTitle}</h2></div>
+            <div className="feature-grid">{content.features.map(feature => (
+              <article key={feature.title}><feature.icon size={24} aria-hidden="true" /><h3>{feature.title}</h3><p>{feature.description}</p></article>
             ))}</div>
           </div>
         </section>
 
-        <section className="chapters" aria-label="Se hur det fungerar">
-          <div className="juice-container chapter">
-            <div className="chapter-text"><p className="chapter-eyebrow">Kontoret och föraren</p><h2 className="chapter-heading">{content.chapterTitle}</h2><p className="chapter-body">{content.chapterBody}</p><div className="chapter-cta"><Link className="marketing-text-link" to={content.detailPath}>{content.detailLabel} <ArrowRight size={16} aria-hidden="true" /></Link></div></div>
+        <section className="marketing-container chapters" aria-label="Se hur det fungerar">
+          <div className="chapter">
+            <div className="chapter-text"><h2>{content.chapterTitle}</h2><p>{content.chapterBody}</p><div className="chapter-links"><Link className="marketing-text-link" to={content.detailPath}>{content.detailLabel}</Link></div></div>
             {content.preview === 'booking' ? <BookingProductPreview /> : content.preview === 'route' ? <RouteProductPreview /> : <DispatchProductPreview />}
           </div>
         </section>
 
-        <section className="clients-section campaign-pricing" id="pris" aria-labelledby="campaign-price-title">
-          <div className="juice-container">
-            <p className="chapter-eyebrow">Tydligt från början</p><h2 className="section-heading" id="campaign-price-title">Ett pris. Hela verksamheten.</h2>
-            <div className="home-pricing-plan">
-              <div className="home-pricing-main"><p className="home-pricing-amount">{formatSek(MONTHLY_FEE_SEK)}<span>/mån</span></p><p>exkl. moms · obegränsat antal förare</p><div className="home-pricing-setup"><strong>{formatSek(SETUP_FEE_SEK)}</strong><span>i engångsavgift för setup och onboarding, exkl. moms.</span></div><Link to="/register" className="btn btn-blue">Prova gratis i {TRIAL_DAYS} dagar <ArrowUpRight size={16} aria-hidden="true" /></Link><p className="home-pricing-trial">Inget betalkort under provperioden. Ingen bindningstid.</p></div>
-              <div className="home-pricing-included"><h3>Det här ingår</h3>{['Planering och körorder', 'Förarapp och tidrapportering', 'Fakturaunderlag och rapporter', 'Kundportal och bokningsförfrågningar', 'Support på svenska'].map(feature => <p key={feature}><Check size={17} aria-hidden="true" />{feature}</p>)}<Link to={priceGuide} className="marketing-text-link">Se hela priset och räkneexempel <ArrowRight size={15} aria-hidden="true" /></Link></div>
+        <section className="section" id="pris" aria-labelledby="campaign-price-title">
+          <div className="marketing-container">
+            <div className="section-head"><h2 id="campaign-price-title">Ett pris. Hela verksamheten.</h2></div>
+            <div className="price">
+              <div className="price-main"><p className="price-amount"><b className="dots">{MONTHLY_FEE_SEK}</b><span> kr/mån</span></p><p>exkl. moms, obegränsat antal förare</p><p className="price-setup"><strong>{formatSek(SETUP_FEE_SEK)}</strong> i engångsavgift för setup och onboarding, exkl. moms.</p><Link to="/register" className="marketing-button">Prova gratis i {TRIAL_DAYS} dagar</Link><p className="price-note">Inget betalkort under provperioden. Ingen bindningstid.</p></div>
+              <div className="price-included"><h3>Det här ingår</h3><ul>{['Planering och körorder', 'Förarapp och tidrapportering', 'Fakturaunderlag och rapporter', 'Kundportal och bokningsförfrågningar', 'Support på svenska'].map(feature => <li key={feature}><Check size={18} aria-hidden="true" />{feature}</li>)}</ul><Link to={priceGuide} className="marketing-text-link">Se hela priset och räkneexempel</Link></div>
             </div>
           </div>
         </section>
 
-        <section className="banner-section campaign-banner"><div className="juice-container"><div className="signup-banner"><div className="banner-glow" aria-hidden="true" /><h2 className="banner-title">Se hur det passar er arbetsdag.</h2><p className="banner-sub">Vi går igenom planering, förarapp och fakturaunderlag tillsammans. Du kan också skapa ett konto och börja prova själv.</p><div className="banner-actions"><Link to="/boka-demo" className="btn btn-dark">Boka demo</Link><Link to="/register" className="btn btn-white">Skapa konto <ArrowUpRight size={16} aria-hidden="true" /></Link></div></div></div></section>
+        <section className="section"><div className="marketing-container"><div className="invite"><h2>Se hur det passar er arbetsdag.</h2><p>Vi går igenom planering, förarapp och fakturaunderlag tillsammans. Du kan också skapa ett konto och börja prova själv.</p><div className="invite-actions"><Link to="/boka-demo" className="marketing-button">Boka demo</Link><Link to="/register" className="marketing-button marketing-button-outline">Skapa konto</Link></div></div></div></section>
       </main>
       <MarketingFooter />
     </div>

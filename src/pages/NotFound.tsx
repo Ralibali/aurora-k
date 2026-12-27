@@ -23,10 +23,10 @@ const NotFound = () => {
     <div className="marketing-page">
       <MarketingHeader />
       <main id="main-content" className="marketing-container marketing-not-found">
-        <p className="marketing-eyebrow">404 · Sidan saknas</p>
+        <p className="marketing-eyebrow">404, sidan saknas</p>
         <h1>Sidan hittades inte.</h1>
         <p>Adressen kan ha ändrats. Börja på startsidan eller utforska funktionerna i Aurora Transport.</p>
-        <div><Link to="/" className="marketing-button">Gå till startsidan <ArrowRight size={16} aria-hidden="true" /></Link><Link to="/tjanster" className="marketing-button marketing-button-outline">Utforska funktionerna</Link></div>
+        <div><Link to="/" className="marketing-button">Gå till startsidan</Link><Link to="/tjanster" className="marketing-button marketing-button-outline">Utforska funktionerna</Link></div>
       </main>
       <MarketingFooter />
     </div>

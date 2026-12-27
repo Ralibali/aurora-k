@@ -7,26 +7,25 @@ interface StatusBadgeProps {
   className?: string;
 }
 
-const config: Record<string, { label: string; dot?: string; dotPulse?: boolean; icon?: 'check' | 'warning'; border?: boolean; bg: string; text: string }> = {
-  pending:     { label: 'Planerad',    dot: 'bg-blue-500',  bg: 'bg-blue-100 dark:bg-blue-500/15',  text: 'text-blue-700 dark:text-blue-300' },
-  active:      { label: 'Pågående',    dot: 'bg-green-500', dotPulse: true, bg: 'bg-green-100 dark:bg-green-500/15', text: 'text-green-700 dark:text-green-300' },
-  completed:   { label: 'Slutförd',    icon: 'check',       bg: 'bg-muted', text: 'text-muted-foreground' },
-  delayed:     { label: 'Försenad',    dot: 'bg-amber-500', bg: 'bg-amber-100 dark:bg-amber-500/15', text: 'text-amber-700 dark:text-amber-300' },
+const config: Record<string, { label: string; dot?: string; dotPulse?: boolean; icon?: 'check' | 'warning'; bg: string; text: string }> = {
+  pending:     { label: 'Planerad',    dot: 'bg-info', bg: 'bg-info/15', text: 'text-info' },
+  active:      { label: 'Pågående',    dot: 'bg-success', dotPulse: true, bg: 'bg-success/15', text: 'text-success' },
+  completed:   { label: 'Slutförd',    icon: 'check', bg: 'bg-bill/15', text: 'text-bill' },
+  delayed:     { label: 'Försenad',    dot: 'bg-warning', bg: 'bg-warning/15', text: 'text-warning' },
   cancelled:   { label: 'Avbokad',     bg: 'bg-muted',     text: 'text-muted-foreground' },
-  unassigned:  { label: 'Ej tilldelad', border: true,       bg: 'bg-red-50 dark:bg-red-500/10',    text: 'text-red-600 dark:text-red-300' },
+  unassigned:  { label: 'Ej tilldelad', bg: 'bg-warning/15', text: 'text-warning' },
 };
 
 export function StatusBadge({ status, className }: StatusBadgeProps) {
   const admin = useLocation().pathname.startsWith('/admin');
   const labels: Record<string, string> = {completed: 'Klar', active: 'Pågår', pending: 'Planerad', unassigned: 'Ej tilldelad', delayed: 'Problem', cancelled: 'Avbokad'};
-  const tone = ['active','completed'].includes(status) ? 'green' : status === 'unassigned' ? 'orange' : status === 'delayed' ? 'red' : 'gray';
+  const tone = ({ pending: 'blue', active: 'green', completed: 'violet', unassigned: 'orange', delayed: 'red' } as Record<string, string>)[status] ?? 'gray';
   const c = config[status] ?? { label: status, bg: 'bg-muted', text: 'text-muted-foreground' };
 
   return (
     <span data-tone={tone} className={cn(admin && 'admin-status',
-      'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium',
+      'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold',
       c.bg, c.text,
-      c.border && 'border border-red-300 dark:border-red-500/30',
       className
     )}>
       {c.dot && (

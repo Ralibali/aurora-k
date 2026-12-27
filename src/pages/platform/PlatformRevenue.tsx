@@ -78,11 +78,11 @@ export default function PlatformRevenue() {
   const recentActivations = active.slice(0, 10);
 
   const kpis = [
-    { label: 'MRR', value: `${mrr.toLocaleString('sv-SE')} kr`, icon: DollarSign, color: 'text-green-600 bg-green-50' },
-    { label: 'ARR', value: `${arr.toLocaleString('sv-SE')} kr`, icon: TrendingUp, color: 'text-blue-600 bg-blue-50' },
-    { label: 'Aktiva kunder', value: active.length, icon: Users, color: 'text-violet-600 bg-violet-50' },
-    { label: 'Churn denna månad', value: churnThisMonth, icon: BarChart3, color: churnThisMonth > 0 ? 'text-red-600 bg-red-50' : 'text-green-600 bg-green-50' },
-    { label: 'Snitt kundålder', value: `${avgAgeDays} dagar`, icon: Calendar, color: 'text-amber-600 bg-amber-50' },
+    { label: 'MRR', value: mrr.toLocaleString('sv-SE'), unit: 'kr', icon: DollarSign, color: 'text-success bg-success/10' },
+    { label: 'ARR', value: arr.toLocaleString('sv-SE'), unit: 'kr', icon: TrendingUp, color: 'text-info bg-info/10' },
+    { label: 'Aktiva kunder', value: active.length, icon: Users, color: 'text-bill bg-bill/10' },
+    { label: 'Churn denna månad', value: churnThisMonth, icon: BarChart3, color: churnThisMonth > 0 ? 'text-destructive bg-destructive/10' : 'text-success bg-success/10' },
+    { label: 'Snitt kundålder', value: avgAgeDays, unit: 'dagar', icon: Calendar, color: 'text-warning bg-warning/10' },
   ];
 
   if (isLoading) {
@@ -100,12 +100,12 @@ export default function PlatformRevenue() {
       {/* KPI cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
         {kpis.map((k) => (
-          <Card key={k.label} className="p-4">
+          <Card key={k.label} className="p-4 max-md:last:col-span-2">
             <div className={`w-9 h-9 rounded-lg flex items-center justify-center mb-3 ${k.color}`}>
               <k.icon className="h-4 w-4" />
             </div>
-            <p className="text-2xl font-bold text-foreground">{k.value}</p>
-            <p className="text-xs text-muted-foreground">{k.label}</p>
+            <p className="dot-figure">{k.value}{k.unit && <span className="text-muted-foreground"> {k.unit}</span>}</p>
+            <p className="mt-2 text-xs text-muted-foreground">{k.label}</p>
           </Card>
         ))}
       </div>
@@ -116,14 +116,11 @@ export default function PlatformRevenue() {
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-              <XAxis dataKey="label" className="text-xs" tick={{ fill: 'hsl(var(--muted-foreground))' }} />
-              <YAxis allowDecimals={false} className="text-xs" tick={{ fill: 'hsl(var(--muted-foreground))' }} />
-              <Tooltip
-                contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }}
-                labelStyle={{ color: 'hsl(var(--foreground))' }}
-              />
-              <Bar dataKey="count" name="Aktiva kunder" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+              <CartesianGrid vertical={false} />
+              <XAxis dataKey="label" tickLine={false} />
+              <YAxis allowDecimals={false} axisLine={false} tickLine={false} width={40} />
+              <Tooltip />
+              <Bar dataKey="count" name="Aktiva kunder" fill="hsl(var(--chart-plan))" maxBarSize={56} radius={[8, 8, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -132,23 +129,23 @@ export default function PlatformRevenue() {
       {/* Status breakdown */}
       <Card className="p-5 mb-8">
         <h2 className="font-semibold text-foreground mb-4">Prenumerationsöversikt</h2>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto rounded-xl md:border">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border">
-                <th className="text-left py-2 font-medium text-muted-foreground">Status</th>
-                <th className="text-right py-2 font-medium text-muted-foreground">Antal</th>
-                <th className="text-right py-2 font-medium text-muted-foreground">Andel</th>
-                <th className="text-right py-2 font-medium text-muted-foreground">MRR-bidrag</th>
+                <th className="px-4 text-left py-2 font-medium text-muted-foreground">Status</th>
+                <th className="px-4 text-right py-2 font-medium text-muted-foreground">Antal</th>
+                <th className="px-4 text-right py-2 font-medium text-muted-foreground">Andel</th>
+                <th className="px-4 text-right py-2 font-medium text-muted-foreground">MRR-bidrag</th>
               </tr>
             </thead>
             <tbody>
               {statusRows.map((r) => (
                 <tr key={r.label} className="border-b border-border last:border-0">
-                  <td className="py-2 text-foreground font-medium">{r.label}</td>
-                  <td className="py-2 text-right text-foreground">{r.count}</td>
-                  <td className="py-2 text-right text-muted-foreground">{r.pct}%</td>
-                  <td className="py-2 text-right text-foreground">{r.mrr}</td>
+                  <td data-label="Status" className="px-4 py-2 text-foreground font-medium">{r.label}</td>
+                  <td data-label="Antal" className="px-4 py-2 text-right text-foreground">{r.count}</td>
+                  <td data-label="Andel" className="px-4 py-2 text-right text-muted-foreground">{r.pct}%</td>
+                  <td data-label="MRR-bidrag" className="px-4 py-2 text-right text-foreground">{r.mrr}</td>
                 </tr>
               ))}
             </tbody>
@@ -162,21 +159,21 @@ export default function PlatformRevenue() {
         {recentActivations.length === 0 ? (
           <p className="text-sm text-muted-foreground">Inga aktiva företag ännu.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-xl md:border">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border">
-                  <th className="text-left py-2 font-medium text-muted-foreground">Företagsnamn</th>
-                  <th className="text-left py-2 font-medium text-muted-foreground">Registrerat</th>
-                  <th className="text-left py-2 font-medium text-muted-foreground">Org.nr</th>
+                  <th className="px-4 text-left py-2 font-medium text-muted-foreground">Företagsnamn</th>
+                  <th className="px-4 text-left py-2 font-medium text-muted-foreground">Registrerat</th>
+                  <th className="px-4 text-left py-2 font-medium text-muted-foreground">Org.nr</th>
                 </tr>
               </thead>
               <tbody>
                 {recentActivations.map((c) => (
                   <tr key={c.id} className="border-b border-border last:border-0">
-                    <td className="py-2 text-foreground font-medium">{c.name}</td>
-                    <td className="py-2 text-muted-foreground">{new Date(c.created_at).toLocaleDateString('sv-SE')}</td>
-                    <td className="py-2 text-muted-foreground">{c.org_nr || '—'}</td>
+                    <td data-label="Företagsnamn" className="px-4 py-2 text-foreground font-medium">{c.name}</td>
+                    <td data-label="Registrerat" className="px-4 py-2 text-muted-foreground">{new Date(c.created_at).toLocaleDateString('sv-SE')}</td>
+                    <td data-label="Org.nr" className="px-4 py-2 text-muted-foreground">{c.org_nr || '—'}</td>
                   </tr>
                 ))}
               </tbody>

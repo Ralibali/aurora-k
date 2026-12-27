@@ -32,13 +32,13 @@ export function ProductScreenshot({ view, embedded = false }: { view: keyof type
   const shot = shots[view];
   const mobile = view === 'driver' || view === 'hours';
   return (
-    <figure className={embedded ? 'product-figure' : 'mx-auto my-10 w-full max-w-5xl px-5'}>
+    <figure className={embedded ? 'picture' : 'picture mx-auto my-10 w-full max-w-5xl'}>
       <a href={shot.src} target="_blank" rel="noopener noreferrer" aria-label={shot.alt + ' Öppna i full storlek i ny flik.'}>
         <img src={shot.src} width={mobile ? 780 : 1360} height={mobile ? 1520 : 880}
           loading="lazy" decoding="async" alt={shot.alt}
-          className={'mx-auto block h-auto w-full rounded-2xl border shadow-sm ' + (mobile ? 'max-w-[265px]' : '')} />
+          className={'picture-shot' + (mobile ? ' picture-phone' : '')} />
       </a>
-      <figcaption className="mt-3 text-center text-sm leading-6 text-muted-foreground">
+      <figcaption>
         {shot.caption} Skärmbild med exempeldata.
       </figcaption>
     </figure>

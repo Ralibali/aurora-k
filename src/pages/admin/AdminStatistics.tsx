@@ -18,7 +18,8 @@ import { useDemoMode } from '@/hooks/useDemoMode';
 import { demoMonthlyStats } from '@/lib/demo-data';
 import { WaitingTimeReport } from '@/features/waiting-time/WaitingTimeReport';
 
-const COLORS = ['hsl(213, 52%, 25%)', 'hsl(142, 71%, 45%)', 'hsl(32, 95%, 55%)', 'hsl(0, 72%, 51%)'];
+// Fixed order, never repeated: customers after the fourth share a quiet grey.
+const SLICES = ['bill', 'ask', 'plan', 'drive'].map(tone => `hsl(var(--chart-${tone}))`);
 
 export default function AdminStatistics() {
   const [month, setMonth] = useState(() => getStockholmDateKey().slice(0, 7));
@@ -68,6 +69,7 @@ export default function AdminStatistics() {
 
   const displayCompleted = useDemo ? demoMonthlyStats.deliveries : completed.length;
   const displayHours = useDemo ? demoMonthlyStats.hours : totalHours;
+  const hoursFigure = formatHours(displayHours).match(/^([\d\s,]+) (h|min)$/);
   const displayCustomers = useDemo ? demoMonthlyStats.activeCustomers : activeCustomers;
   const displayInvoiced = useDemo ? demoMonthlyStats.invoiced : invoicedAmount;
   const displayPerDay = useDemo ? demoMonthlyStats.deliveriesPerDay : deliveriesPerDay;
@@ -120,9 +122,9 @@ export default function AdminStatistics() {
     <AdminLayout title="Statistik" description="Analysera leveranser, körtider och intäkter">
       <div className="space-y-6 max-w-6xl">
         {useDemo && (
-          <div className="rounded-lg border border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-900/40 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
-            Visar exempeldata för perioden. Slå av <strong>Exempeldata</strong> i headern när du vill se din riktiga statistik.
+          <div className="rounded-lg border border-warning/30 bg-warning/10 px-4 py-2.5 text-xs text-warning flex items-center gap-2">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-warning motion-safe:animate-pulse" />
+            <p>Du ser exempeldata för perioden. Välj <strong>Ta bort exempeldata</strong> högst upp för att se din egen statistik.</p>
           </div>
         )}
         <p className="text-sm text-muted-foreground">
@@ -136,12 +138,12 @@ export default function AdminStatistics() {
         </div>
 
         {incomplete.length > 0 && <IncompleteTimes jobs={incomplete} />}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <div className="stat-card">
             <div className="flex items-center gap-4">
               <div className="stat-card-icon bg-primary/10 text-primary"><ClipboardList className="h-5 w-5" /></div>
               <div>
-                {loadingA ? <Skeleton className="h-8 w-12" /> : <p className="stat-card-value font-mono">{displayCompleted}</p>}
+                {loadingA ? <Skeleton className="h-8 w-12" /> : <p className="stat-card-value">{displayCompleted}</p>}
                 <p className="stat-card-label">Leveranser</p>
               </div>
             </div>
@@ -150,7 +152,7 @@ export default function AdminStatistics() {
             <div className="flex items-center gap-4">
               <div className="stat-card-icon bg-success/10 text-success"><Clock className="h-5 w-5" /></div>
               <div>
-                {loadingA ? <Skeleton className="h-8 w-12" /> : <p className="stat-card-value font-mono">{formatHours(displayHours)}</p>}
+                {loadingA ? <Skeleton className="h-8 w-12" /> : <p className="stat-card-value whitespace-nowrap">{hoursFigure ? <>{hoursFigure[1]}<span> {hoursFigure[2]}</span></> : formatHours(displayHours)}</p>}
                 <p className="stat-card-label">Registrerad tid</p>
               </div>
             </div>
@@ -159,7 +161,7 @@ export default function AdminStatistics() {
             <div className="flex items-center gap-4">
               <div className="stat-card-icon bg-warning/10 text-warning"><Building2 className="h-5 w-5" /></div>
               <div>
-                {loadingA ? <Skeleton className="h-8 w-12" /> : <p className="stat-card-value font-mono">{displayCustomers}</p>}
+                {loadingA ? <Skeleton className="h-8 w-12" /> : <p className="stat-card-value">{displayCustomers}</p>}
                 <p className="stat-card-label">Aktiva kunder</p>
               </div>
             </div>
@@ -168,24 +170,24 @@ export default function AdminStatistics() {
             <div className="flex items-center gap-4">
               <div className="stat-card-icon bg-info/10 text-info"><Receipt className="h-5 w-5" /></div>
               <div>
-                {loadingA ? <Skeleton className="h-8 w-12" /> : <p className="stat-card-value font-mono">{displayInvoiced.toFixed(0)}</p>}
+                {loadingA ? <Skeleton className="h-8 w-12" /> : <p className="stat-card-value">{Math.round(displayInvoiced).toLocaleString('sv-SE')}</p>}
                 <p className="stat-card-label">Fakturerat (kr)</p>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
           <Card>
             <CardContent className="pt-6">
               <h3 className="text-sm font-semibold mb-4">Leveranser per dag</h3>
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={displayPerDay}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(214, 20%, 90%)" />
-                  <XAxis dataKey="day" tick={{ fontSize: 12 }} />
-                  <YAxis tick={{ fontSize: 12 }} />
+                  <CartesianGrid vertical={false} />
+                  <XAxis dataKey="day" tickLine={false} />
+                  <YAxis allowDecimals={false} axisLine={false} tickLine={false} width={40} />
                   <Tooltip />
-                  <Bar dataKey="antal" fill="hsl(213, 52%, 25%)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="antal" name="Leveranser" fill="hsl(var(--chart-bill))" maxBarSize={44} radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -196,11 +198,11 @@ export default function AdminStatistics() {
               <h3 className="text-sm font-semibold mb-4">Timmar per förare</h3>
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={displayPerDriver} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(214, 20%, 90%)" />
-                  <XAxis type="number" tick={{ fontSize: 12 }} />
-                  <YAxis dataKey="name" type="category" tick={{ fontSize: 12 }} width={80} />
+                  <CartesianGrid horizontal={false} />
+                  <XAxis type="number" axisLine={false} tickLine={false} />
+                  <YAxis dataKey="name" type="category" tickLine={false} width={80} />
                   <Tooltip />
-                  <Bar dataKey="timmar" fill="hsl(142, 71%, 45%)" radius={[0, 4, 4, 0]} />
+                  <Bar dataKey="timmar" name="Timmar" fill="hsl(var(--chart-drive))" maxBarSize={32} radius={[0, 8, 8, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -209,15 +211,15 @@ export default function AdminStatistics() {
           <Card>
             <CardContent className="pt-6">
               <h3 className="text-sm font-semibold mb-4">Leveranser per kund</h3>
-              <ResponsiveContainer width="100%" height={250}>
+              {displayPerCustomer.length ? <ResponsiveContainer width="100%" height={250}>
                 <PieChart>
-                  <Pie data={displayPerCustomer} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
-                    {displayPerCustomer.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                  <Pie data={displayPerCustomer} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius="64%" stroke="hsl(var(--card))" strokeWidth={3} label>
+                    {displayPerCustomer.map((_, i) => <Cell key={i} fill={SLICES[i] ?? 'hsl(var(--muted-foreground) / .5)'} />)}
                   </Pie>
                   <Tooltip />
                   <Legend />
                 </PieChart>
-              </ResponsiveContainer>
+              </ResponsiveContainer> : <p className="flex min-h-[250px] items-center justify-center text-center text-sm text-muted-foreground">Inga slutförda leveranser den här månaden.</p>}
             </CardContent>
           </Card>
         </div>

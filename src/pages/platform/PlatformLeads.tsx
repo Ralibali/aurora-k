@@ -6,7 +6,7 @@ import type { Tables } from '@/integrations/supabase/types';
 import { heardAboutLabel } from '@/lib/lead-heard-about';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -20,10 +20,10 @@ import { sv } from 'date-fns/locale';
 import { Search, Building2, Mail, Phone, Truck, Hash, MessageSquare, UserPlus, ExternalLink, ChevronRight, Download, Archive } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 
-const statusMap: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
-  new: { label: 'Ny', variant: 'default' },
-  contacted: { label: 'Kontaktad', variant: 'secondary' },
-  converted: { label: 'Konverterad', variant: 'outline' },
+const statusMap: Record<string, { label: string; variant: BadgeProps['variant'] }> = {
+  new: { label: 'Ny', variant: 'info' },
+  contacted: { label: 'Kontaktad', variant: 'warning' },
+  converted: { label: 'Konverterad', variant: 'success' },
   rejected: { label: 'Avvisad', variant: 'destructive' },
   archived: { label: 'Arkiverad', variant: 'secondary' },
 };
@@ -171,22 +171,22 @@ export default function PlatformLeads() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
         {[
           { label: 'Totalt', value: counts.total, color: 'text-foreground' },
-          { label: 'Nya', value: counts.new, color: 'text-blue-600' },
-          { label: 'Kontaktade', value: counts.contacted, color: 'text-amber-600' },
-          { label: 'Konverterade', value: counts.converted, color: 'text-emerald-600' },
+          { label: 'Nya', value: counts.new, color: 'text-info' },
+          { label: 'Kontaktade', value: counts.contacted, color: 'text-warning' },
+          { label: 'Konverterade', value: counts.converted, color: 'text-success' },
         ].map((s) => (
           <Card key={s.label}>
             <CardContent className="py-3 px-4">
               <p className="text-xs text-muted-foreground">{s.label}</p>
-              <p className={`text-2xl font-bold ${s.color}`}>{s.value}</p>
+              <p className={`dot-figure mt-2 ${s.color}`}>{s.value}</p>
             </CardContent>
           </Card>
         ))}
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-3 mb-4">
-        <div className="relative flex-1">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 mb-4">
+        <div className="relative flex-1 sm:min-w-[220px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Sök företag, namn, e-post..."
@@ -242,7 +242,7 @@ export default function PlatformLeads() {
                     <TableCell className="font-medium">{lead.company_name}</TableCell>
                     <TableCell>{lead.contact_person}</TableCell>
                     <TableCell className="text-muted-foreground">{lead.email}</TableCell>
-                    <TableCell className="text-muted-foreground">{lead.phone || '—'}</TableCell>
+                    <TableCell className="whitespace-nowrap text-muted-foreground">{lead.phone || '—'}</TableCell>
                     <TableCell className="text-muted-foreground">{lead.fleet_size || '—'}</TableCell>
                     <TableCell className="text-muted-foreground font-mono text-xs">{lead.lead_score ?? 0}</TableCell>
                     <TableCell className="text-muted-foreground text-xs">{lead.utm_source || '—'}</TableCell>
@@ -350,9 +350,9 @@ export default function PlatformLeads() {
               </div>
 
               {selectedLead.status !== 'converted' && (
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Button
-                    className="flex-1"
+                    className="grow"
                     onClick={() => {
                       setConvertCompanyName(selectedLead.company_name);
                       setConvertOrgNr(selectedLead.org_number || '');

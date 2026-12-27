@@ -2,16 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { isValidMapCoordinate, mapPopup, mapTimeAgo } from '@/lib/map-content';
 import 'leaflet/dist/leaflet.css';
-import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
-import markerIcon from 'leaflet/dist/images/marker-icon.png';
-import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 
-delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: markerIcon2x,
-  iconUrl: markerIcon,
-  shadowUrl: markerShadow,
-});
+// A bead in the colour of the status beside the map: green on the job, amber when the position is old.
+const bead = (fresh: boolean) => L.divIcon({ className: fresh ? 'map-bead' : 'map-bead map-bead-waiting', iconSize: [26, 26], iconAnchor: [13, 13], popupAnchor: [0, -12] });
 
 export type DriverLocation = {
   latitude: number;
@@ -66,9 +59,9 @@ export default function LeafletMap({ locations, navigate }: LeafletMapProps) {
       const pos: L.LatLngExpression = [loc.latitude, loc.longitude];
       positions.push(pos);
 
-      const marker = L.marker(pos).addTo(map);
-
       const driverName = loc.driver?.full_name ?? 'Okänd förare';
+      const fresh = Date.now() - new Date(loc.updated_at ?? 0).getTime() < 300000;
+      const marker = L.marker(pos, { icon: bead(fresh), title: driverName }).addTo(map);
       marker.bindPopup(mapPopup(driverName, [loc.assignment?.title, loc.assignment?.address, `Uppdaterad ${mapTimeAgo(loc.updated_at)}`].filter((value): value is string => Boolean(value)), loc.assignment_id));
     });
 
@@ -78,5 +71,5 @@ export default function LeafletMap({ locations, navigate }: LeafletMapProps) {
     }
   }, [locations, navigate]);
 
-  return <div className="relative h-full"><div ref={containerRef} className="h-full w-full" />{tileError && <div role="alert" className="absolute inset-x-4 bottom-4 z-[1100] rounded-2xl border bg-white p-4 text-sm shadow-lg"><p className="font-medium">Kartbilden kunde inte hämtas.</p><p className="mt-1 text-muted-foreground">Kontrollera din anslutning. Förarnas senaste positioner finns i listan.</p><button className="mt-2 px-3 text-sm font-medium underline" onClick={() => window.location.reload()}>Försök igen</button></div>}</div>;
+  return <div className="relative h-full"><div ref={containerRef} className="h-full w-full" />{tileError && <div role="alert" className="absolute inset-x-4 bottom-4 z-[1100] rounded-2xl border bg-card p-4 text-sm shadow-lg"><p className="font-medium">Kartbilden kunde inte hämtas.</p><p className="mt-1 text-muted-foreground">Kontrollera din anslutning. Förarnas senaste positioner finns i listan.</p><button className="mt-2 px-3 text-sm font-medium underline" onClick={() => window.location.reload()}>Försök igen</button></div>}</div>;
 }

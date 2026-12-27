@@ -76,10 +76,10 @@ export function ShipmentFields({ value, onChange, routeDemand, onRouteDemandChan
         </div>
       )}
 
-      <div className={`rounded-lg border p-3 ${value.dangerousGoods ? 'border-amber-300 bg-amber-50' : ''}`}>
+      <div className={`rounded-lg border p-3 ${value.dangerousGoods ? 'border-warning/30 bg-warning/10' : ''}`}>
         <div className="flex items-center justify-between gap-3">
           <Label htmlFor={`${id}-adr`} className="flex cursor-pointer items-center gap-2">
-            <AlertTriangle className={`h-4 w-4 ${value.dangerousGoods ? 'text-amber-700' : 'text-muted-foreground'}`} /> Farligt gods (ADR)
+            <AlertTriangle className={`h-4 w-4 ${value.dangerousGoods ? 'text-warning' : 'text-muted-foreground'}`} /> Farligt gods (ADR)
           </Label>
           <Switch id={`${id}-adr`} checked={value.dangerousGoods} onCheckedChange={checked => set('dangerousGoods', checked)} />
         </div>
@@ -87,7 +87,7 @@ export function ShipmentFields({ value, onChange, routeDemand, onRouteDemandChan
           <div className="mt-3 space-y-2">
             <Label htmlFor={`${id}-adr-note`}>Uppgifter från avsändarens transporthandling</Label>
             <Textarea id={`${id}-adr-note`} rows={2} maxLength={SHIPMENT_LIMITS.dangerousGoodsNote} value={value.dangerousGoodsNote} onChange={event => set('dangerousGoodsNote', event.target.value)} placeholder="UN-nummer, officiell benämning, klass, förpackningsgrupp och mängd" />
-            <p className="text-xs text-amber-900">Visas för föraren och på fraktsedeln. Kontrollera alltid mot avsändarens egna ADR-handlingar.</p>
+            <p className="text-xs text-warning">Visas för föraren och på fraktsedeln. Kontrollera alltid mot avsändarens egna ADR-handlingar.</p>
           </div>
         )}
       </div>

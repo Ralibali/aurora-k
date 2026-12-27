@@ -93,7 +93,7 @@ export default function AdminNewCustomer() {
 
               <div className="border-t pt-4">
                 <Label className="text-base font-semibold mb-3 block">Prissättning</Label>
-                <div className="flex gap-3 mb-3">
+                <div className="mb-3 flex flex-wrap gap-3">
                   {(['per_delivery', 'per_hour', 'manual'] as const).map(t => (
                     <label key={t} className={`flex items-center gap-2 px-3 py-2 rounded-lg border cursor-pointer ${pricingType === t ? 'border-primary bg-primary/5' : 'border-border'}`}>
                       <input type="radio" name="pricing" checked={pricingType === t} onChange={() => setPricingType(t)} className="accent-primary" />

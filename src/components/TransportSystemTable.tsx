@@ -13,7 +13,7 @@ export function TransportSystemTable({ systems }: { systems: TransportSystem[] }
         <thead className="bg-muted">
           <tr>
             <th scope="col" className="p-4">System</th>
-            {columns.map(([key, label]) => <th key={key} scope="col" className="min-w-36 p-4">{label}</th>)}
+            {columns.map(([key, label]) => <th key={key} scope="col" className="min-w-52 p-4 lg:min-w-36">{label}</th>)}
           </tr>
         </thead>
         <tbody>

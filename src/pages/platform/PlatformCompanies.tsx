@@ -68,12 +68,12 @@ export default function PlatformCompanies() {
 
   const statusLabel = (c) => {
     const trial = trialDaysLeft(c);
-    if (trial !== null) return { label: `Trial — ${trial} dagar kvar`, variant: 'outline' as const, className: 'text-blue-600 border-blue-200' };
+    if (trial !== null) return { label: `Trial — ${trial} dagar kvar`, variant: 'info' as const };
     switch (c.subscription_status) {
-      case 'active': return { label: 'Aktiv', variant: 'default' as const, className: '' };
-      case 'past_due': return { label: 'Förfallen', variant: 'destructive' as const, className: '' };
-      case 'cancelled': return { label: 'Avslutad', variant: 'secondary' as const, className: '' };
-      default: return { label: 'Pending', variant: 'outline' as const, className: '' };
+      case 'active': return { label: 'Aktiv', variant: 'success' as const };
+      case 'past_due': return { label: 'Förfallen', variant: 'destructive' as const };
+      case 'cancelled': return { label: 'Avslutad', variant: 'secondary' as const };
+      default: return { label: 'Väntar', variant: 'warning' as const };
     }
   };
 
@@ -180,12 +180,12 @@ export default function PlatformCompanies() {
 
   return (
     <PlatformLayout title="Företagshantering" description="Alla registrerade företag">
-      <div className="mb-6 flex flex-col sm:flex-row gap-3">
-        <div className="relative max-w-sm flex-1">
+      <div className="mb-6 flex flex-col sm:flex-row sm:flex-wrap gap-3">
+        <div className="relative max-w-sm flex-1 sm:min-w-[220px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input placeholder="Sök företag eller orgnr..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
         </div>
-        <div className="flex gap-1">
+        <div className="flex flex-wrap gap-1">
           {filters.map((f) => (
             <Button
               key={f.value}
@@ -238,9 +238,9 @@ export default function PlatformCompanies() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Badge variant={status.variant} className={status.className}>{status.label}</Badge>
+                    <Badge variant={status.variant}>{status.label}</Badge>
                     {c.onboarding_completed && (
-                      <Badge variant="outline" className="text-green-600 border-green-200">Onboardad</Badge>
+                      <Badge variant="outline">Onboardad</Badge>
                     )}
                     {isExpanded ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
                   </div>
@@ -325,7 +325,7 @@ export default function PlatformCompanies() {
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button variant="outline" size="sm" className="w-full gap-2 justify-start">
-                          <Power className="h-3.5 w-3.5 text-green-600" /> Manuellt aktivera
+                          <Power className="h-3.5 w-3.5 text-success" /> Manuellt aktivera
                         </Button>
                       </AlertDialogTrigger>
                       <AlertDialogContent>
@@ -371,7 +371,7 @@ export default function PlatformCompanies() {
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button variant="outline" size="sm" className="w-full gap-2 justify-start">
-                          <Gift className="h-3.5 w-3.5 text-blue-600" /> Ge 14 dagars trial
+                          <Gift className="h-3.5 w-3.5 text-info" /> Ge 14 dagars trial
                         </Button>
                       </AlertDialogTrigger>
                       <AlertDialogContent>

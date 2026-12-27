@@ -279,9 +279,9 @@ export function DemoBookingModal({ open, onOpenChange, lang = 'sv' }: DemoBookin
               transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
               className="relative mx-auto h-16 w-16"
             >
-              <div className="absolute inset-0 rounded-full bg-emerald-500/15 animate-pulse" />
-              <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/20">
-                <CheckCircle2 className="h-9 w-9 text-emerald-500" />
+              <div className="absolute inset-0 rounded-full bg-success/15 motion-safe:animate-pulse" />
+              <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-success/20">
+                <CheckCircle2 className="h-9 w-9 text-success" />
               </div>
             </motion.div>
             <div className="space-y-2">
@@ -413,7 +413,7 @@ export function DemoBookingModal({ open, onOpenChange, lang = 'sv' }: DemoBookin
               </div>
             </div>
 
-            {errorMessage && <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">{errorMessage}</p>}
+            {errorMessage && <p role="alert" className="rounded-2xl border border-destructive/50 bg-destructive/15 p-3 text-sm text-foreground">{errorMessage}</p>}
             <Button type="submit" className="w-full" size="lg" disabled={submitting}>
               {submitting ? (
                 copy.submitting

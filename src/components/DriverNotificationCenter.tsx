@@ -53,7 +53,7 @@ export function DriverNotificationCenter() {
     <>
       <Button type="button" variant="ghost" size="icon" aria-label={`Notiser${unread.length ? `, ${unread.length} olästa` : ''}`} className="relative" onClick={() => handleOpen(true)}>
         <Bell className="h-5 w-5" />
-        {unread.length > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">{Math.min(unread.length, 9)}{unread.length > 9 ? '+' : ''}</span>}
+        {unread.length > 0 && <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-xs font-bold leading-none text-destructive-foreground">{Math.min(unread.length, 9)}{unread.length > 9 ? '+' : ''}</span>}
       </Button>
 
       <Dialog open={open} onOpenChange={handleOpen}>
@@ -67,9 +67,9 @@ export function DriverNotificationCenter() {
               return (
                 <div key={notification.id} className={`rounded-xl border p-4 ${isUnread ? 'border-primary/30 bg-primary/5' : 'bg-card'}`}>
                   <div className="flex items-start gap-3">
-                    <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${notification.type === 'alert' ? 'text-destructive' : notification.type === 'warning' ? 'text-amber-600' : 'text-primary'}`} />
+                    <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${notification.type === 'alert' ? 'text-destructive' : notification.type === 'warning' ? 'text-warning' : 'text-primary'}`} />
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2"><p className="font-semibold">{notification.title}</p>{isUnread && <Badge variant="secondary" className="text-[10px]">Ny</Badge>}</div>
+                      <div className="flex items-center gap-2"><p className="font-semibold">{notification.title}</p>{isUnread && <Badge variant="info">Ny</Badge>}</div>
                       <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{notification.message}</p>
                       <p className="mt-2 text-xs text-muted-foreground">{new Date(notification.created_at).toLocaleString('sv-SE')}</p>
                     </div>

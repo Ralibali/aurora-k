@@ -8,10 +8,10 @@ import { Building2, Users, HeadphonesIcon, TrendingUp, AlertCircle, CheckCircle,
 
 const statusBadge = (status: string | null) => {
   switch (status) {
-    case 'active': return <Badge className="bg-green-100 text-green-700 hover:bg-green-100">Aktiv</Badge>;
-    case 'past_due': return <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100">Förfallen</Badge>;
-    case 'cancelled': return <Badge className="bg-red-100 text-red-700 hover:bg-red-100">Avslutad</Badge>;
-    default: return <Badge variant="outline">Väntar</Badge>;
+    case 'active': return <Badge variant="success">Aktiv</Badge>;
+    case 'past_due': return <Badge variant="destructive">Förfallen</Badge>;
+    case 'cancelled': return <Badge variant="secondary">Avslutad</Badge>;
+    default: return <Badge variant="warning">Väntar</Badge>;
   }
 };
 
@@ -56,11 +56,11 @@ export default function PlatformDashboard() {
   const cancelled = companies?.filter((c) => c.subscription_status === 'cancelled') || [];
 
   const stats = [
-    { label: 'Totalt företag', value: totalCompanies, icon: Building2, color: 'text-blue-600 bg-blue-50' },
-    { label: 'Aktiva prenumerationer', value: activeCompanies, icon: CheckCircle, color: 'text-green-600 bg-green-50' },
-    { label: 'Totalt användare', value: totalUsers, icon: Users, color: 'text-violet-600 bg-violet-50' },
-    { label: 'MRR', value: `${mrr.toLocaleString('sv-SE')} kr`, icon: TrendingUp, color: 'text-amber-600 bg-amber-50' },
-    { label: 'Öppna supportärenden', value: openTickets, icon: openTickets > 0 ? AlertCircle : HeadphonesIcon, color: openTickets > 0 ? 'text-red-600 bg-red-50' : 'text-slate-600 bg-slate-50' },
+    { label: 'Totalt företag', value: totalCompanies, icon: Building2, color: 'text-info bg-info/10' },
+    { label: 'Aktiva prenumerationer', value: activeCompanies, icon: CheckCircle, color: 'text-success bg-success/10' },
+    { label: 'Totalt användare', value: totalUsers, icon: Users, color: 'text-bill bg-bill/10' },
+    { label: 'MRR', value: mrr.toLocaleString('sv-SE'), unit: 'kr', icon: TrendingUp, color: 'text-warning bg-warning/10' },
+    { label: 'Öppna supportärenden', value: openTickets, icon: openTickets > 0 ? AlertCircle : HeadphonesIcon, color: openTickets > 0 ? 'text-destructive bg-destructive/10' : 'text-muted-foreground bg-muted' },
   ];
 
   return (
@@ -68,12 +68,12 @@ export default function PlatformDashboard() {
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
         {stats.map((s) => (
-          <Card key={s.label} className="p-4">
+          <Card key={s.label} className="p-4 max-md:last:col-span-2">
             <div className={`w-9 h-9 rounded-lg flex items-center justify-center mb-3 ${s.color}`}>
               <s.icon className="h-4 w-4" />
             </div>
-            <p className="text-2xl font-bold text-foreground">{s.value}</p>
-            <p className="text-xs text-muted-foreground">{s.label}</p>
+            <p className="dot-figure">{s.value}{s.unit && <span className="text-muted-foreground"> {s.unit}</span>}</p>
+            <p className="mt-2 text-xs text-muted-foreground">{s.label}</p>
           </Card>
         ))}
       </div>
@@ -117,7 +117,7 @@ function StatusColumn({ title, items, icon: Icon, showStripe }: { title: string;
       </h3>
       {items.length === 0 ? (
         <div className="flex items-center gap-2 py-3">
-          <CheckCircle className="h-4 w-4 text-green-500" />
+          <CheckCircle className="h-4 w-4 text-success" />
           <span className="text-sm text-muted-foreground">Inga</span>
         </div>
       ) : (

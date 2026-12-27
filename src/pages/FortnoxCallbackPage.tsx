@@ -27,7 +27,7 @@ export default function FortnoxCallbackPage() {
     } catch (err) { setError(err instanceof Error ? err.message : 'Anslutningen kunde inte slutföras.'); }
     finally { setBusy(false); }
   };
-  return <main className="flex min-h-screen items-center justify-center bg-background p-6"><div className="w-full max-w-md space-y-5 rounded-2xl border bg-card p-8 shadow-sm">
+  return <main className="flex min-h-screen items-center justify-center bg-background p-6"><div className="w-full max-w-md space-y-5 rounded-[24px] border bg-card p-8 shadow-sm">
     <h1 className="text-2xl font-bold">{complete ? 'Fortnox är anslutet' : 'Anslut företaget till Fortnox'}</h1>
     {complete ? <p>Bolagets organisationsnummer är verifierat. Du kan nu exportera fakturautkast från faktureringen.</p> : <>
       <p className="text-sm text-muted-foreground">Bekräfta för att ansluta det valda Fortnox-bolaget till ditt företag i Aurora.</p>

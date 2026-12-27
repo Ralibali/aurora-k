@@ -290,10 +290,10 @@ export default function AdminNewAssignment() {
           <div className="mb-4 flex flex-wrap gap-2">{bookingRequestId && <Badge variant="outline">Skapas från bokningsförfrågan</Badge>}{importedOrder && <Badge>Smart orderimport</Badge>}</div>
             <form onInputCapture={() => { edited.current = true; }} onSubmit={handleSubmit} className="space-y-5">
               <details><summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">Fyll i från en ordertext</summary><div>
-                <div className="mb-3 flex items-center gap-2 font-semibold text-violet-950"><Sparkles className="h-4 w-4" /> Smart skapa från text</div>
+                <div className="mb-3 flex items-center gap-2 font-semibold"><Sparkles className="h-4 w-4" /> Smart skapa från text</div>
                 <Textarea value={smartInput} onChange={e => setSmartInput(e.target.value)} rows={4} placeholder="Klistra in t.ex. 'Hämta 2 pallar hos Byggmax Linköping imorgon kl 08:00 och kör till Motala. Ring kunden innan.'" />
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-xs text-violet-900/70">Fyller i titel, uppdragstyp, adresser, tid och instruktioner som ett första förslag.</p>
+                  <p className="text-xs text-muted-foreground">Fyller i titel, uppdragstyp, adresser, tid och instruktioner som ett första förslag.</p>
                   <Button type="button" variant="secondary" onClick={applySmartInput}><Sparkles className="mr-2 h-4 w-4" /> Tolka och fyll i</Button>
                 </div>
               </div></details>

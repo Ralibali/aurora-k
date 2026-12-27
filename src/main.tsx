@@ -9,14 +9,6 @@ import { StandaloneDemoPage } from "./components/MobileConversionShell";
 import { installPlausibleRouteGuard } from "./lib/analytics";
 import "./index.css";
 import "./home-design.css";
-import "@fontsource/space-grotesk/400.css";
-import "@fontsource/space-grotesk/500.css";
-import "@fontsource/space-grotesk/600.css";
-import "@fontsource/space-grotesk/700.css";
-import "@fontsource/dm-sans/400.css";
-import "@fontsource/dm-sans/500.css";
-import "@fontsource/dm-sans/600.css";
-import "@fontsource/dm-sans/700.css";
 
 // Ensure Plausible does not track internal work views (admin / driver / platform / portal / onboarding / track).
 // Must run before any route renders so the guard wraps the queued `window.analyticsEvent` from index.html.

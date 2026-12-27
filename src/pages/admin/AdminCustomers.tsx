@@ -48,8 +48,8 @@ export default function AdminCustomers() {
     <AdminLayout title="Kunder">
       <div className="space-y-5 max-w-6xl">
         {showingDemo && (
-          <div className="rounded-lg border border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-900/40 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+          <div className="rounded-lg border border-warning/30 bg-warning/10 px-4 py-2.5 text-xs text-warning flex items-center gap-2">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-warning motion-safe:animate-pulse" />
             Demo-läge — visar exempelkunder. Klicka <strong>Ny kund</strong> för att lägga upp en riktig.
           </div>
         )}
@@ -78,7 +78,7 @@ export default function AdminCustomers() {
 
         <div className="admin-table-card">
           <div className="p-0">
-            <Table><TableHeader><TableRow><TableHead>Kund</TableHead><TableHead>Kontakt</TableHead><TableHead>Ort</TableHead><TableHead className="text-right">Uppdrag i år</TableHead><TableHead className="text-right">Omsättning i år</TableHead></TableRow></TableHeader><TableBody>
+            <Table><TableHeader><TableRow><TableHead>Kund</TableHead><TableHead className="min-w-[190px]">Kontakt</TableHead><TableHead>Ort</TableHead><TableHead className="text-right">Uppdrag i år</TableHead><TableHead className="text-right">Omsättning i år</TableHead></TableRow></TableHeader><TableBody>
              {isLoading && [1,2,3].map(i=><TableRow key={i}><TableCell colSpan={5}><Skeleton className="h-12 w-full" /></TableCell></TableRow>)}
              {!isLoading && (!isError || showingDemo) && filtered.map(c=><TableRow key={c.id} className="cursor-pointer" onClick={e=>{if (!(e.target as HTMLElement).closest('a,button') && !showingDemo) navigate(`/admin/customers/${c.id}`);}}>
               <TableCell><div><Link to={showingDemo ? '/admin/customers' : `/admin/customers/${c.id}`} className="inline-flex min-h-11 items-center font-medium">{c.name}</Link><p className="text-xs text-muted-foreground">{c.org_number || 'Org.nr saknas'}</p></div></TableCell>

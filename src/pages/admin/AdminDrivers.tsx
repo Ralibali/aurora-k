@@ -35,17 +35,6 @@ const COMP_LABELS: Record<string, string> = {
   monthly: 'Månadslön',
 };
 
-const AVATAR_COLORS = [
-  'bg-blue-600', 'bg-emerald-600', 'bg-violet-600',
-  'bg-amber-600', 'bg-rose-600', 'bg-cyan-600',
-];
-
-function avatarColor(name: string) {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
-}
-
 function getInitials(name: string) {
   return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
 }
@@ -344,7 +333,7 @@ function DriverDetailSheet({
       <SheetContent className="w-full sm:max-w-md overflow-y-auto">
         <SheetHeader>
           <SheetTitle className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm ${avatarColor(driver.full_name)}`}>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-bold">
               {getInitials(driver.full_name)}
             </div>
             {driver.full_name}
@@ -387,7 +376,7 @@ function DriverDetailSheet({
                   <div key={a.id} className="bg-card border rounded-lg p-3">
                     <p className="text-sm font-medium">{a.title}</p>
                     <p className="text-xs text-muted-foreground">{a.address}</p>
-                    <Badge variant={a.status === 'completed' ? 'default' : a.status === 'active' ? 'secondary' : 'outline'} className="mt-1 text-xs">
+                    <Badge variant={a.status === 'completed' ? 'bill' : a.status === 'active' ? 'success' : 'info'} className="mt-1 text-xs">
                       {a.status === 'completed' ? 'Slutfört' : a.status === 'active' ? 'Aktiv' : 'Planerat'}
                     </Badge>
                   </div>
@@ -496,8 +485,8 @@ function InvitationsList({ companyId }: { companyId: string }) {
           </h4>
           <div className="space-y-2">
             {pending.map(inv => (
-              <div key={inv.id} className="bg-card border border-border rounded-lg p-4 flex items-center justify-between gap-3">
-                <div className="min-w-0">
+              <div key={inv.id} className="bg-card border border-border rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0 max-sm:basis-full">
                   <p className="text-sm font-medium truncate">{inv.name || inv.email}</p>
                   {inv.name && <p className="text-xs text-muted-foreground truncate">{inv.email}</p>}
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -505,7 +494,7 @@ function InvitationsList({ companyId }: { companyId: string }) {
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <Badge variant="outline" className="text-xs text-amber-600 border-amber-300 bg-amber-50 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800">
+                  <Badge variant="warning">
                     Väntande
                   </Badge>
                   <Button
@@ -532,15 +521,15 @@ function InvitationsList({ companyId }: { companyId: string }) {
           </h4>
           <div className="space-y-2">
             {accepted.map(inv => (
-              <div key={inv.id} className="bg-card border border-border rounded-lg p-4 flex items-center justify-between gap-3">
-                <div className="min-w-0">
+              <div key={inv.id} className="bg-card border border-border rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0 max-sm:basis-full">
                   <p className="text-sm font-medium truncate">{inv.name || inv.email}</p>
                   {inv.name && <p className="text-xs text-muted-foreground truncate">{inv.email}</p>}
                   <p className="text-xs text-muted-foreground mt-0.5">
                     Accepterad {format(new Date(inv.accepted_at), 'd MMM yyyy, HH:mm', { locale: sv })}
                   </p>
                 </div>
-                <Badge variant="outline" className="text-xs text-green-600 border-green-300 bg-green-50 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800">
+                <Badge variant="success">
                   Accepterad
                 </Badge>
               </div>
@@ -621,8 +610,8 @@ export default function AdminDrivers() {
     <AdminLayout title="Förare">
       <div className="space-y-6">
         {showingDemo && (
-          <div className="rounded-lg border border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-900/40 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+          <div className="rounded-lg border border-warning/30 bg-warning/10 px-4 py-2.5 text-xs text-warning flex items-center gap-2">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-warning motion-safe:animate-pulse" />
             Demo-läge — visar exempelförare. Klicka <strong>Lägg till förare</strong> eller <strong>Bjud in</strong> för att lägga upp ditt riktiga team.
           </div>
         )}
@@ -633,7 +622,7 @@ export default function AdminDrivers() {
             <DriverViewPreview />
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <div className="relative flex-1">
+            <div className="relative basis-full sm:flex-1 sm:basis-auto">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input aria-label="Sök förare" placeholder="Sök förare…" value={search} onChange={e => setSearch(e.target.value)} className="w-full pl-9 sm:w-[200px]" />
             </div>
@@ -648,7 +637,7 @@ export default function AdminDrivers() {
           </div>
         </div>
 
-        {assignmentsError && !showingDemo && <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><AlertTriangle className="h-4 w-4 shrink-0" /><p className="min-w-0 flex-1">Uppdragsläget och timmarna kunde inte hämtas.</p><Button variant="outline" size="sm" disabled={assignmentsFetching} onClick={() => void refetchAssignments()}>Försök igen</Button></div>}
+        {assignmentsError && !showingDemo && <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning"><AlertTriangle className="h-4 w-4 shrink-0" /><p className="min-w-0 flex-1">Uppdragsläget och timmarna kunde inte hämtas.</p><Button variant="outline" size="sm" disabled={assignmentsFetching} onClick={() => void refetchAssignments()}>Försök igen</Button></div>}
 
         {/* Tabs: Drivers / Invitations */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -699,9 +688,9 @@ export default function AdminDrivers() {
             <div className="mt-4">{search || filter !== 'all' ? <Button variant="outline" onClick={() => { setSearch(''); setFilter('all'); }}>Rensa filter</Button> : companyId && <CreateDriverModal companyId={companyId} />}</div>
           </div>
         ) : (
-          <div className="rounded-2xl border overflow-hidden"><Table><TableHeader><TableRow><TableHead>Namn</TableHead><TableHead>Telefon</TableHead><TableHead>Fordon</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Timmar denna vecka</TableHead><TableHead>Åtgärder</TableHead></TableRow></TableHeader><TableBody>{filtered.map(driver => {
+          <div className="rounded-2xl border overflow-hidden"><Table><TableHeader><TableRow><TableHead className="min-w-[175px]">Namn</TableHead><TableHead>Telefon</TableHead><TableHead>Fordon</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Timmar denna vecka</TableHead><TableHead>Åtgärder</TableHead></TableRow></TableHeader><TableBody>{filtered.map(driver => {
             const stats = driverStats.get(driver.id);const comp = getCompensation(driver.id);const isActive = stats?.activeToday;
-            return <TableRow key={driver.id}><TableCell><button className="text-left" onClick={() => !showingDemo && setSelectedDriver(driver)}><span className="block font-medium">{driver.full_name}</span><span className="block break-all text-xs text-muted-foreground">{driver.email}</span></button></TableCell>
+            return <TableRow key={driver.id}><TableCell><button className="text-right md:text-left" onClick={() => !showingDemo && setSelectedDriver(driver)}><span className="block font-medium">{driver.full_name}</span><span className="block break-all text-xs text-muted-foreground">{driver.email}</span></button></TableCell>
              <TableCell className="text-muted-foreground">Ej registrerad</TableCell><TableCell>{vehicleLabel(driver.id)}</TableCell><TableCell><span className="admin-status" data-tone={assignmentsAvailable && isActive ? 'green' : 'gray'}>{!assignmentsAvailable ? 'Uppdragsläge okänt' : isActive ? 'På uppdrag' : driver.is_available ? 'Ledig' : 'Ej tillgänglig'}</span></TableCell>
              <TableCell className="text-right">{assignmentsAvailable ? `${weekHours(driver.id).toLocaleString('sv-SE',{maximumFractionDigits:1})} h` : '–'}</TableCell>
              <TableCell><div className="flex flex-wrap gap-1"><Button variant="ghost" size="sm" asChild><Link to={`/admin/assignments?driver=${driver.id}`}><Briefcase className="h-4 w-4 mr-1" />Uppdrag</Link></Button><CompensationDialog driverId={driver.id} driverName={driver.full_name} existing={comp} /></div></TableCell>

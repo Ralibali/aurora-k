@@ -158,16 +158,6 @@ export default function AdminCalendar() {
 
   const today = getStockholmDateKey();
 
-  const statusColor = (status: string) => {
-    switch (status) {
-      case 'completed': return 'bg-green-500/15 border-green-500/30 text-green-700 dark:text-green-400';
-      case 'active': return 'bg-blue-500/15 border-blue-500/30 text-blue-700 dark:text-blue-400';
-      case 'delayed': return 'bg-amber-500/15 border-amber-500/40 text-amber-800 dark:text-amber-400';
-      case 'cancelled': return 'bg-destructive/15 border-destructive/30 text-destructive';
-      default: return 'bg-orange-500/15 border-orange-500/30 text-orange-700 dark:text-orange-400';
-    }
-  };
-
   return (
     <AdminLayout title="Kalender">
       <div className="min-w-0 space-y-4">
@@ -256,7 +246,7 @@ export default function AdminCalendar() {
           } : undefined}
         />}
         {viewMode === 'week' && <>
-         <div className="hidden md:block overflow-x-auto rounded-2xl border" role="region" aria-label="Veckoplanering per förare" tabIndex={0}>
+         <div className="hidden md:block overflow-x-auto rounded-2xl border bg-card" role="region" aria-label="Veckoplanering per förare" tabIndex={0}>
           <div className="admin-calendar-grid"><div className="bg-muted/30 text-sm font-medium">Förare</div>{days.map(day => <div key={day.toISOString()} className={cn('text-sm', format(day,'yyyy-MM-dd') === today && 'bg-muted/60')}><p className="text-xs text-muted-foreground">{sentenceCaseDateLabel(format(day,'EEE',{locale:sv}))}</p><p className="mt-1 font-semibold">{format(day,'d MMM',{locale:sv})}</p></div>)}
            {visibleDrivers.map(driver => <Fragment key={driver.id}>
              <div className="text-sm font-medium">{driver.full_name}</div>
@@ -278,7 +268,7 @@ export default function AdminCalendar() {
          </div>
          <div className="space-y-4 md:hidden">{visibleDrivers.map(driver => {
           const jobs=days.flatMap(day=>(assignmentsByDay.get(format(day,'yyyy-MM-dd'))||[])).filter(a=>driver.id==='unassigned' ? !a.assigned_driver_id : a.assigned_driver_id===driver.id);
-          return <section key={driver.id} className="rounded-2xl border p-4"><h2 className="mb-3 text-sm font-semibold">{driver.full_name}</h2>{jobs.length ? jobs.map(a=><button key={a.id} className="admin-calendar-job" data-status={a.status} data-unassigned={!a.assigned_driver_id} onClick={() => openJob(a)}><span className="block text-xs text-muted-foreground">{sentenceCaseDateLabel(format(new Date(getStockholmDateKey(a.scheduled_start) + 'T12:00:00'),'EEE d MMM',{locale:sv}))} · {formatStockholmTime(a.scheduled_start)}</span><span className="mt-1 block font-medium">{a.title}</span></button>) : <p className="text-sm text-muted-foreground">Inga uppdrag den här veckan.</p>}</section>;
+          return <section key={driver.id} className="rounded-2xl border bg-card p-4"><h2 className="mb-3 text-sm font-semibold">{driver.full_name}</h2>{jobs.length ? jobs.map(a=><button key={a.id} className="admin-calendar-job" data-status={a.status} data-unassigned={!a.assigned_driver_id} onClick={() => openJob(a)}><span className="block text-xs text-muted-foreground">{sentenceCaseDateLabel(format(new Date(getStockholmDateKey(a.scheduled_start) + 'T12:00:00'),'EEE d MMM',{locale:sv}))} · {formatStockholmTime(a.scheduled_start)}</span><span className="mt-1 block font-medium">{a.title}</span></button>) : <p className="text-sm text-muted-foreground">Inga uppdrag den här veckan.</p>}</section>;
          })}</div>
         </>}
         {viewMode === 'month' && <>
@@ -323,7 +313,7 @@ export default function AdminCalendar() {
                     className={cn(
                       'mb-1 h-7 w-7 rounded-full p-0 text-xs',
                       isToday && 'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground',
-                      !isToday && !isCurrentMonth && 'text-muted-foreground/50',
+                      !isToday && !isCurrentMonth && 'text-muted-foreground',
                     )}
                   >
                     {format(day, 'd')}
@@ -333,10 +323,8 @@ export default function AdminCalendar() {
                       <button
                         key={a.id}
                         {...dragSource(a)}
-                        className={cn(
-                          '[&[draggable=true]]:cursor-grab w-full text-left text-[11px] leading-tight px-1.5 py-1.5 rounded border truncate block hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                          statusColor(a.status),
-                        )}
+                        className="admin-calendar-job admin-calendar-job-month truncate [&[draggable=true]]:cursor-grab focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        data-status={a.status} data-unassigned={!a.assigned_driver_id}
                         title={`${formatStockholmTime(a.scheduled_start)} ${a.title} — ${statusLabels[a.status] ?? a.status} — ${a.driver?.full_name || 'Ej tilldelad'}`}
                         aria-label={`${formatStockholmTime(a.scheduled_start)} ${a.title}, ${statusLabels[a.status] ?? a.status}, ${a.driver?.full_name || 'Ej tilldelad'}`}
                       >

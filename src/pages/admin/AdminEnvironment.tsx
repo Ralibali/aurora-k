@@ -49,17 +49,17 @@ export default function AdminEnvironment() {
     <AdminLayout title="Miljöuppföljning" description="Följ körsträcka, utsläpp och bränsleförbrukning">
       <div className="space-y-6 max-w-5xl">
         {useDemo && (
-          <div className="rounded-lg border border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-900/40 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+          <div className="rounded-lg border border-warning/30 bg-warning/10 px-4 py-2.5 text-xs text-warning flex items-center gap-2">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-warning motion-safe:animate-pulse" />
             Visar exempeldata. Dina riktiga miljötal beräknas automatiskt när förare registrerar körsträcka på uppdrag.
           </div>
         )}
 
-        <div className="rounded-xl border border-success/15 bg-gradient-to-br from-success/5 via-card to-card p-5 flex items-start gap-4">
+        <div className="rounded-xl border border-success/15 bg-gradient-to-br from-success/5 via-card to-card p-5 flex flex-wrap items-start gap-4">
           <div className="inline-flex items-center justify-center h-10 w-10 rounded-lg bg-success/10 border border-success/20 shrink-0">
             <Leaf className="h-5 w-5 text-success" />
           </div>
-          <div className="flex-1">
+          <div className="min-w-52 flex-1">
             <p className="text-sm font-semibold">Så fungerar miljöuppföljningen</p>
             <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
               Aurora Transport beräknar utsläpp och bränsleförbrukning automatiskt baserat på körsträckan som loggas på varje uppdrag.
@@ -79,7 +79,7 @@ export default function AdminEnvironment() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-2xl font-bold font-mono">{km.toLocaleString('sv-SE', { maximumFractionDigits: 0 })} <span className="text-base text-muted-foreground font-normal">km</span></p>
+              <p className="dot-figure">{km.toLocaleString('sv-SE', { maximumFractionDigits: 0 })} <span className="text-muted-foreground">km</span></p>
               <p className="text-xs text-muted-foreground mt-1">Senaste 30 dagarna</p>
             </CardContent>
           </Card>
@@ -90,7 +90,7 @@ export default function AdminEnvironment() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-2xl font-bold font-mono">{co2.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} <span className="text-base text-muted-foreground font-normal">kg</span></p>
+              <p className="dot-figure">{co2.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} <span className="text-muted-foreground">kg</span></p>
               <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
                 <TrendingDown className="h-3 w-3 text-success" /> Schablon 0,12 kg/km
               </p>
@@ -103,7 +103,7 @@ export default function AdminEnvironment() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-2xl font-bold font-mono">{fuel.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} <span className="text-base text-muted-foreground font-normal">liter</span></p>
+              <p className="dot-figure">{fuel.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} <span className="text-muted-foreground">liter</span></p>
               <p className="text-xs text-muted-foreground mt-1">Schablon 0,08 l/km</p>
             </CardContent>
           </Card>
@@ -115,13 +115,13 @@ export default function AdminEnvironment() {
             <CardContent>
               <ResponsiveContainer width="100%" height={240}>
                 <LineChart data={demoEnvironmentMonthly.trend}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="month" tick={{ fontSize: 12 }} />
-                  <YAxis tick={{ fontSize: 12 }} />
+                  <CartesianGrid vertical={false} />
+                  <XAxis dataKey="month" tickLine={false} />
+                  <YAxis axisLine={false} tickLine={false} width={48} />
                   <Tooltip />
                   <Legend />
-                  <Line type="monotone" dataKey="km" name="Körsträcka (km)" stroke="hsl(var(--primary))" strokeWidth={2} />
-                  <Line type="monotone" dataKey="co2" name="CO₂ (kg)" stroke="hsl(var(--success))" strokeWidth={2} />
+                  <Line type="monotone" dataKey="km" name="Körsträcka (km)" stroke="hsl(var(--chart-plan))" strokeWidth={2} />
+                  <Line type="monotone" dataKey="co2" name="CO₂ (kg)" stroke="hsl(var(--chart-drive))" strokeWidth={2} />
                 </LineChart>
               </ResponsiveContainer>
             </CardContent>

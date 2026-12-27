@@ -7,13 +7,12 @@ export function isValidMapCoordinate(latitude: unknown, longitude: unknown): boo
 /** Popup content is text, never HTML assembled from customer or driver input. */
 export function mapPopup(title: string, lines: string[], assignmentId?: string | null): HTMLDivElement {
   const content = document.createElement('div');
-  content.style.minWidth = '160px';
+  content.className = 'map-popup';
   const heading = document.createElement('strong');
   heading.textContent = title;
   content.append(heading);
   for (const line of lines) {
     const row = document.createElement('div');
-    row.style.color = '#666';
     row.textContent = line;
     content.append(row);
   }
@@ -21,7 +20,6 @@ export function mapPopup(title: string, lines: string[], assignmentId?: string |
     const link = document.createElement('a');
     link.href = `/admin/assignments/${encodeURIComponent(assignmentId)}`;
     link.textContent = 'Visa uppdrag →';
-    link.style.color = '#2563eb';
     content.append(link);
   }
   return content;

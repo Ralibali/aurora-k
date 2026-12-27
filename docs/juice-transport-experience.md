@@ -1,5 +1,7 @@
 # Aurora Transport – sammanhängande Juice-upplevelse
 
+> Utseendet i det här dokumentet är ersatt. Se [Aurora Transports utseende](design-norrsken.md).
+
 ## Syfte
 
 Ge besökare, transportledare, förare och kunder en sammanhängande upplevelse. Den publika sajten ska förklara produkten och göra nästa steg tydligt. Arbetsytorna ska prioritera nästa uppgift, fungera med fingret och skilja verkligt tomma listor från data som inte kunde hämtas.

@@ -37,7 +37,7 @@ export function InvoicePreviewDialog({ invoice, lines, settings, onClose, onDown
         {invoice && <div className="space-y-6 rounded-lg border p-5">
           <div className="flex flex-wrap justify-between gap-6">
             <div className="min-w-0 break-words"><p className="text-lg font-bold">{settings?.company_name}</p><p className="text-sm text-muted-foreground">{settings?.address} {settings?.zip_city}</p></div>
-            <div className="text-right"><p className="text-2xl font-bold text-primary">FAKTURA</p><p>Nr {invoice.invoice_number}</p><p>{invoice.invoice_date}</p><p>Förfaller {invoice.due_date}</p></div>
+            <div className="sm:text-right"><p className="text-2xl font-bold text-primary">FAKTURA</p><p>Nr {invoice.invoice_number}</p><p>{invoice.invoice_date}</p><p>Förfaller {invoice.due_date}</p></div>
           </div>
           <div><p className="text-xs uppercase text-muted-foreground">Faktureras till</p><p className="font-semibold">{invoice.customer?.name}</p><p className="text-sm text-muted-foreground">{invoice.customer?.invoice_address}</p></div>
           <Table>

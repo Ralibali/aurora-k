@@ -52,7 +52,7 @@ function Navbar() { return <MarketingHeader />; }
 
 function Hero() {
   return (
-    <section className="pt-20 pb-20 bg-background" style={{ backgroundImage: 'radial-gradient(circle, hsl(var(--border)) 1px, transparent 1px)', backgroundSize: '20px 20px' }}>
+    <section className="pt-20 pb-20 bg-background">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
         <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="inline-flex px-4 py-1.5 rounded-full bg-primary/10 text-sm font-medium text-primary mb-6">
           Enkelt · Svenskt · Fast pris
@@ -65,7 +65,7 @@ function Hero() {
         </motion.p>
         <MarketingOffer />
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-          <Button size="lg" asChild className="rounded-xl px-8 py-6 text-base font-semibold">
+          <Button size="lg" asChild className="px-8 py-6 text-base font-semibold">
             <Link to="/boka-demo">Boka genomgång</Link>
           </Button>
         </motion.div>
@@ -126,7 +126,7 @@ function ProblemSection() {
         </motion.h2>
         <div className="grid md:grid-cols-3 gap-6">
           {cards.map((c, i) => (
-            <motion.div key={c.title} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="bg-background rounded-xl border border-border p-6">
+            <motion.div key={c.title} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="bg-background rounded-[24px] border border-border p-6">
               <div className="w-11 h-11 rounded-lg bg-destructive/10 flex items-center justify-center mb-4">
                 <c.icon className="h-5 w-5 text-destructive" />
               </div>
@@ -156,7 +156,7 @@ function HowItWorks() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {steps.map((s, i) => (
             <motion.div key={s.num} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="text-center">
-              <div className="text-5xl font-mono font-bold text-primary/15 mb-3">{s.num}</div>
+              <div className="dots text-5xl mb-3">{s.num}</div>
               <h3 className="font-semibold text-foreground text-lg mb-1">{s.title}</h3>
               <p className="text-sm text-muted-foreground">{s.desc}</p>
             </motion.div>
@@ -184,7 +184,7 @@ function FeaturesGrid() {
         </motion.h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {features.map((f, i) => (
-            <motion.div key={f.title} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="bg-background rounded-xl border border-border p-6 hover:shadow-md transition-shadow">
+            <motion.div key={f.title} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="bg-background rounded-[24px] border border-border p-6 hover:shadow-md transition-shadow">
               <div className="w-11 h-11 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
                 <f.icon className="h-5 w-5 text-primary" />
               </div>
@@ -262,16 +262,16 @@ function FaqSection() {
 
 function FinalCta() {
   return (
-    <section className="py-20 bg-[hsl(222,47%,11%)] text-white">
+    <section className="py-20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center">
         <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold mb-4">
           Redo att digitalisera din transportplanering?
         </motion.h2>
-        <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-slate-400 mb-8">
+        <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-muted-foreground mb-8">
           {SUBSCRIPTION_PRICE} Obegränsat antal förare och ingen bindningstid.
         </motion.p>
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={2} variants={fadeUp}>
-          <Button size="lg" asChild className="rounded-xl px-10 py-6 text-base font-semibold bg-white text-[hsl(222,47%,11%)] hover:bg-white/90">
+          <Button size="lg" asChild className="px-10 py-6 text-base font-semibold">
             <Link to="/register">Skapa ditt konto nu</Link>
           </Button>
         </motion.div>

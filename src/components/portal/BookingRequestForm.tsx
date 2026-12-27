@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
+import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Send, Loader2, CheckCircle2, Inbox } from 'lucide-react';
 import { toast } from 'sonner';
@@ -24,10 +24,12 @@ interface BookingRequestFormProps {
   onCreated: (booking: PortalBookingItem) => void;
 }
 
+const statusVariants: Record<string, BadgeProps['variant']> = { accepted: 'success', rejected: 'destructive', needs_info: 'info' };
 const statusLabels: Record<string, string> = {
   pending: 'Ny',
   accepted: 'Accepterad',
   rejected: 'Avvisad',
+  needs_info: 'Behöver komplettering',
 };
 
 export function BookingRequestForm({ token, bookings, onCreated }: BookingRequestFormProps) {
@@ -140,7 +142,7 @@ export function BookingRequestForm({ token, bookings, onCreated }: BookingReques
               <p className="text-sm">Inga tidigare förfrågningar</p>
             </div>
           ) : (<>
-            <div className="portal-booking-mobile"><ul>{bookings.map(booking => <li key={booking.id}><div className="portal-card-top"><h3>{booking.title || 'Transportförfrågan'}</h3><Badge variant={booking.status === 'accepted' ? 'secondary' : booking.status === 'rejected' ? 'destructive' : 'outline'}>{statusLabels[booking.status] || booking.status || 'Ny'}</Badge></div><p className="mt-2 text-sm text-muted-foreground">Önskat datum: {booking.preferred_date || 'Ej angivet'}</p></li>)}</ul></div>
+            <div className="portal-booking-mobile"><ul>{bookings.map(booking => <li key={booking.id}><div className="portal-card-top"><h3>{booking.title || 'Transportförfrågan'}</h3><Badge variant={statusVariants[booking.status] ?? 'warning'}>{statusLabels[booking.status] || booking.status || 'Ny'}</Badge></div><p className="mt-2 text-sm text-muted-foreground">Önskat datum: {booking.preferred_date || 'Ej angivet'}</p></li>)}</ul></div>
             <div className="portal-booking-desktop"><Table>
               <TableHeader>
                 <TableRow>
@@ -155,7 +157,7 @@ export function BookingRequestForm({ token, bookings, onCreated }: BookingReques
                     <TableCell className="font-medium">{b.title}</TableCell>
                     <TableCell>{b.preferred_date || '—'}</TableCell>
                     <TableCell>
-                      <Badge variant={b.status === 'accepted' ? 'secondary' : b.status === 'rejected' ? 'destructive' : 'outline'}>
+                      <Badge variant={statusVariants[b.status] ?? 'warning'}>
                         {statusLabels[b.status] || b.status}
                       </Badge>
                     </TableCell>

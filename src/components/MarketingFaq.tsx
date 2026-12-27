@@ -13,11 +13,11 @@ export function MarketingFaq({ items }: { items: Faq[] }) {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="faq">
       {items.map(({ q, a }) => (
-        <details key={q} className="rounded-xl border border-border bg-background px-5">
-          <summary className="cursor-pointer py-4 text-left font-medium text-foreground">{q}</summary>
-          <p className="pb-4 leading-relaxed text-muted-foreground">{a}</p>
+        <details key={q}>
+          <summary>{q}</summary>
+          <p>{a}</p>
         </details>
       ))}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replaceAll('<', '\\u003c') }} />

@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
 import { MONTHLY_FEE_SEK } from '@/lib/transport-pricing';
 import type { LandingCopy, Lang } from '@/i18n/landing';
@@ -52,17 +51,17 @@ export function RoiCalculator({ t, lang, monthlyPrice = MONTHLY_FEE_SEK, onCta }
   ];
 
   return (
-    <div className="home-roi">
-      <p className="home-roi-assumption">{t.assumption}</p>
-      <div className="home-roi-controls">
+    <div className="roi">
+      <p className="roi-assumption">{t.assumption}</p>
+      <div className="roi-controls">
         {controls.map((control, index) => (
-          <div className="home-roi-control" key={control.label}>
-            <div className="home-roi-control-heading">
+          <div className="roi-control" key={control.label}>
+            <div className="roi-control-heading">
               <span id={`roi-label-${index}`}>{control.label}</span>
               <output>{formatNumber(control.value, lang)}{control.unit ? ` ${control.unit}` : ''}</output>
             </div>
             <Slider
-              className="home-roi-slider"
+              className="roi-slider"
               value={[control.value]}
               min={control.min}
               max={control.max}
@@ -71,18 +70,18 @@ export function RoiCalculator({ t, lang, monthlyPrice = MONTHLY_FEE_SEK, onCta }
               aria-label={control.label}
               aria-labelledby={`roi-label-${index}`}
             />
-            <div className="home-roi-range" aria-hidden="true"><span>{formatNumber(control.min, lang)}</span><span>{formatNumber(control.max, lang)}</span></div>
+            <div className="roi-range" aria-hidden="true"><span>{formatNumber(control.min, lang)}</span><span>{formatNumber(control.max, lang)}</span></div>
           </div>
         ))}
       </div>
-      <div className="home-roi-results" aria-live="polite" aria-atomic="true">
+      <div className="roi-results" aria-live="polite" aria-atomic="true">
         <div><p>{t.hoursSavedLabel}</p><strong>{formatNumber(result.hoursSaved, lang)} <span>h</span></strong><p>{t.perMonth}</p></div>
         <div><p>{t.moneySavedLabel}</p><strong>{formatNumber(result.moneySaved, lang)} <span>{lang === 'sv' ? 'kr' : 'SEK'}</span></strong><p>{t.perMonth}</p></div>
       </div>
-      <p className="home-roi-explanation">{lang === 'sv'
+      <p className="roi-explanation">{lang === 'sv'
         ? `Räkneexemplet motsvarar ${formatNumber(result.paybackMultiple, lang)} gånger månadsavgiften. Det är ett antagande, ingen garanterad besparing. Setupavgiften och moms ingår inte i jämförelsen.`
         : `This example equals ${formatNumber(result.paybackMultiple, lang)} times the monthly fee. It is an assumption, not a guaranteed saving. The setup fee and VAT are not included in the comparison.`}</p>
-      <button type="button" className="marketing-button" onClick={onCta}>{t.cta}<ArrowRight size={16} aria-hidden="true" /></button>
+      <button type="button" className="marketing-button" onClick={onCta}>{t.cta}</button>
     </div>
   );
 }

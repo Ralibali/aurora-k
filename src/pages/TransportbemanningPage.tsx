@@ -5,7 +5,7 @@ import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
 import { Link } from 'react-router-dom';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Truck, ArrowRight, CircleCheck as CheckCircle2, Users, CalendarClock, FileSpreadsheet, Building2, BadgeCheck, Zap } from 'lucide-react';
+import { Truck, CircleCheck as CheckCircle2, Users, CalendarClock, FileSpreadsheet, Building2, BadgeCheck, Zap } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { MarketingFaq } from '@/components/MarketingFaq';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
@@ -53,10 +53,11 @@ export default function TransportbemanningPage() {
       <MarketingHeader onBookDemo={() => openLead('header')} />
       <main id="main-content">
 
-      <section className="container mx-auto px-4 pt-16 pb-12 md:pt-24">
+      <div className="marketing-container feature-lead">
+      <section className="pt-16 pb-12 md:pt-24">
         <div className="max-w-3xl">
           <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 text-primary px-3 py-1 text-xs font-medium">För bemanningsbolag inom transport</div>
-          <h1 className="mt-5 text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] [hyphens:auto]">
+          <h1 className="mt-5 text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1]">
             Systemet för transportbemanning — förare, uppdrag och tid i ett flöde
           </h1>
           <p className="mt-5 text-lg text-muted-foreground max-w-2xl">
@@ -64,7 +65,7 @@ export default function TransportbemanningPage() {
           </p>
           <MarketingOffer />
           <div className="mt-7 flex flex-col sm:flex-row gap-3">
-            <Button size="lg" onClick={() => openLead('hero')} className="h-12 px-6">Boka 15 min demo <ArrowRight className="ml-1 h-4 w-4" /></Button>
+            <Button size="lg" onClick={() => openLead('hero')} className="h-12 px-6">Boka 15 min demo</Button>
             <Button size="lg" variant="outline" asChild className="h-12 px-6"><Link to="/">Se hela produkten</Link></Button>
           </div>
           <ul className="mt-7 grid grid-cols-2 gap-y-2 gap-x-6 text-sm text-muted-foreground max-w-lg">
@@ -74,16 +75,16 @@ export default function TransportbemanningPage() {
           </ul>
         </div>
       </section>
-      <ProductScreenshot view="hours" />
-
+      <ProductScreenshot view="hours" embedded />
+      </div>
 
       <section className="bg-card border-y border-border py-16">
-        <div className="container mx-auto px-4">
+        <div className="marketing-container">
           <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Byggt för bemanningsvardagen</h2>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             {features.map((f, i) => (
               <motion.div key={f.title} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={i}
-                className="rounded-xl border border-border bg-background p-6">
+                className="rounded-[24px] border border-border bg-background p-6">
                 <f.icon className="h-6 w-6 text-primary" />
                 <h3 className="mt-4 font-semibold">{f.title}</h3>
                 <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{f.text}</p>
@@ -93,17 +94,17 @@ export default function TransportbemanningPage() {
         </div>
       </section>
 
-      <section className="container mx-auto px-4 py-16">
+      <section className="marketing-container py-16">
         <h2 className="text-2xl md:text-3xl font-bold tracking-tight max-w-2xl">Vanliga frågor från bemanningsbolag</h2>
         <div className="mt-8 max-w-3xl"><MarketingFaq items={faqs} /></div>
       </section>
 
       <section className="bg-sidebar text-sidebar-foreground py-16">
-        <div className="container mx-auto px-4 text-center max-w-2xl">
+        <div className="marketing-container text-center max-w-2xl">
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight">Följ ett arbetspass från bokning till tidrapport</h2>
           <p className="mt-4 text-sidebar-foreground/80">Vi visar hur era förare, kunder och tidrapporter hänger ihop — på 15 minuter.</p>
-          <Button size="lg" onClick={() => openLead('final')} className="mt-7 h-12 px-8 bg-primary-foreground text-primary hover:bg-primary-foreground/90">
-            Boka 15 min demo <ArrowRight className="ml-1 h-4 w-4" />
+          <Button size="lg" onClick={() => openLead('final')} className="mt-7 h-12 px-8">
+            Boka 15 min demo
           </Button>
         </div>
       </section>

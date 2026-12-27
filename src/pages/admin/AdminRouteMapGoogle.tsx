@@ -18,7 +18,9 @@ interface RouteMapProps {
   roadPath?: google.maps.LatLngLiteral[];
 }
 
-const COLORS = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#f97316'];
+// The number gives the order of the stops, so they all share one colour.
+const STOP = '#183467';
+const ROUTE = '#2f7fd1';
 
 export default function RouteMapGoogle({ assignments, roadPath }: RouteMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -79,13 +81,12 @@ export default function RouteMapGoogle({ assignments, roadPath }: RouteMapProps)
       path.push(position);
       bounds.extend(position);
 
-      const color = COLORS[i % COLORS.length];
       const marker = new google.maps.Marker({
         position,
         map,
         icon: {
           path: google.maps.SymbolPath.CIRCLE,
-          fillColor: color,
+          fillColor: STOP,
           fillOpacity: 1,
           strokeColor: '#ffffff',
           strokeWeight: 2,
@@ -108,10 +109,10 @@ export default function RouteMapGoogle({ assignments, roadPath }: RouteMapProps)
       const line = new google.maps.Polyline({
         path: roadPath ?? path,
         geodesic: !roadPath,
-        strokeColor: '#3b82f6',
+        strokeColor: ROUTE,
         strokeOpacity: roadPath ? 0.85 : 0,
         strokeWeight: 3,
-        icons: roadPath ? [] : [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: 0.7, strokeWeight: 3, strokeColor: '#3b82f6', scale: 2 }, offset: '0', repeat: '14px' }],
+        icons: roadPath ? [] : [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: 0.7, strokeWeight: 3, strokeColor: ROUTE, scale: 2 }, offset: '0', repeat: '14px' }],
       });
       line.setMap(map);
       overlaysRef.current.push(line);

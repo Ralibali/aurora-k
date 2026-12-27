@@ -237,8 +237,8 @@ export function CustomerImportDialog({ open, onOpenChange }: { open: boolean; on
           {summary && (
             <div className="rounded-md border p-3 text-sm space-y-2">
               <div className="flex gap-4">
-                <span className="flex items-center gap-1"><CheckCircle2 className="h-4 w-4 text-green-600" /> {summary.ok} OK</span>
-                <span className="flex items-center gap-1"><AlertCircle className="h-4 w-4 text-red-600" /> {summary.failed} med fel</span>
+                <span className="flex items-center gap-1"><CheckCircle2 className="h-4 w-4 text-success" /> {summary.ok} OK</span>
+                <span className="flex items-center gap-1"><AlertCircle className="h-4 w-4 text-destructive" /> {summary.failed} med fel</span>
                 <span className="text-muted-foreground">av {summary.total} rader</span>
               </div>
               {summary.failed > 0 && (

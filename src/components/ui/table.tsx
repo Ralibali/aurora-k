@@ -9,7 +9,7 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
     React.useLayoutEffect(() => {
       if (!ref.current || (!ref.current.closest('.admin-geist-shell') && !document.body.classList.contains('aurora-admin'))) return;
       const labels = Array.from(ref.current.querySelectorAll('thead th')).map(cell => cell.textContent?.trim() || '');
-      const numeric = labels.map(label => /^(#|Datum|Tid|In|Ut|Förfaller|Vecka|OB-timmar|Traktamente|Timmar|Totalt|Pris|Belopp|Summa|Uppdrag i år|Omsättning i år)/i.test(label));
+      const numeric = labels.map(label => /^(#|Datum|Dag$|Tid(?!punkt)|In|Ut|Förfaller|Vecka|OB-timmar|Traktamente|Timmar|Totalt|Pris|Belopp|Summa|Uppdrag i år|Omsättning i år)/i.test(label));
       ref.current.querySelectorAll('thead th').forEach((cell, index) => { if (cell instanceof HTMLElement) cell.dataset.numeric = String(numeric[index]); });
       ref.current.querySelectorAll('tbody tr').forEach(row => {
         Array.from(row.children).forEach((cell, index) => { if (cell instanceof HTMLElement) { cell.dataset.label = labels[index] || ''; cell.dataset.numeric = String(numeric[index]); } });
@@ -55,7 +55,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<
     <th
       ref={ref}
       className={cn(
-        "h-11 px-4 text-left align-middle text-xs font-medium text-muted-foreground uppercase tracking-wide [&:has([role=checkbox])]:pr-0",
+        "h-11 px-4 text-left align-middle text-xs font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0",
         className,
       )}
       {...props}

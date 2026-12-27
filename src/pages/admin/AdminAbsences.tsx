@@ -40,7 +40,7 @@ export default function AdminAbsences() {
   return (
     <AdminLayout title="Frånvarohantering">
       <div className="space-y-4">
-        <div className="flex justify-between items-center">
+        <div className="flex items-center justify-between gap-4">
           <p className="text-muted-foreground">Hantera semester, sjukfrånvaro och annan ledighet.</p>
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild><Button size="sm"><Plus className="h-4 w-4 mr-1" /> Registrera frånvaro</Button></DialogTrigger>
@@ -77,10 +77,10 @@ export default function AdminAbsences() {
               <TableRow key={a.id}>
                 <TableCell className="font-medium">{a.driver?.full_name}</TableCell>
                 <TableCell><Badge variant="outline">{typeLabels[a.type] || a.type}</Badge></TableCell>
-                <TableCell className="text-sm">{a.start_date} → {a.end_date}</TableCell>
-                <TableCell>{a.approved ? <Badge variant="secondary">Godkänd</Badge> : <Badge variant="outline">Väntande</Badge>}</TableCell>
+                <TableCell className="whitespace-nowrap text-sm">{a.start_date} → {a.end_date}</TableCell>
+                <TableCell>{a.approved ? <Badge variant="success">Godkänd</Badge> : <Badge variant="warning">Väntande</Badge>}</TableCell>
                 <TableCell><div className="flex gap-1 justify-end">
-                  {!a.approved && <Button variant="ghost" size="icon" onClick={() => updateAbsence.mutate({ id: a.id, approved: true })}><Check className="h-3.5 w-3.5 text-green-600" /></Button>}
+                  {!a.approved && <Button variant="ghost" size="icon" onClick={() => updateAbsence.mutate({ id: a.id, approved: true })}><Check className="h-3.5 w-3.5 text-success" /></Button>}
                   <Button variant="ghost" size="icon" onClick={() => deleteAbsence.mutate(a.id)}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
                 </div></TableCell>
               </TableRow>

@@ -141,7 +141,7 @@ export function AdminWaitingTimes({ assignmentId, customer, invoiced, cancelled 
                     <p className="text-xs text-muted-foreground tabular-nums">{formatWaitingPeriod(wait)} · {formatMinutes(charge.durationMinutes)}{terms.pricePerHour !== null && !charge.running && wait.billable ? ` · ${formatMinutes(charge.billableMinutes)} debiteras` : ''}</p>
                   </div>
                   <div className="flex flex-wrap gap-1">
-                    {charge.running && <Badge className="bg-amber-100 text-amber-900 hover:bg-amber-100">Pågår</Badge>}
+                    {charge.running && <Badge className="bg-warning/10 text-warning hover:bg-warning/10">Pågår</Badge>}
                     {!wait.billable && <Badge variant="secondary">Debiteras ej</Badge>}
                     {wait.adjusted_at && <Badge variant="outline">Justerad</Badge>}
                   </div>

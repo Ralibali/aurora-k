@@ -1,5 +1,6 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { isWorkspacePath } from '@/lib/workspace-path';
 
 interface Props {
   children: ReactNode;
@@ -29,7 +30,7 @@ export class ErrorBoundary extends Component<Props, State> {
       const moduleUnavailable = /dynamically imported module|importing a module script failed|loading chunk|module script.*failed/i
         .test(this.state.error?.message ?? '');
       return (
-        <div className="min-h-screen flex items-center justify-center bg-background p-6">
+        <div className={`min-h-screen flex items-center justify-center p-6 ${isWorkspacePath(window.location.pathname) ? 'bg-background' : 'marketing-page'}`}>
           <div role="alert" className="min-w-0 text-center max-w-md space-y-4">
             <h1 className="text-2xl font-bold text-foreground">Något gick fel</h1>
             <p className="text-muted-foreground text-sm">

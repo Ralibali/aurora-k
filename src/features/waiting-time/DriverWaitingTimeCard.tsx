@@ -117,7 +117,7 @@ export function DriverWaitingTimeCard({ assignmentId, canStart }: { assignmentId
   if (!canStart && !isActive && !finished.length && !pending) return null;
 
   return (
-    <Card className={cn(isActive && 'border-amber-300')}>
+    <Card className={cn(isActive && 'border-warning/30')}>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base"><Hourglass className="h-4 w-4" /> Väntetid</CardTitle>
         {canStart && !isActive && <p className="text-sm text-muted-foreground">Starta när du är på plats men inte kan lasta eller lossa. Tiden syns direkt för transportledningen.</p>}
@@ -126,7 +126,7 @@ export function DriverWaitingTimeCard({ assignmentId, canStart }: { assignmentId
         {waitsQuery.isError && <p role="alert" className="text-sm text-destructive">{waitsQuery.error instanceof Error ? waitsQuery.error.message : 'Väntetiderna kunde inte hämtas.'}</p>}
 
         {isActive && activeKind && activeReason && (
-          <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950" aria-live="polite">
+          <div className="rounded-xl border border-warning/30 bg-warning/10 p-4 text-warning" aria-live="polite">
             <p className="text-xs font-semibold uppercase tracking-wide">{stopping ? 'Avslutas' : 'Väntetid pågår'} · {stopKindLabels[activeKind]}</p>
             <p className="mt-1 font-mono text-4xl font-bold tabular-nums" aria-label="Förfluten väntetid">{formatElapsed(elapsed)}</p>
             <p className="mt-1 text-sm">{reasonLabels[activeReason]}</p>

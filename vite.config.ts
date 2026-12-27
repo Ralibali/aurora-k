@@ -52,8 +52,8 @@ export default defineConfig(({ mode }) => ({
         description: "Transportledningssystem för moderna åkerier",
         start_url: "/",
         display: "standalone",
-        background_color: "#ffffff",
-        theme_color: "#1e3a5f",
+        background_color: "#08152f",
+        theme_color: "#0c1d3f",
         orientation: "portrait",
         icons: [
           {

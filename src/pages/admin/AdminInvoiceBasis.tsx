@@ -173,20 +173,20 @@ export default function AdminInvoiceBasis() {
 
   return (
     <AdminLayout title="Fakturaunderlag" description="Granska slutförda uppdrag, leveransbevis och avvikelser före fakturering">
-      {extras.isError&&<div role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-4 mb-5 text-sm text-amber-900">Förarens tillval och väntetid kunde inte kontrolleras. Fakturering från denna lista väntar tills kontrollen fungerar.<Button variant="outline" size="sm" className="ml-3" onClick={()=>void extras.refetch()}>Försök igen</Button></div>}
-      {(deviations.isPending||deviations.isError)&&<div role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-4 mb-5 text-sm text-amber-900">{deviations.isError?'Avvikelserna kunde inte kontrolleras. Fakturering från denna lista väntar tills kontrollen fungerar.':'Kontrollerar öppna avvikelser…'}{deviations.isError&&<Button variant="outline" size="sm" className="ml-3" onClick={()=>void deviations.refetch()}>Försök igen</Button>}</div>}
+      {extras.isError&&<div role="status" className="rounded-lg border border-warning/30 bg-warning/10 p-4 mb-5 text-sm text-warning">Förarens tillval och väntetid kunde inte kontrolleras. Fakturering från denna lista väntar tills kontrollen fungerar.<Button variant="outline" size="sm" className="ml-3" onClick={()=>void extras.refetch()}>Försök igen</Button></div>}
+      {(deviations.isPending||deviations.isError)&&<div role="status" className="rounded-lg border border-warning/30 bg-warning/10 p-4 mb-5 text-sm text-warning">{deviations.isError?'Avvikelserna kunde inte kontrolleras. Fakturering från denna lista väntar tills kontrollen fungerar.':'Kontrollerar öppna avvikelser…'}{deviations.isError&&<Button variant="outline" size="sm" className="ml-3" onClick={()=>void deviations.refetch()}>Försök igen</Button>}</div>}
       <p className="mb-2 text-sm text-muted-foreground">Översikten visar alla statusar för vald kund och sökning.</p>
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-5">
         {[
           ['Färdiga att fakturera', stats.readyCount],
           ['Att fakturera', fmtSek(stats.readyAmount)],
           ['Kunder att fakturera', stats.customerCount],
           ['Fakturerade', stats.invoicedCount],
-        ].map(([label, value]) => <div key={label} className="admin-kpi"><p className="text-muted-foreground">{label}</p><p className="mt-4 text-2xl font-semibold tabular-nums">{value}</p></div>)}
-        <div className="admin-kpi col-span-2 lg:col-span-1">
+        ].map(([label, value]) => <div key={label} className="admin-kpi"><p className="text-muted-foreground">{label}</p><p className="admin-kpi-value" data-long={String(value).length > 4 || undefined}>{String(value).replace(/\skr$/, '')}{String(value).endsWith('kr') && <span> kr</span>}</p></div>)}
+        <div className="admin-kpi col-span-2 xl:col-span-1">
           <p className="text-muted-foreground">Att granska</p>
           <p className="mt-4 text-2xl font-semibold tabular-nums">{stats.reviewCount} uppdrag</p>
-          {stats.reviewCount > 0 && <p className="text-sm text-amber-800 dark:text-amber-300">
+          {stats.reviewCount > 0 && <p className="text-sm text-warning">
             {stats.missingAmountCount < stats.reviewCount && <span className="block">Preliminärt {fmtSek(stats.reviewAmount)}</span>}
             {stats.missingAmountCount > 0 && <span className="block">{stats.missingAmountCount} saknar belopp</span>}
           </p>}
@@ -212,7 +212,7 @@ export default function AdminInvoiceBasis() {
             <CardTitle className="text-base">Per kund och månad</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
               {groupedByCustomer.map((group) => (
                 <div key={`${group.customer?.id}:${group.month}`} className="border rounded-lg p-4 hover:bg-accent/50 transition-colors">
                   <div className="flex items-start justify-between gap-3 mb-2">
@@ -240,8 +240,8 @@ export default function AdminInvoiceBasis() {
       {/* Filters + table */}
       <Card>
         <CardContent className="pt-6">
-          <div className="flex flex-col md:flex-row gap-3 mb-4">
-            <div className="relative flex-1">
+          <div className="flex flex-col md:flex-row md:flex-wrap gap-3 mb-4">
+            <div className="relative flex-1 md:min-w-[240px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 aria-label="Sök uppdrag, kund eller förare"
@@ -321,7 +321,7 @@ export default function AdminInvoiceBasis() {
                     <TableHead>Kund</TableHead>
                     <TableHead>Förare</TableHead>
                     <TableHead className="text-right">Timmar</TableHead>
-                    <TableHead className="text-right">Belopp</TableHead>
+                    <TableHead className="min-w-[140px] text-right">Belopp</TableHead>
                     <TableHead>Status</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -347,15 +347,15 @@ export default function AdminInvoiceBasis() {
                         <TableCell className="text-right tabular-nums font-medium">{amount===null?'Saknas':fmtSek(amount)}{extrasAmount>0&&<span className="block text-xs font-normal text-muted-foreground">inkl. tillägg {fmtSek(extrasAmount)}</span>}{waitingMinutes>0&&<span className="block text-xs font-normal text-muted-foreground">väntetid {formatMinutes(waitingMinutes)}</span>}</TableCell>
                         <TableCell>
                           {a.invoiced ? (
-                            <Badge variant="secondary" className="bg-green-500/10 text-green-700 dark:text-green-400">
+                            <Badge variant="success">
                               Fakturerat
                             </Badge>
                           ) : (
-                            <Badge variant="secondary" className="bg-amber-500/10 text-amber-700 dark:text-amber-400">
+                            <Badge variant={readiness(a).ready ? 'bill' : 'warning'}>
                               {readiness(a).ready ? 'Att fakturera' : 'Behöver granskas'}
                             </Badge>
                           )}
-                          {!a.invoiced&&readiness(a).issues.length>0&&<ul className="mt-2 text-xs text-amber-800 space-y-1">{readiness(a).issues.map(issue=><li key={issue}>{issue}</li>)}</ul>}
+                          {!a.invoiced&&readiness(a).issues.length>0&&<ul className="mt-2 text-xs text-warning space-y-1">{readiness(a).issues.map(issue=><li key={issue}>{issue}</li>)}</ul>}
                         </TableCell>
                       </TableRow>
                     );
@@ -366,7 +366,7 @@ export default function AdminInvoiceBasis() {
           )}
         </CardContent>
       </Card>
-      <div className="sticky bottom-20 md:bottom-5 z-20 mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-white p-4 shadow-sm">
+      <div className="sticky bottom-20 lg:bottom-5 z-20 mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card px-6 py-4 shadow-sm">
        <p className="text-sm text-muted-foreground">{selectedGroups.length} kund- och månadsunderlag valda</p><Button disabled={!selectedGroups.length} onClick={()=>setInvoicePanel(true)}>Skapa fakturor ({selectedGroups.length})</Button>
       </div>
       <Sheet open={invoicePanel} onOpenChange={setInvoicePanel}><SheetContent className="admin-panel"><SheetHeader className="mb-6 text-left"><SheetTitle>Skapa fakturor ({selectedGroups.length})</SheetTitle><SheetDescription>Granska och skapa en faktura per kund och månad.</SheetDescription></SheetHeader><div className="space-y-4">{selectedGroups.map(group=><div className="rounded-2xl border p-4" key={`${group.customer?.id}:${group.month}`}><p className="font-medium">{group.customer?.name}</p><p className="mt-1 text-sm text-muted-foreground">{group.month} · {group.assignments.filter(a=>selected.has(a.id)).length} uppdrag</p><Button className="mt-4" asChild><Link to={createInvoiceUrl(group.customer?.id,group.assignments.filter(a=>selected.has(a.id)).map(a=>a.id))}>Granska faktura</Link></Button></div>)}</div></SheetContent></Sheet>
