@@ -61,6 +61,7 @@ function Hero() {
         <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="text-xl text-muted-foreground leading-relaxed mb-8 max-w-2xl mx-auto">
           Tilldela uppdrag, följ leveransstatus och samla foto och signatur direkt i förarens mobil.
         </motion.p>
+        <p className="mb-6 text-muted-foreground">Kör ni lastbil? <Link className="underline underline-offset-4" to="/akeri-system">Se åkerisystemet för små åkerier</Link>.</p>
         <MarketingOffer />
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
           <Button size="lg" asChild className="px-8 py-6 text-base font-semibold">

@@ -154,7 +154,7 @@ export default function AboutPage() {
                 Vår vision är att varje transportföretag i Norden – oavsett storlek – ska ha tillgång till ett modernt, intuitivt och prisvärt transportledningssystem. Ett system som sparar tid, minskar fel och ger full kontroll över verksamheten från dag ett.
               </p>
               <p>
-                Vi bygger Aurora Transport för små svenska åkerier och bemanningsföretag. Varje funktion vi bygger löser ett verkligt problem som åkeriägare, trafikledare och förare möter i sin vardag. Det är så vi skiljer oss från generella projektverktyg och dyra enterprise-lösningar.
+                Vi bygger Aurora Transport för små svenska åkerier och bemanningsföretag. Läs <Link className="underline" to="/akeri-system">vad åkerisystemet klarar</Link> och <Link className="underline" to="/transportledningssystem">vad ett transportledningssystem är</Link>. Varje funktion vi bygger löser ett verkligt problem som åkeriägare, trafikledare och förare möter i sin vardag. Det är så vi skiljer oss från generella projektverktyg och dyra enterprise-lösningar.
               </p>
             </div>
           </motion.div>
