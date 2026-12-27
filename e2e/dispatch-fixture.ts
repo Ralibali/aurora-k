@@ -39,6 +39,7 @@ function assignment(number: number, title: string, overrides: Record<string, unk
     actual_stop: null,
     signature_url: null,
     consignment_photo_url: null,
+    invoiced: false,
     require_signature: false,
     require_photo: false,
     created_at: FIXED_NOW,
@@ -133,7 +134,7 @@ export async function installDispatchFixture(context: BrowserContext, { signedIn
     }
     const json = (body: unknown, status = 200) => route.fulfill({
       status, contentType: 'application/json', body: JSON.stringify(body),
-      headers: { 'access-control-allow-origin': '*', 'content-range': '0-0/0' },
+      headers: { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'content-range', 'content-range': '0-0/0' },
     });
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: {
       'access-control-allow-origin': '*',

@@ -10,8 +10,8 @@ export type AssignmentDeviation = {
 };
 // This addition remains explicit until the connected schema types are regenerated.
 const client=supabase as unknown as {
- from(name:'assignment_deviations'):{select(columns:string):{
- eq(column:string,value:string):{order(column:string,options:{ascending:boolean}):Promise<{data:AssignmentDeviation[]|null;error:Error|null}>}
+ from(name:'assignment_deviations'):{select(columns:string,options?:{count:'exact'}):{
+ eq(column:string,value:string):{order(column:string,options:{ascending:boolean}):Promise<{data:AssignmentDeviation[]|null;count:number|null;error:Error|null}>}
  }};
  rpc(name:'report_assignment_deviation'|'resolve_assignment_deviation',args:Record<string,unknown>):Promise<{data:AssignmentDeviation|null;error:Error|null}>;
 };
@@ -19,9 +19,14 @@ export function useAssignmentDeviations(assignmentId?:string) {
  const {user,companyId}=useAuth();
  return useQuery({queryKey:['assignment-deviations',companyId,user?.id,assignmentId??'open'],enabled:!!companyId&&!!user,
  queryFn:async()=>{
-  const q=client.from('assignment_deviations').select('*');
-  const {data,error}=await (assignmentId?q.eq('assignment_id',assignmentId):q.eq('status','open')).order('created_at',{ascending:false});
-  if(error)throw error;return data??[];
+  // A capped first page cannot establish that the other assignments have no open deviations.
+  const q=client.from('assignment_deviations').select('*',assignmentId ? undefined : {count:'exact'});
+  const {data,count,error}=await (assignmentId?q.eq('assignment_id',assignmentId):q.eq('status','open')).order('created_at',{ascending:false});
+  if(error)throw error;
+  if(!assignmentId && (!Array.isArray(data) || data.length !== count)) {
+   throw new Error('Alla öppna avvikelser kunde inte hämtas.');
+  }
+  return data??[];
  },staleTime:15_000,refetchOnWindowFocus:true});
 }
 export function useChangeDeviation() {
