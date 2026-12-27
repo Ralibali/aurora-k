@@ -120,7 +120,7 @@ export default function AdminRouteOptimizerPage() {
     <AdminLayout title="Slingor och ruttplanering" description="Ordna och spara dagens stopp till föraren">
       <div className="space-y-5">
         <DayOptimizerPanel />
-        <Card className="border-primary/10 bg-gradient-to-br from-primary/5 via-card to-card"><CardContent className="p-6"><div className="flex gap-3"><div className="rounded-xl bg-primary/10 p-2.5"><Route className="h-5 w-5 text-primary" /></div><div><h2 className="font-bold">Verklig körordning</h2><p className="mt-1 text-sm text-muted-foreground">Optimera efter koordinater, flytta stopp manuellt och spara ordningen. Stopp utan koordinater sorteras efter planerad tid.</p></div></div></CardContent></Card>
+        <Card className="border-primary/10 bg-gradient-to-br from-primary/5 via-card to-card"><CardContent className="p-6"><div className="flex gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10"><Route className="h-5 w-5 text-primary" /></div><div><h2 className="font-bold">Verklig körordning</h2><p className="mt-1 text-sm text-muted-foreground">Optimera efter koordinater, flytta stopp manuellt och spara ordningen. Stopp utan koordinater sorteras efter planerad tid.</p></div></div></CardContent></Card>
 
         <div className="flex flex-wrap items-end gap-3">
           <div className="space-y-1"><label htmlFor="route-driver" className="text-sm font-medium">Förare</label><Select value={selectedDriver} onValueChange={setSelectedDriver}><SelectTrigger id="route-driver" className="w-[220px]"><SelectValue placeholder="Välj förare" /></SelectTrigger><SelectContent>{effectiveDrivers.map(driver => <SelectItem key={driver.id} value={driver.id}>{driver.full_name}</SelectItem>)}</SelectContent></Select></div>
@@ -139,7 +139,7 @@ export default function AdminRouteOptimizerPage() {
 
         {showDemoExample && <Card><CardHeader><CardTitle className="flex items-center gap-2 text-sm">Exempelrutt <Badge variant="secondary">Demo</Badge></CardTitle></CardHeader><CardContent className="space-y-2">{demoRouteStops.map((item, index) => <div key={item.id} className="flex gap-3 rounded-lg border p-3"><div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary font-bold text-primary-foreground">{index + 1}</div><div><p className="font-medium">{item.title}</p><p className="text-xs text-muted-foreground">{item.address}</p></div></div>)}</CardContent></Card>}
 
-        {orderedAssignments.length > 0 && <div className="grid gap-5 lg:grid-cols-2">
+        {orderedAssignments.length > 0 && <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <Card className="min-w-0 overflow-hidden">
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">

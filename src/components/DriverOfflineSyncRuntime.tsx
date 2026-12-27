@@ -89,9 +89,9 @@ export function DriverOfflineSyncRuntime() {
     catch (error) { toast.error(error instanceof Error ? error.message : 'Kunde inte ta bort ändringen'); }
   };
   if (online && !count && !legacyCount && !storageError && !syncError) return null;
-  return <div role="status" className={`mx-3 my-3 rounded-xl border p-3 ${online ? 'border-warning/30 bg-warning/10' : 'border-transparent bg-[image:var(--panel)] text-[var(--ink)]'}`}>
+  return <div role="status" className={`driver-sync border p-3 ${online ? 'border-warning/30 bg-warning/10' : 'border-transparent bg-[image:var(--panel)] text-[var(--ink)]'}`}>
     <div className="flex items-center gap-3">
-      <div className="rounded-lg bg-white/15 p-2">{online ? <CloudUpload className="h-5 w-5 text-warning" /> : <WifiOff className="h-5 w-5" />}</div>
+      <div className={`rounded-xl p-2 ${online ? 'bg-warning/15' : 'bg-white/15'}`}>{online ? <CloudUpload className="h-5 w-5 text-warning" /> : <WifiOff className="h-5 w-5" />}</div>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold">{message}</p>
         {lastError && <p className={`text-xs ${online ? 'text-warning' : 'text-[var(--ink-2)]'}`}>{lastError}</p>}

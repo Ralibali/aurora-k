@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LogOut, Shield, ChevronDown } from 'lucide-react';
 import { primarySections, secondarySections } from '@/lib/admin-navigation';
 import { toast } from 'sonner';
@@ -15,10 +15,21 @@ export function AdminSidebar() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [signingOut, setSigningOut] = useState(false);
+  const nav = useRef<HTMLElement>(null);
   const [showMore, setShowMore] = useState(() => {
     try { return localStorage.getItem('sidebar-expanded') === 'true'; }
     catch { return false; }
   });
+
+  // The menu is longer than a small screen. Keep the current page in sight.
+  useEffect(() => {
+    const list = nav.current;
+    const current = list?.querySelector('[aria-current="page"]')?.getBoundingClientRect();
+    if (!list || !current) return;
+    const view = list.getBoundingClientRect();
+    if (current.bottom > view.bottom) list.scrollTop += current.bottom - view.bottom + 12;
+    else if (current.top < view.top) list.scrollTop -= view.top - current.top + 12;
+  }, [pathname]);
 
   const toggle = () => setShowMore(v => {
     try { localStorage.setItem('sidebar-expanded', String(!v)); } catch { /* Navigation still works when storage is disabled. */ }
@@ -51,14 +62,14 @@ export function AdminSidebar() {
   });
 
   return (
-    <aside className="hidden md:flex flex-col fixed inset-y-0 left-0 admin-sidebar w-60 bg-white z-40 border-r border-border">
+    <aside className="hidden lg:flex flex-col fixed inset-y-0 left-0 admin-sidebar w-60 bg-card z-40 border-r border-border">
       <Link to="/admin" className="admin-sidebar-brand shrink-0 border-b px-5 py-6" aria-label="Aurora Transport – översikt">
         <AuroraBrand compact tone="inverse" />
         <span className="mt-1.5 block text-xs text-muted-foreground">Transportledning</span>
       </Link>
 
       {/* Navigation */}
-      <nav id="admin-sidebar-navigation" aria-label="Administration" className="flex-1 overflow-y-auto py-3 scrollbar-hide">
+      <nav ref={nav} id="admin-sidebar-navigation" aria-label="Administration" className="flex-1 overflow-y-auto py-3 scrollbar-hide">
         {sections.map((section) => (
           <div key={section.label} className="mb-1">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-[0.12em] px-5 mt-4 mb-1.5">
@@ -75,7 +86,7 @@ export function AdminSidebar() {
                 <item.icon className="h-4 w-4 shrink-0 transition-colors group-hover:text-foreground" />
                 <span className="flex-1 truncate">{item.title}</span>
                 {item.url === '/admin/customers' && unreadCount > 0 && (
-                  <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-bold text-white">
+                  <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-xs font-bold text-destructive-foreground">
                     {unreadCount > 99 ? '99+' : unreadCount}
                   </span>
                 )}
@@ -103,7 +114,7 @@ export function AdminSidebar() {
         <div className="shrink-0 border-t border-border px-2 py-2">
           <Link
             to="/platform"
-            className="flex items-center gap-3 text-amber-300 text-sm px-4 py-2 rounded-md transition-colors hover:bg-amber-500/10"
+            className="flex items-center gap-3 rounded-md px-4 py-2 text-sm text-[#ffeab8] transition-colors hover:bg-white/10"
           >
             <Shield className="h-4 w-4" />
             <span>Plattformsadmin</span>

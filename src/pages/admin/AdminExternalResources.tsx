@@ -39,7 +39,7 @@ export default function AdminExternalResources() {
   return (
     <AdminLayout title="Externa resurser">
       <div className="space-y-4">
-        <div className="flex justify-between items-center">
+        <div className="flex items-center justify-between gap-4">
           <p className="text-muted-foreground">Underleverantörer och externa samarbetspartners.</p>
           <Dialog open={open} onOpenChange={o => { setOpen(o); if (!o) reset(); }}>
             <DialogTrigger asChild><Button size="sm"><Plus className="h-4 w-4 mr-1" /> Ny resurs</Button></DialogTrigger>

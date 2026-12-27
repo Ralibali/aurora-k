@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Badge } from '@/components/ui/badge';
+import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Plus, Trash2, ShieldCheck, AlertTriangle, FileWarning, Car } from 'lucide-react';
 import { toast } from 'sonner';
@@ -30,22 +30,22 @@ import {
   type ExpiryStatus,
 } from '@/hooks/useCompliance';
 
-const statusConfig: Record<ExpiryStatus, { label: (days: number | null) => string; className: string }> = {
+const statusConfig: Record<ExpiryStatus, { label: (days: number | null) => string; variant: BadgeProps['variant'] }> = {
   expired: {
     label: (days) => (days !== null ? `Utgånget (${Math.abs(days)} dgr sedan)` : 'Utgånget'),
-    className: 'bg-red-500/15 text-destructive border-red-500/30',
+    variant: 'destructive',
   },
   warning: {
     label: (days) => (days !== null ? `${days} dagar kvar` : 'Går ut snart'),
-    className: 'bg-amber-500/15 text-warning border-amber-500/30',
+    variant: 'warning',
   },
   ok: {
     label: () => 'Giltigt',
-    className: 'bg-emerald-500/15 text-success border-emerald-500/30',
+    variant: 'success',
   },
   none: {
     label: () => 'Inget datum',
-    className: 'bg-muted text-muted-foreground border-border',
+    variant: 'secondary',
   },
 };
 
@@ -54,7 +54,7 @@ function ExpiryBadge({ date }: { date: string | null }) {
   const days = daysUntil(date);
   const config = statusConfig[status];
   return (
-    <Badge variant="outline" className={config.className}>
+    <Badge variant={config.variant}>
       {config.label(days)}
     </Badge>
   );
@@ -159,7 +159,7 @@ export default function AdminCompliance() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Dokument & underhåll</h1>
+            <h2 className="text-2xl font-bold tracking-tight">Dokument & underhåll</h2>
             <p className="text-muted-foreground text-sm">
               Körkort, ADR-intyg, besiktningar och service — med automatiska varningar innan något går ut.
             </p>
@@ -172,27 +172,27 @@ export default function AdminCompliance() {
               </div>
             ) : !loaded && <span className="text-sm text-muted-foreground">Kontrollerar uppgifter…</span>}
             {loaded && driversWithoutLicense.length > 0 && (
-              <Badge variant="outline" className="bg-amber-500/15 text-warning border-amber-500/30">
+              <Badge variant="warning">
                 <AlertTriangle className="mr-1 h-3 w-3" /> {driversWithoutLicense.length} förare saknar körkortsuppgifter
               </Badge>
             )}
             {loaded && stats.none > 0 && (
-              <Badge variant="outline" className="bg-amber-500/15 text-warning border-amber-500/30">
+              <Badge variant="warning">
                 <FileWarning className="mr-1 h-3 w-3" /> {stats.none} utan datum
               </Badge>
             )}
             {loaded && stats.expired > 0 && (
-              <Badge variant="outline" className="bg-red-500/15 text-destructive border-red-500/30">
+              <Badge variant="destructive">
                 <AlertTriangle className="mr-1 h-3 w-3" /> {stats.expired} utgångna
               </Badge>
             )}
             {loaded && stats.warning > 0 && (
-              <Badge variant="outline" className="bg-amber-500/15 text-warning border-amber-500/30">
+              <Badge variant="warning">
                 <FileWarning className="mr-1 h-3 w-3" /> {stats.warning} går ut inom 30 dagar
               </Badge>
             )}
             {loaded && stats.allClear && (
-              <Badge variant="outline" className="bg-emerald-500/15 text-success border-emerald-500/30">
+              <Badge variant="success">
                 <ShieldCheck className="mr-1 h-3 w-3" /> Inga varningar för registrerade datum
               </Badge>
             )}
@@ -200,7 +200,7 @@ export default function AdminCompliance() {
         </div>
 
         {loaded && driversWithoutLicense.length > 0 && (
-          <Card className="border-amber-500/40 bg-amber-500/5">
+          <Card className="border-warning/30 bg-warning/10">
             <CardContent className="flex items-start gap-3 pt-4">
               <AlertTriangle className="h-5 w-5 text-warning shrink-0 mt-0.5" />
               <div>

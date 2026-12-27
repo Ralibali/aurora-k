@@ -65,6 +65,12 @@ for (const path of ['/finnsinte123', '/en/finnsinte', '/login', '/admin/assignme
   });
   assert.match(fallback.querySelector('meta[name="robots"]').content, /noindex/);
   assert.equal(fallback.querySelector('link[rel="canonical"],link[hreflang],script[data-page-canonical]'), null);
+  // The home page must not flash by when a driver or customer opens a deep link.
+  runInNewContext(fallback.getElementById('app-fallback-body').textContent, {
+    document: fallback, location: { pathname: path }, localStorage: { getItem: () => null }, matchMedia: () => ({ matches: false }),
+  });
+  assert.equal(fallback.querySelector('#root h1'), null, 'The home page is left on ' + path);
+  assert.equal(fallback.querySelectorAll('#root > .marketing-page').length, path.startsWith('/admin') ? 0 : 1, 'Wrong backdrop on ' + path);
 }
 const home = page('/');
 for (const path of [time, price, invoice, '/transportplanering', '/kororder-app', ...alternatives]) hasLink(home, path);

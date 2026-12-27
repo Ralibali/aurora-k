@@ -25,6 +25,7 @@ const statusLabels: Record<string, string> = {
   completed: 'Omvandlad',
   cancelled: 'Avbruten',
 };
+const statusTones: Record<string, string> = { active: 'blue', completed: 'violet', cancelled: 'gray' };
 
 export default function AdminOrders() {
   const navigate = useNavigate();
@@ -99,13 +100,13 @@ export default function AdminOrders() {
             ) : (
               <Table>
                 <TableHeader><TableRow><TableHead>#</TableHead><TableHead>Titel</TableHead><TableHead>Kund</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Uppdrag</TableHead><TableHead>Åtgärd</TableHead></TableRow></TableHeader>
-                <TableBody>{orders.map(order => <TableRow key={order.id}><TableCell className="font-mono text-xs">{order.order_number}</TableCell><TableCell className="font-medium">{order.title}</TableCell><TableCell>{(order as { customer?: { name?: string } }).customer?.name}</TableCell><TableCell><span className="admin-status" data-tone={assignmentsAvailable && orderAssignmentCounts[order.id] ? 'green' : order.status === 'cancelled' ? 'red' : 'orange'}>{assignmentsAvailable && orderAssignmentCounts[order.id] ? 'Omvandlad' : statusLabels[order.status] || 'Ny'}</span></TableCell><TableCell className="text-right font-mono">{assignmentsAvailable ? orderAssignmentCounts[order.id] || 0 : '–'}</TableCell><TableCell><Button variant="outline" disabled={order.status==='cancelled'} onClick={()=>navigate('/admin/assignments/new',{state:{copy:{title:order.title,customer_id:order.customer_id,order_id:order.id,instructions:order.description || ''}}})}>Gör till uppdrag</Button></TableCell></TableRow>)}</TableBody>
+                <TableBody>{orders.map(order => <TableRow key={order.id}><TableCell className="font-mono text-xs">{order.order_number}</TableCell><TableCell className="font-medium">{order.title}</TableCell><TableCell>{(order as { customer?: { name?: string } }).customer?.name}</TableCell><TableCell><span className="admin-status" data-tone={assignmentsAvailable && orderAssignmentCounts[order.id] ? 'violet' : statusTones[order.status] ?? 'orange'}>{assignmentsAvailable && orderAssignmentCounts[order.id] ? 'Omvandlad' : statusLabels[order.status] || 'Ny'}</span></TableCell><TableCell className="text-right font-mono">{assignmentsAvailable ? orderAssignmentCounts[order.id] || 0 : '–'}</TableCell><TableCell><Button variant="outline" disabled={order.status==='cancelled'} onClick={()=>navigate('/admin/assignments/new',{state:{copy:{title:order.title,customer_id:order.customer_id,order_id:order.id,instructions:order.description || ''}}})}>Gör till uppdrag</Button></TableCell></TableRow>)}</TableBody>
               </Table>
             )}
           </CardContent>
         </Card>
         <details><summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">Import och orderinkorg</summary><div className="space-y-5 pt-3">
-        <Card className="border-border bg-white">
+        <Card>
           <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div><div className="flex items-center gap-2 font-semibold"><Sparkles className="h-4 w-4 text-primary" /> Gör orderunderlag till uppdrag</div><p className="mt-1 text-sm text-muted-foreground">Ta emot order automatiskt eller tolka PDF, foton, mejltext och CSV.</p></div>
             <div className="flex flex-wrap gap-2"><SmartOrderImportDialog /><PdfOrderImportDialog /></div>

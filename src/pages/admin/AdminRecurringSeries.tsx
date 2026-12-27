@@ -330,7 +330,7 @@ export default function AdminRecurringSeries() {
           </Table>
         </div>
 
-        <div className="text-xs text-muted-foreground border rounded p-3 bg-muted/30">
+        <div className="rounded-xl border bg-muted/30 px-4 py-3 text-xs text-muted-foreground">
           Välj ”Generera nu” för att lägga till körningar i planeringen. Dagar som redan har uppdrag i samma serie hoppas över.
         </div>
 

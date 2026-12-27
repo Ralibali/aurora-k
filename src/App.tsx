@@ -11,6 +11,7 @@ import { AuthProvider } from "@/hooks/useAuth";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { SubscriptionGuard } from "@/components/SubscriptionGuard";
 import { PlatformAdminGuard } from "@/components/PlatformAdminGuard";
+import { isWorkspacePath } from "@/lib/workspace-path";
 const AdminShell = lazy(() => import("@/components/AdminLayout").then(module => ({ default: module.AdminShell })));
 const DriverLayout = lazy(() => import("@/components/DriverLayout").then(module => ({ default: module.DriverLayout })));
 const PlatformAdminShell = lazy(() => import("@/components/PlatformAdminLayout").then(module => ({ default: module.PlatformAdminShell })));
@@ -117,12 +118,13 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const queryClient = new QueryClient();
 
 function PageLoader() {
+  const { pathname } = useLocation();
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background" role="status" aria-live="polite" aria-label="Laddar sida">
+    <div className={`min-h-screen flex items-center justify-center ${isWorkspacePath(pathname) ? 'bg-background' : 'marketing-page'}`} role="status" aria-live="polite" aria-label="Laddar sida">
       <div className="space-y-4 w-full max-w-md px-4">
-        <div className="h-8 w-2/3 mx-auto rounded bg-muted animate-pulse" />
-        <div className="h-4 w-full rounded bg-muted animate-pulse" />
-        <div className="h-4 w-1/2 rounded bg-muted animate-pulse" />
+        <div className="h-8 w-2/3 mx-auto rounded-full bg-muted motion-safe:animate-pulse" />
+        <div className="h-4 w-full rounded-full bg-muted motion-safe:animate-pulse" />
+        <div className="h-4 w-1/2 rounded-full bg-muted motion-safe:animate-pulse" />
       </div>
     </div>
   );

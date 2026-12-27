@@ -39,6 +39,11 @@ input:-webkit-autofill:focus {
     --info: 208 84% 34%;
     --info-foreground: 0 0% 100%;
     --bill: 256 48% 45%;
+    /* Fills in charts and on maps, tested for colour blindness in this order. */
+    --chart-bill: 255 60% 60%;
+    --chart-ask: 36 71% 42%;
+    --chart-plan: 210 64% 50%;
+    --chart-drive: 156 64% 34%;
     --border: 216 44% 87%;
     --input: 216 30% 74%;
     --ring: 208 84% 40%;
@@ -81,6 +86,10 @@ input:-webkit-autofill:focus {
     --info: 201 89% 70%;
     --info-foreground: 220 62% 12%;
     --bill: 256 100% 84%;
+    --chart-bill: 255 84% 75%;
+    --chart-ask: 39 68% 51%;
+    --chart-plan: 207 84% 63%;
+    --chart-drive: 155 50% 50%;
     --border: 217 38% 34%;
     --input: 216 36% 46%;
     --ring: 201 89% 67%;
@@ -101,6 +110,64 @@ input:-webkit-autofill:focus {
 @layer base {
   * {
     @apply border-border;
+  }
+
+  /* An icon beside a long text keeps its shape. An attribute selector, since Tailwind drops
+     a class in a layer that no source file names. */
+  svg[class*="lucide"] {
+    flex-shrink: 0;
+  }
+
+  /* Native checkboxes and radios are drawn in the palette. Keyboard and screen readers work as before. */
+  input:is([type="checkbox"], [type="radio"]) {
+    -webkit-appearance: none;
+    appearance: none;
+    display: inline-grid;
+    flex: none;
+    place-content: center;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid hsl(var(--muted-foreground));
+    border-radius: 6px;
+    background: transparent;
+    color: hsl(var(--primary-foreground));
+    cursor: pointer;
+  }
+  input[type="radio"] {
+    border-radius: 50%;
+  }
+  input:is([type="checkbox"], [type="radio"]):checked {
+    border-color: hsl(var(--primary));
+    background: hsl(var(--primary));
+  }
+  input[type="checkbox"]:checked::before {
+    content: "";
+    width: 11px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 0 0 2px 2px;
+    transform: translateY(-1.5px) rotate(-45deg);
+  }
+  input[type="radio"]:checked::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  input:is([type="checkbox"], [type="radio"]):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+  input:is([type="checkbox"], [type="radio"]):disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  @media (forced-colors: active) {
+    input:is([type="checkbox"], [type="radio"]) {
+      -webkit-appearance: auto;
+      appearance: auto;
+    }
   }
 
   body {
@@ -184,7 +251,7 @@ input:-webkit-autofill:focus {
     @apply text-2xl font-bold tracking-tight text-foreground font-mono-ui;
   }
   .stat-card-label {
-    @apply text-xs text-muted-foreground font-medium uppercase tracking-wider;
+    @apply text-xs text-muted-foreground font-medium;
   }
 
   /* Table container */

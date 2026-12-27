@@ -43,7 +43,7 @@ export function MobileTabBar() {
   return (
     <>
       <Sheet open={menuOpen} onOpenChange={open => { setMenuOpen(open); if (!open) setSearch(''); }}>
-        <nav aria-label="Huvudnavigation" className="admin-mobile-tabs md:hidden fixed bottom-0 inset-x-0 z-40 bg-card border-t border-border flex items-center justify-around pb-safe">
+        <nav aria-label="Huvudnavigation" className="admin-mobile-tabs lg:hidden fixed bottom-0 inset-x-0 z-40 bg-card border-t border-border flex items-center justify-around pb-safe">
           {tabs.map(tab => <Link key={tab.to} to={tab.to} aria-current={isActive(tab.to, tab.exact) ? 'page' : undefined}
             className={`flex min-h-16 min-w-[56px] flex-col items-center justify-center gap-1 px-2 transition-colors ${isActive(tab.to, tab.exact) ? 'text-primary' : 'text-muted-foreground'}`}>
             <span className={`admin-mobile-tab-icon ${isActive(tab.to, tab.exact) ? 'is-active' : ''}`}><tab.icon className="h-5 w-5" /></span><span className="text-xs font-medium">{tab.label}</span>

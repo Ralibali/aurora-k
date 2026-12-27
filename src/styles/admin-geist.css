@@ -14,10 +14,16 @@
 .aurora-admin :is(.font-bold, .font-extrabold) { font-weight: 700; }
 .aurora-admin :is(.font-mono, .font-mono-ui, .tabular-nums, td) { font-variant-numeric: tabular-nums; }
 .aurora-admin :is(.font-mono, .font-mono-ui) { font-family: inherit; }
-.aurora-admin :is(button, [role=button], input:not([type=radio]):not([type=checkbox]), select) { min-height: 44px; }
+.aurora-admin :is(button:not([role=checkbox], [role=switch]), [role=button]:not(.leaflet-marker-icon), input:not([type=radio]):not([type=checkbox]), select) { min-height: 44px; }
 .aurora-admin button:not([role=checkbox]):not([role=switch]) { min-width: 44px; }
-.aurora-admin :is(input, textarea, [role=combobox]) { border-radius: 16px; box-shadow: none; font-size: 15px; background: hsl(var(--card)); }
+/* The width above lets a button shrink below its text. A button beside a long text keeps its size instead. */
+.aurora-admin button.whitespace-nowrap:not(.w-full, .flex-1, .min-w-0) { flex-shrink: 0; }
+.aurora-admin :is(input:not([type=radio], [type=checkbox]), textarea, select, [role=combobox]) { border-radius: 16px; box-shadow: none; font-size: 15px; background: hsl(var(--card)); }
+.aurora-admin select { padding-inline: 12px; border-color: hsl(var(--input)); }
 .aurora-admin :is(.rounded-lg, .rounded-xl, .rounded-2xl, .admin-table-card):not(button, a) { border-radius: 24px; }
+.aurora-admin :is(button, a):is(.rounded-xl, .rounded-2xl) { border-radius: 20px; }
+/* The rule above takes away the ring, so the field being filled in gets an outline. */
+.aurora-admin :is(input:not([type=radio], [type=checkbox]), textarea, select, [role=combobox]):focus { border-color: transparent; outline: 2px solid hsl(var(--ring)); outline-offset: 0; }
 .aurora-admin :is(.shadow-sm, .shadow-md, .shadow-lg) { box-shadow: none; }
 .aurora-admin :is([role=dialog], [role=alertdialog]) { border-radius: 28px; box-shadow: 0 12px 60px rgb(0 0 0 / 14%); }
 .aurora-admin :is(h1, h2, h3) { letter-spacing: -.02em; font-weight: 700; }
@@ -25,7 +31,6 @@
 .aurora-admin :is(label, .text-sm) { font-size: 15px; line-height: 1.5; }
 .aurora-admin :is(th, td), .aurora-admin :is(th, td) .text-sm { font-size: 14px; line-height: 1.5; }
 .aurora-admin :is([role=menuitem], [role=option]) { min-height: 44px; }
-.aurora-admin [data-state=open].bg-black\/80 { background: rgb(4 12 32 / 55%); }
 .aurora-admin summary:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 3px; border-radius: 6px; }
 
 .aurora-admin button[role=checkbox] {
@@ -33,8 +38,17 @@
   min-height: 18px !important; overflow: visible; border-radius: 4px; flex-shrink: 0;
 }
 .aurora-admin button[role=checkbox]::after { content: ''; position: absolute; inset: -13px; }
-.aurora-admin button[role=switch] { min-width: 44px; min-height: 26px; position: relative; }
-.aurora-admin button[role=switch]::after { content: ''; position: absolute; inset: -9px 0; }
+.aurora-admin button[role=switch] { position: relative; }
+.aurora-admin button[role=switch]::after { content: ''; position: absolute; inset: -12px -2px; }
+/* Labels are written in sentence case. */
+.aurora-admin .uppercase { text-transform: none; letter-spacing: 0; }
+
+/* Tabs share the pill shape of the buttons, also when they wrap. */
+.aurora-admin [role=tablist] { height: auto; max-width: 100%; flex-wrap: wrap; justify-content: flex-start; gap: 2px; padding: 4px; border-radius: 26px; }
+.aurora-admin [role=tab] { padding-inline: 16px; border-radius: 22px; }
+
+/* A table or a header strip is cut to the corners of its card. */
+.aurora-admin :is(.rounded-lg, .rounded-xl, .rounded-2xl):not([class*="overflow-"]):has(table) { overflow: clip; }
 
 .aurora-admin .admin-skip-link {
   position: fixed; top: 12px; left: 12px; z-index: 100; transform: translateY(-160%);
@@ -46,11 +60,11 @@
   --border: 217 38% 30%; --info: 201 89% 70%; border-color: transparent; color: #f2f8ff; width: 252px;
   background: radial-gradient(110% 26rem at 100% -4rem, #1c7f86 0%, transparent 74%), radial-gradient(90% 30rem at -20% 46%, #31429f 0%, transparent 74%), linear-gradient(#0f2650, #08152f);
 }
-.aurora-admin .admin-sidebar-brand { display: block; min-height: 84px; padding: 18px 20px; }
+.aurora-admin .admin-sidebar-brand { display: block; min-height: 76px; padding: 14px 20px 12px; }
 .aurora-admin .admin-sidebar-brand .aurora-brand { font-size: 25px; }
-.aurora-admin .admin-sidebar nav { padding-top: 6px; padding-bottom: 20px; }
-.aurora-admin .admin-sidebar nav a { min-height: 44px; font-size: 16px; font-weight: 500; }
-.aurora-admin .admin-sidebar nav > div > p { margin-top: 20px; color: #b2c6e6; font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.aurora-admin .admin-sidebar nav { padding-top: 0; padding-bottom: 12px; }
+.aurora-admin .admin-sidebar nav a { min-height: 44px; font-size: 15px; font-weight: 500; }
+.aurora-admin .admin-sidebar nav > div > p { margin-top: 10px; margin-bottom: 2px; color: #b2c6e6; font-size: 14px; font-weight: 500; }
 .aurora-admin .admin-nav-item { border-radius: 22px; }
 .aurora-admin .admin-nav-item.admin-nav-active { background: #f2f8ff; color: #10264d; font-weight: 700; }
 .aurora-admin .admin-nav-active svg { color: #10264d; }
@@ -78,6 +92,16 @@
 .aurora-admin .admin-kpi-value { margin-top: 16px; font: 900 58px/1 Doto, Figtree, sans-serif; font-variation-settings: "ROND" 100; font-variant-numeric: normal; letter-spacing: -.01em; word-spacing: -.44em; }
 .aurora-admin .admin-kpi-value[data-long] { font-size: 44px; }
 .aurora-admin .admin-kpi p:last-child:not(.admin-kpi-value) { margin-top: 10px; font-size: 15px; }
+/* A panel that stands on the night sky in both themes. */
+.aurora-admin .admin-sky {
+  --foreground: 214 100% 97%; --muted-foreground: 215 52% 82%; color: #f2f8ff; border-color: transparent;
+  background: radial-gradient(60% 18rem at 100% 0%, #1c7f86 0%, transparent 74%), radial-gradient(50% 18rem at 0% 100%, #31429f 0%, transparent 74%), linear-gradient(#0f2650, #0a1a38);
+}
+/* Figures that sum up a page are drawn in dots. The unit stays in text. */
+.aurora-admin :is(.stat-card-value, .dot-figure) { font: 900 44px/1 Doto, Figtree, sans-serif; font-variation-settings: "ROND" 100; font-variant-numeric: normal; letter-spacing: -.01em; word-spacing: -.44em; }
+.aurora-admin :is(.dot-figure, .admin-kpi-value, .stat-card-value) > span { font: 500 16px/1.2 Figtree, Inter, system-ui, sans-serif; letter-spacing: 0; word-spacing: 0; }
+.aurora-admin .stat-card { border-radius: 28px; }
+.aurora-admin .stat-card-label { margin-top: 6px; font-size: 15px; }
 .aurora-admin .admin-overview-grid { display: flex; flex-direction: column; align-items: stretch; gap: 18px; }
 .aurora-admin .admin-overview-aside { display: contents; }
 .aurora-admin .admin-overview-aside > * { margin-top: 0 !important; }
@@ -104,7 +128,7 @@
 .aurora-admin td { padding-top: 16px; padding-bottom: 16px; background: transparent; }
 .aurora-admin tr { border-color: hsl(var(--border)); }
 .aurora-admin tbody { background: hsl(var(--card)); }
-.aurora-admin :is(th, td)[data-numeric=true], .aurora-admin td.text-right, .aurora-admin th.text-right { text-align: right; font-variant-numeric: tabular-nums; }
+.aurora-admin :is(th, td)[data-numeric=true]:not([colspan]), .aurora-admin td.text-right, .aurora-admin th.text-right { text-align: right; font-variant-numeric: tabular-nums; }
 .aurora-admin main td a { display: inline-flex; min-height: 44px; min-width: 44px; align-items: center; }
 .aurora-admin .admin-status { display: inline-flex; align-items: center; gap: 6px; border-radius: 15px; font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap; padding: 5px 12px; border: 0; background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
 .aurora-admin .admin-status::before { content: ''; width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: currentColor; }
@@ -119,7 +143,6 @@
 .aurora-admin .admin-status > * { display: none; }
 .aurora-admin .admin-panel { width: 100%; max-width: 640px !important; height: 100dvh; border: 0; border-radius: 32px 0 0 32px !important; padding: 28px; overflow-y: auto; box-shadow: 0 8px 40px rgb(0 0 0 / 12%); }
 .aurora-admin .admin-panel form > div { background: hsl(var(--card)); border-color: hsl(var(--border)); }
-.aurora-admin .admin-panel [class*=violet] { color: hsl(var(--muted-foreground)); }
 .aurora-admin .admin-panel .bg-card { box-shadow: none; }
 .aurora-admin .admin-filter-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .aurora-admin .admin-filter-row button { background: hsl(var(--card)); color: hsl(var(--muted-foreground)); border: 1px solid hsl(var(--border)); padding: 0 17px; font-weight: 600; }
@@ -128,18 +151,67 @@
 .aurora-admin .admin-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .aurora-admin .admin-calendar-grid { display: grid; grid-template-columns: 170px repeat(7, minmax(110px, 1fr)); min-width: 1000px; }
 .aurora-admin .admin-calendar-grid > div { padding: 12px; border-right: 1px solid hsl(var(--border)); border-bottom: 1px solid hsl(var(--border)); }
-.aurora-admin .admin-calendar-job { display: block; width: 100%; border-radius: 14px !important; padding: 10px 12px; margin: 4px 0; background: hsl(var(--muted)); text-align: left; border-left: 3px solid hsl(var(--muted-foreground)); color: hsl(var(--foreground)); font-size: 12px; }
+.aurora-admin .admin-calendar-job { display: block; width: 100%; hyphens: auto; hyphenate-limit-chars: 12 5 5; border-radius: 14px !important; padding: 10px 12px; margin: 4px 0; background: hsl(var(--muted)); text-align: left; border-left: 3px solid hsl(var(--muted-foreground)); color: hsl(var(--foreground)); font-size: 12px; }
+.aurora-admin .admin-calendar-job-month { padding: 4px 8px; margin: 2px 0; border-radius: 10px !important; }
 .aurora-admin .admin-calendar-job[data-status=active] { border-left-color: hsl(var(--success)); background: hsl(var(--success) / .1); }
 .aurora-admin .admin-calendar-job[data-status=completed] { border-left-color: hsl(var(--bill)); background: hsl(var(--bill) / .12); }
 .aurora-admin .admin-calendar-job[data-status=pending]:not([data-unassigned=true]) { border-left-color: hsl(var(--info)); background: hsl(var(--info) / .1); }
 .aurora-admin .admin-calendar-job[data-status=delayed] { border-left-color: hsl(var(--destructive)); background: hsl(var(--destructive) / .1); }
 .aurora-admin .admin-calendar-job[data-unassigned=true] { border-left-color: hsl(var(--warning)); background: hsl(var(--warning) / .1); }
+/* Charts: the bars carry colour, everything around them is quiet. */
+.aurora-admin .recharts-cartesian-grid line { stroke: hsl(var(--border)); stroke-dasharray: none; }
+.aurora-admin :is(.recharts-cartesian-axis-line, .recharts-cartesian-axis-tick-line, .recharts-pie-label-line) { stroke: hsl(var(--input)); }
+.aurora-admin :is(.recharts-cartesian-axis-tick-value, .recharts-pie-label-text) { fill: hsl(var(--muted-foreground)); font-size: 14px; }
+.aurora-admin .recharts-legend-item-text { color: hsl(var(--foreground)) !important; font-size: 15px; }
+.aurora-admin .recharts-default-tooltip { padding: 10px 14px !important; border: 1px solid hsl(var(--border)) !important; border-radius: 16px !important; background: hsl(var(--popover)) !important; color: hsl(var(--popover-foreground)); }
+.aurora-admin .recharts-tooltip-item { color: hsl(var(--popover-foreground)) !important; }
+.aurora-admin .recharts-tooltip-cursor { fill: hsl(var(--muted)); stroke: hsl(var(--input)); }
+
+/* The map keeps its own drawing. At night it is turned dark, and the pins are beads. */
+/* The map keeps its own layers, so that it never lies over the menu. */
+.aurora-admin .leaflet-container { isolation: isolate; z-index: 0; background: hsl(var(--muted)); font: inherit; font-size: 14px; }
+.aurora-admin .leaflet-popup :is(.leaflet-popup-content-wrapper, .leaflet-popup-tip) { background: hsl(var(--popover)); color: hsl(var(--popover-foreground)); box-shadow: 0 8px 30px rgb(4 12 32 / .24); }
+.aurora-admin .leaflet-popup-content-wrapper { border-radius: 20px; }
+.aurora-admin .leaflet-popup-content { margin: 16px 20px; font-size: 15px; line-height: 1.5; }
+.aurora-admin .map-popup { min-width: 160px; }
+.aurora-admin .map-popup div { color: #43536f; }
+.aurora-admin .map-popup a { display: inline-flex; min-height: 44px; align-items: center; color: #0e5a9e; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+/* Google draws its own white popup. The one in our map follows the theme. */
+.aurora-admin .leaflet-popup .map-popup div { color: hsl(var(--muted-foreground)); }
+.aurora-admin .leaflet-popup .map-popup a { color: hsl(var(--info)); }
+.aurora-admin .leaflet-container .leaflet-bar { overflow: hidden; border: 1px solid hsl(var(--border)); border-radius: 22px; box-shadow: none; }
+.aurora-admin .leaflet-container .leaflet-bar a { width: 44px; height: 44px; border-color: hsl(var(--border)); background: hsl(var(--card)); color: hsl(var(--foreground)); font: 500 22px/44px Figtree, Inter, system-ui, sans-serif; text-indent: 0; }
+.aurora-admin .leaflet-container .leaflet-bar a:hover { background: hsl(var(--muted)); }
+.aurora-admin .leaflet-container .leaflet-control-attribution { padding: 3px 10px; border-top-left-radius: 12px; background: hsl(var(--card) / .9); color: hsl(var(--muted-foreground)); font-size: 12px; }
+.aurora-admin .leaflet-control-attribution a { color: hsl(var(--foreground)); }
+.dark .aurora-admin .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) saturate(.8) brightness(1.2); opacity: .6; }
+.aurora-admin .leaflet-marker-icon::after { content: ''; position: absolute; inset: -10px; }
+.aurora-admin .leaflet-marker-icon:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 3px; }
+.aurora-admin .map-bead { border: 3px solid #fff; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #d5ffeb, #35b983 46%, #157a50); box-shadow: 0 0 0 1px rgb(8 21 47 / .3), 0 4px 14px rgb(8 21 47 / .45); }
+.aurora-admin .map-bead[class*="waiting"] { background: radial-gradient(circle at 36% 30%, #ffeab8, #eba52b 46%, #a8640c); }
+.aurora-admin .map-stop { display: grid; place-content: center; border: 2px solid #fff; border-radius: 50%; background: #183467; color: #fff; font: 700 14px/1 Figtree, Inter, system-ui, sans-serif; box-shadow: 0 2px 8px rgb(8 21 47 / .4); }
+
 .aurora-admin .admin-main article .border-t { flex-wrap: wrap; }
 .aurora-admin .admin-main article .tabular-nums { white-space: nowrap; }
 .aurora-admin .admin-main article button { white-space: normal; }
 
+/* A date or an amount stays on one line in a table; the table scrolls sideways when the room runs out. */
 @media (min-width: 768px) {
-  .aurora-admin .admin-content-wrap { margin-left: 252px; }
+  .aurora-admin td:is([data-numeric=true], .text-right):not([colspan], :has(p, div, ul, .block)) { white-space: nowrap; }
+}
+@media (min-width: 768px) and (max-width: 1439px) {
+  .aurora-admin table:not([data-keep-grid], [role=grid]) :is(th, td):not(:has([role=checkbox])) { padding-left: 12px; padding-right: 12px; }
+}
+
+/* The side menu needs 252 px. Below 1024 the bottom bar takes its place, so a tablet held upright keeps its full width. */
+@media (min-width: 1024px) {
+  .aurora-admin :is(.admin-content-wrap, .admin-account-notice) { margin-left: 252px; }
+}
+@media (max-width: 1023px) {
+  .aurora-admin .admin-mobile-tabs { background: hsl(var(--card)); border-color: hsl(var(--border)); }
+  .aurora-admin .admin-mobile-tab-icon { display: flex; width: 52px; height: 30px; align-items: center; justify-content: center; border-radius: 15px; }
+  .aurora-admin .admin-mobile-tab-icon.is-active { background: hsl(var(--accent)); }
+  .aurora-admin .admin-mobile-tabs button { border-radius: 0 !important; }
 }
 @media (min-width: 1200px) {
   .aurora-admin .admin-overview-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); align-items: start; }
@@ -148,7 +220,7 @@
 
 @media (max-width: 767px) {
   .aurora-admin .admin-topbar { min-height: 72px; padding: 12px 16px; }
-  .aurora-admin .admin-topbar h1 { font-size: 21px; }
+  .aurora-admin .admin-topbar h1 { display: -webkit-box; font-size: 21px; line-height: 1.15; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .aurora-admin .admin-topbar p { display: none; }
   .aurora-admin .admin-search-trigger { width: 44px; padding: 0; justify-content: center; }
   .aurora-admin .admin-new-job { padding: 0 13px; }
@@ -166,8 +238,13 @@
   .aurora-admin table:not([data-keep-grid], [role=grid]) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .aurora-admin table:not([data-keep-grid], [role=grid]) tbody { display: block; }
   .aurora-admin table:not([data-keep-grid], [role=grid]) tbody tr { display: block; padding: 18px 16px; border-bottom: 1px solid hsl(var(--border)); }
-  .aurora-admin table:not([data-keep-grid], [role=grid]) tbody td { display: flex !important; align-items: flex-start; justify-content: space-between; gap: 14px; width: 100%; padding: 6px 0 !important; min-height: 32px; white-space: normal; text-align: right; overflow-wrap: anywhere; }
-  .aurora-admin table:not([data-keep-grid], [role=grid]) tbody td::before { content: attr(data-label); font-size: 12px; color: hsl(var(--muted-foreground)); text-align: left; flex-shrink: 0; max-width: 38%; }
+  .aurora-admin table:not([data-keep-grid], [role=grid]) tbody td { display: flex !important; align-items: flex-start; justify-content: flex-end; gap: 6px 14px; max-width: none; width: 100%; padding: 6px 0 !important; min-height: 32px; white-space: normal; text-align: right; overflow-wrap: anywhere; }
+  .aurora-admin table:not([data-keep-grid], [role=grid]) tbody td::before { content: attr(data-label); font-size: 12px; color: hsl(var(--muted-foreground)); text-align: left; flex-shrink: 0; max-width: 38%; margin-right: auto; }
+  /* Several lines in a cell stand under each other, to the right of the label. */
+  .aurora-admin table:not([data-keep-grid], [role=grid]) tbody td:not([colspan]):has(> :is(div, p, .block) ~ :is(div, p, .block), > * ~ :is(p, ul)) { display: grid !important; grid-template-columns: 34% minmax(0, 1fr); gap: 0 14px; justify-items: end; }
+  .aurora-admin table:not([data-keep-grid], [role=grid]) tbody td:not([colspan]):has(> :is(div, p, .block) ~ :is(div, p, .block), > * ~ :is(p, ul))::before { grid-row: 1 / span 9; max-width: none; justify-self: start; }
+  .aurora-admin table:not([data-keep-grid], [role=grid]) tbody td:not([colspan]):has(> :is(div, p, .block) ~ :is(div, p, .block), > * ~ :is(p, ul)) > * { grid-column: 2; }
+  .aurora-admin table:not([data-keep-grid], [role=grid]) tbody td:empty { display: none !important; }
   .aurora-admin table:not([data-keep-grid], [role=grid]) tbody td[colspan] { display: block !important; text-align: center; }
   .aurora-admin table:not([data-keep-grid], [role=grid]) tbody td[colspan]::before { display: none; }
   .aurora-admin table:not([data-keep-grid], [role=grid]) tbody td > div { min-width: 0; }
@@ -175,10 +252,6 @@
   .aurora-admin .admin-filter-row button { font-size: 15px; padding: 0 14px; }
   .aurora-admin .admin-attention-row { padding: 14px 16px; gap: 10px; }
   .aurora-admin .admin-attention-row .admin-attention-action { display: none; }
-  .aurora-admin .admin-mobile-tabs { background: hsl(var(--card)); border-color: hsl(var(--border)); }
-  .aurora-admin .admin-mobile-tab-icon { display: flex; width: 52px; height: 30px; align-items: center; justify-content: center; border-radius: 15px; }
-  .aurora-admin .admin-mobile-tab-icon.is-active { background: hsl(var(--accent)); }
-  .aurora-admin .admin-mobile-tabs button { border-radius: 0 !important; }
 }
 
 /* Remaining document and map surfaces share the workspace theme; signatures keep paper white. */
@@ -189,3 +262,13 @@
 .dark .aurora-admin { background: radial-gradient(60% 34rem at 100% -8rem, #17626b 0%, transparent 74%) no-repeat, hsl(var(--background)); }
 .dark .aurora-admin :is(.admin-kpi, .admin-dashboard-card, .admin-table-card) { border-color: hsl(var(--border)); }
 .aurora-admin .admin-panel { background: hsl(var(--card)); }
+
+/* Tints are mixed with the card. A see-through amber on the blue page would turn grey. */
+.aurora-admin :is(.bg-warning\/5, .bg-warning\/10, .bg-warning\/15) { --tint: var(--warning); }
+.aurora-admin :is(.bg-destructive\/5, .bg-destructive\/10, .bg-destructive\/15) { --tint: var(--destructive); }
+.aurora-admin :is(.bg-success\/5, .bg-success\/10, .bg-success\/15) { --tint: var(--success); }
+.aurora-admin :is(.bg-info\/10, .bg-info\/15) { --tint: var(--info); }
+.aurora-admin :is(.bg-bill\/10, .bg-bill\/15) { --tint: var(--bill); }
+.aurora-admin :is(.bg-warning\/5, .bg-destructive\/5, .bg-success\/5) { background-color: color-mix(in srgb, hsl(var(--tint)) 6%, hsl(var(--card))); }
+.aurora-admin :is(.bg-warning\/10, .bg-destructive\/10, .bg-success\/10, .bg-info\/10, .bg-bill\/10) { background-color: color-mix(in srgb, hsl(var(--tint)) 11%, hsl(var(--card))); }
+.aurora-admin :is(.bg-warning\/15, .bg-destructive\/15, .bg-success\/15, .bg-info\/15, .bg-bill\/15) { background-color: color-mix(in srgb, hsl(var(--tint)) 16%, hsl(var(--card))); }

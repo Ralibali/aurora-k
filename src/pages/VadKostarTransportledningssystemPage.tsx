@@ -57,10 +57,10 @@ export default function VadKostarTransportledningssystemPage() {
       <main id="main-content">
 
       <section className="py-16 sm:py-24">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_0.9fr] lg:px-8">
+        <div className="marketing-container grid items-center gap-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <div>
             <p className="text-sm font-medium text-muted-foreground">Pris transportledningssystem</p>
-            <h1 className="mt-5 text-4xl font-bold tracking-tight text-foreground sm:text-6xl">Vad kostar ett transportledningssystem?</h1>
+            <h1 className="mt-5 text-4xl font-bold tracking-tight text-foreground sm:text-[54px] lg:text-[clamp(43px,4.1vw,52px)]">Vad kostar ett transportledningssystem?</h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">Aurora Transport kostar {monthlyPrice} per månad för hela åkeriet och {setupPrice} i engångsavgift för uppstart. Alla förare ingår. Priserna är exkl. moms.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg" className="px-7"><Link to="/boka-demo">Boka demo</Link></Button>
@@ -71,8 +71,8 @@ export default function VadKostarTransportledningssystemPage() {
           <div className="overflow-hidden rounded-[24px] border border-border bg-card">
             <div className="bg-[image:var(--panel)] p-7">
               <p className="text-sm font-medium text-muted-foreground">Aurora Transport</p>
-              <div className="mt-4 text-5xl font-bold tracking-tight">{monthlyPrice}</div>
-              <p className="mt-2 text-muted-foreground">per månad exkl. moms</p>
+              <p className="mt-4 flex items-baseline gap-2.5"><b className="dots text-[104px]">{MONTHLY_FEE_SEK}</b><span className="text-xl font-semibold"> kr</span></p>
+              <p className="mt-3 text-muted-foreground">per månad exkl. moms</p>
             </div>
             <div className="p-7">
               <div className="text-4xl font-bold tracking-tight text-foreground">{setupPrice}</div>
@@ -85,11 +85,11 @@ export default function VadKostarTransportledningssystemPage() {
           </div>
         </div>
       </section>
-      <ProductScreenshot view="invoice" />
+      <div className="marketing-container"><ProductScreenshot view="invoice" embedded /></div>
 
 
       <section className="py-16 sm:py-20">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div className="marketing-container">
           <h2 id="arskostnad" className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Vad kostar första året och åren därefter?</h2>
           <p className="mt-5 max-w-3xl text-lg leading-8 text-muted-foreground">
             Som ny kund får du prova i {TRIAL_DAYS} dagar utan kostnad och utan betalkort. Om du startar en prenumeration betalar du månadsvis. Exemplet visar tolv betalda månader per år vid dagens pris.
@@ -126,7 +126,7 @@ export default function VadKostarTransportledningssystemPage() {
       </section>
 
       <section className="py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="marketing-container">
           <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Tre sätt att ta betalt</h2>
           <p className="mt-5 max-w-3xl text-lg leading-8 text-muted-foreground">System för åkerier har olika prismodeller. Räkna på samma månad i alla, med era egna förare och körningar.</p>
           <div className="mt-6 grid gap-6 lg:grid-cols-3">
@@ -161,10 +161,10 @@ export default function VadKostarTransportledningssystemPage() {
       </section>
 
       <section className="py-16 sm:py-20">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div className="marketing-container">
           <div className="rounded-[24px] border border-border bg-[image:var(--panel)] p-8 sm:p-10">
             <div className="flex items-center gap-3">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--well)] text-[var(--plan-light)]"><Wallet className="h-6 w-6" /></span>
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--well)] text-[var(--plan-light)]"><Wallet className="h-6 w-6" /></span>
               <h2 className="text-3xl font-bold tracking-tight text-foreground">Vad ingår i Aurora Transport?</h2>
             </div>
             <p className="mt-5 text-lg leading-8 text-muted-foreground">Aurora Transport är gjort för att ge mindre transportföretag ett prisvärt alternativ till tunga affärssystem. Du får ett transportledningssystem där uppdrag, förare, tidrapportering och fakturaunderlag hänger ihop. Det gör att du inte behöver köpa flera separata verktyg för att hantera planering, rapportering och underlag.</p>

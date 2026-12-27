@@ -128,10 +128,28 @@ function setOrInsertCanonical(html, href) {
   return html.replace("</head>", `  ${tag}\n</head>`);
 }
 
-function injectBodyContent(html, contentHtml) {
+// Hosten och service workern svarar med startsidans fil på okända adresser. Töm den före
+// första målningen, så att en förare eller kund aldrig ser startsidan blinka förbi.
+let workspacePath = "";
+const clearHome = () => `<script id="app-fallback-body">
+      (function () {
+        if (location.pathname === '/' || location.pathname === '/index.html') return;
+        var workspace = ${workspacePath}.test(location.pathname);
+        document.getElementById('root').innerHTML = workspace ? '' : '<div class="marketing-page"></div>';
+        if (!workspace) return;
+        var theme = null;
+        try { theme = localStorage.getItem('theme'); } catch (error) { /* Följ systemets tema. */ }
+        if (theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+          document.documentElement.style.colorScheme = 'dark';
+        }
+      })();
+    </script>`;
+
+function injectBodyContent(html, contentHtml, after = "") {
   // Vite emitterar tomt <div id="root"></div>. Vi fyller den med crawlbar HTML
   // som React sedan hydrerar ovanpå (tomt root → React tar över helt på client).
-  return html.replace(/<div id="root">\s*<\/div>/, () => `<div id="root">${contentHtml}</div>`);
+  return html.replace(/<div id="root">\s*<\/div>/, () => `<div id="root">${contentHtml}</div>${after}`);
 }
 
 function injectJsonLd(html, jsonLd, id, canonical) {
@@ -218,7 +236,7 @@ function renderPage(template, opts) {
   }
 
   if (bodyHtml) {
-    html = injectBodyContent(html, bodyHtml);
+    html = injectBodyContent(html, bodyHtml, route === "/" || route === "/app.html" ? clearHome() : "");
   }
 
   if (route === "/") {
@@ -268,6 +286,7 @@ async function generate(server) {
   const written = [];
   const posts = loadBlogPosts(resolve(ROOT, "src/lib/blog-data.ts"));
 
+  workspacePath = String((await server.ssrLoadModule("/src/lib/workspace-path.ts")).WORKSPACE_PATH);
   const { renderPublicPage } = await server.ssrLoadModule("/scripts/render-public-page.tsx");
   async function renderComponent(route, component, entry = "default") {
     const module = await server.ssrLoadModule(`/src/pages/${component}.tsx`);
@@ -326,13 +345,13 @@ async function generate(server) {
     written.push(renderPage(template, {
       route, title: title + ' | Aurora Transport', description: title + ' i Aurora Transport.',
       canonical: route === '/app.html' ? null : BASE_URL + route, noindex: true,
-      bodyHtml: '<main><h1>' + title + '</h1><p role="status">Laddar sidan…</p></main>',
+      bodyHtml: '<main' + (route === '/app.html' ? '' : ' class="marketing-page"') + ' style="display:grid;min-height:100vh;place-content:center;text-align:center"><h1>' + title + '</h1><p role="status">Laddar sidan…</p></main>',
     }));
   }
   written.push(renderPage(template, {
     route: '/404.html', title: 'Sidan hittades inte | Aurora Transport',
     description: 'Sidan saknas eller har flyttats.', canonical: null, noindex: true,
-    bodyHtml: '<main><h1>Sidan hittades inte</h1><a href="/">Till startsidan</a></main>',
+    bodyHtml: '<div class="marketing-page"><main class="marketing-container marketing-not-found"><p class="marketing-eyebrow">404, sidan saknas</p><h1>Sidan hittades inte.</h1><p><a class="marketing-text-link" href="/">Till startsidan</a></p></main></div>',
   }));
   // The host serves files, so an old address moves with an immediate refresh and the new canonical.
   // Merged articles stay indexable: a noindex would stop the move from passing on.
@@ -347,7 +366,7 @@ async function generate(server) {
     written.push(renderPage(redirect, {
       route, title: target === price ? 'Priser | Aurora Transport' : 'Transportledningssystem | Aurora Transport',
       description: target === price ? 'Se pris och startavgift för Aurora Transport.' : 'Se vad ett transportledningssystem är.',
-      canonical: BASE_URL + target, noindex, bodyHtml: '<a href="' + target + '">' + (target === price ? 'Se priser' : 'Läs guiden') + '</a>',
+      canonical: BASE_URL + target, noindex, bodyHtml: '<main class="marketing-page" style="display:grid;min-height:100vh;place-content:center"><a class="marketing-text-link" href="' + target + '">' + (target === price ? 'Se priser' : 'Läs guiden') + '</a></main>',
     }));
   }
 

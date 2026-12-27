@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { AlertCircle, CreditCard, ExternalLink, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { TRIAL_DAYS, trialDaysLeft } from '@/lib/trial';
@@ -11,15 +11,15 @@ import { SUPPLIER, TERMS_PATH } from '@/lib/legal';
 import { authRequestSignal } from '@/integrations/supabase/auth-request';
 import { trackEventOnce } from '@/lib/analytics';
 
-const STATUS_MAP: Record<string, { label: string; variant: 'default' | 'destructive' | 'outline' | 'secondary' }> = {
-  trialing: { label: 'Provperiod', variant: 'secondary' },
-  active: { label: 'Aktiv', variant: 'default' },
-  pending: { label: 'Väntar på betalning', variant: 'secondary' },
+const STATUS_MAP: Record<string, { label: string; variant: BadgeProps['variant'] }> = {
+  trialing: { label: 'Provperiod', variant: 'info' },
+  active: { label: 'Aktiv', variant: 'success' },
+  pending: { label: 'Väntar på betalning', variant: 'warning' },
   past_due: { label: 'Förfallen', variant: 'destructive' },
   cancelled: { label: 'Avslutad', variant: 'destructive' },
   canceled: { label: 'Avslutad', variant: 'destructive' },
   incomplete_expired: { label: 'Avslutad', variant: 'destructive' },
-  incomplete: { label: 'Väntar på betalning', variant: 'secondary' },
+  incomplete: { label: 'Väntar på betalning', variant: 'warning' },
   unpaid: { label: 'Förfallen', variant: 'destructive' },
   paused: { label: 'Pausad', variant: 'secondary' },
 };

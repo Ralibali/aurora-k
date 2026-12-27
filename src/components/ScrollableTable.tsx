@@ -40,7 +40,7 @@ export function ScrollableTable({ children, className = '' }: ScrollableTablePro
       >
         <ChevronRight className="h-4 w-4 text-muted-foreground animate-pulse" />
       </div>
-      <div ref={ref} className="overflow-x-auto">
+      <div ref={ref} className="overflow-x-auto rounded-xl border bg-card">
         {children}
       </div>
       {canScrollRight && (

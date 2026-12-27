@@ -153,7 +153,7 @@ function DemoLeadForm({ source }: { source: Extract<EventSource, 'standalone_dem
           {HEARD_ABOUT_OPTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
         </select>
       </div>
-      {errorMessage && <p id={`${source}-error`} className="rounded-xl bg-destructive/15 px-4 py-3 text-sm font-semibold text-destructive" role="alert">{errorMessage}</p>}
+      {errorMessage && <p id={`${source}-error`} className="rounded-2xl border border-destructive/50 bg-destructive/15 px-4 py-3 text-sm text-foreground" role="alert">{errorMessage}</p>}
       <Button type="submit" size="lg" disabled={submitting} className="h-12 w-full rounded-xl text-base">
         <Send className="mr-2 h-4 w-4" />{submitting ? 'Skickar...' : 'Boka kostnadsfri demo'}
       </Button>
@@ -233,10 +233,10 @@ export function MobileConversionShell() {
           <a href="/login" className="rounded-xl px-4 py-3 text-center text-sm font-bold text-muted-foreground">Logga in</a>
         </nav>
       </div>}
-      <div className="home-mobile-cta fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+      <div className="home-mobile-cta fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
         <Button onClick={() => openDemo('mobile_sticky')} className="h-12 w-full rounded-xl text-base">Boka kostnadsfri demo <ArrowRight className="ml-2 h-4 w-4" /></Button>
       </div>
-      {demoOpen && <div className="fixed inset-0 z-[200] overflow-y-auto bg-slate-950/70 p-4 backdrop-blur-sm md:hidden" role="dialog" aria-modal="true" aria-labelledby="mobile-demo-title">
+      {demoOpen && <div className="fixed inset-0 z-[200] overflow-y-auto bg-black/60 p-4 backdrop-blur-sm md:hidden" role="dialog" aria-modal="true" aria-labelledby="mobile-demo-title">
         <div className="mx-auto mt-8 max-w-lg rounded-[2rem] bg-card p-6 shadow-2xl">
           <div className="flex items-start justify-between gap-4"><div><h2 id="mobile-demo-title" className="text-2xl font-bold text-foreground">Boka 15 min demo</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Tre obligatoriska fält. Vi återkommer och bekräftar en tid.</p></div>
             <button onClick={() => setDemoOpen(false)} className="rounded-lg p-2 text-muted-foreground hover:bg-muted" aria-label="Stäng demoformulär"><X className="h-5 w-5" /></button></div>

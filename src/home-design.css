@@ -47,7 +47,7 @@
   --secondary: 218 46% 30%; --secondary-foreground: 214 100% 97%;
   --muted: 218 48% 23%; --muted-foreground: 215 62% 88%;
   --accent: 214 46% 34%; --accent-foreground: 201 100% 90%;
-  --destructive: 356 100% 80%; --destructive-foreground: 220 62% 12%;
+  --destructive: 356 100% 86%; --destructive-foreground: 220 62% 12%;
   --success: 154 68% 66%; --success-foreground: 220 62% 12%;
   --warning: 41 100% 68%; --warning-foreground: 220 62% 12%;
   --info: 201 89% 70%; --info-foreground: 220 62% 12%;
@@ -68,6 +68,8 @@ body:has(.marketing-page, .auth-shell, .aurora-public-workflow)::before { conten
 :where(.marketing-page) :where(ul, ol) { padding: 0; list-style: none; }
 :where(.marketing-page) :where(a) { color: inherit; text-decoration: none; }
 .marketing-page :is(h1, h2, h3) { font-family: inherit; text-wrap: balance; overflow-wrap: break-word; }
+/* Only a word too long for the line is split, never one to even out the lines. */
+.marketing-page :is(h1, h2, h3) { hyphens: auto; hyphenate-limit-chars: 24 8 8; -webkit-hyphenate-limit-before: 8; -webkit-hyphenate-limit-after: 8; }
 :is(.marketing-page, .marketing-mobile-menu, .marketing-dialog, .auth-shell, .aurora-public-workflow) :where(a, button, summary, [tabindex]):focus-visible { outline: 3px solid var(--snow); outline-offset: 3px; }
 .marketing-page [id] { scroll-margin-top: 96px; }
 .marketing-container { width: min(1160px, calc(100% - 64px)); margin-inline: auto; }
@@ -94,7 +96,7 @@ body:has(.marketing-page, .auth-shell, .aurora-public-workflow)::before { conten
 .marketing-header-actions { display: flex; align-items: center; gap: 20px; }
 .marketing-header-actions .marketing-language { min-width: 44px; }
 .marketing-header-actions .marketing-button { min-height: 46px; padding-inline: 22px; }
-.marketing-menu-trigger { display: none; min-height: 46px; align-items: center; justify-content: center; gap: 8px; margin-left: auto; padding: 0 18px 0 14px; border-radius: 23px; background: var(--lift); color: var(--ink); font-size: 16px; font-weight: 600; }
+.marketing-menu-trigger { display: none; flex-shrink: 0; min-height: 46px; white-space: nowrap; align-items: center; justify-content: center; gap: 8px; margin-left: auto; padding: 0 18px 0 14px; border-radius: 23px; background: var(--lift); color: var(--ink); font-size: 16px; font-weight: 600; }
 .marketing-skip-link { position: fixed; top: 10px; left: 16px; z-index: 100; padding: 12px 20px; border-radius: 24px; background: var(--snow); color: var(--on-snow) !important; transform: translateY(-160%); }
 .marketing-skip-link:focus { transform: translateY(0); }
 .marketing-mobile-menu { width: min(400px, 100vw); padding: 26px 22px 24px; border: 0; background: linear-gradient(180deg, #25488a, #10244c 60%); overflow-y: auto; }
@@ -306,6 +308,14 @@ body:has(.marketing-page, .auth-shell, .aurora-public-workflow)::before { conten
 /* Older pages set their own bands. Here the sky runs through the whole page. */
 .marketing-page main section[class*="bg-"]:not([class*="rounded"]) { border: 0; background: none !important; color: inherit; }
 .marketing-page main > .picture, .marketing-page main > div > .picture { width: calc(100% - 36px); }
+.marketing-page main > .marketing-container > .picture { width: auto; }
+/* Text to the left and the phone beside it. On small screens the phone comes after the text. */
+.feature-lead { display: grid; grid-template-columns: minmax(0, 1fr); }
+.feature-lead > .picture { margin-bottom: 48px; }
+@media (min-width: 1000px) {
+  .feature-lead { grid-template-columns: minmax(0, 1fr) 300px; column-gap: 88px; }
+  .feature-lead > .picture { grid-column: 2; grid-row: 1 / span 2; margin-top: 96px; }
+}
 .marketing-eyebrow { color: var(--ink-2); font-size: 17px; font-weight: 500; }
 .marketing-detail h1, .marketing-detail h2 { font-weight: 700; letter-spacing: -.028em; }
 .marketing-detail h3 { font-weight: 700; letter-spacing: -.01em; }
@@ -351,7 +361,7 @@ body:has(.marketing-page, .auth-shell, .aurora-public-workflow)::before { conten
 .journal-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--ink-2); font-weight: 600; }
 .journal-back:hover { color: var(--snow); }
 .journal-article-meta { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 20px; color: var(--ink-2); font-size: 15px; }
-.journal-article-heading h1 { margin: 14px 0 32px; font-size: clamp(34px, 5vw, 54px); font-weight: 700; line-height: 1.08; letter-spacing: -.03em; hyphens: auto; }
+.journal-article-heading h1 { margin: 14px 0 32px; font-size: clamp(34px, 5vw, 54px); font-weight: 700; line-height: 1.08; letter-spacing: -.03em; }
 .journal-prose { color: #e0eafa; font-size: 18px; line-height: 1.7; }
 .journal-prose :where(p, ul, ol, blockquote, table) { margin-block: 1.15em; }
 .journal-prose :where(h2, h3, h4) { margin-bottom: .6em; color: var(--ink); font-weight: 700; }
@@ -368,6 +378,8 @@ body:has(.marketing-page, .auth-shell, .aurora-public-workflow)::before { conten
 .journal-prose :where(table) { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.45; }
 .journal-prose :where(th, td) { min-width: 132px; padding: 13px 14px; overflow-wrap: break-word; border-bottom: 1px solid var(--edge); text-align: left; vertical-align: top; }
 .journal-prose :where(th) { color: var(--ink); font-weight: 700; }
+.journal-prose .not-prose table { margin: 0; }
+.journal-prose .not-prose tr:last-child > * { border-bottom: 0; }
 .journal-prose :where(hr) { margin-block: 36px; border-color: var(--edge); }
 .journal-article-cta { margin: 36px 0; }
 .journal-related { margin-top: 56px; }
@@ -416,6 +428,7 @@ body:has(.marketing-page, .auth-shell, .aurora-public-workflow)::before { conten
   .chapter, .chapter:nth-of-type(even), .faq-grid { grid-template-columns: minmax(0, 1fr); }
   .chapter:nth-of-type(even) > .chapter-text { order: 0; }
   .chapters { gap: 80px; }
+  .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tile, .tile:nth-child(2) { grid-column: span 6; }
   .tile:nth-child(2) { grid-column: 7 / -1; }
   .tile-wide { grid-column: 1 / -1; grid-row: auto; }
@@ -450,7 +463,8 @@ body:has(.marketing-page, .auth-shell, .aurora-public-workflow)::before { conten
   .hero .pills { margin-top: 18px; }
   .section { padding: 48px 0; }
   .marketing-page main section:is(.py-20, .py-16) { padding-block: 44px; }
-  .marketing-page h1:not(.hero-title, .hero-topic, .journal-heading h1, .journal-article-heading h1) { font-size: clamp(26px, 7.5vw, 34px); line-height: 1.1; hyphens: auto; overflow-wrap: anywhere; }
+  .marketing-page h1:not(.hero-title, .hero-topic, .journal-heading h1, .journal-article-heading h1) { font-size: clamp(24px, 7.5vw, 34px); line-height: 1.1; }
+  .journal-article-heading h1 { font-size: clamp(28px, 8.4vw, 38px); }
   .section-head > p, .chapter-text > p { margin-top: 14px; font-size: 17px; }
   .journey { margin-top: 28px; padding: 22px 20px; border-radius: 28px; }
   .journey ol { grid-template-columns: minmax(0, 1fr); gap: 18px; }
@@ -484,6 +498,7 @@ body:has(.marketing-page, .auth-shell, .aurora-public-workflow)::before { conten
   .marketing-footer { margin-top: 0; }
   .marketing-footer-main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; padding-block: 40px 24px; }
   .marketing-footer-main nav a { max-width: 100%; font-size: 15px; hyphens: auto; overflow-wrap: anywhere; }
+  .marketing-footer-main nav:nth-of-type(3) { grid-column: 1 / -1; }
   .marketing-footer-bottom { flex-direction: column; align-items: flex-start; gap: 4px; }
   .marketing-footer-bottom nav { gap: 0 20px; }
   .journal-main { padding-block: 40px 48px; }

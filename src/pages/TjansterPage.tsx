@@ -207,8 +207,8 @@ function PricingSection() {
           {/* Header */}
           <div className="bg-[image:var(--panel)] p-6 text-center">
             <h3 className="text-xl font-bold">Aurora Transport</h3>
-            <p className="text-4xl font-bold mt-2">{formatSek(MONTHLY_FEE_SEK)}<span className="text-lg font-normal opacity-80">/mån</span></p>
-            <p className="text-sm text-muted-foreground mt-1">+ {setupPrice} i startavgift, exkl. moms</p>
+            <p className="mt-3 flex items-baseline justify-center gap-2.5"><b className="dots text-[92px]">{MONTHLY_FEE_SEK}</b><span className="text-xl font-semibold"> kr/mån</span></p>
+            <p className="mt-3 text-sm text-muted-foreground">+ {setupPrice} i startavgift, exkl. moms</p>
           </div>
           {/* Rows */}
           <div className="divide-y divide-border">
@@ -220,7 +220,7 @@ function PricingSection() {
             ))}
           </div>
           <div className="p-6 text-center">
-            <Button size="lg" asChild className="rounded-xl px-10 py-5 text-base font-semibold">
+            <Button size="lg" asChild className="px-10 py-5 text-base font-semibold">
               <Link to="/register">Kom igång nu</Link>
             </Button>
             <p className="text-xs text-muted-foreground mt-3">Ingen bindningstid. Avsluta när du vill.</p>
@@ -288,9 +288,7 @@ function OnboardingSteps() {
               variants={fadeUp}
               className="flex gap-5"
             >
-              <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm flex-shrink-0">
-                {s.num}
-              </div>
+              <div className="dots w-9 shrink-0 text-[48px]">{s.num}</div>
               <div>
                 <h3 className="font-semibold text-foreground mb-1">{s.title}</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">{s.desc}</p>
@@ -350,7 +348,7 @@ function DemoSection() {
             Utforska systemet med exempeldata. Logga in som admin eller förare och se hur Aurora Transport fungerar i praktiken.
           </motion.p>
           <motion.div custom={3} variants={fadeUp}>
-            <Button size="lg" variant="outline" asChild className="rounded-xl px-8 py-5 text-base font-semibold">
+            <Button size="lg" variant="outline" asChild className="px-8 py-5 text-base font-semibold">
               <Link to="/demo">Öppna demo</Link>
             </Button>
           </motion.div>

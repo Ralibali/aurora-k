@@ -115,7 +115,7 @@ export default function AdminDriverSettings() {
             <p className="text-sm font-semibold">Anpassa förarappen för ert företag</p>
             <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
               Globala inställningar gäller alla förare. Du kan därefter göra undantag per förare längst ned.
-              Inställningar märkta <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-success/10 text-success text-[10px] font-medium align-middle"><Sparkles className="h-2.5 w-2.5" />Rekommenderad</span> ger bäst kvalitet i fakturaunderlag och dokumentation.
+              Inställningar märkta <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-0.5 align-middle text-[10px] font-medium text-success"><Sparkles className="h-2.5 w-2.5" />Rekommenderad</span> ger bäst kvalitet i fakturaunderlag och dokumentation.
             </p>
           </div>
         </div>
@@ -147,7 +147,7 @@ export default function AdminDriverSettings() {
                         <div className="flex items-center gap-2 flex-wrap">
                           <Label htmlFor={`global-${item.key}`} className="text-sm font-medium">{item.label}</Label>
                           {item.recommended && (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-success/10 text-success text-[10px] font-medium">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-0.5 text-[10px] font-medium text-success">
                               <Sparkles className="h-2.5 w-2.5" /> Rekommenderad
                             </span>
                           )}

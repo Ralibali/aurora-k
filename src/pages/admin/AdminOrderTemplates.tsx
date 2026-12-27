@@ -30,7 +30,7 @@ export default function AdminOrderTemplates() {
   return (
     <AdminLayout title="Beställningsmallar">
       <div className="space-y-4">
-        <div className="flex justify-between items-center">
+        <div className="flex items-center justify-between gap-4">
           <p className="text-muted-foreground">Standardiserade arbetsflöden för återkommande beställningar.</p>
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>

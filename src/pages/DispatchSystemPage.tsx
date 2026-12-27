@@ -119,7 +119,7 @@ function HowItWorks() {
         <div className="grid md:grid-cols-3 gap-8">
           {steps.map((s, i) => (
             <motion.div key={s.num} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="text-center">
-              <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-xl mx-auto mb-4">{s.num}</div>
+              <div className="dots mb-4 text-[56px]">{s.num}</div>
               <h3 className="font-semibold text-foreground text-lg mb-1">{s.title}</h3>
               <p className="text-sm text-muted-foreground">{s.desc}</p>
             </motion.div>

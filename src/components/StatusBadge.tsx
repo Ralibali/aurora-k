@@ -7,13 +7,13 @@ interface StatusBadgeProps {
   className?: string;
 }
 
-const config: Record<string, { label: string; dot?: string; dotPulse?: boolean; icon?: 'check' | 'warning'; border?: boolean; bg: string; text: string }> = {
-  pending:     { label: 'Planerad',    dot: 'bg-sky-500',  bg: 'bg-sky-100 dark:bg-sky-400/20',  text: 'text-sky-800 dark:text-sky-200' },
-  active:      { label: 'Pågående',    dot: 'bg-emerald-500', dotPulse: true, bg: 'bg-emerald-100 dark:bg-emerald-400/20', text: 'text-emerald-800 dark:text-emerald-200' },
-  completed:   { label: 'Slutförd',    icon: 'check',       bg: 'bg-violet-100 dark:bg-violet-400/20', text: 'text-violet-800 dark:text-violet-200' },
-  delayed:     { label: 'Försenad',    dot: 'bg-amber-500', bg: 'bg-amber-100 dark:bg-amber-500/15', text: 'text-amber-700 dark:text-amber-300' },
+const config: Record<string, { label: string; dot?: string; dotPulse?: boolean; icon?: 'check' | 'warning'; bg: string; text: string }> = {
+  pending:     { label: 'Planerad',    dot: 'bg-info', bg: 'bg-info/15', text: 'text-info' },
+  active:      { label: 'Pågående',    dot: 'bg-success', dotPulse: true, bg: 'bg-success/15', text: 'text-success' },
+  completed:   { label: 'Slutförd',    icon: 'check', bg: 'bg-bill/15', text: 'text-bill' },
+  delayed:     { label: 'Försenad',    dot: 'bg-warning', bg: 'bg-warning/15', text: 'text-warning' },
   cancelled:   { label: 'Avbokad',     bg: 'bg-muted',     text: 'text-muted-foreground' },
-  unassigned:  { label: 'Ej tilldelad', border: true,       bg: 'bg-red-50 dark:bg-red-500/10',    text: 'text-red-600 dark:text-red-300' },
+  unassigned:  { label: 'Ej tilldelad', bg: 'bg-warning/15', text: 'text-warning' },
 };
 
 export function StatusBadge({ status, className }: StatusBadgeProps) {
@@ -26,7 +26,6 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
     <span data-tone={tone} className={cn(admin && 'admin-status',
       'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold',
       c.bg, c.text,
-      c.border && 'border border-red-300 dark:border-red-500/30',
       className
     )}>
       {c.dot && (

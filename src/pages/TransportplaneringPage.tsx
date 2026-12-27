@@ -56,10 +56,10 @@ export default function TransportplaneringPage() {
       <MarketingHeader onBookDemo={() => openLead('header')} />
       <main id="main-content">
 
-      <section className="container mx-auto px-4 pt-16 pb-12 md:pt-24">
+      <section className="marketing-container pt-16 pb-12 md:pt-24">
         <div className="max-w-3xl">
           <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 text-primary px-3 py-1 text-xs font-medium">För åkerier, bud & bemanning</div>
-          <h1 className="mt-5 text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] [hyphens:auto]">
+          <h1 className="mt-5 text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1]">
             Transportplanering för åkerier
           </h1>
           <p className="mt-5 text-lg text-muted-foreground max-w-2xl">
@@ -77,9 +77,9 @@ export default function TransportplaneringPage() {
           </ul>
         </div>
       </section>
-      <ProductScreenshot view="calendar" />
+      <div className="marketing-container"><ProductScreenshot view="calendar" embedded /></div>
 
-      <section className="container mx-auto px-4 py-14">
+      <section className="marketing-container py-14">
         <div className="max-w-3xl">
           <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Så planerar ni en dag, steg för steg</h2>
           <ol className="mt-5 list-decimal space-y-3 pl-5 text-muted-foreground">
@@ -96,7 +96,7 @@ export default function TransportplaneringPage() {
 
 
       <section className="bg-card border-y border-border py-16">
-        <div className="container mx-auto px-4">
+        <div className="marketing-container">
           <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Det här ingår i transportplaneringen</h2>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             {features.map((f, i) => (
@@ -111,16 +111,16 @@ export default function TransportplaneringPage() {
         </div>
       </section>
 
-      <section className="container mx-auto px-4 py-16">
+      <section className="marketing-container py-16">
         <h2 className="text-2xl md:text-3xl font-bold tracking-tight max-w-2xl">Vanliga frågor om transportplanering</h2>
         <div className="mt-8 max-w-3xl"><MarketingFaq items={faqs} /></div>
       </section>
 
       <section className="bg-sidebar text-sidebar-foreground py-16">
-        <div className="container mx-auto px-4 text-center max-w-2xl">
+        <div className="marketing-container text-center max-w-2xl">
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight">Se hur en körning planeras på 15 minuter</h2>
           <p className="mt-4 text-sidebar-foreground/80">Boka en kort demo — ingen säljpitch, bara en konkret genomgång av hur planeringen funkar för just er.</p>
-          <Button size="lg" onClick={() => openLead('final')} className="mt-7 h-12 px-8 bg-primary-foreground text-primary hover:bg-primary-foreground/90">
+          <Button size="lg" onClick={() => openLead('final')} className="mt-7 h-12 px-8">
             Boka 15 min demo
           </Button>
         </div>

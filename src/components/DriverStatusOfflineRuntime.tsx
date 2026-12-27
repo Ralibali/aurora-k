@@ -29,7 +29,7 @@ export function DriverStatusOfflineRuntime() {
       await queryClient.invalidateQueries({ queryKey: ['assignments'] });
     } finally { setSaving(false); }
   };
-  return <div className="fixed inset-x-0 bottom-0 z-[46] border-t bg-card/95 px-5 py-3 backdrop-blur" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
+  return <div className="driver-action-bar z-[46]">
     {pending.error || pending.rejected ? <p role="alert" className="text-sm text-destructive">{pending.error || pending.rejected?.lastError} Granska den sparade ändringen ovan.</p> : <Button disabled={saving || pending.loading} className="h-14 w-full text-base" onClick={() => void start()}><Play className="mr-2 h-5 w-5" />{saving ? 'Sparar…' : 'Starta körning'}</Button>}
   </div>;
 }

@@ -21,7 +21,7 @@
 .portal-heading h1{font-weight:700;letter-spacing:-.03em}
 .portal-stats strong{font:900 44px/1 Doto,Figtree,sans-serif;font-variation-settings:"ROND" 100;letter-spacing:-.01em}
 .portal-stats{border-radius:28px}
-.portal-next{border:0;border-radius:32px;background:var(--panel);color:var(--ink)}
+.portal-next{--info:201 89% 70%;--success:154 68% 66%;--warning:41 100% 68%;--bill:256 100% 84%;--destructive:356 100% 78%;border:0;border-radius:32px;background:var(--panel);color:var(--ink)}
 .portal-next :is(.portal-next-line,.portal-eyebrow){color:var(--ink-2)}
 .portal-next h2,.portal-list-toolbar h2,.portal-card-top h3{font-weight:700}
 .portal-search{border-radius:24px;padding-inline:16px}

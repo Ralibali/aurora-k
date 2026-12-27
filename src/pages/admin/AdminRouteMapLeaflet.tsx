@@ -1,17 +1,7 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
-import { isValidMapCoordinate, mapPopup, mapTimeAgo } from '@/lib/map-content';
+import { isValidMapCoordinate, mapPopup } from '@/lib/map-content';
 import 'leaflet/dist/leaflet.css';
-import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
-import markerIcon from 'leaflet/dist/images/marker-icon.png';
-import markerShadow from 'leaflet/dist/images/marker-shadow.png';
-
-delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: markerIcon2x,
-  iconUrl: markerIcon,
-  shadowUrl: markerShadow,
-});
 
 interface Assignment {
   id: string;
@@ -28,27 +18,9 @@ interface RouteMapProps {
   assignments: Assignment[];
 }
 
-// Simple color palette for numbered markers
-const COLORS = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#f97316'];
-
+// The number gives the order of the stops, so they all share one colour.
 function createNumberedIcon(num: number): L.DivIcon {
-  const color = COLORS[(num - 1) % COLORS.length];
-  return L.divIcon({
-    className: '',
-    html: `<div style="
-      background:${color};
-      color:#fff;
-      width:28px;height:28px;
-      border-radius:50%;
-      display:flex;align-items:center;justify-content:center;
-      font-weight:700;font-size:13px;
-      border:2px solid #fff;
-      box-shadow:0 2px 6px rgba(0,0,0,0.3);
-    ">${num}</div>`,
-    iconSize: [28, 28],
-    iconAnchor: [14, 14],
-    popupAnchor: [0, -16],
-  });
+  return L.divIcon({ className: 'map-stop', html: String(num), iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -16] });
 }
 
 export default function RouteMapLeaflet({ assignments }: RouteMapProps) {
@@ -98,7 +70,7 @@ export default function RouteMapLeaflet({ assignments }: RouteMapProps) {
     // Draw route line between stops
     if (positions.length >= 2) {
       L.polyline(positions, {
-        color: '#3b82f6',
+        color: '#2f7fd1',
         weight: 3,
         opacity: 0.7,
         dashArray: '8, 8',

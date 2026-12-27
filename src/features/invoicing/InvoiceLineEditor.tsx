@@ -67,7 +67,7 @@ export function InvoiceLineEditor({ lines, onChange, articles, articlePrices }: 
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-semibold">Fakturarader</p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Select onValueChange={addArticle}>
             <SelectTrigger className="w-[210px]"><SelectValue placeholder="Lägg till artikel" /></SelectTrigger>
             <SelectContent>{articles.map(article => <SelectItem key={article.id} value={article.id}>{article.name}</SelectItem>)}</SelectContent>
@@ -77,8 +77,8 @@ export function InvoiceLineEditor({ lines, onChange, articles, articlePrices }: 
       </div>
 
       <div className="overflow-x-auto rounded-lg border">
-        <Table>
-          <TableHeader><TableRow><TableHead>Beskrivning</TableHead><TableHead className="w-24">Antal</TableHead><TableHead className="w-20">Enhet</TableHead><TableHead className="w-28">À-pris</TableHead><TableHead className="w-24">Moms</TableHead><TableHead className="w-28 text-right">Summa</TableHead><TableHead className="w-12" /></TableRow></TableHeader>
+        <Table className="md:[&_:is(td,th)]:!px-2 md:[&_:is(td,th):first-child]:!pl-4">
+          <TableHeader><TableRow><TableHead className="min-w-[150px]">Beskrivning</TableHead><TableHead className="w-24 min-w-20">Antal</TableHead><TableHead className="w-20 min-w-[68px]">Enhet</TableHead><TableHead className="w-28 min-w-28">À-pris</TableHead><TableHead className="w-24 min-w-[88px]">Moms</TableHead><TableHead className="w-28 text-right">Summa</TableHead><TableHead className="w-12" /></TableRow></TableHeader>
           <TableBody>
             {lines.length === 0 && <TableRow><TableCell colSpan={7} className="py-8 text-center text-muted-foreground">Inga fakturarader ännu.</TableCell></TableRow>}
             {lines.map(line => (

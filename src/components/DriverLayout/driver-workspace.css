@@ -14,7 +14,6 @@
 .driver-page-heading p { margin-top:10px; font-size:16px; line-height:1.6; color:hsl(var(--muted-foreground)); }
 .driver-page .shadow-card { box-shadow:none; border-radius:22px; }
 .driver-page .rounded-xl { border-radius:22px; }
-.driver-page .font-mono { font-family:inherit; font-variant-numeric:tabular-nums; }
 .driver-workspace .driver-primary { background:hsl(var(--primary)); color:hsl(var(--primary-foreground)); }
 .driver-workspace .driver-primary:hover { background:hsl(var(--primary)); }
 .driver-form-error { padding:14px; border:1px solid hsl(var(--destructive) / .5); border-radius:16px; background:hsl(var(--destructive) / .12); color:hsl(var(--destructive)); font-size:15px; line-height:1.6; }
@@ -53,6 +52,9 @@
   .driver-time-totals strong span { display:block; margin-top:4px; }
 }
 
+.driver-workspace .font-mono { font-family:inherit; font-variant-numeric:tabular-nums; }
+.driver-workspace .uppercase { text-transform:none; letter-spacing:0; }
+
 /* The driver's day: large times, one panel for the job at hand and pill buttons. */
 .driver-greeting h1,.driver-page-heading h1{font-size:32px;font-weight:700;letter-spacing:-.025em}
 .driver-section-heading{font-size:16px;font-weight:600}
@@ -60,7 +62,7 @@
 .driver-clock{font:900 30px/1 Doto,Figtree,sans-serif;font-variation-settings:"ROND" 100;color:hsl(var(--foreground))}
 .driver-topbar{background:hsl(var(--background) / .86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .driver-role{border:0;border-radius:16px;padding:6px 12px;background:hsl(var(--muted))}
-.driver-next-card{border:0;border-radius:32px;background:var(--panel);color:var(--ink);box-shadow:0 18px 44px rgb(16 38 77 / .24)}
+.driver-next-card{--info:201 89% 70%;--success:154 68% 66%;--warning:41 100% 68%;--bill:256 100% 84%;border:0;border-radius:32px;background:var(--panel);color:var(--ink);box-shadow:0 18px 44px rgb(16 38 77 / .24)}
 .driver-next-card:hover{box-shadow:0 18px 44px rgb(16 38 77 / .34)}
 .driver-next-card h3{font-size:25px;font-weight:700;letter-spacing:-.02em}
 .driver-next-card :is(.driver-next-id,.driver-next-date,.driver-next-customer,.text-muted-foreground,.driver-stop strong,.driver-stop svg){color:var(--ink-2)}
@@ -91,3 +93,14 @@
 .driver-detail-header{background:hsl(var(--background) / .9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .driver-page .shadow-card,.driver-page .rounded-xl{border-radius:26px}
 .driver-next-card [data-tone]{background:rgb(3 11 30 / .34);color:var(--ink)}
+.driver-workspace :is(.text-\[10px\],.text-\[11px\]){font-size:13px;line-height:1.4}
+/* The bar with the driver's next step lies over the menu. On a wide screen it takes the menu's place and width. */
+.driver-action-bar{position:fixed;inset:auto 0 0;padding:12px 20px max(12px,env(safe-area-inset-bottom,0px));border-top:1px solid hsl(var(--border));background:hsl(var(--card))}
+.driver-content:has(>.driver-detail){max-width:none}
+@media(min-width:768px){.driver-action-bar{bottom:20px;left:50%;right:auto;width:calc(100% - 48px);max-width:520px;transform:translateX(-50%);padding:9px;border:1px solid hsl(var(--border));border-radius:38px;box-shadow:0 18px 44px rgb(3 11 30 / .24)}}
+.driver-page .driver-period-tabs{border-radius:26px}
+.driver-period-tabs [role=tab]{border-radius:22px;font-size:15px;font-weight:600}
+.driver-action-bar>p{padding-inline:16px}
+.driver-sync{margin:12px;border-radius:22px}
+@media(min-width:800px){.driver-sync{width:752px;margin-inline:auto}}
+@media(max-width:480px){.driver-quick-links a{flex:1 1 auto;padding-inline:14px;white-space:nowrap}}

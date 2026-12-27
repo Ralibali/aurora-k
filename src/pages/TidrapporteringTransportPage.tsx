@@ -33,7 +33,7 @@ const appTypes = [
   ['Transportsystem med förarapp, som Aurora', 'Start och stopp för varje körning', 'tiden också ska med i kundens fakturaunderlag'],
   ['Färdskrivare och fordonssystem', 'Körtid och vila', 'ni ska följa kör- och vilotiderna'],
 ];
-const tableClass = 'mt-4 w-full text-left text-sm sm:text-base [&_td]:py-3 [&_td]:pr-3 [&_td]:align-top [&_th]:py-3 [&_th]:pr-3 [&_th]:align-top [&_tr]:border-b';
+const tableClass = 'mt-4 w-full text-left text-sm hyphens-auto sm:text-base [&_td]:py-3 [&_td]:pr-3 [&_td]:align-top [&_th]:py-3 [&_th]:pr-3 [&_th]:align-top [&_tr]:border-b';
 const heading = 'mb-3 text-2xl font-semibold tracking-tight sm:text-3xl';
 const link = 'font-medium underline underline-offset-4';
 
@@ -132,9 +132,9 @@ export default function TidrapporteringTransportPage() {
           </section>
           <section>
             <h2 className={heading}>Vanliga frågor</h2>
-            {faqs.map(({ q, a }) => <details key={q} className="border-b py-3"><summary className="cursor-pointer font-semibold">{q}</summary><p className="pt-2">{a}</p></details>)}
+            <div className="faq mt-5">{faqs.map(({ q, a }) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
           </section>
-          <Link to="/boka-demo" className={link}>Boka en demo på 15 minuter</Link>
+          <Link to="/boka-demo" className="mt-4 inline-flex rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">Boka en demo på 15 minuter</Link>
         </div>
       </main>
       <MarketingFooter />

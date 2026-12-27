@@ -148,7 +148,7 @@ export default function DriverAssignmentDetail() {
         <DriverVehicleCheck key={`${assignment.id}:${a.vehicle_id ?? ''}`} assignmentId={assignment.id} vehicleId={a.vehicle_id} vehicleName={[a.vehicle?.name, a.vehicle?.registration_number].filter(Boolean).join(' · ')} canReport={!isClosed} />
 
         {assignment.admin_comment && (
-          <Card className="border-info/30 bg-info/10"><CardContent className="p-4"><p className="text-xs font-semibold uppercase text-info">Meddelande från admin</p><p className="mt-1 whitespace-pre-wrap text-sm text-slate-900">{assignment.admin_comment}</p></CardContent></Card>
+          <Card className="border-info/30 bg-info/10"><CardContent className="p-4"><p className="text-xs font-semibold uppercase text-info">Meddelande från admin</p><p className="mt-1 whitespace-pre-wrap text-sm text-foreground">{assignment.admin_comment}</p></CardContent></Card>
         )}
 
         {!isClosed && (
@@ -174,7 +174,7 @@ export default function DriverAssignmentDetail() {
         <DriverExtraWorkCard assignmentId={assignment.id} companyId={companyId} customerId={assignment.customer_id} readOnly={isClosed} />
 
         {isCompleted && (
-          <Card className="border-success/30 bg-success/10"><CardContent className="space-y-3 p-5 text-center"><CheckCircle2 className="mx-auto h-12 w-12 text-success" /><p className="text-lg font-bold text-success">Uppdraget är slutfört</p>{assignment.actual_start && assignment.actual_stop && <p className="text-sm text-success">Tid: {calculateDuration(assignment.actual_start, assignment.actual_stop)}</p>}{a.consignment_photo_url && <img src={a.consignment_photo_url} alt="Fraktsedel" className="mx-auto mt-3 max-w-xs rounded-xl border bg-white" />}{a.signature_url && <img src={a.signature_url} alt="Mottagarsignatur" className="mx-auto mt-3 max-w-xs rounded-xl border bg-white p-3" />}</CardContent></Card>
+          <Card className="border-success/30 bg-success/10"><CardContent className="space-y-3 p-5 text-center"><CheckCircle2 className="mx-auto h-12 w-12 text-success" /><p className="text-lg font-bold text-success">Uppdraget är slutfört</p>{assignment.actual_start && assignment.actual_stop && <p className="text-sm text-success">Tid: {calculateDuration(assignment.actual_start, assignment.actual_stop)}</p>}{a.consignment_photo_url && <img src={a.consignment_photo_url} alt="Fraktsedel" className="mx-auto mt-3 max-w-[min(20rem,100%)] rounded-xl border bg-white" />}{a.signature_url && <img src={a.signature_url} alt="Mottagarsignatur" className="mx-auto mt-3 max-w-[min(20rem,100%)] rounded-xl border bg-white p-3" />}</CardContent></Card>
         )}
       </div>
     </div>

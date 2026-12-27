@@ -229,8 +229,8 @@ export default function PublicBookingPage() {
           <CardContent className="p-8 text-center">
             <CheckCircle2 className="mx-auto mb-5 h-12 w-12 text-success" aria-hidden="true" />
             <h1 className="text-3xl font-bold">Tack! Vi har tagit emot din förfrågan.</h1>
-            <p className="mt-3 text-muted-foreground">Ordernummer: <span className="font-mono font-semibold text-foreground">{orderNumber}</span></p>
-            {missingUploads && <p role="alert" className="mt-4 rounded-[24px] border border-amber-300 bg-amber-50 p-4 text-left text-sm text-amber-950">
+            <p className="mt-3 text-muted-foreground">Ordernummer: <span className="font-semibold tabular-nums text-foreground">{orderNumber}</span></p>
+            {missingUploads && <p role="alert" className="mt-4 rounded-[24px] border border-warning/30 bg-warning/10 p-4 text-left text-sm text-warning">
               Bilagorna kunde inte skickas. Kontakta transportören och ange ordernumret för att komplettera med filerna. Du behöver inte skicka förfrågan igen.
             </p>}
             <p className="mt-4 text-muted-foreground">Vi granskar uppdraget och återkommer med bekräftelse, pris eller kompletterande frågor.</p>
@@ -308,7 +308,7 @@ export default function PublicBookingPage() {
           </CardContent>
         </Card>
 
-        {formError && <p id="booking-error" role="alert" className="rounded-[24px] border border-red-200 bg-destructive/15 p-4 text-sm text-red-800">{formError}</p>}
+        {formError && <p id="booking-error" role="alert" className="rounded-2xl border border-destructive/50 bg-destructive/15 p-4 text-sm text-foreground">{formError}</p>}
         <p className="workflow-submit-note">Detta är en förfrågan. Transporten bokas först när ni har fått en bekräftelse.</p>
         <Button type="submit" size="lg" disabled={isSubmitting} className="workflow-submit h-14 w-full text-base">
           {isSubmitting ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Send className="mr-2 h-5 w-5" />}

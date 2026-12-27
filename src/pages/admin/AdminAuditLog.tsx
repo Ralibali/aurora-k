@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AdminLayout } from '@/components/AdminLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
+import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -40,10 +40,10 @@ export default function AdminAuditLog() {
     deleted: 'Borttagen',
   };
 
-  const actionColor: Record<string, string> = {
-    created: 'bg-green-500/10 text-green-500',
-    updated: 'bg-blue-500/10 text-blue-500',
-    deleted: 'bg-red-500/10 text-red-500',
+  const actionVariant: Record<string, BadgeProps['variant']> = {
+    created: 'success',
+    updated: 'info',
+    deleted: 'destructive',
   };
 
   const tableLabel: Record<string, string> = {
@@ -127,9 +127,9 @@ export default function AdminAuditLog() {
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <span className={`px-2 py-0.5 rounded text-xs font-medium ${actionColor[log.action] || ''}`}>
+                        <Badge variant={actionVariant[log.action] ?? 'secondary'}>
                           {actionLabel[log.action] || log.action}
-                        </span>
+                        </Badge>
                       </TableCell>
                       <TableCell className="font-mono text-xs">{log.record_id.slice(0, 8)}…</TableCell>
                       <TableCell className="font-mono text-xs text-muted-foreground">

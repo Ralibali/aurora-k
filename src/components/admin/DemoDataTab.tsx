@@ -34,7 +34,7 @@ export function DemoDataTab() {
           <Switch checked={enabled} onCheckedChange={handleChange} aria-label="Visa exempeldata" />
         </div>
 
-        <div className="flex gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-200">
+        <div className="flex gap-3 rounded-xl border border-success/30 bg-success/10 p-4 text-success">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
           <p className="text-sm">
             Din egen data skrivs aldrig över. Exempeldata visas bara i vyer som är tomma och sparas

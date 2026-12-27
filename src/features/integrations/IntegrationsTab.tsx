@@ -38,7 +38,7 @@ export default function IntegrationsTab() {
       {status.isPending && <p role="status">Kontrollerar anslutningen…</p>}
       {status.isError && <div role="alert" className="space-y-2"><p className="text-sm">{status.error.message}</p><Button variant="outline" onClick={() => status.refetch()}>Försök igen</Button></div>}
       {status.data && <>
-        <Badge variant={connected ? 'default' : 'secondary'}>{connected ? 'Anslutet' : status.data.configured ? 'Inte anslutet' : 'Väntar på konfiguration'}</Badge>
+        <Badge variant={connected ? 'success' : 'secondary'}>{connected ? 'Anslutet' : status.data.configured ? 'Inte anslutet' : 'Väntar på konfiguration'}</Badge>
         <p className="text-sm">{status.data.company.name} · {status.data.company.organizationNumber || 'Organisationsnummer saknas'}</p>
         {!status.data.organizationValid && <p className="text-sm text-warning">Företagets organisationsnummer behöver rättas innan anslutningen kan godkännas. Kontakta den som ansvarar för företagskontot.</p>}
         {!status.data.configured && <div className="space-y-2 text-sm text-muted-foreground">

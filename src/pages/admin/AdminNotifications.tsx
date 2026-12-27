@@ -43,11 +43,11 @@ export default function AdminNotifications() {
   return (
     <AdminLayout title="Notiser & utrop" description="Skicka meddelanden till förare och administratörer">
       <div className="space-y-4">
-        <div className="rounded-xl border border-primary/10 bg-gradient-to-br from-primary/5 via-card to-card p-4 flex items-start gap-3">
+        <div className="rounded-xl border border-primary/10 bg-gradient-to-br from-primary/5 via-card to-card p-4 flex flex-wrap items-start gap-3">
           <div className="inline-flex items-center justify-center h-9 w-9 rounded-lg bg-primary/10 border border-primary/20 shrink-0">
             <Megaphone className="h-4 w-4 text-primary" />
           </div>
-          <div className="flex-1">
+          <div className="min-w-52 flex-1">
             <p className="text-sm font-semibold">Når alla samtidigt — utan WhatsApp-grupper</p>
             <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
               Skicka rutinändringar, mötespåminnelser eller akuta varningar. Mottagaren ser meddelandet direkt i appen
@@ -80,8 +80,8 @@ export default function AdminNotifications() {
         </div>
 
         {showDemo && (
-          <div className="rounded-lg border border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-900/40 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+          <div className="rounded-lg border border-warning/30 bg-warning/10 px-4 py-2.5 text-xs text-warning flex items-center gap-2">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-warning motion-safe:animate-pulse" />
             Visar exempelutrop. Klicka <strong>Nytt utrop</strong> för att skapa ditt första riktiga meddelande.
           </div>
         )}

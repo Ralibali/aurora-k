@@ -23,9 +23,9 @@ function getPasswordStrength(pw: string): { label: string; pct: number; color: s
   if (/[A-Z]/.test(pw)) score++;
   if (/[0-9]/.test(pw)) score++;
   if (/[^A-Za-z0-9]/.test(pw)) score++;
-  if (score <= 1) return { label: 'Svagt', pct: 20, color: 'bg-destructive/150' };
-  if (score <= 2) return { label: 'Okej', pct: 40, color: 'bg-orange-500' };
-  if (score <= 3) return { label: 'Bra', pct: 60, color: 'bg-yellow-500' };
+  if (score <= 1) return { label: 'Svagt', pct: 20, color: 'bg-destructive' };
+  if (score <= 2) return { label: 'Okej', pct: 40, color: 'bg-warning' };
+  if (score <= 3) return { label: 'Bra', pct: 60, color: 'bg-info' };
   if (score <= 4) return { label: 'Starkt', pct: 80, color: 'bg-success' };
   return { label: 'Mycket starkt', pct: 100, color: 'bg-success' };
 }

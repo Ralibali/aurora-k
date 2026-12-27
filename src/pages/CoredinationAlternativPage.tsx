@@ -53,7 +53,7 @@ function Hero() {
   return (
     <section className="pt-20 pb-20 bg-background">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
-        <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="inline-flex px-4 py-1.5 rounded-full bg-amber-500/10 text-sm font-medium text-warning mb-6">
+        <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="inline-flex px-4 py-1.5 rounded-full bg-warning/10 text-sm font-medium text-warning mb-6">
           Byter från Coredination?
         </motion.span>
         <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-4xl sm:text-5xl font-bold text-foreground leading-tight mb-6">
@@ -96,7 +96,7 @@ function WhySwitch() {
         <div className="grid md:grid-cols-3 gap-6">
           {cards.map((c, i) => (
             <motion.div key={c.title} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="bg-background rounded-[24px] border border-border p-6">
-              <div className="w-11 h-11 rounded-lg bg-amber-500/10 flex items-center justify-center mb-4">
+              <div className="w-11 h-11 rounded-lg bg-warning/10 flex items-center justify-center mb-4">
                 <c.icon className="h-5 w-5 text-warning" />
               </div>
               <h3 className="font-semibold text-foreground mb-2">{c.title}</h3>

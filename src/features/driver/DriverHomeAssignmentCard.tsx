@@ -39,7 +39,7 @@ export function DriverHomeAssignmentCard({ assignment, primary = false, sequence
   return (
     <Link to={driverAssignmentPath(assignment.id)} className="driver-next-card">
       <div className="driver-next-inner">
-        <div className="driver-next-meta"><span className="driver-next-id">UPPDRAG {assignment.id.slice(0, 8).toUpperCase()}</span><StatusBadge status={assignment.status} /></div>
+        <div className="driver-next-meta"><span className="driver-next-id">Uppdrag {assignment.id.slice(0, 8).toUpperCase()}</span><StatusBadge status={assignment.status} /></div>
         <h3>{assignment.title}</h3>
         <div className="driver-next-timing"><span className="driver-next-time">{formatStockholmTime(assignment.scheduled_start)}</span><span className="driver-next-date">{getStockholmDateKey(assignment.scheduled_start)}</span></div>
         <div className="driver-route">

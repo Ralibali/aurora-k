@@ -12,6 +12,8 @@ import { useAuth } from '@/hooks/useAuth';
 
 type StatusFilter = 'all' | 'open' | 'answered' | 'closed';
 
+const priorityLabels: Record<string, string> = { low: 'Låg', normal: 'Normal', high: 'Hög', urgent: 'Brådskande' };
+
 interface Ticket {
   id: string;
   company_id: string;
@@ -101,9 +103,9 @@ export default function PlatformSupport() {
 
   const statusIcon = (status: string) => {
     switch (status) {
-      case 'open': return <AlertCircle className="h-4 w-4 text-amber-500" />;
-      case 'answered': return <MessageSquare className="h-4 w-4 text-blue-500" />;
-      case 'closed': return <CheckCircle className="h-4 w-4 text-green-500" />;
+      case 'open': return <AlertCircle className="h-4 w-4 text-warning" />;
+      case 'answered': return <MessageSquare className="h-4 w-4 text-info" />;
+      case 'closed': return <CheckCircle className="h-4 w-4 text-success" />;
       default: return <Clock className="h-4 w-4 text-muted-foreground" />;
     }
   };
@@ -120,7 +122,7 @@ export default function PlatformSupport() {
 
   return (
     <PlatformLayout title="Supportärenden" description={`${openCount} öppna ärenden`}>
-      <div className="flex gap-1 mb-6">
+      <div className="flex flex-wrap gap-1 mb-6">
         {filterTabs.map((tab) => (
           <Button
             key={tab.value}
@@ -147,10 +149,10 @@ export default function PlatformSupport() {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <Badge variant={ticket.priority === 'high' ? 'destructive' : ticket.priority === 'normal' ? 'outline' : 'secondary'}>
-                  {ticket.priority}
+                <Badge variant={['high', 'urgent'].includes(ticket.priority) ? 'destructive' : 'outline'}>
+                  {priorityLabels[ticket.priority] ?? ticket.priority}
                 </Badge>
-                <Badge variant={ticket.status === 'open' ? 'default' : ticket.status === 'answered' ? 'secondary' : 'outline'}>
+                <Badge variant={ticket.status === 'open' ? 'warning' : ticket.status === 'answered' ? 'info' : 'secondary'}>
                   {ticket.status === 'open' ? 'Öppen' : ticket.status === 'answered' ? 'Besvarad' : 'Stängd'}
                 </Badge>
               </div>
@@ -159,9 +161,9 @@ export default function PlatformSupport() {
             <p className="text-sm text-muted-foreground mb-3 whitespace-pre-wrap">{ticket.message}</p>
 
             {ticket.admin_reply && (
-              <div className="bg-info/10 rounded-lg p-3 mb-3 border border-blue-100">
+              <div className="bg-info/10 rounded-lg p-3 mb-3 border border-info/20">
                 <p className="text-xs font-medium text-info mb-1">Svar från Aurora Media:</p>
-                <p className="text-sm text-info whitespace-pre-wrap">{ticket.admin_reply}</p>
+                <p className="text-sm text-foreground whitespace-pre-wrap">{ticket.admin_reply}</p>
               </div>
             )}
 

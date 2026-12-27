@@ -150,7 +150,7 @@ function PortalChatSession({ token, customerName }: PortalChatProps) {
               >
                 {msg.message}
               </div>
-              <span className="text-[10px] text-muted-foreground mt-0.5 px-1">
+              <span className="text-xs text-muted-foreground mt-0.5 px-1">
                 {msg.sender_name} · {format(new Date(msg.created_at), 'HH:mm', { locale: sv })}
               </span>
             </div>

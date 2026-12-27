@@ -262,13 +262,16 @@ export default function AdminTelematics() {
 }
 
 function Metric({ icon: Icon, label, value, detail }: { icon: typeof Car; label: string; value: string; detail: string }) {
+  const figure = value.match(/^([\d\s.,]+?)(?:\s+(\D+))?$/);
   return (
     <Card>
       <CardContent className="flex items-start gap-3 p-4">
         <div className="rounded-lg bg-primary/10 p-2 text-primary"><Icon className="h-4 w-4" /></div>
         <div>
           <p className="text-xs font-medium text-muted-foreground">{label}</p>
-          <p className="mt-1 text-xl font-semibold">{value}</p>
+          {figure
+            ? <p className="dot-figure my-2 whitespace-nowrap">{figure[1]}{figure[2] && <span> {figure[2]}</span>}</p>
+            : <p className="my-2 flex min-h-11 items-center text-xl font-semibold">{value}</p>}
           <p className="mt-1 text-xs text-muted-foreground">{detail}</p>
         </div>
       </CardContent>

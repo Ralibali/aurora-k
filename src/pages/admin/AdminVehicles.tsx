@@ -76,7 +76,7 @@ export default function AdminVehicles() {
   return (
     <AdminLayout title="Fordon & objekt">
       <div className="space-y-4">
-        <div className="flex justify-between items-center">
+        <div className="flex items-center justify-between gap-4">
           <p className="text-muted-foreground">Hantera fordon, maskiner och objekt.</p>
           <Dialog open={dialogOpen} onOpenChange={(o) => { setDialogOpen(o); if (!o) resetForm(); }}>
             <DialogTrigger asChild>

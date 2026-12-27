@@ -50,7 +50,7 @@ export function ConfirmMissingStop({ job, loggedAt }: { job: Job; loggedAt?: str
       !job.actual_start || job.actual_stop || !job.assigned_driver_id || job.invoiced) return null;
 
   return (
-    <section className="space-y-3 rounded-xl border border-amber-400 p-4 text-sm">
+    <section className="space-y-3 rounded-xl border border-warning/40 bg-warning/5 p-4 text-sm">
       <h3 className="font-semibold">Stopptid saknas</h3>
       <p>{suggested ? 'Förslaget är tiden då uppdraget markerades som klart. ' : ''}Stäm av med föraren innan du sparar. Tiden används i rapporter och kan påverka lön och fakturaunderlag.</p>
       <label className="block font-medium" htmlFor="verified-stop">Faktisk stopptid i Sverige</label>
