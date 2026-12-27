@@ -113,7 +113,7 @@ export default function TidrapporteringTransportPage() {
             <h2 className={heading}>Räkna ut timmar efter rast, även över midnatt</h2>
             <p>Appen visar tiden mellan uppdragets start och stopp. Anteckna när en rast eller väntan började och slutade i förarkommentaren så att kontoret kan stämma av den. För ett nattpass behöver både startdatum och slutdatum följa med underlaget.</p>
             <ShiftExample />
-            <p className="mt-4"><strong>Exempel på en tidrapport.</strong> Från 22.00 till 02.00 går det fyra timmar. Med 30 minuters rast återstår 3 timmar och 30 minuter. Dela minuterna med 60 för att skriva tiden i decimalform. En halvtimme är 0,50 timmar, så hela passet efter rast blir 3,50 timmar.</p>
+            <Link to="/boka-demo?amne=tidrapportering" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground">Boka en demo av tidrapporteringen</Link>
             <p className="mt-4">Se hur ni <Link className={link} to="/blogg/dokumentera-vantetid-transportuppdrag">dokumenterar väntetid</Link> och <Link className={link} to="/blogg/transportunderlag-pass-over-midnatt">skriver datum för pass över midnatt</Link>.</p>
           </section>
           <section>

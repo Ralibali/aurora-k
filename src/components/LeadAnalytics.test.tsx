@@ -141,3 +141,29 @@ describe.each(cases.filter(({ source }) => source === 'standalone_demo' || sourc
     expect(trackEvent.mock.calls.flatMap(([, event]) => Object.values(event.props))).not.toContain(value);
   });
 });
+
+it.each([
+  ['amne=tidrapportering', true],
+  ['', false],
+  ['amne=annat', false],
+  ['amne=tidrapportering&amne=annat', false],
+  ['amne=annat&amne=tidrapportering', false],
+  ['amne=tidrapportering&amne=tidrapportering', false],
+  ['amne=tidrapportering&amne=', false],
+] as const)('märker bara ett entydigt demoämne för frågesträngen %s', async (query, expectedTopic) => {
+  const params = new URLSearchParams(query);
+  params.set('start', '23:14');
+  params.set('kund', 'Fiktiv');
+  history.replaceState({}, '', `/boka-demo?${params}`);
+  insert.mockResolvedValueOnce({ error: null });
+  const form = fillForm(cases.find(item => item.source === 'standalone_demo')!);
+  expect(Boolean(screen.queryByText(/Vi går igenom tidrapportering/))).toBe(expectedTopic);
+  fireEvent.submit(form);
+  await waitFor(() => expect(invoke).toHaveBeenCalledOnce());
+  const message = insert.mock.calls[0][0].message;
+  expect(message.includes('tidrapportering')).toBe(expectedTopic);
+  expect(message).not.toContain('23:14');
+  expect(message).not.toContain('Fiktiv');
+  expect(message).not.toContain('annat');
+  expect(invoke.mock.calls[0][1].body.templateData.message).toBe(message);
+});
