@@ -213,6 +213,8 @@ assert.ok(consignment.querySelector('main a[href^="https://data.riksdagen.se/"]'
 const tms = page('/transportledningssystem');
 assert.equal(tms.querySelectorAll('#pris h3').length, 4, 'Compare four ways to charge');
 assert.ok(tms.querySelectorAll('#pris a[href^="https://"]').length >= 3, 'Competitor prices need their source');
+const badge = page('/').querySelector('footer a[href="https://saaskatalogen.se/saas/auroratransport"]');
+assert.ok(badge && !badge.hasAttribute('rel'), 'SaaSkatalogen needs a plain link in the served homepage');
 const linked = new Set();
 for (const url of updated.keys()) {
   const path = new URL(url).pathname;

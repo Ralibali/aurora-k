@@ -58,12 +58,30 @@ export function MarketingHeader({ lang = 'sv', onBookDemo }: MarketingHeaderProp
   );
 }
 
+/** SaaSkatalogen checks this link in the served HTML. Keep the href and leave out rel="nofollow". */
+function SaasKatalogenBadge() {
+  return (
+    <a href="https://saaskatalogen.se/saas/auroratransport" style={{ display: 'inline-flex', alignItems: 'center', gap: 9, padding: '8px 12px', border: '1px solid #e7e4de', background: '#fff', color: '#0a121e', fontFamily: 'system-ui,-apple-system,sans-serif', textDecoration: 'none' }}>
+      <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" fill="#3d34e0" />
+        <rect x="8" y="9" width="16" height="3.6" fill="#fff" />
+        <rect x="8" y="15.2" width="11" height="3.6" fill="#fff" opacity=".7" />
+        <rect x="8" y="21.4" width="7" height="3.6" fill="#f59e0b" />
+      </svg>
+      <span style={{ display: 'grid', gap: 2 }}>
+        <span style={{ fontSize: 8, fontWeight: 700, letterSpacing: '.11em', textTransform: 'uppercase', color: '#566274' }}>Listad på</span>
+        <span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1 }}>SaaSkatalogen.se</span>
+      </span>
+    </a>
+  );
+}
+
 export function MarketingFooter({ lang = 'sv' }: { lang?: Lang }) {
   const copy = (sv: string, en: string) => lang === 'en' ? en : sv;
   return (
     <footer className="marketing-footer">
       <div className="marketing-container marketing-footer-main">
-        <div className="marketing-footer-brand"><Link to={lang === 'en' ? '/en' : '/'} aria-label={copy('Aurora Transport – startsida', 'Aurora Transport – home')}><AuroraBrand tone="inverse" /></Link><p>{copy('Ordning på körningarna.\nUtrymme för resten.', 'Your working day, in order.\nRoom for everything else.')}</p><a href="mailto:info@auroramedia.se">info@auroramedia.se</a></div>
+        <div className="marketing-footer-brand"><Link to={lang === 'en' ? '/en' : '/'} aria-label={copy('Aurora Transport – startsida', 'Aurora Transport – home')}><AuroraBrand tone="inverse" /></Link><p>{copy('Ordning på körningarna.\nUtrymme för resten.', 'Your working day, in order.\nRoom for everything else.')}</p><a href="mailto:info@auroramedia.se">info@auroramedia.se</a><div style={{ marginTop: 16 }}><SaasKatalogenBadge /></div></div>
         <nav aria-label={copy('Produkten', 'Product')}><h3>{copy('Produkten', 'Product')}</h3><Link to={copy('/tjanster', '#funktioner')}>{copy('Alla funktioner', 'All features')}</Link><Link to={copy('/transportplanering', '#dispatch')}>{copy('Transportplanering', 'Transport planning')}</Link><Link to={copy('/kororder-app', '#korplan')}>{copy('Körorder i appen', 'Mobile job orders')}</Link><Link to={copy('/tidrapportering-transport', '#korplan')}>{copy('Tidrapportering', 'Time reporting')}</Link>{lang === 'sv' && <><Link to="/digital-foljesedel">Digital följesedel</Link><Link to="/fortnox">Fakturautkast i Fortnox</Link></>}<Link to={lang === 'en' ? '/en#pris' : priceGuide}>{copy('Pris', 'Pricing')}</Link></nav>
         {lang === 'sv' && <nav aria-label="För er verksamhet"><h3>För er verksamhet</h3><Link to="/akeri-system">Åkerisystem</Link><Link to="/budtjanst-app">App för budtjänst</Link><Link to="/transportbemanning">Transportbemanning</Link><Link to="/dispatch-system">Dispatchsystem</Link></nav>}
         <nav aria-label={copy('Lär dig mer', 'Learn more')}><h3>{copy('Lär dig mer', 'Learn more')}</h3><Link to={copy('/blogg', '#faq')}>{copy('Kunskapsbank', 'FAQ')}</Link>{lang === 'sv' && <><Link to="/transportledningssystem">Vad är ett transportledningssystem?</Link><Link to="/fraktsedel-mall">Mall för fraktsedel</Link><Link to="/foljesedel-mall">Mall för följesedel</Link></>}<Link to={lang === 'sv' ? buyerGuide : '#flode'}>{copy('Jämför systemen', 'Getting started')}</Link><Link to={copy('/om-oss', '#om-aurora')}>{copy('Om Aurora', 'About Aurora')}</Link><Link to={copy('/kontakt', 'mailto:info@auroramedia.se')}>{copy('Kontakt', 'Contact')}</Link><Link to={lang === 'en' ? '/en/book' : '/boka-demo'}>{copy('Boka en demo', 'Book a demo')}</Link></nav>
