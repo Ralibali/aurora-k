@@ -92,7 +92,7 @@ for (const [doc, lang] of [[home, 'sv'], [page('/en'), 'en']]) {
 // The buying guides must be readable before the client bundle has loaded.
 for (const path of [
   '/tjanster', '/transportledningssystem', '/budtjanst-app', '/akeri-system', '/dispatch-system',
-  '/transportplanering', '/digital-foljesedel', '/kororder-app', '/transportbemanning',
+  '/transportplanering', '/digital-foljesedel', '/kororder-app', '/transportbemanning', '/program-containeruthyrning',
 ]) {
   const doc = page(path);
   assert.ok(doc.querySelectorAll('#root h2').length >= 2, path + ' missing the full guide');

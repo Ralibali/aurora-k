@@ -96,7 +96,8 @@ export default function AkeriSystemPage() {
                 </div>
               ))}
             </dl>
-            <p className="mt-6 leading-7 text-muted-foreground">Läs mer om <Link className={link} to="/tidrapportering-transport">tidrapportering för förare</Link>, <Link className={link} to="/digital-foljesedel">digital följesedel</Link> och <Link className={link} to="/fortnox">fakturautkast i Fortnox</Link>.</p>
+            <p className="mt-6 leading-7 text-muted-foreground">Ställer ni ut containrar? <Link className={link} to="/program-containeruthyrning">Se hur ni håller reda på var de står</Link>.</p>
+            <p className="mt-3 leading-7 text-muted-foreground">Läs mer om <Link className={link} to="/tidrapportering-transport">tidrapportering för förare</Link>, <Link className={link} to="/digital-foljesedel">digital följesedel</Link> och <Link className={link} to="/fortnox">fakturautkast i Fortnox</Link>.</p>
           </div>
         </section>
 

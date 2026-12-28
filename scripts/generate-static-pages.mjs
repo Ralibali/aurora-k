@@ -48,6 +48,7 @@ const STATIC_PAGES = [
   { route: "/alystra-alternativ", component: "BuyerComparisonPage" },
   { route: "/budtjanst-app", component: "BudtjanstAppPage" },
   { route: "/akeri-system", component: "AkeriSystemPage" },
+  { route: "/program-containeruthyrning", component: "ContaineruthyrningPage" },
   { route: "/dispatch-system", component: "DispatchSystemPage" },
   { route: "/transportplanering", component: "TransportplaneringPage" },
   { route: "/digital-foljesedel", component: "DigitalFoljesedelPage" },

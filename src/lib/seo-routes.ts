@@ -28,6 +28,7 @@ export const SEO_ROUTES: SeoRoute[] = [
   { path: "/alystra-alternativ", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
   { path: "/budtjanst-app", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-28" },
   { path: "/akeri-system", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-28" },
+  { path: "/program-containeruthyrning", priority: "0.9", changefreq: "monthly", lastmod: "2026-12-28" },
   { path: "/dispatch-system", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
   { path: "/kororder-app", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-28" },
   { path: "/transportbemanning", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-23" },

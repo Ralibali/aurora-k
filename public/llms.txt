@@ -16,6 +16,7 @@ Aurora Transport är en molnbaserad SaaS-plattform byggd av Aurora Media AB. Sys
 - [Fraktsedel mall](/fraktsedel-mall): Gratis mall för inrikes fraktsedel som PDF, med lagens krav.
 - [Följesedel mall](/foljesedel-mall): Gratis mall för följesedel som PDF, med exempel.
 - [Transportbemanning](/transportbemanning): Förare, uppdrag och tider för bemanningsbolag.
+- [Program för containeruthyrning](/program-containeruthyrning): Register över containrar med plats, status, historik och QR-etiketter. Ingen GPS på containern.
 - [Dispatchsystem](/dispatch-system): Dispatch för förare och uppdrag.
 - [Budtjänst-app](/budtjanst-app): Förarapp och dispatch för budfirmor.
 - [Tidrapportering för transport](/tidrapportering-transport): Tidrapport i mobilen, vad den ska innehålla enligt Transportstyrelsen och en räknare för timmar efter rast.

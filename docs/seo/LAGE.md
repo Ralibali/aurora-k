@@ -98,3 +98,9 @@ Tabellen återger läget den 2 december. Se den daterade uppföljningen ovan fö
 | Cykelhjälpen | cykelhjalpen.se (repo) | cykelhjalpen (V) | vercel.json (T) | ? | Affärsmodellen ska kontrolleras först |
 
 "repo" betyder att domänen kommer från canonical i repot men inte är kontrollerad live i dag.
+
+## Containeruthyrning, 28 december 2026
+
+`/program-containeruthyrning` säljer containerregistret. Sidan är byggd för "program för containeruthyrning". Volymen är okänd hos ChatSEO, men det är den enda av tio prövade sökningar där ett program ligger överst. "Spåra container" har 70 sökningar i månaden men gäller sjöfrakt. "Containersystem" och "containerhantering" har 10 var och gäller utrustning och hamnar.
+
+Låt sidan vara till slutet av mars. Rätta sakfel direkt, till exempel när kontoret får flera inloggningar.

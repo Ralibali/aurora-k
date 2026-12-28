@@ -7,6 +7,7 @@ import About from './AboutPage';
 import Akeri from './AkeriSystemPage';
 import Bud from './BudtjanstAppPage';
 import BuyerComparison from './BuyerComparisonPage';
+import Containrar from './ContaineruthyrningPage';
 import Coredination from './CoredinationAlternativPage';
 import Dispatch from './DispatchSystemPage';
 import Foljesedel from './DigitalFoljesedelPage';
@@ -38,7 +39,7 @@ function page(Page: ComponentType, path = '/') {
 }
 
 describe('public marketing promises', () => {
-  it.each([Akeri, Bud, Dispatch, Foljesedel, Planning, Staffing, Tms, Services, Coredination])(
+  it.each([Akeri, Bud, Containrar, Dispatch, Foljesedel, Planning, Staffing, Tms, Services, Coredination])(
     '%s includes both fees and a card-free trial in the first section',
     Page => {
       const main = page(Page);

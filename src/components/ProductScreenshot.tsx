@@ -9,6 +9,16 @@ const shots = {
     alt: 'Fakturaunderlag med en körning som behöver granskas eftersom en underskrift saknas.',
     caption: 'När underskriften saknas hamnar uppdraget under Att granska.',
   },
+  containers: {
+    src: '/images/produkt/containrar.webp',
+    alt: 'Lista över containrar med nummer, status, plats, kund och antal dagar på plats.',
+    caption: 'Kontoret ser var varje container står och hur länge den har stått där.',
+  },
+  container: {
+    src: '/images/produkt/container-forare.webp',
+    alt: 'En container i förarens mobil med plats, kund, projektnummer och knappen Hämta.',
+    caption: 'Föraren skannar etiketten och väljer vad som har hänt.',
+  },
   driver: {
     src: '/images/tidrapport/starta-korning.webp',
     alt: 'Öppet uppdrag med adresser och knappen Starta körning i förarens mobil.',
@@ -30,7 +40,7 @@ function guideScreenshot(slug: string): keyof typeof shots {
 
 export function ProductScreenshot({ view, embedded = false }: { view: keyof typeof shots; embedded?: boolean }) {
   const shot = shots[view];
-  const mobile = view === 'driver' || view === 'hours';
+  const mobile = view === 'driver' || view === 'hours' || view === 'container';
   return (
     <figure className={embedded ? 'picture' : 'picture mx-auto my-10 w-full max-w-5xl'}>
       <a href={shot.src} target="_blank" rel="noopener noreferrer" aria-label={shot.alt + ' Öppna i full storlek i ny flik.'}>
