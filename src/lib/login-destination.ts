@@ -10,7 +10,9 @@ export function loginDestination(from: unknown, access: AccountAccess): string {
     const area = url.pathname.split('/')[1];
     const allowed = (area === 'platform' && access.isPlatformAdmin)
       || (area === 'admin' && access.role === 'admin')
-      || (area === 'driver' && access.role === 'driver');
+      || (area === 'driver' && access.role === 'driver')
+      // A scanned container label. The page sends each role to its own view.
+      || (area === 'c' && access.role !== null);
     return allowed ? `${url.pathname}${url.search}${url.hash}` : fallback;
   } catch { return fallback; }
 }

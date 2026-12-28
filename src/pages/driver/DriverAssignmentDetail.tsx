@@ -1,4 +1,5 @@
 import AssignmentDeviations from '@/components/AssignmentDeviations';
+import { DriverJobContainers } from '@/features/containers/DriverJobContainers';
 import { DriverVehicleCheck } from '@/features/vehicle-checks/DriverVehicleCheck';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -144,6 +145,8 @@ export default function DriverAssignmentDetail() {
             {assignment.actual_start && assignment.actual_stop && <InfoRow icon={CheckCircle2} label="Varaktighet">{calculateDuration(assignment.actual_start, assignment.actual_stop)}</InfoRow>}
           </CardContent>
         </Card>
+
+        <DriverJobContainers assignment={assignment} />
 
         <DriverVehicleCheck key={`${assignment.id}:${a.vehicle_id ?? ''}`} assignmentId={assignment.id} vehicleId={a.vehicle_id} vehicleName={[a.vehicle?.name, a.vehicle?.registration_number].filter(Boolean).join(' · ')} canReport={!isClosed} />
 

@@ -50,6 +50,8 @@ const AdminLiveMap = lazy(() => import("./pages/admin/AdminLiveMap"));
 const AdminCalendar = lazy(() => import("./pages/admin/AdminCalendar"));
 const AdminArticles = lazy(() => import("./pages/admin/AdminArticles"));
 const AdminVehicles = lazy(() => import("./pages/admin/AdminVehicles"));
+const AdminContainers = lazy(() => import("./pages/admin/AdminContainers"));
+const AdminContainerDetail = lazy(() => import("./pages/admin/AdminContainerDetail"));
 const AdminTelematics = lazy(() => import("./pages/admin/AdminTelematics"));
 const AdminOrders = lazy(() => import("./pages/admin/AdminOrders"));
 const AdminOrderTemplates = lazy(() => import("./pages/admin/AdminOrderTemplates"));
@@ -70,6 +72,9 @@ const AdminRecurringSeries = lazy(() => import("./pages/admin/AdminRecurringSeri
 const CustomerPortal = lazy(() => import("./pages/CustomerPortal"));
 const DriverAssignments = lazy(() => import("./pages/driver/DriverAssignments"));
 const DriverAssignmentDetail = lazy(() => import("./pages/driver/DriverAssignmentDetail"));
+const DriverContainers = lazy(() => import("./pages/driver/DriverContainers"));
+const DriverContainerDetail = lazy(() => import("./pages/driver/DriverContainerDetail"));
+const ContainerLinkPage = lazy(() => import("./pages/ContainerLinkPage"));
 const DriverProfile = lazy(() => import("./pages/driver/DriverProfile"));
 const DriverTimeReport = lazy(() => import("./pages/driver/DriverTimeReport"));
 const DriverInvoices = lazy(() => import("./pages/driver/DriverInvoices"));
@@ -150,6 +155,7 @@ const App = () => (
                   <Route path="/onboarding" element={<OnboardingPage />} />
                   <Route path="/join" element={<JoinPage />} />
                   <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                  <Route path="/c/:id" element={<ProtectedRoute><ContainerLinkPage /></ProtectedRoute>} />
                   <Route path="/portal" element={<CustomerPortal />} />
                   <Route path="/reset-password" element={<ResetPasswordPage />} />
                   <Route path="/integrations/fortnox/callback" element={<FortnoxCallbackPage />} />
@@ -182,6 +188,8 @@ const App = () => (
                     <Route path="calendar" element={<AdminCalendar />} />
                     <Route path="articles" element={<AdminArticles />} />
                     <Route path="vehicles" element={<AdminVehicles />} />
+                    <Route path="containers" element={<AdminContainers />} />
+                    <Route path="containers/:id" element={<AdminContainerDetail />} />
                     <Route path="telematics" element={<AdminTelematics />} />
                     <Route path="orders" element={<AdminOrders />} />
                     <Route path="order-templates" element={<AdminOrderTemplates />} />
@@ -215,6 +223,8 @@ const App = () => (
                     <Route path="assignments" element={<DriverAssignments />} />
                     <Route path="assignments/:id" element={<DriverAssignmentDetail />} />
                     <Route path="assignment/:id" element={<DriverAssignmentDetail />} />
+                    <Route path="containers" element={<DriverContainers />} />
+                    <Route path="containers/:id" element={<DriverContainerDetail />} />
                     <Route path="time-report" element={<DriverTimeReport />} />
                     <Route path="profile" element={<DriverProfile />} />
                     <Route path="invoices" element={<DriverInvoices />} />
