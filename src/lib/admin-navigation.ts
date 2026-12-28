@@ -3,7 +3,7 @@ import {
   Users, UserX, CheckSquare, Building, ShoppingCart, Inbox, ShieldCheck,
   Star, FileText, Package, Leaf, BarChart, TrendingUp,
   Bell, Globe, Code, Settings, Car, Satellite,
-  ClipboardList, FileImage, Smartphone, Shield, Repeat,
+  ClipboardList, Container, FileImage, Smartphone, Shield, Repeat,
 } from 'lucide-react';
 
 /* Primary items — always visible */
@@ -15,6 +15,7 @@ export const primarySections = [
       { title: 'Uppdrag', url: '/admin/assignments', icon: Briefcase },
       { title: 'Kalender', url: '/admin/calendar', icon: Calendar },
       { title: 'Karta', url: '/admin/live-map', icon: Map },
+      { title: 'Containrar', url: '/admin/containers', icon: Container },
     ],
   },
   {

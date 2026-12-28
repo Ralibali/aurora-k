@@ -1,6 +1,8 @@
 import { SwedishDateInput } from '@/components/ui/swedish-date-input';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useContainers } from '@/features/containers/use-containers';
+import { placeLabel, statusInfo } from '@/features/containers/container';
 import { Textarea } from '@/components/ui/textarea';
 import { serviceCategory, type AssignmentServiceDetails } from '@/lib/assignment-services';
 
@@ -12,6 +14,7 @@ interface Props {
 
 export function AssignmentServiceFields({ service, value, onChange }: Props) {
   const category = serviceCategory(service);
+  const { data: containers } = useContainers();
   if (!category) return null;
   const field = (key: keyof AssignmentServiceDetails, label: string, placeholder: string, type = 'text') => (
     <div className="space-y-2" key={key}>
@@ -20,6 +23,7 @@ export function AssignmentServiceFields({ service, value, onChange }: Props) {
         <SwedishDateInput id={`service-${key}`} type="date" value={value[key]}
           onValueChange={date => onChange({ ...value, [key]: date })} />
       ) : <Input id={`service-${key}`} type={type} min={type === 'number' ? '0' : undefined} step={type === 'number' ? 'any' : undefined}
+        list={key === 'containerId' || key === 'returnContainerId' ? 'known-containers' : undefined}
         value={value[key]} onChange={event => onChange({ ...value, [key]: event.target.value })} placeholder={placeholder} />}
     </div>
   );
@@ -31,6 +35,7 @@ export function AssignmentServiceFields({ service, value, onChange }: Props) {
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {category === 'container' ? <>
+          <datalist id="known-containers">{containers?.map(c => <option key={c.id} value={c.number}>{`${statusInfo[c.status].label}, ${placeLabel(c)}`}</option>)}</datalist>
           {field('containerId', service === 'Container – byte' ? 'Container ut – ID' : 'Container-ID', 'T.ex. C-024')}
           {service === 'Container – byte' && field('returnContainerId', 'Container in – ID', 'T.ex. C-018')}
           {field('volume', 'Volym (m³)', 'T.ex. 10', 'number')}

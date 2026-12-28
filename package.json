@@ -17,7 +17,7 @@
     "build:ios": "npm run build && npx cap sync ios",
     "editorial:check": "node --test scripts/customer-claims.test.mjs && node scripts/editorial-check.mjs",
     "prebuild": "npm run editorial:check",
-    "test:db": "node supabase/tests/launch-security.mjs && node supabase/tests/fortnox-integration.mjs && node supabase/tests/route-plan-freshness.mjs && node supabase/tests/order-to-invoice.mjs && node supabase/tests/vehicle-checks.mjs && node supabase/tests/lead-heard-about.mjs && node supabase/tests/recurring-assignments.mjs"
+    "test:db": "node supabase/tests/launch-security.mjs && node supabase/tests/fortnox-integration.mjs && node supabase/tests/route-plan-freshness.mjs && node supabase/tests/order-to-invoice.mjs && node supabase/tests/vehicle-checks.mjs && node supabase/tests/lead-heard-about.mjs && node supabase/tests/recurring-assignments.mjs && node supabase/tests/containers.mjs"
   },
   "dependencies": {
     "@capacitor/app": "^8.1.0",
@@ -77,6 +77,7 @@
     "leaflet": "^1.9.4",
     "lucide-react": "^0.462.0",
     "next-themes": "^0.3.0",
+    "qrcode-generator": "^2.0.4",
     "react": "^18.3.1",
     "react-day-picker": "^8.10.1",
     "react-dom": "^18.3.1",
