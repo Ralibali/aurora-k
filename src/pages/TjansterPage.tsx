@@ -10,17 +10,8 @@ import { MarketingFaq } from '@/components/MarketingFaq';
 import {
   Truck, MapPin, Smartphone, FileText, Users, BarChart3,
   Car, CalendarDays, Globe, Check, Zap } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 import { usePageMeta } from '@/lib/use-page-meta';
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i: number) => ({
-    opacity: 1, y: 0,
-    transition: { delay: i * 0.08, duration: 0.5, ease: 'easeOut' as const },
-  }),
-};
 
 const services = [
   {
@@ -130,24 +121,24 @@ function Hero() {
   return (
     <section className="pt-20 pb-20 bg-background">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
-        <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="inline-flex px-4 py-1.5 rounded-full bg-primary/10 text-sm font-medium text-primary mb-6">
+        <span className="inline-flex px-4 py-1.5 rounded-full bg-primary/10 text-sm font-medium text-primary mb-6">
           Fast pris per företag · Obegränsat antal förare
-        </motion.span>
-        <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-4xl sm:text-5xl font-bold text-foreground leading-tight mb-6">
+        </span>
+        <h1 className="text-4xl sm:text-5xl font-bold text-foreground leading-tight mb-6">
           Allt du behöver för att driva ditt åkeri — i ett system.
-        </motion.h1>
-        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="text-xl text-muted-foreground leading-relaxed mb-8 max-w-2xl mx-auto">
+        </h1>
+        <p className="text-xl text-muted-foreground leading-relaxed mb-8 max-w-2xl mx-auto">
           Aurora Transport digitaliserar hela kedjan från order till faktura. Planera på kontoret, följ upp körningen i mobilen och samla underlaget till fakturan.
-        </motion.p>
+        </p>
         <MarketingOffer />
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="flex flex-col sm:flex-row gap-3 justify-center">
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Button size="lg" asChild className="px-8 py-6 text-base font-semibold">
             <Link to="/register">Kom igång</Link>
           </Button>
           <Button size="lg" variant="outline" asChild className="px-8 py-6 text-base font-semibold">
             <Link to="/boka-demo">Boka en genomgång</Link>
           </Button>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
@@ -157,32 +148,26 @@ function ServicesGrid() {
   return (
     <section className="py-20 bg-secondary/30">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} className="text-center mb-14">
-          <motion.h2 custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
+        <div className="text-center mb-14">
+          <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
             Vad vi erbjuder
-          </motion.h2>
-          <motion.p custom={1} variants={fadeUp} className="text-lg text-muted-foreground max-w-2xl mx-auto">
+          </h2>
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             Åtta kraftfulla moduler — alla inkluderade i en fast månadsavgift.
-          </motion.p>
-        </motion.div>
+          </p>
+        </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
           {services.map((s, i) => (
-            <motion.div
+            <div
               key={s.title}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              custom={i}
-              variants={fadeUp}
-              className="bg-card rounded-[24px] border border-border p-6 hover:shadow-lg transition-shadow"
-            >
+              className="bg-card rounded-[24px] border border-border p-6 hover:shadow-lg transition-shadow">
               <div className="w-11 h-11 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
                 <s.icon className="h-5 w-5 text-primary" />
               </div>
               <h3 className="font-semibold text-foreground mb-2">{s.title}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>
@@ -194,16 +179,16 @@ function PricingSection() {
   return (
     <section className="py-20 bg-background">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} className="text-center mb-10">
-          <motion.h2 custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
+        <div className="text-center mb-10">
+          <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
             Enkel prissättning
-          </motion.h2>
-          <motion.p custom={1} variants={fadeUp} className="text-lg text-muted-foreground">
+          </h2>
+          <p className="text-lg text-muted-foreground">
             En plan. Allt inkluderat. Inga dolda avgifter.
-          </motion.p>
-        </motion.div>
+          </p>
+        </div>
 
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={2} variants={fadeUp} className="bg-card rounded-[24px] border border-border overflow-hidden shadow-sm">
+        <div className="bg-card rounded-[24px] border border-border overflow-hidden shadow-sm">
           {/* Header */}
           <div className="bg-[image:var(--panel)] p-6 text-center">
             <h3 className="text-xl font-bold">Aurora Transport</h3>
@@ -225,7 +210,7 @@ function PricingSection() {
             </Button>
             <p className="text-xs text-muted-foreground mt-3">Ingen bindningstid. Avsluta när du vill.</p>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
@@ -235,31 +220,25 @@ function Advantages() {
   return (
     <section className="py-20 bg-secondary/30">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} className="text-center mb-10">
-          <motion.h2 custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
+        <div className="text-center mb-10">
+          <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
             Varför välja Aurora Transport?
-          </motion.h2>
-          <motion.p custom={1} variants={fadeUp} className="text-lg text-muted-foreground">
+          </h2>
+          <p className="text-lg text-muted-foreground">
             Det här får ni med en prenumeration.
-          </motion.p>
-        </motion.div>
+          </p>
+        </div>
 
         <div className="grid sm:grid-cols-2 gap-4">
           {advantages.map((a, i) => (
-            <motion.div
+            <div
               key={i}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              custom={i}
-              variants={fadeUp}
-              className="flex items-start gap-3 bg-card rounded-[24px] border border-border p-5"
-            >
+              className="flex items-start gap-3 bg-card rounded-[24px] border border-border p-5">
               <div className="mt-0.5 w-6 h-6 rounded-full bg-[hsl(var(--success))]/10 flex items-center justify-center flex-shrink-0">
                 <Check className="h-3.5 w-3.5 text-[hsl(var(--success))]" />
               </div>
               <span className="text-foreground font-medium">{a}</span>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>
@@ -271,29 +250,23 @@ function OnboardingSteps() {
   return (
     <section className="py-20 bg-background">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} className="text-center mb-12">
-          <motion.h2 custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
             Så kommer ni igång
-          </motion.h2>
-        </motion.div>
+          </h2>
+        </div>
 
         <div className="space-y-6">
           {steps.map((s, i) => (
-            <motion.div
+            <div
               key={s.num}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              custom={i}
-              variants={fadeUp}
-              className="flex gap-5"
-            >
+              className="flex gap-5">
               <div className="dots w-9 shrink-0 text-[48px]">{s.num}</div>
               <div>
                 <h3 className="font-semibold text-foreground mb-1">{s.title}</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">{s.desc}</p>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>
@@ -316,18 +289,18 @@ function FaqSection() {
   return (
     <section className="py-20 bg-secondary/30">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} className="text-center mb-10">
-          <motion.h2 custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
+        <div className="text-center mb-10">
+          <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
             Vanliga frågor
-          </motion.h2>
-          <motion.p custom={1} variants={fadeUp} className="text-lg text-muted-foreground">
+          </h2>
+          <p className="text-lg text-muted-foreground">
             Svar på det vi oftast får höra.
-          </motion.p>
-        </motion.div>
+          </p>
+        </div>
 
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={2} variants={fadeUp}>
+        <div>
           <MarketingFaq items={faqs} />
-        </motion.div>
+        </div>
       </div>
     </section>
   );
@@ -337,22 +310,22 @@ function DemoSection() {
   return (
     <section className="py-16 bg-primary/5">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }}>
-          <motion.div custom={0} variants={fadeUp} className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-sm font-medium text-primary mb-6">
+        <div>
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-sm font-medium text-primary mb-6">
             <Zap className="h-4 w-4" /> Ingen registrering krävs
-          </motion.div>
-          <motion.h2 custom={1} variants={fadeUp} className="text-2xl sm:text-3xl font-bold text-foreground mb-3">
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-3">
             Testa demo — helt gratis
-          </motion.h2>
-          <motion.p custom={2} variants={fadeUp} className="text-muted-foreground mb-8 max-w-lg mx-auto">
+          </h2>
+          <p className="text-muted-foreground mb-8 max-w-lg mx-auto">
             Utforska systemet med exempeldata. Logga in som admin eller förare och se hur Aurora Transport fungerar i praktiken.
-          </motion.p>
-          <motion.div custom={3} variants={fadeUp}>
+          </p>
+          <div>
             <Button size="lg" variant="outline" asChild className="px-8 py-5 text-base font-semibold">
               <Link to="/demo">Öppna demo</Link>
             </Button>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -362,17 +335,17 @@ function FinalCta() {
   return (
     <section className="py-20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold mb-4">
+        <h2 className="text-3xl sm:text-4xl font-bold mb-4">
           Redo att digitalisera ert åkeri?
-        </motion.h2>
-        <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-muted-foreground mb-8">
+        </h2>
+        <p className="text-muted-foreground mb-8">
           {SUBSCRIPTION_PRICE} Ingen bindningstid.
-        </motion.p>
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={2} variants={fadeUp}>
+        </p>
+        <div>
           <Button size="lg" asChild className="px-10 py-6 text-base font-semibold">
             <Link to="/register">Skapa ditt konto nu</Link>
           </Button>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

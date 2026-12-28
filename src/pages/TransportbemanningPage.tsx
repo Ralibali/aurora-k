@@ -6,17 +6,11 @@ import { Link } from 'react-router-dom';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Truck, CircleCheck as CheckCircle2, Users, CalendarClock, FileSpreadsheet, Building2, BadgeCheck, Zap } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { MarketingFaq } from '@/components/MarketingFaq';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 import { usePageMeta } from '@/lib/use-page-meta';
 import { LeadFormModal } from '@/components/LeadFormModal';
 import { track } from '@/lib/track';
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.06, duration: 0.5, ease: 'easeOut' as const } }),
-};
 
 const faqs = [
   { q: 'Passar det för bemanning och inte bara åkerier?', a: 'Ja. Aurora Transport hanterar både egna uppdrag och uthyrda förare — förarpool, tillgänglighet, tidrapporter och kundportal är byggda för bemanningsflödet.' },
@@ -83,12 +77,12 @@ export default function TransportbemanningPage() {
           <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Byggt för bemanningsvardagen</h2>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             {features.map((f, i) => (
-              <motion.div key={f.title} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={i}
+              <div key={f.title}
                 className="rounded-[24px] border border-border bg-background p-6">
                 <f.icon className="h-6 w-6 text-primary" />
                 <h3 className="mt-4 font-semibold">{f.title}</h3>
                 <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{f.text}</p>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>

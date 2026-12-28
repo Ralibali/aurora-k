@@ -53,6 +53,8 @@ const STATIC_PAGES = [
   { route: "/digital-foljesedel", component: "DigitalFoljesedelPage" },
   { route: "/kororder-app", component: "KororderAppPage" },
   { route: "/transportbemanning", component: "TransportbemanningPage" },
+  { route: "/fraktsedel-mall", component: "FraktsedelMallPage" },
+  { route: "/foljesedel-mall", component: "FoljesedelMallPage" },
   { route: "/om-oss", component: "AboutPage" },
   { route: "/kontakt", component: "ContactPage" },
   { route: "/blogg", component: "BlogIndex" },

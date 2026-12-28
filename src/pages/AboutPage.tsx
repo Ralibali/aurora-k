@@ -4,7 +4,6 @@ import { TRIAL_DAYS } from '@/lib/trial';
 import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -14,14 +13,6 @@ import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 import { usePageMeta } from '@/lib/use-page-meta';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i: number) => ({
-    opacity: 1, y: 0,
-    transition: { delay: i * 0.08, duration: 0.5, ease: 'easeOut' as const },
-  }),
-};
 
 const values = [
   { icon: Truck, title: 'För transportbranschen', desc: 'Vi bygger för åkerier, budföretag och bemanningsföretag som vill samla körningar, tider och leveransbevis.' },
@@ -97,25 +88,21 @@ export default function AboutPage() {
       {/* Hero */}
       <section className="py-20 md:py-28">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <motion.h1
-            className="text-3xl md:text-5xl font-extrabold tracking-tight mb-6"
-            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
-          >
+          <h1
+            className="text-3xl md:text-5xl font-extrabold tracking-tight mb-6">
             Vi digitaliserar Sveriges transportbransch
-          </motion.h1>
-          <motion.p
-            className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto"
-            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }}
-          >
+          </h1>
+          <p
+            className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
             Aurora Transport är byggt av Aurora Media AB – ett svenskt teknikbolag med passion för att göra vardagen enklare för transportföretag, åkerier och budföretag i hela Norden.
-          </motion.p>
+          </p>
         </div>
       </section>
 
       {/* About section */}
       <section className="py-16 bg-card border-y border-border">
         <div className="max-w-4xl mx-auto px-4 space-y-8">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={0}>
+          <div>
             <div className="flex items-center gap-3 mb-4">
               <Building2 className="w-6 h-6 text-primary" />
               <h2 className="text-2xl font-bold">Om Aurora Media AB</h2>
@@ -134,14 +121,14 @@ export default function AboutPage() {
                 Läs våra <Link className="underline" to={TERMS_PATH}>allmänna villkor</Link> eller <Link className="underline" to="/vad-kostar-transportledningssystem">räkna på första året</Link>.
               </p>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* Vision */}
       <section className="py-16">
         <div className="max-w-4xl mx-auto px-4 space-y-8">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={0}>
+          <div>
             <div className="flex items-center gap-3 mb-4">
               <Globe className="w-6 h-6 text-primary" />
               <h2 className="text-2xl font-bold">Vår vision</h2>
@@ -157,26 +144,22 @@ export default function AboutPage() {
                 Vi bygger Aurora Transport för små svenska åkerier och bemanningsföretag. Läs <Link className="underline" to="/akeri-system">vad åkerisystemet klarar</Link> och <Link className="underline" to="/transportledningssystem">vad ett transportledningssystem är</Link>. Varje funktion vi bygger löser ett verkligt problem som åkeriägare, trafikledare och förare möter i sin vardag. Det är så vi skiljer oss från generella projektverktyg och dyra enterprise-lösningar.
               </p>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* Values */}
       <section className="py-16 bg-card border-y border-border">
         <div className="max-w-5xl mx-auto px-4">
-          <motion.h2
-            className="text-2xl font-bold text-center mb-12"
-            initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={0}
-          >
+          <h2
+            className="text-2xl font-bold text-center mb-12">
             Det vi står för
-          </motion.h2>
+          </h2>
           <div className="grid sm:grid-cols-2 gap-8">
             {values.map((v, i) => (
-              <motion.div
+              <div
                 key={v.title}
-                className="flex gap-4"
-                initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={i}
-              >
+                className="flex gap-4">
                 <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
                   <v.icon className="w-6 h-6 text-primary" />
                 </div>
@@ -184,7 +167,7 @@ export default function AboutPage() {
                   <h3 className="font-semibold text-lg mb-1">{v.title}</h3>
                   <p className="text-muted-foreground text-sm leading-relaxed">{v.desc}</p>
                 </div>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
@@ -193,7 +176,7 @@ export default function AboutPage() {
       {/* SEO block */}
       <section className="py-16">
         <div className="max-w-4xl mx-auto px-4">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={0}>
+          <div>
             <h2 className="text-2xl font-bold mb-6">Så fungerar underlag och personuppgifter</h2>
             <div className="prose prose-lg max-w-none text-muted-foreground space-y-4">
               <p>
@@ -209,22 +192,21 @@ export default function AboutPage() {
                 Kontakta oss för information om var uppgifterna behandlas och vilka skyddsåtgärder som gäller.
               </p>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* Contact Form */}
       <section className="py-20 bg-card border-y border-border" id="kontakt">
         <div className="max-w-2xl mx-auto px-4">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={0} className="text-center mb-10">
+          <div className="text-center mb-10">
             <h2 className="text-2xl md:text-3xl font-bold mb-3">Kontakta oss</h2>
             <p className="text-muted-foreground text-lg">
               Har du frågor, vill boka en demo eller bara veta mer? Fyll i formuläret så återkommer vi.
             </p>
-          </motion.div>
+          </div>
 
-          <motion.form
-            initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={1}
+          <form
             onSubmit={async (e) => {
               e.preventDefault();
               const form = e.currentTarget;
@@ -257,8 +239,7 @@ export default function AboutPage() {
                 setSubmitting(false);
               }
             }}
-            className="space-y-5 bg-background rounded-[24px] p-6 md:p-8 border border-border shadow-sm"
-          >
+            className="space-y-5 bg-background rounded-[24px] p-6 md:p-8 border border-border shadow-sm">
             <div className="grid sm:grid-cols-2 gap-5">
               <div className="space-y-2">
                 <Label htmlFor="name">Namn *</Label>
@@ -284,7 +265,7 @@ export default function AboutPage() {
             <p className="text-xs text-muted-foreground text-center">
               Du kan också nå oss direkt på <a href="mailto:info@auroramedia.se" className="text-primary hover:underline">info@auroramedia.se</a>
             </p>
-          </motion.form>
+          </form>
         </div>
       </section>
 

@@ -55,6 +55,8 @@ const STATIC_ROUTES = [
   { path: "/digital-foljesedel", priority: "0.8", changefreq: "monthly" },
   { path: "/kororder-app", priority: "0.8", changefreq: "monthly" },
   { path: "/transportbemanning", priority: "0.8", changefreq: "monthly" },
+  { path: "/fraktsedel-mall", priority: "0.8", changefreq: "monthly" },
+  { path: "/foljesedel-mall", priority: "0.8", changefreq: "monthly" },
   { path: "/om-oss", priority: "0.5", changefreq: "yearly" },
   { path: "/kontakt", priority: "0.6", changefreq: "yearly" },
   { path: "/privacy", priority: "0.3", changefreq: "yearly" },

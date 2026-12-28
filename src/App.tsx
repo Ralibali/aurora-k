@@ -21,19 +21,11 @@ import AuthConfirmationPage from "@/pages/AuthConfirmationPage";
 
 import { StandaloneDemoPage } from './components/MobileConversionShell';
 import LandingPage from "./pages/LandingPageV3";
-const FortnoxPage = lazy(() => import("./pages/FortnoxPage"));
+import { publicPages } from "./public-pages";
 const PublicBookingPage = lazy(() => import("./pages/PublicBookingPage"));
 const PublicDemoPage = lazy(() => import("./pages/PublicDemoPage"));
 const PublicTrackingPage = lazy(() => import("./pages/PublicTrackingPage"));
-const TransportledningssystemPage = lazy(() => import("./pages/TransportledningssystemPage"));
-const TidrapporteringTransportPage = lazy(() => import("./pages/TidrapporteringTransportPage"));
-const VadKostarTransportledningssystemPage = lazy(() => import("./pages/VadKostarTransportledningssystemPage"));
-const CoredinationAlternativPage = lazy(() => import("./pages/CoredinationAlternativPage"));
-const BuyerComparisonPage = lazy(() => import("./pages/BuyerComparisonPage"));
-const KonkurrentAlternativPage = lazy(() => import("./pages/KonkurrentAlternativPage"));
-const TjansterPage = lazy(() => import("./pages/TjansterPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
-const ContactPage = lazy(() => import("./pages/ContactPage"));
 const OnboardingPage = lazy(() => import("./pages/OnboardingPage"));
 const JoinPage = lazy(() => import("./pages/JoinPage"));
 const ForgotPasswordPage = lazy(() => import("./pages/ForgotPasswordPage"));
@@ -87,32 +79,6 @@ const PlatformSupport = lazy(() => import("./pages/platform/PlatformSupport"));
 const PlatformAnnouncements = lazy(() => import("./pages/platform/PlatformAnnouncements"));
 const PlatformRevenue = lazy(() => import("./pages/platform/PlatformRevenue"));
 const PlatformLeads = lazy(() => import("./pages/platform/PlatformLeads"));
-const AboutPage = lazy(() => import("./pages/AboutPage"));
-const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
-const TermsPage = lazy(() => import("./pages/TermsPage"));
-const DpaPage = lazy(() => import("./pages/DpaPage"));
-const BudtjanstAppPage = lazy(() => import("./pages/BudtjanstAppPage"));
-const AkeriSystemPage = lazy(() => import("./pages/AkeriSystemPage"));
-const TransportplaneringPage = lazy(() => import("./pages/TransportplaneringPage"));
-const DigitalFoljesedelPage = lazy(() => import("./pages/DigitalFoljesedelPage"));
-const KororderAppPage = lazy(() => import("./pages/KororderAppPage"));
-const TransportbemanningPage = lazy(() => import("./pages/TransportbemanningPage"));
-const DispatchSystemPage = lazy(() => import("./pages/DispatchSystemPage"));
-const AdsBudtjanstPage = lazy(() => import("./pages/AdsBudtjanstPage"));
-const AdsAkeriPage = lazy(() => import("./pages/AdsAkeriPage"));
-const AdsTransportPage = lazy(() => import("./pages/AdsTransportPage"));
-const AdsFlottaPage = lazy(() => import("./pages/AdsFlottaPage"));
-const EditorialBlogPost = lazy(() => import("./pages/blog/EditorialBlogPost"));
-const BlogIndex = lazy(() => import("./pages/BlogIndex"));
-const BlogBastaDispatch = lazy(() => import("./pages/blog/BlogBastaDispatch"));
-const BlogDigitaliseraBudtjanst = lazy(() => import("./pages/blog/BlogDigitaliseraBudtjanst"));
-const BlogBastaTransportledningssystemSmaaAkerier = lazy(() => import("./pages/blog/BlogBastaTransportledningssystemSmaaAkerier"));
-const BlogDispatchAppForare = lazy(() => import("./pages/blog/BlogDispatchAppForare"));
-const BlogBemanningsbolag = lazy(() => import("./pages/blog/BlogBemanningsbolag"));
-const BlogTmsVsDispatch = lazy(() => import("./pages/blog/BlogTmsVsDispatch"));
-const BlogUtanBindningstid = lazy(() => import("./pages/blog/BlogUtanBindningstid"));
-const BlogDigitaltKororder = lazy(() => import("./pages/blog/BlogDigitaltKororder"));
-const BlogBytaDispatch = lazy(() => import("./pages/blog/BlogBytaDispatch"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -177,22 +143,10 @@ const App = () => (
                   <Route path="/track/:token" element={<PublicTrackingPage />} />
                   <Route path="/en" element={<LandingPage />} />
                   <Route path="/en/book" element={<LandingPage />} />
-                  <Route path="/transportledningssystem" element={<TransportledningssystemPage />} />
-                  <Route path="/tidrapportering-transport" element={<TidrapporteringTransportPage />} />
-                  <Route path="/vad-kostar-transportledningssystem" element={<VadKostarTransportledningssystemPage />} />
-                  <Route path="/coredination-alternativ" element={<CoredinationAlternativPage />} />
-                  <Route path="/opter-alternativ" element={<KonkurrentAlternativPage />} />
-                  <Route path="/workify-alternativ" element={<KonkurrentAlternativPage />} />
-                  <Route path="/hogia-transport-alternativ" element={<BuyerComparisonPage />} />
-                  <Route path="/pindeliver-alternativ" element={<BuyerComparisonPage />} />
-                  <Route path="/alystra-alternativ" element={<BuyerComparisonPage />} />
-                  <Route path="/tjanster" element={<TjansterPage />} />
-                  <Route path="/fortnox" element={<FortnoxPage />} />
                   <Route path="/pris" element={<Navigate to="/vad-kostar-transportledningssystem" replace />} />
                   <Route path="/priser" element={<Navigate to="/vad-kostar-transportledningssystem" replace />} />
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/register" element={<RegisterPage />} />
-                  <Route path="/kontakt" element={<ContactPage />} />
                   <Route path="/onboarding" element={<OnboardingPage />} />
                   <Route path="/join" element={<JoinPage />} />
                   <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -200,35 +154,11 @@ const App = () => (
                   <Route path="/reset-password" element={<ResetPasswordPage />} />
                   <Route path="/integrations/fortnox/callback" element={<FortnoxCallbackPage />} />
                   <Route path="/auth/confirm" element={<AuthConfirmationPage />} />
-                  <Route path="/om-oss" element={<AboutPage />} />
-                  <Route path="/privacy" element={<PrivacyPage />} />
-                  <Route path="/villkor" element={<TermsPage />} />
-                  <Route path="/personuppgiftsbitradesavtal" element={<DpaPage />} />
-                  <Route path="/budtjanst-app" element={<BudtjanstAppPage />} />
-                  <Route path="/akeri-system" element={<AkeriSystemPage />} />
-                  <Route path="/transportplanering" element={<TransportplaneringPage />} />
-                  <Route path="/digital-foljesedel" element={<DigitalFoljesedelPage />} />
-                  <Route path="/kororder-app" element={<KororderAppPage />} />
-                  <Route path="/transportbemanning" element={<TransportbemanningPage />} />
-                  <Route path="/dispatch-system" element={<DispatchSystemPage />} />
-                  <Route path="/ads/budtjanst" element={<AdsBudtjanstPage />} />
-                  <Route path="/ads/akeri" element={<AdsAkeriPage />} />
-                  <Route path="/ads/transport" element={<AdsTransportPage />} />
-                  <Route path="/ads/flotta" element={<AdsFlottaPage />} />
-                  <Route path="/blogg" element={<BlogIndex />} />
-                  <Route path="/blogg/:slug" element={<EditorialBlogPost />} />
-                  <Route path="/blogg/basta-dispatchsystemet-for-akeri-2026" element={<BlogBastaDispatch />} />
-                  <Route path="/blogg/hur-digitaliserar-man-sin-budtjanst" element={<BlogDigitaliseraBudtjanst />} />
                   <Route path="/blogg/vad-kostar-ett-transportledningssystem" element={<Navigate to="/vad-kostar-transportledningssystem" replace />} />
                   <Route path="/blogg/transportledningssystem-for-sma-akerier" element={<Navigate to="/transportledningssystem" replace />} />
-                  <Route path="/blogg/basta-transportledningssystemet-for-sma-akerier-2026" element={<BlogBastaTransportledningssystemSmaaAkerier />} />
                   <Route path="/blogg/transportledningssystem-for-sma-akeries" element={<Navigate to="/transportledningssystem" replace />} />
-                  <Route path="/blogg/dispatch-app-forare-transport" element={<BlogDispatchAppForare />} />
-                  <Route path="/blogg/bemanningsbolag-transport-system" element={<BlogBemanningsbolag />} />
-                  <Route path="/blogg/skillnad-tms-dispatch-system" element={<BlogTmsVsDispatch />} />
-                  <Route path="/blogg/transportapp-utan-bindningstid" element={<BlogUtanBindningstid />} />
-                  <Route path="/blogg/digitalt-korordrersystem-fordelar" element={<BlogDigitaltKororder />} />
-                  <Route path="/blogg/byta-dispatchsystem-guide" element={<BlogBytaDispatch />} />
+
+                  {publicPages.map(({ path, Component }) => <Route key={path} path={path} element={<Component />} />)}
 
                   <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><SubscriptionGuard><AdminShell /></SubscriptionGuard></ProtectedRoute>}>
                     <Route index element={<AdminDashboard />} />

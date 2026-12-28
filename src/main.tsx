@@ -5,6 +5,7 @@ import { registerSW } from "virtual:pwa-register";
 import { installConsentAwareErrorReporting } from "./lib/errorReporting";
 import App from "./App.tsx";
 import { FormAnalyticsObserver } from "./components/FormAnalyticsObserver";
+import { preloadPublicPage } from "./public-pages";
 import { StandaloneDemoPage } from "./components/MobileConversionShell";
 import { installPlausibleRouteGuard } from "./lib/analytics";
 import "./index.css";
@@ -54,15 +55,20 @@ if (shouldUseServiceWorker) {
   });
 }
 
-const root = createRoot(document.getElementById("root")!);
-
-if (window.location.pathname.replace(/\/$/, "") === "/boka-demo") {
-  root.render(<StandaloneDemoPage />);
-} else {
-  root.render(
-    <>
-      <App />
-      <FormAnalyticsObserver />
-    </>,
-  );
+function start() {
+  const root = createRoot(document.getElementById("root")!);
+  if (window.location.pathname.replace(/\/$/, "") === "/boka-demo") {
+    root.render(<StandaloneDemoPage />);
+  } else {
+    root.render(
+      <>
+        <App />
+        <FormAnalyticsObserver />
+      </>,
+    );
+  }
 }
+
+// Keep the prerendered page on screen until its code is here. If the code fails to
+// load, start anyway: the error page then tells the visitor what to do.
+void preloadPublicPage(window.location.pathname).catch(() => undefined).then(start);
