@@ -27,7 +27,6 @@ const missing = [
   'Hyran räknas inte ut per dygn. Ni ser antalet dagar och skriver beloppet på uppdraget.',
   'Det finns ingen karta med alla containrar samtidigt. Varje container har en egen kartlänk.',
   'Föraren behöver täckning för att spara en flytt.',
-  'Kontoret har en gemensam inloggning. Varje förare har sin egen.',
 ];
 
 const faqs = [
@@ -36,6 +35,7 @@ const faqs = [
   { q: 'Vad händer om etiketten går sönder?', a: 'Föraren söker på containerns nummer i stället. Kontoret kan skriva ut en ny etikett med samma kod.' },
   { q: 'Hur lägger vi in containrarna vi redan har?', a: 'Skriv första numret och antalet, till exempel C-001 och 100, så läggs alla till på en gång. Ni kan också klistra in en lista. Därefter anger ni plats för dem som står ute.' },
   { q: 'Måste förarna ladda ner en app?', a: 'Nej. Allt fungerar i mobilens webbläsare. Föraren kan lägga en genväg på hemskärmen.' },
+  { q: 'Kan flera på kontoret logga in?', a: 'Ja. Ägaren bjuder in kollegor med e-post och alla får en egen inloggning. I historiken syns vem som gjorde vad. Alla på kontoret har samma behörighet.' },
   { q: 'Fungerar det för flak och sjöcontainrar?', a: 'Ja, för allt som har ett nummer och flyttas mellan kunder, till exempel lastväxlarflak, liftdumprar och förrådscontainrar. Systemet spårar inte containrar på fartyg.' },
   { q: 'Vad kostar det?', a: `Containrarna ingår i Aurora Transport. ${SUBSCRIPTION_PRICE} Alla förare ingår och det finns ingen bindningstid.` },
 ];

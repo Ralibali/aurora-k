@@ -164,6 +164,17 @@ export function driverInviteEmail(data: {
   };
 }
 
+export function officeInviteEmail(data: { adminName: string; companyName: string; joinUrl: string }) {
+  const html = `
+    ${heading('Du har fått en egen inloggning')}
+    ${subheading(`${data.adminName} har bjudit in dig till kontoret på ${data.companyName} i Aurora Transport.`)}
+    ${paragraph('Du får samma behörighet som övriga på kontoret. Du kan planera uppdrag, se förare och kunder och ta fram fakturaunderlag.')}
+    ${button('Skapa ditt konto', data.joinUrl)}
+    ${smallText(`Länken gäller i 7 dagar. Känner du inte igen ${data.companyName}? Då kan du bortse från mejlet.`)}
+  `;
+  return { subject: `Din inloggning till ${data.companyName} i Aurora Transport`, html: layout(html) };
+}
+
 export function paymentFailedEmail(data: {
   firstName: string;
   portalUrl: string;

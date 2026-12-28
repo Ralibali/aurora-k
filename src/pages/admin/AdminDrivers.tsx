@@ -419,7 +419,8 @@ function InvitationsList({ companyId }: { companyId: string }) {
       .select('*')
       .eq('company_id', companyId)
       .order('created_at', { ascending: false });
-    setInvitations(data ?? []);
+    // Invitations to the office are listed under Inställningar, Användare.
+    setInvitations((data ?? []).filter(row => (row as { role?: string }).role !== 'admin'));
     setLoading(false);
   }, [companyId]);
 

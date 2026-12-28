@@ -77,6 +77,19 @@ Deno.serve(async (req) => {
       });
     }
 
+    // One administrator must not be able to take over another one's account.
+    if (user_id !== caller.id) {
+      const { data: targetAdmin, error: targetError } = await admin.from("user_roles")
+        .select("role").eq("user_id", user_id).eq("role", "admin").maybeSingle();
+      if (targetError) throw targetError;
+      if (targetAdmin) {
+        return new Response(JSON.stringify({ error: "Personen byter själv lösenord via Glömt lösenord på inloggningssidan." }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
     const { error } = await admin.auth.admin.updateUserById(user_id, { password });
     if (error) {
       return new Response(JSON.stringify({ error: error.message }), {

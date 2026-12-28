@@ -16,6 +16,7 @@ interface Invitation {
   name: string | null;
   company_id: string;
   company_name?: string;
+  role?: 'admin' | 'driver';
 }
 export default function JoinPage() {
   usePageMeta({ title: 'Gå med | Aurora Transport', description: '', canonical: 'https://auroratransport.se/join', noindex: true });
@@ -54,25 +55,8 @@ export default function JoinPage() {
         return;
       }
 
-      const inv = data as { id: string; email: string; name: string | null; company_id: string };
-
-      // Get company name (will work after sign-up, but try anyway)
-      let companyName = 'Okänt företag';
-      try {
-        const { data: company } = await supabase
-          .from('companies')
-          .select('name')
-          .eq('id', inv.company_id)
-          .single();
-        if (company?.name) companyName = company.name;
-      } catch {
-        // Företagsnamn är inte kritiskt — fortsätt med fallback.
-      }
-
-      setInvitation({
-        ...inv,
-        company_name: companyName,
-      });
+      const inv = data as unknown as Invitation;
+      setInvitation(inv);
       setName(inv.name || '');
       setLoading(false);
     })();
@@ -121,7 +105,7 @@ export default function JoinPage() {
       await refreshProfile();
 
       toast.success('Välkommen! Ditt konto är skapat.');
-      navigate('/driver', { replace: true });
+      navigate(invitation.role === 'admin' ? '/admin' : '/driver', { replace: true });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Inbjudan kunde inte accepteras. Försök igen.';
       setSubmissionError(message);
@@ -148,11 +132,12 @@ export default function JoinPage() {
     );
   }
 
+  const office = invitation?.role === 'admin';
   const errorFor = (field: string) => ({ 'aria-invalid': Boolean(formErrors[field]), 'aria-describedby': formErrors[field] ? `join-${field}-error` : undefined });
   const fieldError = (field: string) => formErrors[field] ? <p id={`join-${field}-error`} className="auth-field-error">{formErrors[field]}</p> : null;
 
   return (
-    <AuthShell compact title="Välkommen som förare" description={<>Gå med i <span className="font-medium text-foreground">{invitation?.company_name}</span> och få dina uppdrag i mobilen.</>} footer={<Link to="/login">Till inloggningen</Link>}>
+    <AuthShell compact title={office ? 'Välkommen till kontoret' : 'Välkommen som förare'} description={<>Gå med i <span className="font-medium text-foreground">{invitation?.company_name || 'ert företag'}</span> {office ? 'med en egen inloggning.' : 'och få dina uppdrag i mobilen.'}</>} footer={<Link to="/login">Till inloggningen</Link>}>
       <p className="auth-note mb-6">Har du redan ett konto? Använd ditt befintliga lösenord. <Link to="/forgot-password">Glömt lösenord?</Link></p>
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
         {submissionError && <p role="alert" className="auth-error">{submissionError}</p>}
