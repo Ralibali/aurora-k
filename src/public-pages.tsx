@@ -55,6 +55,7 @@ const BlogTmsVsDispatch = publicPage(() => import('./pages/blog/BlogTmsVsDispatc
 const BlogUtanBindningstid = publicPage(() => import('./pages/blog/BlogUtanBindningstid'));
 const BlogDigitaltKororder = publicPage(() => import('./pages/blog/BlogDigitaltKororder'));
 const BlogBytaDispatch = publicPage(() => import('./pages/blog/BlogBytaDispatch'));
+const ContaineruthyrningPage = publicPage(() => import('./pages/ContaineruthyrningPage'));
 const FraktsedelMallPage = publicPage(() => import('./pages/FraktsedelMallPage'));
 const FoljesedelMallPage = publicPage(() => import('./pages/FoljesedelMallPage'));
 
@@ -78,6 +79,7 @@ export const publicPages = [
   { path: '/personuppgiftsbitradesavtal', ...DpaPage },
   { path: '/budtjanst-app', ...BudtjanstAppPage },
   { path: '/akeri-system', ...AkeriSystemPage },
+  { path: '/program-containeruthyrning', ...ContaineruthyrningPage },
   { path: '/transportplanering', ...TransportplaneringPage },
   { path: '/digital-foljesedel', ...DigitalFoljesedelPage },
   { path: '/kororder-app', ...KororderAppPage },

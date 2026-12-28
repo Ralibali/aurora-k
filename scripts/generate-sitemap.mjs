@@ -53,6 +53,7 @@ const STATIC_ROUTES = [
   { path: "/dispatch-system", priority: "0.8", changefreq: "monthly" },
   { path: "/transportplanering", priority: "0.8", changefreq: "monthly" },
   { path: "/digital-foljesedel", priority: "0.8", changefreq: "monthly" },
+  { path: "/program-containeruthyrning", priority: "0.9", changefreq: "monthly" },
   { path: "/kororder-app", priority: "0.8", changefreq: "monthly" },
   { path: "/transportbemanning", priority: "0.8", changefreq: "monthly" },
   { path: "/fraktsedel-mall", priority: "0.8", changefreq: "monthly" },

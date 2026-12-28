@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { MarketingFaq } from '@/components/MarketingFaq';
 import {
   Truck, MapPin, Smartphone, FileText, Users, BarChart3,
-  Car, CalendarDays, Globe, Check, Zap } from 'lucide-react';
+  Car, CalendarDays, Container, Globe, Check, Zap } from 'lucide-react';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 import { usePageMeta } from '@/lib/use-page-meta';
 
@@ -48,6 +48,11 @@ const services = [
     icon: Car,
     title: 'Fordonsregister',
     desc: 'Hantera era fordon med registreringsnummer, typ, tillverkare, modell och underhållsnoteringar.',
+  },
+  {
+    icon: Container,
+    title: 'Containrar',
+    desc: 'Se var varje container står, vem som har den och hur länge. Föraren skannar en QR-kod och väljer hämta eller lämna.',
   },
   {
     icon: CalendarDays,
@@ -153,11 +158,11 @@ function ServicesGrid() {
             Vad vi erbjuder
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Åtta kraftfulla moduler — alla inkluderade i en fast månadsavgift.
+            Allt ingår i samma månadsavgift.
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {services.map((s, i) => (
             <div
               key={s.title}
