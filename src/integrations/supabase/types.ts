@@ -708,6 +708,8 @@ export type Database = {
           status: string
           title: string
           updated_at: string
+          upload_paths: string[] | null
+          upload_secret_hash: string | null
         }
         ComputedFields: never
         Insert: {
@@ -726,6 +728,8 @@ export type Database = {
           status?: string
           title: string
           updated_at?: string
+          upload_paths?: string[] | null
+          upload_secret_hash?: string | null
         }
         Update: {
           admin_note?: string | null
@@ -743,6 +747,8 @@ export type Database = {
           status?: string
           title?: string
           updated_at?: string
+          upload_paths?: string[] | null
+          upload_secret_hash?: string | null
         }
         Relationships: [
           {
@@ -2279,6 +2285,7 @@ export type Database = {
           created_at: string
           email: string
           fleet_size: string | null
+          heard_about: string | null
           id: string
           lead_score: number
           message: string | null
@@ -2299,6 +2306,7 @@ export type Database = {
           created_at?: string
           email: string
           fleet_size?: string | null
+          heard_about?: string | null
           id?: string
           lead_score?: number
           message?: string | null
@@ -2318,6 +2326,7 @@ export type Database = {
           created_at?: string
           email?: string
           fleet_size?: string | null
+          heard_about?: string | null
           id?: string
           lead_score?: number
           message?: string | null
