@@ -8,11 +8,13 @@ Aurora Transport är en molnbaserad SaaS-plattform byggd av Aurora Media AB. Sys
 
 - [Startsida](/): Översikt av Aurora Transport, funktioner och pris.
 - [Tjänster](/tjanster): Vad som ingår i plattformen.
-- [Vad är ett transportledningssystem](/transportledningssystem): Vad ett litet åkeri behöver och misstag att undvika.
+- [Vad är ett transportledningssystem](/transportledningssystem): Vad systemet gör, vad ett litet åkeri behöver och fyra prismodeller.
 - [Åkerisystem](/akeri-system): System anpassat för åkerier.
 - [Digital körorder](/kororder-app): Vad en körorder ska innehålla och hur föraren får den i mobilen.
 - [Transportplanering](/transportplanering): Planera en dag steg för steg.
 - [Digital följesedel](/digital-foljesedel): Vad en följesedel ska innehålla, signatur och foto.
+- [Fraktsedel mall](/fraktsedel-mall): Gratis mall för inrikes fraktsedel som PDF, med lagens krav.
+- [Följesedel mall](/foljesedel-mall): Gratis mall för följesedel som PDF, med exempel.
 - [Transportbemanning](/transportbemanning): Förare, uppdrag och tider för bemanningsbolag.
 - [Dispatchsystem](/dispatch-system): Dispatch för förare och uppdrag.
 - [Budtjänst-app](/budtjanst-app): Förarapp och dispatch för budfirmor.

@@ -6,15 +6,9 @@ import { Link } from 'react-router-dom';
 import { useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Truck, Camera, PenTool, MapPin, Smartphone, Clock, FileText, MessageSquare, Check, X } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { MarketingFaq } from '@/components/MarketingFaq';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 import { usePageMeta } from '@/lib/use-page-meta';
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.08, duration: 0.5, ease: 'easeOut' as const } }),
-};
 
 export default function BudtjanstAppPage() {
   usePageMeta({
@@ -52,27 +46,27 @@ function Hero() {
   return (
     <section className="pt-20 pb-20 bg-background">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
-        <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="inline-flex px-4 py-1.5 rounded-full bg-success/10 text-sm font-medium text-success mb-6">
+        <span className="inline-flex px-4 py-1.5 rounded-full bg-success/10 text-sm font-medium text-success mb-6">
           För budbilar och leveransföretag
-        </motion.span>
-        <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-4xl sm:text-5xl font-bold text-foreground leading-tight mb-6">
+        </span>
+        <h1 className="text-4xl sm:text-5xl font-bold text-foreground leading-tight mb-6">
           App för budtjänst som håller koll på varje leverans
-        </motion.h1>
-        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="text-xl text-muted-foreground leading-relaxed mb-8 max-w-2xl mx-auto">
+        </h1>
+        <p className="text-xl text-muted-foreground leading-relaxed mb-8 max-w-2xl mx-auto">
           Tilldela uppdrag, följ leveransstatus och samla foto och signatur direkt i förarens mobil.
-        </motion.p>
+        </p>
         <p className="mb-6 text-muted-foreground">Kör ni lastbil? <Link className="underline underline-offset-4" to="/akeri-system">Se åkerisystemet för små åkerier</Link>.</p>
         <MarketingOffer />
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
+        <div>
           <Button size="lg" asChild className="px-8 py-6 text-base font-semibold">
             <Link to="/register">Starta gratis provperiod</Link>
           </Button>
-        </motion.div>
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="flex justify-center flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground mt-8">
+        </div>
+        <div className="flex justify-center flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground mt-8">
           <span>✓ Fotobevis vid leverans</span>
           <span>✓ Digital signatur</span>
           <span>✓ GPS-spårning i realtid</span>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
@@ -87,18 +81,18 @@ function ProblemSection() {
   return (
     <section className="py-20 bg-muted">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-12 max-w-2xl mx-auto">
+        <h2 className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-12 max-w-2xl mx-auto">
           Känner du igen dig?
-        </motion.h2>
+        </h2>
         <div className="grid md:grid-cols-3 gap-6">
           {cards.map((c, i) => (
-            <motion.div key={c.title} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="bg-background rounded-[24px] border border-border p-6">
+            <div key={c.title} className="bg-background rounded-[24px] border border-border p-6">
               <div className="w-11 h-11 rounded-lg bg-destructive/10 flex items-center justify-center mb-4">
                 <c.icon className="h-5 w-5 text-destructive" />
               </div>
               <h3 className="font-semibold text-foreground mb-2">{c.title}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">{c.desc}</p>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>
@@ -118,21 +112,21 @@ function SolutionSection() {
   return (
     <section className="py-20 bg-background">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-4">
+        <h2 className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-4">
           Allt din budtjänst behöver
-        </motion.h2>
-        <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-center text-muted-foreground mb-12 max-w-xl mx-auto">
+        </h2>
+        <p className="text-center text-muted-foreground mb-12 max-w-xl mx-auto">
           Sex funktioner som ersätter Excel, WhatsApp och papperskvitton.
-        </motion.p>
+        </p>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {features.map((f, i) => (
-            <motion.div key={f.title} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="bg-muted rounded-[24px] border border-border p-6 hover:shadow-md transition-shadow">
+            <div key={f.title} className="bg-muted rounded-[24px] border border-border p-6 hover:shadow-md transition-shadow">
               <div className="w-11 h-11 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
                 <f.icon className="h-5 w-5 text-primary" />
               </div>
               <h3 className="font-semibold text-foreground mb-2">{f.title}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>
@@ -152,10 +146,10 @@ function ComparisonTable() {
   return (
     <section className="py-20 bg-muted">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-12">
+        <h2 className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-12">
           Aurora Transport vs manuell hantering
-        </motion.h2>
-        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="overflow-x-auto rounded-xl border border-border">
+        </h2>
+        <div className="overflow-x-auto rounded-xl border border-border">
           <table className="w-full text-sm">
             <thead>
               <tr>
@@ -174,7 +168,7 @@ function ComparisonTable() {
               ))}
             </tbody>
           </table>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
@@ -192,9 +186,9 @@ function FaqSection() {
   return (
     <section className="py-20 bg-background">
       <div className="max-w-2xl mx-auto px-4 sm:px-6">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-12">
+        <h2 className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-12">
           Vanliga frågor
-        </motion.h2>
+        </h2>
         <MarketingFaq items={faqs} />
       </div>
     </section>
@@ -205,17 +199,17 @@ function FinalCta() {
   return (
     <section className="py-20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold mb-4">
+        <h2 className="text-3xl sm:text-4xl font-bold mb-4">
           Redo att digitalisera dina leveranser?
-        </motion.h2>
-        <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-muted-foreground mb-8">
+        </h2>
+        <p className="text-muted-foreground mb-8">
           {SUBSCRIPTION_PRICE} Obegränsat antal förare och ingen bindningstid.
-        </motion.p>
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={2} variants={fadeUp}>
+        </p>
+        <div>
           <Button size="lg" asChild className="px-10 py-6 text-base font-semibold">
             <Link to="/register">Skapa ditt konto nu</Link>
           </Button>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

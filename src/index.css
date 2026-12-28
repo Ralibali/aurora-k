@@ -343,6 +343,7 @@ input[type="date"], input[type="time"] { min-width: 0; }
 .cookie-panel-heading h2 { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
 .cookie-panel-heading button { display: flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: rgb(226 240 255 / .13); }
 .cookie-panel p { margin: 6px 0 16px; font-size: 14px; line-height: 1.5; color: #d2e0f5; }
+.cookie-panel .cookie-text p:first-child { margin-bottom: 0; }
 .cookie-panel p a { color: #d3f0ff; text-decoration: underline; text-underline-offset: 3px; }
 .cookie-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .cookie-actions button { min-height: 48px; height: auto; padding: 10px 8px; border: 0; border-radius: 24px; background: #f2f8ff; color: #10264d; font-size: 15px; font-weight: 700; white-space: normal; }

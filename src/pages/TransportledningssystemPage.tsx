@@ -6,20 +6,14 @@ import { Link } from 'react-router-dom';
 import { useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Truck, Zap, Clock, Users, MapPin, Smartphone, FileText, MessageSquare, FileSpreadsheet, Phone } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { MarketingFaq } from '@/components/MarketingFaq';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 import { usePageMeta } from '@/lib/use-page-meta';
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.08, duration: 0.5, ease: 'easeOut' as const } }),
-};
-
 export default function TransportledningssystemPage() {
   usePageMeta({
-    title: 'Vad är ett transportledningssystem (TMS)? | Aurora Transport',
-    description: 'Ett transportledningssystem samlar planering, körorder, tider och fakturaunderlag. Se vad ett litet åkeri behöver och vilka misstag ni kan undvika.',
+    title: 'Transportledningssystem (TMS): vad det är och kostar',
+    description: 'Se vad ett transportledningssystem gör från bokning till faktura, vad ett litet åkeri behöver och hur fyra prismodeller skiljer sig åt.',
     canonical: 'https://auroratransport.se/transportledningssystem',
   });
 
@@ -36,8 +30,8 @@ export default function TransportledningssystemPage() {
 
       <ProductScreenshot view="calendar" />
       <NeedsSection />
-      <ProblemSection />
-      <HowItWorks />
+      <FlowSection />
+      <PriceModels />
       <FeaturesGrid />
       <ComparisonTable />
       <FaqSection />
@@ -54,26 +48,26 @@ function Hero() {
   return (
     <section className="pt-20 pb-20 bg-background">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
-        <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="inline-flex px-4 py-1.5 rounded-full bg-primary/10 text-sm font-medium text-primary mb-6">
+        <span className="inline-flex px-4 py-1.5 rounded-full bg-primary/10 text-sm font-medium text-primary mb-6">
           Enkelt · Svenskt · Fast pris
-        </motion.span>
-        <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-4xl sm:text-5xl font-bold text-foreground leading-tight mb-6">
-          Vad är ett transportledningssystem?
-        </motion.h1>
-        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="text-xl text-muted-foreground leading-relaxed mb-8 max-w-2xl mx-auto">
+        </span>
+        <h1 className="text-4xl sm:text-5xl font-bold text-foreground leading-tight mb-6">
+          Vad är ett transportledningssystem, och vad kostar det?
+        </h1>
+        <p className="text-xl text-muted-foreground leading-relaxed mb-8 max-w-2xl mx-auto">
           Ett transportledningssystem (TMS) samlar planering, körorder, tider och fakturaunderlag på ett ställe. Trafikledaren ser vad som ska köras och vem som kör. Föraren ser sina uppdrag i mobilen.
-        </motion.p>
+        </p>
         <MarketingOffer />
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
+        <div>
           <Button size="lg" asChild className="px-8 py-6 text-base font-semibold">
             <Link to="/boka-demo">Boka genomgång</Link>
           </Button>
-        </motion.div>
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="flex justify-center flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground mt-8">
+        </div>
+        <div className="flex justify-center flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground mt-8">
           <span>✓ Ingen bindningstid</span>
           <span>✓ Hjälp med onboarding</span>
           <span>✓ Support på svenska</span>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
@@ -112,56 +106,56 @@ function NeedsSection() {
   );
 }
 
-function ProblemSection() {
-  const cards = [
-    { icon: MessageSquare, title: 'Uppdrag via SMS', desc: 'Förare missar jobb när allt sköts via meddelanden och telefonsamtal.' },
-    { icon: FileSpreadsheet, title: 'Kalkylark istället för system', desc: 'Tidrapporter, uppdrag och löneunderlag blandas i olika filer.' },
-    { icon: Phone, title: 'Planering via telefon', desc: 'Du ringer runt för att hitta ledig förare. Varje gång.' },
-  ];
+const flow = [
+  ['Bokning', 'Kunden ringer, mejlar eller skickar en förfrågan. Kontoret lägger in adresser, tider, gods och referens en gång.'],
+  ['Planering', 'Trafikledaren väljer förare och fordon. Uppdrag utan förare syns i kalendern.'],
+  ['Körning', 'Föraren öppnar körordern i mobilen och registrerar start och stopp. Kontoret ser status.'],
+  ['Leverans', 'Mottagaren skriver under på skärmen. Foto och kommentar sparas på uppdraget.'],
+  ['Uppföljning', 'Kontoret granskar tid, pris och tillägg. Underlaget går vidare till lön och faktura.'],
+];
+
+function FlowSection() {
   return (
-    <section className="py-20 bg-muted">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-12 max-w-2xl mx-auto">
-          Kör du fortfarande uppdrag via SMS och Excel?
-        </motion.h2>
-        <div className="grid md:grid-cols-3 gap-6">
-          {cards.map((c, i) => (
-            <motion.div key={c.title} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="bg-background rounded-[24px] border border-border p-6">
-              <div className="w-11 h-11 rounded-lg bg-destructive/10 flex items-center justify-center mb-4">
-                <c.icon className="h-5 w-5 text-destructive" />
-              </div>
-              <h3 className="font-semibold text-foreground mb-2">{c.title}</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">{c.desc}</p>
-            </motion.div>
+    <section className="py-20 bg-background">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 leading-relaxed text-muted-foreground">
+        <h2 className="text-3xl font-bold text-foreground">Vad gör ett TMS från bokning till faktura?</h2>
+        <ol className="mt-6">
+          {flow.map(([step, text], index) => (
+            <li key={step} className="border-t border-border py-4 sm:grid sm:grid-cols-[10rem_1fr] sm:gap-4">
+              <strong className="text-foreground">{index + 1}. {step}</strong>
+              <span className="block">{text}</span>
+            </li>
           ))}
-        </div>
+        </ol>
+        <p className="mt-6">Så fungerar det i Aurora. Läs mer om <Link className="underline" to="/transportplanering">planeringen</Link>, <Link className="underline" to="/kororder-app">körordern i mobilen</Link> och <Link className="underline" to="/tidrapportering-transport">förarens tidrapport</Link>.</p>
       </div>
     </section>
   );
 }
 
-function HowItWorks() {
-  const steps = [
-    { num: '01', title: 'Skapa konto', desc: '2 minuter' },
-    { num: '02', title: 'Bjud in förare', desc: 'De får mail' },
-    { num: '03', title: 'Skapa uppdrag', desc: 'Föraren ser det direkt' },
-    { num: '04', title: 'Rapportera', desc: 'Tiderna sparas på uppdraget' },
-  ];
+const priceModels = [
+  { model: 'Per användare', example: 'Coredination: 290, 375 eller 519 kr per användare och månad', source: 'https://www.coredination.com/priser/', effect: 'Kostnaden stiger när ni tar in fler förare.' },
+  { model: 'Per stopp', example: 'pinDeliver: 5 kr per stopp före volymrabatt', source: 'https://pindeliver.com/pris/', effect: 'Kostnaden följer antalet leveranser. Räkna på en hög vecka.' },
+  { model: 'Per nivå', example: 'Hogia Moveit: från 325 kr/mån, offert per nivå', source: 'https://www.hogia.se/produkter/hogia-moveit', effect: 'Kontrollera hur många kontorsanvändare och chaufförer nivån rymmer.' },
+  { model: 'Per företag', example: `Aurora Transport: ${SUBSCRIPTION_PRICE}`, source: null, effect: 'Samma pris oavsett antal förare. Med en eller två användare kan ett pris per användare bli lägre.' },
+];
+
+function PriceModels() {
   return (
-    <section className="py-20 bg-background">
+    <section className="py-20 bg-muted" id="pris">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-14">
-          Igång på fyra steg.
-        </motion.h2>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {steps.map((s, i) => (
-            <motion.div key={s.num} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="text-center">
-              <div className="dots text-5xl mb-3">{s.num}</div>
-              <h3 className="font-semibold text-foreground text-lg mb-1">{s.title}</h3>
-              <p className="text-sm text-muted-foreground">{s.desc}</p>
-            </motion.div>
+        <h2 className="text-3xl sm:text-4xl font-bold text-foreground">Vad kostar ett transportledningssystem?</h2>
+        <p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground">Det beror på vad ni betalar för. Jämför samma antal förare, stopp och månader, och ta med startavgift och support.</p>
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {priceModels.map(({ model, example, source, effect }) => (
+            <div key={model} className="rounded-[24px] border border-border bg-background p-6">
+              <h3 className="text-lg font-semibold text-foreground">{model}</h3>
+              <p className="mt-3 leading-relaxed text-foreground">{source ? <a className="underline underline-offset-4" href={source}>{example}</a> : example}</p>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{effect}</p>
+            </div>
           ))}
         </div>
+        <p className="mt-6 max-w-3xl leading-relaxed text-muted-foreground">Leverantörernas priser är hämtade från deras egna sidor den 15 december 2026. <Link className="underline" to="/vad-kostar-transportledningssystem">Se ett räkneexempel för första året</Link>.</p>
       </div>
     </section>
   );
@@ -179,18 +173,18 @@ function FeaturesGrid() {
   return (
     <section className="py-20 bg-muted">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-14">
+        <h2 className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-14">
           Allt ett transportföretag behöver.
-        </motion.h2>
+        </h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {features.map((f, i) => (
-            <motion.div key={f.title} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="bg-background rounded-[24px] border border-border p-6 hover:shadow-md transition-shadow">
+            <div key={f.title} className="bg-background rounded-[24px] border border-border p-6 hover:shadow-md transition-shadow">
               <div className="w-11 h-11 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
                 <f.icon className="h-5 w-5 text-primary" />
               </div>
               <h3 className="font-semibold text-foreground mb-2">{f.title}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>
@@ -243,7 +237,7 @@ function ComparisonTable() {
 
 function FaqSection() {
   const faqs = [
-    { q: 'Passar det för mitt lilla åkeri?', a: 'Absolut. Aurora Transport är byggt specifikt för små och medelstora transport- och bemanningsföretag. Fast pris oavsett storlek.' },
+    { q: 'Passar det för mitt lilla åkeri?', a: 'Ja. Aurora Transport är byggt för små och medelstora transport- och bemanningsföretag. Fast pris oavsett storlek.' },
     { q: 'Vad skiljer er från Coredination?', a: 'Coredination har abonnemang per användare. Hos Aurora ingår alla förare i månadspriset per företag, och en startavgift tillkommer.' },
     { q: 'Behöver mina förare ladda ner en app?', a: 'Nej. Aurora Transport är en PWA som fungerar direkt i mobilens webbläsare utan installation.' },
     { q: 'Kan jag testa innan jag bestämmer mig?', a: 'Ja, i 14 dagar utan betalkort. Kontot pausas om du inte startar en prenumeration.' },
@@ -251,9 +245,9 @@ function FaqSection() {
   return (
     <section className="py-20 bg-muted">
       <div className="max-w-2xl mx-auto px-4 sm:px-6">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-12">
+        <h2 className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-12">
           Vanliga frågor
-        </motion.h2>
+        </h2>
         <MarketingFaq items={faqs} />
       </div>
     </section>
@@ -264,17 +258,17 @@ function FinalCta() {
   return (
     <section className="py-20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold mb-4">
+        <h2 className="text-3xl sm:text-4xl font-bold mb-4">
           Redo att digitalisera din transportplanering?
-        </motion.h2>
-        <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-muted-foreground mb-8">
+        </h2>
+        <p className="text-muted-foreground mb-8">
           {SUBSCRIPTION_PRICE} Obegränsat antal förare och ingen bindningstid.
-        </motion.p>
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={2} variants={fadeUp}>
+        </p>
+        <div>
           <Button size="lg" asChild className="px-10 py-6 text-base font-semibold">
             <Link to="/register">Skapa ditt konto nu</Link>
           </Button>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

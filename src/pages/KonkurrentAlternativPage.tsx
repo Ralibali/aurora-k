@@ -4,7 +4,6 @@ import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Truck, CreditCard, Layers, Users } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { MarketingFaq } from '@/components/MarketingFaq';
 import { DemoBookingModal } from '@/components/DemoBookingModal';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
@@ -12,11 +11,6 @@ import { usePageMeta } from '@/lib/use-page-meta';
 import { MONTHLY_FEE_SEK, SETUP_FEE_SEK, formatSek } from '@/lib/transport-pricing';
 
 const auroraPrice = `${formatSek(MONTHLY_FEE_SEK)}/mån för hela åkeriet och ${formatSek(SETUP_FEE_SEK)} i startavgift, exkl. moms`;
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.08, duration: 0.5, ease: 'easeOut' as const } }),
-};
 
 type CompetitorPage = {
   slug: string;
@@ -135,22 +129,22 @@ function Hero({ page, onDemo }: { page: CompetitorPage; onDemo: () => void }) {
   return (
     <section className="pt-20 pb-20 bg-background">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
-        <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="inline-flex px-4 py-1.5 rounded-full bg-warning/10 text-sm font-medium text-warning mb-6">
+        <span className="inline-flex px-4 py-1.5 rounded-full bg-warning/10 text-sm font-medium text-warning mb-6">
           Letar du efter alternativ till {page.name}?
-        </motion.span>
-        <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-4xl sm:text-5xl font-bold text-foreground leading-tight mb-6">
+        </span>
+        <h1 className="text-4xl sm:text-5xl font-bold text-foreground leading-tight mb-6">
           {page.name}-alternativet för mindre transportföretag
-        </motion.h1>
-        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="text-xl text-muted-foreground leading-relaxed mb-8 max-w-2xl mx-auto">
+        </h1>
+        <p className="text-xl text-muted-foreground leading-relaxed mb-8 max-w-2xl mx-auto">
           {page.heroSub}
-        </motion.p>
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="flex flex-col sm:flex-row items-center justify-center gap-3">
+        </p>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <Button size="lg" onClick={onDemo} className="px-8 py-6 text-base font-semibold">Boka demo</Button>
           <Button size="lg" variant="outline" asChild className="px-8 py-6 text-base font-semibold"><Link to="/register">Skapa konto</Link></Button>
-        </motion.div>
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="flex justify-center flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground mt-8">
+        </div>
+        <div className="flex justify-center flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground mt-8">
           <span>{auroraPrice}</span>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
@@ -161,21 +155,21 @@ function WhySwitch({ page }: { page: CompetitorPage }) {
   return (
     <section className="py-20 bg-muted">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-4">
+        <h2 className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-4">
           Vad behöver ert åkeri jämföra?
-        </motion.h2>
-        <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-center text-muted-foreground mb-12 max-w-xl mx-auto">
+        </h2>
+        <p className="text-center text-muted-foreground mb-12 max-w-xl mx-auto">
           Utgå från en veckas körningar och be båda leverantörerna visa samma uppdrag.
-        </motion.p>
+        </p>
         <div className="grid md:grid-cols-3 gap-6">
           {page.arguments.map((arg, index) => {
             const Icon = icons[index] ?? Layers;
             return (
-              <motion.div key={arg.title} custom={index} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="bg-background rounded-[24px] border border-border p-6">
+              <div key={arg.title} className="bg-background rounded-[24px] border border-border p-6">
                 <div className="w-11 h-11 rounded-lg bg-warning/10 flex items-center justify-center mb-4"><Icon className="h-5 w-5 text-warning" /></div>
                 <h3 className="font-semibold text-foreground mb-2">{arg.title}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">{arg.desc}</p>
-              </motion.div>
+              </div>
             );
           })}
         </div>
@@ -188,10 +182,10 @@ function ComparisonTable({ page }: { page: CompetitorPage }) {
   return (
     <section className="py-20 bg-background">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-12">
+        <h2 className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-12">
           Aurora Transport vs {page.name}
-        </motion.h2>
-        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="overflow-x-auto rounded-xl border border-border">
+        </h2>
+        <div className="overflow-x-auto rounded-xl border border-border">
           <table className="w-full text-sm">
             <thead><tr><th className="text-left px-5 py-3.5 text-muted-foreground font-medium bg-muted">Jämförelse</th><th className="px-5 py-3.5 text-center font-semibold text-primary-foreground bg-primary">Aurora Transport</th><th className="px-5 py-3.5 text-center text-muted-foreground font-medium bg-muted">{page.name}</th></tr></thead>
             <tbody>
@@ -204,7 +198,7 @@ function ComparisonTable({ page }: { page: CompetitorPage }) {
               ))}
             </tbody>
           </table>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
@@ -214,7 +208,7 @@ function FaqSection({ page }: { page: CompetitorPage }) {
   return (
     <section className="py-20 bg-muted">
       <div className="max-w-2xl mx-auto px-4 sm:px-6">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-12">Vanliga frågor</motion.h2>
+        <h2 className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-12">Vanliga frågor</h2>
         <MarketingFaq items={page.faqs} />
       </div>
     </section>
@@ -225,16 +219,16 @@ function FinalCta({ page, onDemo }: { page: CompetitorPage; onDemo: () => void }
   return (
     <section className="py-20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold mb-4">
+        <h2 className="text-3xl sm:text-4xl font-bold mb-4">
           Se om Aurora är rätt {page.name}-alternativ för dig
-        </motion.h2>
-        <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-muted-foreground mb-8">
+        </h2>
+        <p className="text-muted-foreground mb-8">
           {auroraPrice}. Ingen bindningstid.
-        </motion.p>
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={2} variants={fadeUp} className="flex flex-col sm:flex-row justify-center gap-3">
+        </p>
+        <div className="flex flex-col sm:flex-row justify-center gap-3">
           <Button size="lg" onClick={onDemo} className="px-10 py-6 text-base font-semibold">Boka demo</Button>
           <Button size="lg" asChild variant="outline" className="px-10 py-6 text-base font-semibold"><Link to="/register">Skapa konto</Link></Button>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

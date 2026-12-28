@@ -5,17 +5,11 @@ import { Link } from 'react-router-dom';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Truck, CircleCheck as CheckCircle2, FileText, Camera, Signature, Smartphone, Shield, Clock } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { MarketingFaq } from '@/components/MarketingFaq';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 import { usePageMeta } from '@/lib/use-page-meta';
 import { LeadFormModal } from '@/components/LeadFormModal';
 import { track } from '@/lib/track';
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.06, duration: 0.5, ease: 'easeOut' as const } }),
-};
 
 const guideLink = 'font-medium text-primary underline underline-offset-4';
 
@@ -89,6 +83,7 @@ export default function DigitalFoljesedelPage() {
             <li>Mottagarens namn och signatur</li>
           </ul>
           <p className="mt-5 text-muted-foreground">I Aurora Transport finns adress och referens på <Link className={guideLink} to="/kororder-app">körordern</Link>. Föraren lägger till namn, signatur och foto vid leveransen. Fattas något i efterhand kan ni följa guiden för <Link className={guideLink} to="/blogg/saknat-leveransunderlag-transport">saknat leveransunderlag</Link>.</p>
+          <p className="mt-4 text-muted-foreground">Behöver ni ett papper i dag? Ladda ner vår gratis <Link className={guideLink} to="/foljesedel-mall">mall för följesedel</Link> eller <Link className={guideLink} to="/fraktsedel-mall">fraktsedel</Link>.</p>
         </div>
       </section>
       <ProductScreenshot view="driver" embedded />
@@ -99,12 +94,12 @@ export default function DigitalFoljesedelPage() {
           <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Allt en följesedel behöver — inget mer</h2>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             {features.map((f, i) => (
-              <motion.div key={f.title} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={i}
+              <div key={f.title}
                 className="rounded-[24px] border border-border bg-background p-6">
                 <f.icon className="h-6 w-6 text-primary" />
                 <h3 className="mt-4 font-semibold">{f.title}</h3>
                 <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{f.text}</p>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>

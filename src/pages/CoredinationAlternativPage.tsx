@@ -6,15 +6,9 @@ import { Link } from 'react-router-dom';
 import { useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { CreditCard, Layers, Check, X, Users } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { MarketingFaq } from '@/components/MarketingFaq';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 import { usePageMeta } from '@/lib/use-page-meta';
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.08, duration: 0.5, ease: 'easeOut' as const } }),
-};
 
 export default function CoredinationAlternativPage() {
   usePageMeta({
@@ -53,26 +47,26 @@ function Hero() {
   return (
     <section className="pt-20 pb-20 bg-background">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
-        <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="inline-flex px-4 py-1.5 rounded-full bg-warning/10 text-sm font-medium text-warning mb-6">
+        <span className="inline-flex px-4 py-1.5 rounded-full bg-warning/10 text-sm font-medium text-warning mb-6">
           Byter från Coredination?
-        </motion.span>
-        <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-4xl sm:text-5xl font-bold text-foreground leading-tight mb-6">
+        </span>
+        <h1 className="text-4xl sm:text-5xl font-bold text-foreground leading-tight mb-6">
           Ett tydligt <span className="text-primary">Coredination-alternativ</span> för svenska transportföretag
-        </motion.h1>
-        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="text-xl text-muted-foreground leading-relaxed mb-8 max-w-2xl mx-auto">
+        </h1>
+        <p className="text-xl text-muted-foreground leading-relaxed mb-8 max-w-2xl mx-auto">
           Coredination tar betalt per användare. Hos Aurora ingår alla förare i företagets månadspris. Räkna med startavgiften när ni jämför första året.
-        </motion.p>
+        </p>
         <MarketingOffer />
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
+        <div>
           <Button size="lg" asChild className="px-8 py-6 text-base font-semibold">
             <Link to="/register">Starta gratis provperiod</Link>
           </Button>
-        </motion.div>
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="flex justify-center flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground mt-8">
+        </div>
+        <div className="flex justify-center flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground mt-8">
           <span>✓ Ingen bindningstid</span>
           <span>✓ Obegränsat antal förare</span>
           <span>✓ Förarapp i webbläsaren</span>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
@@ -87,21 +81,21 @@ function WhySwitch() {
   return (
     <section className="py-20 bg-muted">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-4">
+        <h2 className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-4">
           Så jämför ni systemen för ert åkeri
-        </motion.h2>
-        <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-center text-muted-foreground mb-12 max-w-xl mx-auto">
+        </h2>
+        <p className="text-center text-muted-foreground mb-12 max-w-xl mx-auto">
           Utgå från en vanlig arbetsvecka och de funktioner ni faktiskt använder.
-        </motion.p>
+        </p>
         <div className="grid md:grid-cols-3 gap-6">
           {cards.map((c, i) => (
-            <motion.div key={c.title} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="bg-background rounded-[24px] border border-border p-6">
+            <div key={c.title} className="bg-background rounded-[24px] border border-border p-6">
               <div className="w-11 h-11 rounded-lg bg-warning/10 flex items-center justify-center mb-4">
                 <c.icon className="h-5 w-5 text-warning" />
               </div>
               <h3 className="font-semibold text-foreground mb-2">{c.title}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">{c.desc}</p>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>
@@ -173,26 +167,26 @@ function ForWho() {
   return (
     <section className="py-20 bg-muted">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-12">
+        <h2 className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-12">
           Är Aurora Transport rätt för dig?
-        </motion.h2>
+        </h2>
         <div className="grid sm:grid-cols-2 gap-6">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="bg-background rounded-[24px] border border-border p-6">
+          <div className="bg-background rounded-[24px] border border-border p-6">
             <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2"><Check className="h-5 w-5 text-success" /> Perfekt för dig om du…</h3>
             <ul className="space-y-3">
               {good.map(g => (
                 <li key={g} className="flex items-start gap-2 text-sm text-muted-foreground"><Check className="h-4 w-4 text-success mt-0.5 shrink-0" />{g}</li>
               ))}
             </ul>
-          </motion.div>
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="bg-background rounded-[24px] border border-border p-6">
+          </div>
+          <div className="bg-background rounded-[24px] border border-border p-6">
             <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2"><X className="h-5 w-5 text-muted-foreground" /> Kanske inte rätt om du behöver…</h3>
             <ul className="space-y-3">
               {notFor.map(n => (
                 <li key={n} className="flex items-start gap-2 text-sm text-muted-foreground"><span className="text-muted-foreground/50 mt-0.5 shrink-0">—</span>{n}</li>
               ))}
             </ul>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>
@@ -209,9 +203,9 @@ function FaqSection() {
   return (
     <section className="py-20 bg-background">
       <div className="max-w-2xl mx-auto px-4 sm:px-6">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-12">
+        <h2 className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-12">
           Vanliga frågor vid byte
-        </motion.h2>
+        </h2>
         <MarketingFaq items={faqs} />
       </div>
     </section>
@@ -222,20 +216,20 @@ function FinalCta() {
   return (
     <section className="py-20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold mb-4">
+        <h2 className="text-3xl sm:text-4xl font-bold mb-4">
           Redo att byta till enklare och mer förutsägbart?
-        </motion.h2>
-        <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-muted-foreground mb-8">
+        </h2>
+        <p className="text-muted-foreground mb-8">
           {SUBSCRIPTION_PRICE} Obegränsat antal förare och ingen bindningstid.
-        </motion.p>
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={2} variants={fadeUp}>
+        </p>
+        <div>
           <Button size="lg" asChild className="px-10 py-6 text-base font-semibold">
             <Link to="/register">Skapa ditt konto nu</Link>
           </Button>
-        </motion.div>
-        <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={3} variants={fadeUp} className="mt-6">
+        </div>
+        <p className="mt-6">
           <a href="mailto:info@auroramedia.se" className="text-muted-foreground text-sm hover:text-foreground transition-colors">info@auroramedia.se</a>
-        </motion.p>
+        </p>
       </div>
     </section>
   );

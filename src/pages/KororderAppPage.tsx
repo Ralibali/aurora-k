@@ -4,18 +4,12 @@ import { Link } from 'react-router-dom';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Truck, CircleCheck as CheckCircle2, Smartphone, MapPin, Signature, Camera, Clock, WifiOff } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { MarketingFaq } from '@/components/MarketingFaq';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
 import { usePageMeta } from '@/lib/use-page-meta';
 import { LeadFormModal } from '@/components/LeadFormModal';
 import { track } from '@/lib/track';
 import { formatSek, MONTHLY_FEE_SEK, SETUP_FEE_SEK } from '@/lib/transport-pricing';
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.06, duration: 0.5, ease: 'easeOut' as const } }),
-};
 
 const exampleOrder = [
   ['Order och kundens referens', 'Order 1042, projekt 7715'],
@@ -102,6 +96,7 @@ export default function KororderAppPage() {
             <tbody>{exampleOrder.map(([field, example]) => <tr key={field}><th scope="row" className="font-medium">{field}</th><td>{example}</td></tr>)}</tbody>
           </table>
           <p className="mt-3 text-sm text-muted-foreground">Exemplet är påhittat. Saknas en uppgift? Så <Link to="/blogg/orderunderlag-infor-transportplanering" className="font-medium text-primary underline underline-offset-4">samlar ni orderunderlaget</Link> innan körningen planeras.</p>
+          <p className="mt-3 text-muted-foreground">Kunden kan också vilja ha en <Link to="/fraktsedel-mall" className="font-medium text-primary underline underline-offset-4">fraktsedel</Link> eller en <Link to="/foljesedel-mall" className="font-medium text-primary underline underline-offset-4">följesedel</Link>. Vi har gratis mallar för båda. Själva dagen lägger ni upp i <Link to="/transportplanering" className="font-medium text-primary underline underline-offset-4">transportplaneringen</Link>.</p>
         </div>
       </section>
       <ProductScreenshot view="driver" embedded />
@@ -112,12 +107,12 @@ export default function KororderAppPage() {
           <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Vad ser föraren och kontoret på en körorder?</h2>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             {features.map((f, i) => (
-              <motion.div key={f.title} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={i}
+              <div key={f.title}
                 className="rounded-[24px] border border-border bg-background p-6">
                 <f.icon className="h-6 w-6 text-primary" />
                 <h3 className="mt-4 font-semibold">{f.title}</h3>
                 <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{f.text}</p>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>

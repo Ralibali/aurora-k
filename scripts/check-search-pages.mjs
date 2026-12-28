@@ -202,6 +202,17 @@ for (const path of [price, time, guide, '/transportplanering', '/kororder-app', 
 for (const path of ['/', '/om-oss', '/budtjanst-app', '/fortnox', guide]) {
   assert.ok(page(path).querySelector('main a[href="/akeri-system"]'), 'Missing body link to /akeri-system on ' + path);
 }
+// The templates must state what the law requires and work as a form before anyone downloads a file.
+for (const [path, word] of [['/fraktsedel-mall', 'Fraktsedel'], ['/foljesedel-mall', 'Följesedel']]) {
+  const doc = page(path);
+  assert.ok(doc.title.startsWith(word + ' mall') && doc.title.length <= 60, doc.title);
+  assert.ok(doc.querySelectorAll('#mall form input, #mall form textarea').length >= 10, path + ' needs its form');
+}
+const consignment = page('/fraktsedel-mall');
+assert.ok(consignment.querySelector('main a[href^="https://data.riksdagen.se/"]'), 'Legal requirements need their source');
+const tms = page('/transportledningssystem');
+assert.equal(tms.querySelectorAll('#pris h3').length, 4, 'Compare four ways to charge');
+assert.ok(tms.querySelectorAll('#pris a[href^="https://"]').length >= 3, 'Competitor prices need their source');
 const linked = new Set();
 for (const url of updated.keys()) {
   const path = new URL(url).pathname;
@@ -211,7 +222,7 @@ for (const url of updated.keys()) {
     if (target !== path) linked.add(target);
   }
   // A closed accordion leaves its answer out of the HTML, so a search engine never reads it.
-  assert.equal(doc.querySelector('main button[aria-expanded="false"]'), null, 'Hidden answer on ' + path + ', use MarketingFaq');
+  assert.equal(doc.querySelector('main button[aria-expanded="false"]:not([aria-haspopup])'), null, 'Hidden answer on ' + path + ', use MarketingFaq');
   const nodes = [...doc.querySelectorAll('script[type="application/ld+json"]')]
     .flatMap(script => { const data = JSON.parse(script.textContent); return data['@graph'] ?? [data]; });
   assert.equal(nodes.filter(n => n['@type'] === 'SoftwareApplication').length, 1, 'Duplicate application schema on ' + path);
