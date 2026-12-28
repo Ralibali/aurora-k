@@ -12,6 +12,7 @@ import type { TablesUpdate } from '@/integrations/supabase/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useFeatureSettings, useToggleFeature, useResetAllFeatures } from '@/hooks/useFeatureSettings';
 import { Save, Upload, ToggleLeft, RotateCcw, Sun, Moon, Monitor, Building, Palette, CreditCard, ChevronRight, ArrowLeft, Sparkles, Car, Users, Bell } from 'lucide-react';
+import { OfficeUsers } from '@/features/office-users/OfficeUsers';
 import { DemoDataTab } from '@/components/admin/DemoDataTab';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -56,7 +57,7 @@ type SettingsSection = 'vehicles' | 'users' | 'notifications' | 'integrations' |
 
 const settingsMenu = [
   { key: 'vehicles' as const, label: 'Fordon', description: 'Fordon och registreringsnummer', icon: Car },
-  { key: 'users' as const, label: 'Användare', description: 'Ditt konto och företagets förare', icon: Users },
+  { key: 'users' as const, label: 'Användare', description: 'Kontorets inloggningar och förarna', icon: Users },
   { key: 'notifications' as const, label: 'Notiser', description: 'Synlighet och meddelanden', icon: Bell },
   { key: 'integrations' as const, label: 'Anslutningar', description: 'Fortnox och Google Maps', icon: Building },
   { key: 'company' as const, label: 'Företag', description: 'Namn, adress och betaluppgifter', icon: Building },
@@ -67,7 +68,7 @@ const settingsMenu = [
 ];
 
 export default function AdminSettings() {
-  const { companyId, user, loading: authLoading } = useAuth();
+  const { companyId, loading: authLoading } = useAuth();
   const { data: settings, isLoading, isError, isFetching, refetch } = useSettings();
   const updateSettings = useUpdateSettings();
   const createSettings = useCreateSettings();
@@ -274,7 +275,7 @@ export default function AdminSettings() {
   );
 
   const vehiclesContent = <Card><CardHeader><CardTitle>Fordon</CardTitle></CardHeader><CardContent><p className="mb-4 text-sm text-muted-foreground">Lägg till och uppdatera företagets fordon.</p><Button asChild><Link to="/admin/vehicles">Hantera fordon</Link></Button></CardContent></Card>;
-  const usersContent = <Card><CardHeader><CardTitle>Användare</CardTitle></CardHeader><CardContent className="space-y-4"><div className="rounded-xl bg-muted/30 p-4"><p className="font-medium">{user?.user_metadata?.full_name || 'Ditt konto'}</p><p className="mt-1 text-sm text-muted-foreground">{user?.email}</p><span className="admin-status mt-3">Administratör</span></div><Button asChild><Link to="/admin/drivers">Hantera förare och inbjudningar</Link></Button></CardContent></Card>;
+  const usersContent = <Card><CardHeader><CardTitle>Användare</CardTitle></CardHeader><CardContent className="space-y-6"><OfficeUsers /><Button asChild variant="outline"><Link to="/admin/drivers">Hantera förare och inbjudningar</Link></Button></CardContent></Card>;
   const notificationsContent = <Card><CardHeader><CardTitle>Notiser</CardTitle></CardHeader><CardContent className="space-y-5">{featuresLoading ? <Skeleton className="h-16" /> : (features||[]).filter(feat=>feat.feature_key==='notifications').map(feat=><div key={feat.id} className="flex items-center justify-between gap-4"><div><Label htmlFor="settings-notifications">Visa notiser i appen</Label><p className="mt-1 text-xs text-muted-foreground">Visar funktionen för företagets meddelanden.</p></div><Switch id="settings-notifications" checked={feat.enabled} disabled={toggleFeature.isPending} onCheckedChange={checked=>toggleFeature.mutate({id:feat.id,enabled:checked,featureKey:feat.feature_key,label:feat.label,description:feat.description,category:feat.category,sortOrder:feat.sort_order})} /></div>)}<Button variant="outline" asChild><Link to="/admin/notifications">Öppna meddelanden</Link></Button></CardContent></Card>;
   const sectionContent: Record<string, React.ReactNode> = {
     vehicles: vehiclesContent, users: usersContent, notifications: notificationsContent,

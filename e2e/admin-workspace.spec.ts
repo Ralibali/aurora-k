@@ -156,3 +156,51 @@ test('appearance changes real workspace and portal surfaces, persists after relo
   expect(dispatchApi.writes).toHaveLength(0);
   expect(dispatchApi.settingsWrites).toHaveLength(0);
 });
+
+test('the office invites, sees and removes a colleague', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const me = '10000000-0000-4000-8000-000000000002';
+  const users = [
+    { user_id: me, full_name: 'Alex Transportledare', email: 'admin@example.test', removable: false },
+    { user_id: '10000000-0000-4000-8000-000000000009', full_name: 'Kim Ägare', email: 'kim@example.test', removable: true },
+  ];
+  const invites: Record<string, unknown>[] = [];
+  const mails: Record<string, unknown>[] = [];
+  let refuse = true;
+  await page.route('**/rest/v1/settings*', route => route.fulfill({ json: { id: 's', company_id: 'c', company_name: 'Nordic Transport' } }));
+  await page.route('**/rest/v1/rpc/list_office_users', route => route.fulfill({ json: users }));
+  await page.route('**/rest/v1/invitations*', route => {
+    if (route.request().method() === 'DELETE') { invites.length = 0; return route.fulfill({ status: 204 }); }
+    return route.fulfill({ json: invites });
+  });
+  await page.route('**/rest/v1/rpc/invite_office_user', route => {
+    if (refuse) { refuse = false; return route.fulfill({ status: 400, json: { code: 'P0001', message: 'Adressen används av en förare. Använd en annan e-postadress för kontoret' } }); }
+    const body = route.request().postDataJSON() as { p_email: string; p_name: string };
+    invites.push({ id: 'i1', email: body.p_email, name: body.p_name, token: 'a0000000-0000-4000-8000-000000000001', expires_at: '2027-01-01T00:00:00Z' });
+    return route.fulfill({ json: 'a0000000-0000-4000-8000-000000000001' });
+  });
+  await page.route('**/rest/v1/rpc/remove_office_user', route => {
+    users.splice(users.findIndex(row => row.user_id === (route.request().postDataJSON() as { p_user_id: string }).p_user_id), 1);
+    return route.fulfill({ status: 204 });
+  });
+  await page.route('**/functions/v1/send-email', route => { mails.push(route.request().postDataJSON()); return route.fulfill({ json: { success: true } }); });
+
+  await page.goto('/admin/settings');
+  await page.getByRole('button', { name: /Användare/ }).click();
+  await expect(page.getByText('Alex Transportledare (du)')).toBeVisible();
+  await page.getByRole('button', { name: 'Bjud in till kontoret' }).click();
+  await page.getByLabel('Namn', { exact: true }).fill('Anna Kontor');
+  await page.getByLabel('E-post', { exact: true }).fill('anna@example.test');
+  await page.getByRole('button', { name: 'Skicka inbjudan' }).click();
+  await expect(page.getByRole('alert')).toContainText('används av en förare');
+  await page.getByRole('button', { name: 'Skicka inbjudan' }).click();
+  await expect(page.getByText('Har inte svarat än')).toBeVisible();
+  expect(mails).toHaveLength(1);
+  expect(mails[0]).toMatchObject({ to: 'anna@example.test', templateName: 'driver-invite' });
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath('kontor.png') });
+  await page.getByRole('button', { name: 'Ta bort Kim Ägare' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Ta bort', exact: true }).click();
+  await expect(page.getByText('Kim Ägare', { exact: true })).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});

@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
     // Look up invitation
     const { data: invitation, error: invError } = await adminClient
       .from("invitations")
-      .select("id, email, name, company_id, expires_at, created_at")
+      .select("id, email, name, role, company_id, expires_at, created_at")
       .eq("token", token)
       .is("accepted_at", null)
       .maybeSingle();
@@ -75,7 +75,8 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "Inbjudan kunde inte kopplas till kontot. Kontrollera att kontot inte tillhör ett annat företag och kontakta administratören." }),
         { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
-    if (created?.user) {
+    // The welcome email describes the driver's app.
+    if (created?.user && invitation.role === "driver") {
       try {
         const { data: company } = await adminClient.from("companies").select("name").eq("id", invitation.company_id).single();
         const { error: emailError } = await adminClient.functions.invoke("send-email", { body: {

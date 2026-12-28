@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.100.1";
 import { corsHeaders } from "../_shared/cors.ts";
-import { driverWelcomeEmail, driverInviteEmail, newLeadNotificationEmail } from "../_shared/email-templates.ts";
+import { driverWelcomeEmail, driverInviteEmail, officeInviteEmail, newLeadNotificationEmail } from "../_shared/email-templates.ts";
 import { escapeEmail, safeTemplateData, sendResendMail } from "../_shared/resend.ts";
 import { deliverOutbox } from "../_shared/notification-outbox.ts";
 import { sitePath } from "../_shared/site-url.ts";
@@ -114,7 +114,7 @@ Deno.serve(async (req) => {
         return json({ error: "Ogiltig inbjudan" }, 400);
       const { data: invite, error } = await admin
         .from("invitations")
-        .select("id,email,company_id,expires_at,created_at,accepted_at,company:companies(name)")
+        .select("id,email,role,company_id,expires_at,created_at,accepted_at,company:companies(name)")
         .eq("token", inviteToken)
         .maybeSingle();
       if (error) throw error;
@@ -122,7 +122,8 @@ Deno.serve(async (req) => {
         return json({ error: "Inbjudan saknas eller har gått ut" }, 403);
       to = invite.email;
       const company = Array.isArray(invite.company) ? invite.company[0] : invite.company;
-      ({ subject, html } = driverInviteEmail(
+      const inviteEmail = invite.role === "admin" ? officeInviteEmail : driverInviteEmail;
+      ({ subject, html } = inviteEmail(
         safeTemplateData({
           adminName: callerName,
           companyName: company?.name || "Ditt företag",
