@@ -7,7 +7,9 @@ do $$ begin
     raise exception 'Configure the notification scheduler secret first';
   end if;
 end $$;
-select cron.schedule('aurora-notification-outbox','* * * * *',$job$
+-- The app sends new notifications at once (src/hooks/useData.ts). This job only retries,
+-- so ten minutes is enough. Every minute wore out the small server in December 2026.
+select cron.schedule('aurora-notification-outbox','*/10 * * * *',$job$
   select net.http_post(
     url := 'https://dqjwtnziasqtveuwnalx.supabase.co/functions/v1/dispatch-notifications',
     headers := jsonb_build_object('Content-Type','application/json','x-cron-secret',
@@ -17,4 +19,9 @@ select cron.schedule('aurora-notification-outbox','* * * * *',$job$
 $job$);
 select cron.schedule('aurora-mail-rate-limit-cleanup','17 3 * * *',$job$
   delete from public.mail_rate_limits where window_started_at < now()-interval '2 days';
+$job$);
+-- pg_cron never clears its own log. Keep seven days.
+select cron.schedule('aurora-cron-log-cleanup','37 2 * * *',$job$
+  delete from cron.job_run_details
+  where runid < (select min(runid) from cron.job_run_details where start_time >= now()-interval '7 days');
 $job$);
