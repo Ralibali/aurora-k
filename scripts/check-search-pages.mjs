@@ -15,7 +15,7 @@ const updated = new Map([...sitemapDocument.querySelectorAll('url')].map(entry =
   entry.querySelector('loc')?.textContent,
   entry.querySelector('lastmod')?.textContent ?? null,
 ]));
-assert.equal(updated.get(origin + '/'), '2026-12-15', 'Use the actual homepage revision, never the build date');
+assert.equal(updated.get(origin + '/'), '2026-12-28', 'Use the actual homepage revision, never the build date');
 for (const [url, revision] of updated) assert.match(revision ?? '', /^\d{4}-\d{2}-\d{2}$/, url);
 for (const path of ['/login', '/register', '/boka', '/pris', '/priser', '/404.html', '/app.html']) {
   const name = path.endsWith('.html') ? path : path + '/index.html';
@@ -192,6 +192,16 @@ const booking = page('/boka-demo');
 assert.match(booking.querySelector('h1').textContent, /15 minuter/);
 assert.ok(booking.querySelector('a[href^="mailto:info@auroramedia.se?subject="]'));
 assert.match(page('/fortnox').querySelector('h1').textContent, /Fortnox/);
+// Google showed other pages for "åkerisystem". Keep one full answer and the links that lead to it.
+const haulier = page('/akeri-system');
+assert.match(haulier.title, /^Åkerisystem/);
+assert.ok(haulier.title.length <= 60);
+assert.equal(haulier.querySelectorAll('#ingar dl > div').length, 5, 'Show what is included and what is not');
+assert.match(haulier.querySelector('#pris output').textContent, /8 888 kr/, 'The price example must work without JavaScript');
+for (const path of [price, time, guide, '/transportplanering', '/kororder-app', '/fortnox', '/transportledningssystem']) hasLink(haulier, path);
+for (const path of ['/', '/om-oss', '/budtjanst-app', '/fortnox', guide]) {
+  assert.ok(page(path).querySelector('main a[href="/akeri-system"]'), 'Missing body link to /akeri-system on ' + path);
+}
 const linked = new Set();
 for (const url of updated.keys()) {
   const path = new URL(url).pathname;

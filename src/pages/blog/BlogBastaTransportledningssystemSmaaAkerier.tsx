@@ -23,7 +23,7 @@ export default function BlogBastaTransportledningssystemSmaaAkerier() {
         <li>Låt löneansvarig hitta timmarna och kontrollera sedan vilka rader som ska debiteras kunden.</li>
         <li>Räkna på ert faktiska antal förare, stopp, integrationer och tolv månaders drift. Lägg till införande och support enligt offerten.</li>
       </ol>
-      <p>Ni kan prova ett nattpass på sidan om <Link to="/tidrapportering-transport">tidrapportering för åkerier</Link> och använda vår <Link to={invoiceGuide}>checklista för fakturaunderlag</Link> när ni jämför resultatet.</p>
+      <p>Ni kan prova ett nattpass på sidan om <Link to="/tidrapportering-transport">tidrapportering för åkerier</Link> och använda vår <Link to={invoiceGuide}>checklista för fakturaunderlag</Link> när ni jämför resultatet. Se också <Link to="/akeri-system">vad ett åkerisystem ska klara</Link> och vad ni behöver ha vid sidan av.</p>
 
       <h2>Vilka plattformar erbjuder bäst användarupplevelse för små och medelstora transportörer?</h2>
       <p>Låt föraren göra provkörningen utan instruktioner från säljaren. Lägg märke till var hon eller han behöver ringa kontoret. För transportledaren är motsvarande fråga hur snabbt det går att hitta en ändring och förklara fakturaraden för kunden. Det ger er ett svar som går att använda även om två system har samma funktion på papperet.</p>

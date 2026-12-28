@@ -1,196 +1,142 @@
-import { ProductScreenshot } from '@/components/ProductScreenshot';
-import { MarketingOffer } from '@/components/MarketingOffer';
-import { SUBSCRIPTION_PRICE } from '@/lib/transport-pricing';
-import { MarketingHeader, MarketingFooter } from '@/components/MarketingChrome';
-import { Link } from 'react-router-dom';
 import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Truck, Clock, Users, Shield, FileText, Wallet, Smartphone, Settings } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { MarketingFaq } from '@/components/MarketingFaq';
+import { MarketingFooter, MarketingHeader } from '@/components/MarketingChrome';
+import { MarketingOffer } from '@/components/MarketingOffer';
+import { PriceModelExample } from '@/components/PriceModelExample';
+import { ProductScreenshot } from '@/components/ProductScreenshot';
+import { buyerGuide, invoiceGuide, priceGuide } from '@/content/buyer-comparisons';
 import { useBreadcrumbJsonLd } from '@/lib/breadcrumb-jsonld';
+import { SUBSCRIPTION_PRICE } from '@/lib/transport-pricing';
 import { usePageMeta } from '@/lib/use-page-meta';
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.08, duration: 0.5, ease: 'easeOut' as const } }),
-};
+const canonical = 'https://auroratransport.se/akeri-system';
+const link = 'font-medium text-foreground underline underline-offset-4';
+const heading = 'text-2xl font-bold tracking-tight text-foreground sm:text-3xl';
+
+const scope = [
+  ['Planering', 'Uppdrag, förare och fordon i en kalender', 'Vikt, mått och behörighet kontrollerar trafikledaren'],
+  ['Körorder', 'Adresser, tider och instruktioner i förarens mobil', 'ADR-handlingar'],
+  ['Leveransbevis', 'Foto, namn och signatur på uppdraget', 'Fraktsedel när avtalet kräver en sådan'],
+  ['Tid och lön', 'Start och stopp per uppdrag, OB och traktamente, export till CSV och PAXml 2.2', 'Färdskrivare, kör- och vilotider och själva löneprogrammet'],
+  ['Faktura', 'Granskning av tid, pris och tillägg, export till CSV', 'Bokföring. Fakturautkast i Fortnox kräver att kopplingen är konfigurerad'],
+];
+
+const faqs = [
+  { q: 'Vad är ett åkerisystem?', a: 'Ett åkerisystem är ett program där åkeriet samlar körorder, förare, fordon, tider och fakturaunderlag. Kontoret planerar körningarna och föraren får dem i mobilen.' },
+  { q: 'Är åkerisystem och transportledningssystem samma sak?', a: 'Orden används ofta om samma slags program. Transportledningssystem, eller TMS, används också om system för speditörer och varuägare som köper transporter. Ett åkerisystem utgår från åkeriets egna bilar och förare.' },
+  { q: 'Passar Aurora Transport ett åkeri med en eller två bilar?', a: 'Ja, om någon annan än föraren planerar eller fakturerar. Kör du ensam och har få kunder kan ett kalkylblad räcka. Priset är detsamma för två förare som för tjugo.' },
+  { q: 'Behöver förarna ladda ner en app?', a: 'Nej. Föraren loggar in i mobilens webbläsare och kan lägga genvägen på hemskärmen.' },
+  { q: 'Kan vi använda åkerisystemet med Fortnox?', a: 'Aurora kan skapa ett fakturautkast i Fortnox när kopplingen är konfigurerad för ert företag. Fråga oss om tillgänglighet innan ni börjar. Annars exporterar ni fakturaunderlaget som CSV.' },
+  { q: 'Ersätter systemet färdskrivaren?', a: 'Nej. Aurora sparar start och stopp för varje uppdrag. Kör- och vilotider följer ni i färdskrivaren och det system ni använder för den.' },
+  { q: 'Finns det bindningstid?', a: 'Nej. Ni betalar per månad och kan säga upp till periodens slut.' },
+];
 
 export default function AkeriSystemPage() {
   usePageMeta({
-    title: 'Åkerisystem för mindre åkerier | Aurora Transport',
-    description: `Ett åkerisystem samlar körorder, förare, tidrapporter och fakturaunderlag. ${SUBSCRIPTION_PRICE}`,
-    canonical: 'https://auroratransport.se/akeri-system',
+    title: 'Åkerisystem för små åkerier: funktioner och pris',
+    description: `Se vad ett åkerisystem ska klara, följ en order till faktura och räkna på priset. Aurora: ${SUBSCRIPTION_PRICE}`,
+    canonical,
   });
-
   useBreadcrumbJsonLd(useMemo(() => [
     { name: 'Hem', url: 'https://auroratransport.se/' },
-    { name: 'Åkerisystem', url: 'https://auroratransport.se/akeri-system' },
+    { name: 'Åkerisystem', url: canonical },
   ], []));
 
   return (
     <div className="marketing-page marketing-detail">
-      <Navbar />
+      <MarketingHeader />
       <main id="main-content">
-      <Hero />
+        <section className="marketing-container pb-10 pt-16 md:pt-24">
+          <div className="max-w-3xl">
+            <h1 className="text-4xl font-bold leading-tight tracking-tight text-foreground sm:text-5xl">Åkerisystem för små åkerier</h1>
+            <p className="mt-5 text-lg leading-8 text-muted-foreground">Ett åkerisystem samlar körorder, förare, tider och fakturaunderlag på ett ställe. I Aurora Transport planerar kontoret körningen, föraren får den i mobilen och tiderna följer med till fakturan.</p>
+            <MarketingOffer />
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button size="lg" asChild className="h-12 px-6"><Link to="/register">Starta gratis provperiod</Link></Button>
+              <Button size="lg" variant="outline" asChild className="h-12 px-6"><Link to="/boka-demo">Boka 15 min demo</Link></Button>
+            </div>
+            <p className="mt-6 flex flex-wrap gap-x-5 gap-y-2">
+              <a className={link} href="#ingar">Vad som ingår</a>
+              <a className={link} href="#pris">Räkna på priset</a>
+              <a className={link} href="#valja">Så väljer ni</a>
+            </p>
+          </div>
+        </section>
 
-      <ProductScreenshot view="calendar" />
-      <ProblemSection />
-      <FeaturesGrid />
-      <PricingInfo />
-      <FaqSection />
-      <FinalCta />
+        <div className="marketing-container"><ProductScreenshot view="calendar" embedded /></div>
+
+        <section className="marketing-container py-14">
+          <div className="max-w-3xl leading-7 text-muted-foreground">
+            <h2 className={heading}>Så går en order genom åkerisystemet</h2>
+            <p className="mt-4">Vi följer en påhittad order: sex pallar från Norrköping till Linköping, med lossning senast klockan 10.</p>
+            <ol className="mt-5 list-decimal space-y-4 pl-5">
+              <li><strong className="text-foreground">Ordern kommer in.</strong> Kontoret lägger in kund, referens, adresser, gods och tid. Kunden kan också skicka en förfrågan i kundportalen.</li>
+              <li><strong className="text-foreground">Trafikledaren väljer förare.</strong> <Link className={link} to="/transportplanering">I planeringen</Link> syns vem som är ledig och vilka uppdrag som saknar förare.</li>
+              <li><strong className="text-foreground">Föraren kör.</strong> <Link className={link} to="/kororder-app">Körordern i mobilen</Link> visar adress och instruktioner. Föraren trycker på start och stopp, tar foto och låter mottagaren signera.</li>
+              <li><strong className="text-foreground">Kunden ringer om väntetiden.</strong> Föraren har skrivit en kommentar på uppdraget, så kontoret ser vad som hände.</li>
+              <li><strong className="text-foreground">Kontoret stämmer av.</strong> Tid, pris och tillägg ligger på samma uppdrag. Saknas underskriften hamnar körningen under Att granska. <Link className={link} to={invoiceGuide}>Se vad fakturaunderlaget ska innehålla</Link>.</li>
+            </ol>
+          </div>
+        </section>
+
+        <section id="ingar" className="scroll-mt-24 border-y border-border bg-card py-14">
+          <div className="marketing-container">
+            <div className="max-w-3xl">
+              <h2 className={heading}>Vad ingår i Aurora, och vad behöver ni ha vid sidan av?</h2>
+              <p className="mt-4 leading-7 text-muted-foreground">Inget åkerisystem gör allt. Be varje leverantör om samma lista innan ni jämför pris.</p>
+            </div>
+            <dl className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {scope.map(([area, included, separate]) => (
+                <div key={area} className="rounded-[24px] border border-border bg-background p-6 leading-7">
+                  <dt className="text-lg font-semibold text-foreground">{area}</dt>
+                  <dd className="mt-3"><span className="block text-sm text-muted-foreground">I Aurora</span>{included}</dd>
+                  <dd className="mt-3 border-t border-border pt-3"><span className="block text-sm text-muted-foreground">Vid sidan av</span>{separate}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-6 leading-7 text-muted-foreground">Läs mer om <Link className={link} to="/tidrapportering-transport">tidrapportering för förare</Link>, <Link className={link} to="/digital-foljesedel">digital följesedel</Link> och <Link className={link} to="/fortnox">fakturautkast i Fortnox</Link>.</p>
+          </div>
+        </section>
+
+        <section id="pris" className="marketing-container scroll-mt-24 py-14">
+          <div className="max-w-3xl leading-7 text-muted-foreground">
+            <h2 className={heading}>Vad kostar ett åkerisystem?</h2>
+            <p className="mt-4">Vissa leverantörer tar betalt per användare, andra per företag eller modul. Med pris per användare stiger kostnaden när ni tar in extra förare. Aurora kostar {SUBSCRIPTION_PRICE} Alla förare ingår.</p>
+            <PriceModelExample />
+            <p className="mt-5"><Link className={link} to={priceGuide}>Se vad som ingår i priset och vad år två kostar</Link></p>
+          </div>
+        </section>
+
+        <section id="valja" className="marketing-container scroll-mt-24 pb-14">
+          <div className="max-w-3xl leading-7 text-muted-foreground">
+            <h2 className={heading}>Så väljer ni åkerisystem</h2>
+            <ol className="mt-5 list-decimal space-y-3 pl-5">
+              <li><strong className="text-foreground">Ta en körning från förra veckan.</strong> Lägg in den i varje system ni provar.</li>
+              <li><strong className="text-foreground">Låt en förare göra sin del utan hjälp.</strong> Notera var hen behöver ringa kontoret.</li>
+              <li><strong className="text-foreground">Ändra lossningstiden mitt i körningen.</strong> Kontrollera att föraren ser den nya tiden.</li>
+              <li><strong className="text-foreground">Ta fram löneunderlaget och fakturaunderlaget.</strong> Jämför dem med vad ni faktiskt skickade.</li>
+              <li><strong className="text-foreground">Fråga hur ni får ut era uppgifter om ni slutar.</strong> Be om svaret skriftligt.</li>
+            </ol>
+            <p className="mt-5"><Link className={link} to={buyerGuide}>Jämför fyra system för små åkerier</Link> eller läs <Link className={link} to="/transportledningssystem">vad ett transportledningssystem är</Link>.</p>
+          </div>
+        </section>
+
+        <section className="marketing-container pb-14">
+          <h2 className={heading}>Vanliga frågor om åkerisystem</h2>
+          <div className="mt-6 max-w-3xl"><MarketingFaq items={faqs} /></div>
+        </section>
+
+        <section className="marketing-container pb-20">
+          <div className="max-w-3xl">
+            <h2 className={heading}>Prova med en egen körning</h2>
+            <p className="mt-4 leading-7 text-muted-foreground">Lägg in ett uppdrag, bjud in en förare och följ körningen till fakturaunderlaget.</p>
+            <Button size="lg" asChild className="mt-6 h-12 px-6"><Link to="/register">Skapa ditt konto nu</Link></Button>
+          </div>
+        </section>
       </main>
-      <Footer />
+      <MarketingFooter />
     </div>
   );
 }
-
-function Navbar() { return <MarketingHeader />; }
-
-function Hero() {
-  return (
-    <section className="pt-20 pb-20 bg-background">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
-        <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="inline-flex px-4 py-1.5 rounded-full bg-primary/10 text-sm font-medium text-primary mb-6">
-          Byggt för svenska åkerier
-        </motion.span>
-        <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-4xl sm:text-5xl font-bold text-foreground leading-tight mb-6">
-          Åkerisystem för mindre åkerier
-        </motion.h1>
-        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="text-xl text-muted-foreground leading-relaxed mb-8 max-w-2xl mx-auto">
-          Ett åkerisystem samlar körorder, förare, tider och fakturaunderlag på ett ställe. I Aurora Transport planerar ni uppdragen, följer förarnas tidrapporter och granskar tillägg och priser innan ni fakturerar.
-        </motion.p>
-        <MarketingOffer />
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-          <Button size="lg" asChild className="px-8 py-6 text-base font-semibold">
-            <Link to="/register">Starta gratis provperiod</Link>
-          </Button>
-        </motion.div>
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="flex justify-center flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground mt-8">
-          <span>✓ Löneunderlag för granskning</span>
-          <span>✓ OB och traktamente</span>
-          <span>✓ CSV-export av fakturaunderlag</span>
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
-function ProblemSection() {
-  const cards = [
-    { icon: FileText, title: 'Pappersbaserade rutiner', desc: 'Uppdrag på lösa lappar. Tidrapporter i Excel. Föraren ringer in resultatet.' },
-    { icon: Wallet, title: 'OB och traktamente — manuellt', desc: 'När tidrapporter ligger i olika filer blir det svårt att stämma av kvällar, helger och resor.' },
-    { icon: Clock, title: 'Ingen överblick', desc: 'Du vet inte vad som pågår just nu. Vilka jobb är klara? Vem har jobbat hur mycket?' },
-  ];
-  return (
-    <section className="py-20 bg-muted">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-12 max-w-2xl mx-auto">
-          Vardagen för många åkeriägare idag.
-        </motion.h2>
-        <div className="grid md:grid-cols-3 gap-6">
-          {cards.map((c, i) => (
-            <motion.div key={c.title} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="bg-background rounded-[24px] border border-border p-6">
-              <div className="w-11 h-11 rounded-lg bg-destructive/10 flex items-center justify-center mb-4"><c.icon className="h-5 w-5 text-destructive" /></div>
-              <h3 className="font-semibold text-foreground mb-2">{c.title}</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">{c.desc}</p>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function FeaturesGrid() {
-  const features = [
-    { icon: Truck, title: 'Uppdragshantering', desc: 'Skapa uppdrag, tilldela till förare och följ status i realtid. Prioritetsnivåer, kundkoppling och instruktioner.' },
-    { icon: Clock, title: 'Digital tidrapport', desc: 'Föraren rapporterar sina tider per uppdrag. Ni kan gå igenom timmarna per förare och period.' },
-    { icon: Settings, title: 'OB & traktamente', desc: 'Stäm av OB-tillägg och traktamente mot era avtal innan ni använder löneunderlaget.' },
-    { icon: Users, title: 'Obegränsat antal förare', desc: 'Lägg till hela teamet. Ingen extra kostnad oavsett storlek. Varje förare får en egen mobilapp.' },
-    { icon: Shield, title: 'Förarinställningar', desc: 'Styr vad varje förare ser: dölj totalbelopp, kräv foto vid leverans, dölj tidrapportering.' },
-    { icon: Smartphone, title: 'Mobil utan installation', desc: 'PWA — fungerar direkt i webbläsaren. Föraren öppnar en länk, lägger till på hemskärmen, klar.' },
-  ];
-  return (
-    <section className="py-20 bg-background">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-14">
-          Allt ett åkeri behöver
-        </motion.h2>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {features.map((f, i) => (
-            <motion.div key={f.title} custom={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="bg-muted rounded-[24px] border border-border p-6 hover:shadow-md transition-shadow">
-              <div className="w-11 h-11 rounded-lg bg-primary/10 flex items-center justify-center mb-4"><f.icon className="h-5 w-5 text-primary" /></div>
-              <h3 className="font-semibold text-foreground mb-2">{f.title}</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function PricingInfo() {
-  return (
-    <section className="py-20 bg-muted">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
-          Vad kostar åkerisystemet?
-        </motion.h2>
-        <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-lg text-muted-foreground mb-8 max-w-xl mx-auto">
-          {SUBSCRIPTION_PRICE} Obegränsat antal förare och ingen bindningstid.
-        </motion.p>
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={2} variants={fadeUp}>
-          <Button size="lg" asChild className="px-8 py-6 text-base font-semibold">
-            <Link to="/register">Starta gratis provperiod</Link>
-          </Button>
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
-const faqs = [
-  { q: 'Passar det för ett litet åkeri?', a: 'Absolut. Aurora Transport är byggt specifikt för små och medelstora åkerier. Fast pris oavsett om du har 2 eller 20 förare.' },
-  { q: 'Hanterar ni OB-tillägg?', a: 'Ni kan ange OB-tider och granska tillägg i löneunderlaget. Kontrollera tider och belopp mot de avtal som gäller hos er före lönekörningen.' },
-  { q: 'Kan jag exportera faktureringsunderlag?', a: 'Ja. Exportera tidrapporter och faktureringsunderlag som CSV med ett klick.' },
-  { q: 'Behöver mina förare ladda ner en app?', a: 'Nej. Det är en PWA — öppna länken i mobilen, lägg till på hemskärmen. Klart.' },
-  { q: 'Finns det bindningstid?', a: 'Nej. Du betalar per månad och kan avsluta när du vill.' },
-];
-
-function FaqSection() {
-  return (
-    <section className="py-20 bg-background">
-      <div className="max-w-2xl mx-auto px-4 sm:px-6">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-foreground text-center mb-12">
-          Vanliga frågor
-        </motion.h2>
-        <MarketingFaq items={faqs} />
-      </div>
-    </section>
-  );
-}
-
-function FinalCta() {
-  return (
-    <section className="py-20">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center">
-        <motion.h2 initial="hidden" whileInView="visible" viewport={{ once: true }} custom={0} variants={fadeUp} className="text-3xl sm:text-4xl font-bold mb-4">
-          Redo att digitalisera ditt åkeri?
-        </motion.h2>
-        <motion.p initial="hidden" whileInView="visible" viewport={{ once: true }} custom={1} variants={fadeUp} className="text-muted-foreground mb-8">
-          {SUBSCRIPTION_PRICE} Obegränsat antal förare och ingen bindningstid.
-        </motion.p>
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} custom={2} variants={fadeUp}>
-          <Button size="lg" asChild className="px-10 py-6 text-base font-semibold">
-            <Link to="/register">Skapa ditt konto nu</Link>
-          </Button>
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
-function Footer() { return <MarketingFooter />; }

@@ -1,5 +1,13 @@
 # SEO-läge Aurora Transport
 
+## Läge 2026-12-28
+
+- `/akeri-system` svarar nu på "åkerisystem" med ett orderexempel, en lista över vad som ingår och inte, en prisräknare och sju frågor. Google visade andra sidor för sökningen. Startsidan, Om oss, budsidan, Fortnox-sidan och köpguiden länkar därför dit i brödtexten.
+- `/fortnox` visar vad som förs över och vad ni gör på annat sätt.
+- Bygg ingen sida för "transportsystem" eller "arbetsordersystem". ChatSEO:s genomgång av topp 10 visade infrastruktur respektive bygg och service.
+- Låt `/tidrapportering-transport` vara. Den byggdes om 2026-12-23. Bedöm den tidigast i mars 2027, men rätta sakfel direkt.
+- ChatSEO läser `https://www.auroratransport.se/`, som saknar data. Egenskapen utan www har data. Byt i ChatSEO innan ni litar på dess Search Console-siffror.
+
 ## Läge 2026-12-23
 
 Avsnittet ersätter äldre uppgifter längre ned där de skiljer sig åt. Repot är publikt: spara siffror från Search Console någon annanstans.

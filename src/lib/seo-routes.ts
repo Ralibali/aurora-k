@@ -9,10 +9,10 @@ export type SeoRoute = {
 
 export const SEO_ROUTES: SeoRoute[] = [
   ...editorialArticles.map(post => ({ path: `/blogg/${post.slug}`, priority: '0.8', changefreq: 'monthly' as const, lastmod: post.modifiedDate ?? post.publishDate })),
-  { path: "/", priority: "1.0", changefreq: "weekly", lastmod: "2026-12-15" },
+  { path: "/", priority: "1.0", changefreq: "weekly", lastmod: "2026-12-28" },
   { path: "/en", priority: "0.9", changefreq: "weekly", lastmod: "2026-12-15" },
 
-  { path: "/fortnox", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
+  { path: "/fortnox", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-28" },
   { path: "/boka-demo", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
   { path: "/transportplanering", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-23" },
   { path: "/digital-foljesedel", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-23" },
@@ -26,13 +26,13 @@ export const SEO_ROUTES: SeoRoute[] = [
   { path: "/hogia-transport-alternativ", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
   { path: "/pindeliver-alternativ", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
   { path: "/alystra-alternativ", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
-  { path: "/budtjanst-app", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-23" },
-  { path: "/akeri-system", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-23" },
+  { path: "/budtjanst-app", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-28" },
+  { path: "/akeri-system", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-28" },
   { path: "/dispatch-system", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-15" },
   { path: "/kororder-app", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-23" },
   { path: "/transportbemanning", priority: "0.8", changefreq: "monthly", lastmod: "2026-12-23" },
 
-  { path: "/om-oss", priority: "0.7", changefreq: "monthly", lastmod: "2026-12-15" },
+  { path: "/om-oss", priority: "0.7", changefreq: "monthly", lastmod: "2026-12-28" },
   { path: "/kontakt", priority: "0.7", changefreq: "monthly", lastmod: "2026-12-06" },
 
   { path: "/blogg", priority: "0.9", changefreq: "weekly" },
