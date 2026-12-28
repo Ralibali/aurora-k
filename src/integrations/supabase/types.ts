@@ -2257,6 +2257,7 @@ export type Database = {
           expires_at: string | null
           id: string
           name: string | null
+          role: Database["public"]["Enums"]["app_role"]
           token: string | null
         }
         ComputedFields: never
@@ -2269,6 +2270,7 @@ export type Database = {
           expires_at?: string | null
           id?: string
           name?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
           token?: string | null
         }
         Update: {
@@ -2280,6 +2282,7 @@ export type Database = {
           expires_at?: string | null
           id?: string
           name?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
           token?: string | null
         }
         Relationships: [
@@ -3895,7 +3898,20 @@ export type Database = {
         }
         Returns: boolean
       }
+      invite_office_user: {
+        Args: { p_email: string; p_name: string }
+        Returns: string
+      }
       is_platform_admin: { Args: { _user_id: string }; Returns: boolean }
+      list_office_users: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          email: string
+          full_name: string
+          removable: boolean
+          user_id: string
+        }[]
+      }
       lookup_invitation_by_token: { Args: { p_token: string }; Returns: Json }
       next_invoice_number: { Args: Record<PropertyKey, never>; Returns: number }
       prune_fleet_location_history: {
@@ -3962,6 +3978,7 @@ export type Database = {
         Args: { p_platform: string; p_token: string }
         Returns: undefined
       }
+      remove_office_user: { Args: { p_user_id: string }; Returns: undefined }
       report_assignment_deviation: {
         Args: {
           p_assignment_id: string
