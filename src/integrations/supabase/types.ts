@@ -828,6 +828,142 @@ export type Database = {
         }
         Relationships: []
       }
+      container_movements: {
+        Row: {
+          action: string
+          address: string
+          company_id: string
+          container_id: string
+          created_at: string
+          customer_name: string
+          id: string
+          lat: number | null
+          lng: number | null
+          note: string
+          project_number: string
+          reported_by: string | null
+          reporter_name: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          address?: string
+          company_id: string
+          container_id: string
+          created_at?: string
+          customer_name?: string
+          id: string
+          lat?: number | null
+          lng?: number | null
+          note?: string
+          project_number?: string
+          reported_by?: string | null
+          reporter_name?: string
+          status: string
+        }
+        Update: {
+          action?: string
+          address?: string
+          company_id?: string
+          container_id?: string
+          created_at?: string
+          customer_name?: string
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          note?: string
+          project_number?: string
+          reported_by?: string | null
+          reporter_name?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "container_movements_container_id_company_id_fkey"
+            columns: ["container_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "containers"
+            referencedColumns: ["id", "company_id"]
+          },
+          {
+            foreignKeyName: "container_movements_reported_by_fkey"
+            columns: ["reported_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      containers: {
+        Row: {
+          address: string
+          archived_at: string | null
+          company_id: string
+          created_at: string
+          customer_name: string
+          id: string
+          kind: string
+          lat: number | null
+          lng: number | null
+          note: string
+          number: string
+          project_number: string
+          status: string
+          status_since: string
+          updated_at: string
+          updated_by_name: string
+          volume_m3: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          archived_at?: string | null
+          company_id: string
+          created_at?: string
+          customer_name?: string
+          id?: string
+          kind?: string
+          lat?: number | null
+          lng?: number | null
+          note?: string
+          number: string
+          project_number?: string
+          status?: string
+          status_since?: string
+          updated_at?: string
+          updated_by_name?: string
+          volume_m3?: number | null
+        }
+        Update: {
+          address?: string
+          archived_at?: string | null
+          company_id?: string
+          created_at?: string
+          customer_name?: string
+          id?: string
+          kind?: string
+          lat?: number | null
+          lng?: number | null
+          note?: string
+          number?: string
+          project_number?: string
+          status?: string
+          status_since?: string
+          updated_at?: string
+          updated_by_name?: string
+          volume_m3?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "containers_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customer_access_tokens: {
         Row: {
           company_id: string | null
@@ -3692,6 +3828,40 @@ export type Database = {
         }
         Returns: undefined
       }
+      edit_container: {
+        Args: {
+          p_archived?: boolean
+          p_container_id: string
+          p_kind: string
+          p_number: string
+          p_volume_m3: number
+        }
+        Returns: {
+          address: string
+          archived_at: string | null
+          company_id: string
+          created_at: string
+          customer_name: string
+          id: string
+          kind: string
+          lat: number | null
+          lng: number | null
+          note: string
+          number: string
+          project_number: string
+          status: string
+          status_since: string
+          updated_at: string
+          updated_by_name: string
+          volume_m3: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "containers"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       find_auth_user_for_mail: {
         Args: { p_email: string }
         Returns: {
@@ -3779,6 +3949,15 @@ export type Database = {
         Args: { _name: string; _org_nr?: string; _user_full_name?: string }
         Returns: string
       }
+      register_containers: {
+        Args: {
+          p_address?: string
+          p_kind?: string
+          p_numbers: string[]
+          p_volume_m3?: number
+        }
+        Returns: number
+      }
       register_driver_push_token: {
         Args: { p_platform: string; p_token: string }
         Returns: undefined
@@ -3804,6 +3983,44 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "assignment_deviations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      report_container_movement: {
+        Args: {
+          p_action: string
+          p_address?: string
+          p_container_id: string
+          p_customer_name?: string
+          p_lat?: number
+          p_lng?: number
+          p_note?: string
+          p_operation_id: string
+          p_project_number?: string
+        }
+        Returns: {
+          address: string
+          archived_at: string | null
+          company_id: string
+          created_at: string
+          customer_name: string
+          id: string
+          kind: string
+          lat: number | null
+          lng: number | null
+          note: string
+          number: string
+          project_number: string
+          status: string
+          status_since: string
+          updated_at: string
+          updated_by_name: string
+          volume_m3: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "containers"
           isOneToOne: true
           isSetofReturn: false
         }
