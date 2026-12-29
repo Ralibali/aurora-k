@@ -19,6 +19,7 @@ export function MarketingHeader({ lang = 'sv', onBookDemo }: MarketingHeaderProp
   const demoPath = lang === 'en' ? '/en/book' : '/boka-demo';
   const links = [
     { label: copy('Funktioner', 'Features'), path: `${isHome ? '' : home}#funktioner`, anchor: true },
+    ...(lang === 'sv' ? [{ label: 'Containrar', path: '/program-containeruthyrning' }] : []),
     { label: copy('Så fungerar det', 'How it works'), path: `${isHome ? '' : home}#flode`, anchor: true },
     { label: copy('Pris', 'Pricing'), path: lang === 'en' ? `${isHome ? '' : home}#pris` : priceGuide, anchor: lang === 'en' },
     lang === 'sv' ? { label: 'Kunskapsbank', path: '/blogg' } : { label: 'FAQ', path: '#faq', anchor: true },

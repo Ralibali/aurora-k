@@ -30,7 +30,7 @@ export function HomeHero({ lang = 'sv', onBookDemo }: { lang?: 'sv' | 'en'; onBo
           </div>
         </div>
         <HomeProductPreview lang={lang} />
-        <nav className="pills" aria-label={copy('Utforska funktionerna', 'Explore the features')}><a href="#bokning">{copy('Bokning', 'Booking')}</a><a href="#dispatch">{copy('Transportledning', 'Dispatch')}</a><a href="#korplan">{copy('Förarappen', 'Driver app')}</a><Link to={copy('/tidrapportering-transport', '#korplan')}>{copy('Tidrapportering', 'Time reporting')}</Link><a href="#ekonomi">{copy('Fakturering', 'Invoicing')}</a></nav>
+        <nav className="pills" aria-label={copy('Utforska funktionerna', 'Explore the features')}><a href="#bokning">{copy('Bokning', 'Booking')}</a><a href="#dispatch">{copy('Transportledning', 'Dispatch')}</a><a href="#korplan">{copy('Förarappen', 'Driver app')}</a>{lang === 'sv' && <a href="#containrar">Containrar</a>}<Link to={copy('/tidrapportering-transport', '#korplan')}>{copy('Tidrapportering', 'Time reporting')}</Link><a href="#ekonomi">{copy('Fakturering', 'Invoicing')}</a></nav>
       </div>
     </section>
   );
