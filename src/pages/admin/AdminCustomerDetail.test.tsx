@@ -9,6 +9,7 @@ const ready = <T,>(data: T) => ({ data, isLoading: false, isSuccess: true, isErr
 vi.mock('@/components/AdminLayout', () => ({ AdminLayout: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
 vi.mock('@/components/admin/AdminCustomerChat', () => ({ AdminCustomerChat: () => null }));
 vi.mock('@/features/waiting-time/CustomerWaitingTerms', () => ({ CustomerWaitingTerms: () => null }));
+vi.mock('@/features/container-rent/CustomerRentTerms', () => ({ CustomerRentTerms: () => null }));
 vi.mock('sonner', () => ({ toast: { success: mocks.success, error: mocks.error } }));
 vi.mock('@/hooks/useData', () => ({
   useCustomer: () => ready({ id: 'customer-1', name: 'Testkund', payment_terms_days: 30, pricing_type: 'manual' }),

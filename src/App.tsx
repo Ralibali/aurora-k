@@ -51,6 +51,7 @@ const AdminCalendar = lazy(() => import("./pages/admin/AdminCalendar"));
 const AdminArticles = lazy(() => import("./pages/admin/AdminArticles"));
 const AdminVehicles = lazy(() => import("./pages/admin/AdminVehicles"));
 const AdminContainers = lazy(() => import("./pages/admin/AdminContainers"));
+const AdminContainerRent = lazy(() => import("./features/container-rent/ContainerRentPage"));
 const AdminContainerDetail = lazy(() => import("./pages/admin/AdminContainerDetail"));
 const AdminTelematics = lazy(() => import("./pages/admin/AdminTelematics"));
 const AdminOrders = lazy(() => import("./pages/admin/AdminOrders"));
@@ -189,6 +190,7 @@ const App = () => (
                     <Route path="articles" element={<AdminArticles />} />
                     <Route path="vehicles" element={<AdminVehicles />} />
                     <Route path="containers" element={<AdminContainers />} />
+                    <Route path="containers/hyra" element={<AdminContainerRent />} />
                     <Route path="containers/:id" element={<AdminContainerDetail />} />
                     <Route path="telematics" element={<AdminTelematics />} />
                     <Route path="orders" element={<AdminOrders />} />

@@ -1,15 +1,19 @@
+import { isSwedishDate } from '@/lib/swedish-date';
 import { assignmentInvoicePricing, type InvoiceBasisAssignment } from '@/lib/invoice-readiness';
 import { invoiceLineTotals, type PersistedInvoiceLine } from '@/lib/invoice-lines';
 import { waitingInvoiceLines, waitingTermsFromCustomer, type WaitingTime } from '@/features/waiting-time/waiting-time';
 
-export type InvoiceSelection = { customerId: string; assignmentIds: string[] };
+export type InvoiceSelection = { customerId: string; assignmentIds: string[]; rentalIds: string[]; rentUntil: string | null };
 
 export function invoiceSelection(search: string, state: unknown): InvoiceSelection {
   const params = new URLSearchParams(search);
   const navigation = state && typeof state === 'object' ? state as Record<string, unknown> : {};
   const customer = params.has('customer') ? params.get('customer') : navigation.customerId;
   const ids = params.has('assignments') ? params.get('assignments')?.split(',') : navigation.assignmentIds;
+  const until = params.get('until');
   return {
+    rentalIds: [...new Set((params.get('rentals') ?? '').split(',').map(id => id.trim()).filter(Boolean))],
+    rentUntil: until && isSwedishDate(until) ? until : null,
     customerId: typeof customer === 'string' ? customer.trim() : '',
     assignmentIds: Array.isArray(ids) ? [...new Set(ids.filter((id): id is string => typeof id === 'string').map(id => id.trim()).filter(Boolean))] : [],
   };

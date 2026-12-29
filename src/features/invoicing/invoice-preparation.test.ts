@@ -8,9 +8,11 @@ const baseLines = () => assignmentInvoiceLines(assignment, customer, [], new Map
 
 describe('invoice preparation', () => {
   it('supports invoice-basis URL selections and detail-page state, deduplicating IDs', () => {
-    expect(invoiceSelection('?customer=c1&assignments=a1,%20a2,a1,', { customerId: 'old', assignmentIds: ['old'] })).toEqual({ customerId: 'c1', assignmentIds: ['a1', 'a2'] });
-    expect(invoiceSelection('', { customerId: 'c1', assignmentIds: ['a1'] })).toEqual({ customerId: 'c1', assignmentIds: ['a1'] });
-    expect(invoiceSelection('?customer=&assignments=', { customerId: 'old', assignmentIds: ['old'] })).toEqual({ customerId: '', assignmentIds: [] });
+    expect(invoiceSelection('?customer=c1&assignments=a1,%20a2,a1,', { customerId: 'old', assignmentIds: ['old'] })).toEqual({ customerId: 'c1', assignmentIds: ['a1', 'a2'], rentalIds: [], rentUntil: null });
+    expect(invoiceSelection('', { customerId: 'c1', assignmentIds: ['a1'] })).toEqual({ customerId: 'c1', assignmentIds: ['a1'], rentalIds: [], rentUntil: null });
+    expect(invoiceSelection('?customer=&assignments=', { customerId: 'old', assignmentIds: ['old'] })).toEqual({ customerId: '', assignmentIds: [], rentalIds: [], rentUntil: null });
+    expect(invoiceSelection('?customer=c1&rentals=r1,r2,r1&until=2026-12-01', null)).toEqual({ customerId: 'c1', assignmentIds: [], rentalIds: ['r1', 'r2'], rentUntil: '2026-12-01' });
+    expect(invoiceSelection('?customer=c1&rentals=r1&until=igår', null).rentUntil).toBeNull();
   });
   it('preserves the fixed invoice amount over customer tariffs and never fabricates an hour', () => {
     expect(assignmentInvoiceLines({ ...assignment, cost: 750 }, customer, [], new Map())[0]).toMatchObject({ quantity: 1, unitPrice: 750, amount: 750 });

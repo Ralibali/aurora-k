@@ -15,9 +15,11 @@ type Props = {
   /** The step and the customer from the driver's job. */
   start?: { action: ReportAction; form?: Partial<MovementForm> };
   onSaved?: () => void;
+  /** Names from the customer register, so that the rent finds the right customer. */
+  customerNames?: string[];
 };
 
-export function ContainerUpdate({ container, start, onSaved }: Props) {
+export function ContainerUpdate({ container, start, onSaved, customerNames }: Props) {
   const id = useId();
   const report = useReportMovement();
   const { data: all } = useContainers();
@@ -31,7 +33,7 @@ export function ContainerUpdate({ container, start, onSaved }: Props) {
   const [locating, setLocating] = useState(false);
   // The same content keeps the same key, so a repeated send is saved once.
   const operation = useRef<{ id: string; content: string } | null>(null);
-  const customers = useMemo(() => [...new Set((all ?? []).map(c => c.customer_name).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'sv')), [all]);
+  const customers = useMemo(() => [...new Set([...(customerNames ?? []), ...(all ?? []).map(c => c.customer_name).filter(Boolean)])].sort((a, b) => a.localeCompare(b, 'sv')), [all, customerNames]);
 
   const set = (patch: Partial<MovementForm>) => { setForm(value => ({ ...value, ...patch })); setError(''); };
   const choose = (next: ReportAction) => { setAction(next); setForm(formFor(next)); setError(''); };
