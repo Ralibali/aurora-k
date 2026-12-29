@@ -22,6 +22,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { supabase } from '@/integrations/supabase/client';
 import { PUBLIC_SITE_URL } from '@/lib/constants';
 import { toast } from 'sonner';
+import { CustomerRentTerms } from '@/features/container-rent/CustomerRentTerms';
 import { CustomerWaitingTerms } from '@/features/waiting-time/CustomerWaitingTerms';
 
 export default function AdminCustomerDetail() {
@@ -157,6 +158,7 @@ export default function AdminCustomerDetail() {
           </TabsContent>
 
           <TabsContent value="prices" className="mt-4 space-y-4">
+            <CustomerRentTerms key={`rent-${customer.id}`} customer={customer} />
             <CustomerWaitingTerms key={customer.id} customer={customer} />
             <Card>
               <CardContent className="pt-6 space-y-4">

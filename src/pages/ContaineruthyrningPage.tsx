@@ -18,19 +18,20 @@ const included = [
   ['Register', 'Nummer, typ, volym, plats, kund, projektnummer och anteckning för varje container.'],
   ['Status', 'Ute hos kund, på bilen, på gården eller ur drift.'],
   ['Dagar på plats', 'Listan visar hur länge varje container har stått där. Sortera så att de som stått längst kommer först.'],
+  ['Dygnshyra', 'Systemet räknar dygnen, drar av fria dygn och föreslår rader till fakturan. Ni granskar beloppet innan ni sparar.'],
   ['Historik', 'Varje flytt sparas med tid, plats och namn. Ingen kan ändra den i efterhand.'],
   ['QR-etiketter', 'Skriv ut dem själva från systemet, sex på varje A4-ark.'],
   ['Uppdrag', 'Boka utsättning, byte eller hämtning. Föraren går från uppdraget till rätt container, med kund och adress ifyllda.'],
 ];
 
 const missing = [
-  'Hyran räknas inte ut per dygn. Ni ser antalet dagar och skriver beloppet på uppdraget.',
   'Det finns ingen karta med alla containrar samtidigt. Varje container har en egen kartlänk.',
   'Föraren behöver täckning för att spara en flytt.',
 ];
 
 const faqs = [
   { q: 'Behöver vi GPS på containrarna?', a: 'Nej. Platsen sparas när föraren lämnar containern, med adress eller mobilens position. Flyttar någon annan containern utan att säga till syns det inte. För stöldskydd behöver ni en GPS-sändare.' },
+  { q: 'Hur räknas hyran?', a: 'Ett dygn är en natt. Ställs containern ut på måndag och hämtas på fredag blir det fyra dygn. Ni sätter ett pris för varje typ av container. En kund kan ha eget pris och fria dygn. Står containern kvar länge fakturerar ni till exempel varje månadsskifte, och samma dygn kan inte faktureras två gånger.' },
   { q: 'Hur fungerar QR-koden?', a: 'Föraren riktar mobilens kamera mot etiketten och öppnar länken. Då visas containern. Bara den som är inloggad i ert företag ser uppgifterna.' },
   { q: 'Vad händer om etiketten går sönder?', a: 'Föraren söker på containerns nummer i stället. Kontoret kan skriva ut en ny etikett med samma kod.' },
   { q: 'Hur lägger vi in containrarna vi redan har?', a: 'Skriv första numret och antalet, till exempel C-001 och 100, så läggs alla till på en gång. Ni kan också klistra in en lista. Därefter anger ni plats för dem som står ute.' },
@@ -78,7 +79,7 @@ export default function ContaineruthyrningPage() {
               <li><strong className="text-foreground">Föraren lämnar containern.</strong> Hen öppnar uppdraget eller skannar etiketten, väljer Lämna hos kund och sparar. En anteckning som "bakom garaget" hjälper den som hämtar.</li>
               <li><strong className="text-foreground">Kunden ringer om sin container.</strong> Kontoret söker på kundens namn och ser adressen, projektnumret och att den stått där i 20 dagar.</li>
               <li><strong className="text-foreground">En annan förare hämtar.</strong> Hen skannar koden och väljer Hämta. Containern ligger nu under På bilen.</li>
-              <li><strong className="text-foreground">Den ställs på gården.</strong> C-024 är ledig igen. Historiken visar vem som gjorde vad, och när.</li>
+              <li><strong className="text-foreground">Den ställs på gården.</strong> C-024 är ledig igen. Hyran är färdig att granska och historiken visar vem som gjorde vad, och när.</li>
             </ol>
           </div>
         </section>

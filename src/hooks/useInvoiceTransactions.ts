@@ -48,7 +48,8 @@ export function useCreateReliableInvoice() {
       queryClient.invalidateQueries({ queryKey: ['invoices'] });
       queryClient.invalidateQueries({ queryKey: ['assignments'] });
       queryClient.invalidateQueries({ queryKey: ['next_invoice_number'] });
-      toast.success('Fakturan skapades och uppdragen markerades som fakturerade.');
+      queryClient.invalidateQueries({ queryKey: ['containers', 'rent'] });
+      toast.success('Fakturan skapades. Det som ingår är markerat som fakturerat.');
     },
     onError: (error: Error) => toast.error(`Kunde inte skapa fakturan: ${error.message}`),
   });

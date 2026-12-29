@@ -11,6 +11,7 @@ vi.mock('@/hooks/useData', () => ({ useCustomers: mocks.customers, useAssignment
 vi.mock('@/hooks/useNewFeatures', () => ({ useArticles: mocks.articles, useCustomerPriceList: mocks.prices }));
 vi.mock('@/hooks/useInvoiceTransactions', () => ({ useCreateReliableInvoice: () => ({ mutate: mocks.mutate, isPending: false }) }));
 vi.mock('@/features/waiting-time/use-waiting-times', () => ({ loadWaitingTimes: mocks.loadWaits }));
+vi.mock('@/features/container-rent/use-container-rent', () => ({ useContainerRent: () => ({ data: { rentals: [], rates: [] }, isSuccess: true, isError: false }) }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: () => ({ select: () => ({ in: () => ({ order: () => ({ range: mocks.loadArticles }) }) }) }) } }));
 vi.mock('./InvoiceLineEditor', () => ({ InvoiceLineEditor: ({ lines, onChange }: { lines: PersistedInvoiceLine[]; onChange: (lines: PersistedInvoiceLine[]) => void }) => <div>{lines.map(line => <div key={line.id}><span>{line.description}: {line.unitPrice}</span><button onClick={() => onChange(lines.filter(item => item.id !== line.id))}>Ta bort {line.description}</button></div>)}<button onClick={() => onChange([...lines, { id: 'manual', source: 'manual', description: 'Manuellt tillägg', quantity: 1, unit: 'st', unitPrice: 100, vatRate: 25, amount: 100 }])}>Lägg till fri rad</button></div> }));
 const customer = { id: 'c1', name: 'Testkund', pricing_type: 'per_delivery', price_per_delivery: 500, price_per_hour: null, payment_terms_days: 30 };

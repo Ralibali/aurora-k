@@ -13,7 +13,7 @@ function Row({ label, value }: { label: string; value: string }) {
   return <div className="grid gap-0.5 sm:grid-cols-[9rem_1fr]"><dt className="text-sm text-muted-foreground">{label}</dt><dd className="whitespace-pre-wrap break-words">{value}</dd></div>;
 }
 
-export function ContainerDetails({ container, start }: { container: Container; start?: { action: ReportAction; form?: Partial<MovementForm> } }) {
+export function ContainerDetails({ container, start, customerNames }: { container: Container; customerNames?: string[]; start?: { action: ReportAction; form?: Partial<MovementForm> } }) {
   // The job's step is offered once. After that the container shows its own steps.
   const [done, setDone] = useState(false);
   const history = useContainerHistory(container.id);
@@ -34,7 +34,7 @@ export function ContainerDetails({ container, start }: { container: Container; s
         {map && <Button asChild variant="outline" className="h-12 w-full sm:w-auto"><a href={map} target="_blank" rel="noopener noreferrer"><MapPin className="mr-2 h-4 w-4" />Visa på kartan</a></Button>}
       </CardContent></Card>
 
-      <Card><CardContent className="p-5"><ContainerUpdate key={`${container.id}:${container.updated_at}`} container={container} start={done ? undefined : start} onSaved={() => setDone(true)} /></CardContent></Card>
+      <Card><CardContent className="p-5"><ContainerUpdate key={`${container.id}:${container.updated_at}`} container={container} customerNames={customerNames} start={done ? undefined : start} onSaved={() => setDone(true)} /></CardContent></Card>
 
       <Card>
         <CardHeader><CardTitle className="text-lg">Historik</CardTitle></CardHeader>

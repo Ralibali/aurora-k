@@ -23,6 +23,9 @@ import { loadAssignmentArticles } from './load-assignment-articles';
 import { assignmentInvoiceLines, commonCustomerReference, invoiceLinesError, invoiceSelection, missingInvoiceSources, type InvoiceSelection } from './invoice-preparation';
 import { loadWaitingTimes } from '@/features/waiting-time/use-waiting-times';
 import { shipmentFromRow } from '@/features/shipment/shipment';
+import { InvoiceRentPicker } from '@/features/container-rent/InvoiceRentPicker';
+import { rentDue, rentInvoiceLine, rentProblem } from '@/features/container-rent/rent';
+import { useContainerRent } from '@/features/container-rent/use-container-rent';
 import type { WaitingTime } from '@/features/waiting-time/waiting-time';
 import { getStockholmDateKey } from '@/features/dispatch/dispatch-utils';
 
@@ -34,9 +37,12 @@ export default function NewInvoicePage() {
 function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
   const navigate = useNavigate();
   const initialAssignments = initial.assignmentIds;
-  const [step, setStep] = useState(initial.customerId && initialAssignments.length ? 2 : 1);
+  const [step, setStep] = useState(initial.customerId && (initialAssignments.length || initial.rentalIds.length) ? 2 : 1);
   const [customerId, setCustomerId] = useState(initial.customerId);
   const [selectedAssignments, setSelectedAssignments] = useState<string[]>(initialAssignments);
+  const [selectedRentals, setSelectedRentals] = useState<string[]>(initial.rentalIds);
+  const today = getStockholmDateKey();
+  const rentUntil = initial.rentUntil && initial.rentUntil < today ? initial.rentUntil : today;
   const [lines, setLines] = useState<PersistedInvoiceLine[]>([]);
   const [sourceLines, setSourceLines] = useState<PersistedInvoiceLine[]>([]);
   const [reference, setReference] = useState('');
@@ -44,7 +50,7 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
   const [invoiceDate, setInvoiceDate] = useState(getStockholmDateKey());
   const [dueDateOverride, setDueDateOverride] = useState<string | null>(null);
   const [invoiceNumberOverride, setInvoiceNumberOverride] = useState<number | null>(null);
-  const [autoBuildPending, setAutoBuildPending] = useState(Boolean(initial.customerId && initialAssignments.length));
+  const [autoBuildPending, setAutoBuildPending] = useState(Boolean(initial.customerId && (initialAssignments.length || initial.rentalIds.length)));
   const [isBuilding, setIsBuilding] = useState(false);
   const [buildError, setBuildError] = useState<string | null>(null);
   const [preparedSelection, setPreparedSelection] = useState('');
@@ -57,6 +63,7 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
   const numberQuery = useNextInvoiceNumber();
   const settingsQuery = useSettings();
   const articlesQuery = useArticles();
+  const rentQuery = useContainerRent();
   const pricesQuery = useCustomerPriceList(customerId || undefined);
   const { data: customers } = customersQuery;
   const { data: assignments } = assignmentsQuery;
@@ -65,7 +72,7 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
   const { data: articles } = articlesQuery;
   const { data: customerPrices } = pricesQuery;
   const createInvoice = useCreateReliableInvoice();
-  const requiredQueries = [customersQuery, assignmentsQuery, numberQuery, settingsQuery, articlesQuery, ...(customerId ? [pricesQuery] : [])];
+  const requiredQueries = [customersQuery, assignmentsQuery, numberQuery, settingsQuery, articlesQuery, ...(customerId ? [pricesQuery] : []), ...(initial.rentalIds.length ? [rentQuery] : [])];
   const dataReady = requiredQueries.every(query => query.isSuccess);
   const dataError = requiredQueries.some(query => query.isError);
   const retryData = () => { void Promise.allSettled(requiredQueries.filter(query => !query.isSuccess || query.isError).map(query => query.refetch())); };
@@ -74,8 +81,13 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
   const uninvoicedAssignments = (assignments ?? []).filter(item =>
     item.customer_id === customerId && item.status === 'completed' && !item.invoiced,
   );
-  const invalidSelection = dataReady && customerId && (!customer || selectedAssignments.some(id => !uninvoicedAssignments.some(item => item.id === id)));
-  const selectionKey = JSON.stringify([customerId, [...selectedAssignments].sort()]);
+  // Rent that is ready: right customer, nights left to invoice and a price.
+  const rents = useMemo(() => (rentQuery.data?.rentals ?? []).filter(rental => rental.customer_id === customerId).flatMap(rental => {
+    const due = rentDue(rental, customer, rentQuery.data!.rates, rentUntil);
+    return due && due.billableNights > 0 && !rentProblem(rental, due) ? [{ rental, due }] : [];
+  }).sort((a, b) => (a.rental.container?.number ?? '').localeCompare(b.rental.container?.number ?? '', 'sv', { numeric: true })), [rentQuery.data, customer, customerId, rentUntil]);
+  const invalidSelection = dataReady && customerId && (!customer || selectedAssignments.some(id => !uninvoicedAssignments.some(item => item.id === id)) || selectedRentals.some(id => !rents.some(item => item.rental.id === id)));
+  const selectionKey = JSON.stringify([customerId, [...selectedAssignments].sort(), [...selectedRentals].sort()]);
   const isPrepared = preparedSelection === selectionKey;
   const missingSources = missingInvoiceSources(lines, sourceLines);
   const hasZeroPrices = lines.some(line => line.unitPrice === 0);
@@ -88,7 +100,7 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
   }, [articles, customerPrices]);
 
   const buildLines = useCallback(async () => {
-    if (!dataReady || !customer || !selectedAssignments.length || invalidSelection) return;
+    if (!dataReady || !customer || !(selectedAssignments.length || selectedRentals.length) || invalidSelection) return;
     if (isPrepared) { setStep(2); return; }
     const request = ++buildRequest.current;
     setIsBuilding(true);
@@ -125,7 +137,8 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
       if (request !== buildRequest.current) return;
       // Freeze new source rows once. Returning to selection keeps edits and free
       // rows; removing an assignment removes only that assignment's source rows.
-      setLines([...lines.filter(line => !line.assignmentId || selectedAssignments.includes(line.assignmentId)), ...added]);
+      const rentLines = rents.filter(({ rental }) => selectedRentals.includes(rental.id) && !lines.some(line => line.containerRentalId === rental.id)).map(({ rental, due }) => rentInvoiceLine(rental, due));
+      setLines([...lines.filter(line => (!line.assignmentId || selectedAssignments.includes(line.assignmentId)) && (!line.containerRentalId || selectedRentals.includes(line.containerRentalId))), ...added, ...rentLines]);
       const sharedReference = commonCustomerReference(selectedAssignments.map(id => shipmentFromRow((assignments ?? []).find(item => item.id === id)).customer_reference));
       if (sharedReference) setReference(current => current || sharedReference);
       setSourceLines(sources);
@@ -137,7 +150,7 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
     } finally {
       if (request === buildRequest.current) setIsBuilding(false);
     }
-  }, [dataReady, customer, selectedAssignments, invalidSelection, isPrepared, sourceLines, assignments, articlePrices, lines, selectionKey]);
+  }, [dataReady, customer, selectedAssignments, selectedRentals, rents, invalidSelection, isPrepared, sourceLines, assignments, articlePrices, lines, selectionKey]);
 
   useEffect(() => {
     if (!autoBuildPending || !dataReady || invalidSelection) return;
@@ -161,6 +174,7 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
     cancelBuild();
     setCustomerId(value);
     setSelectedAssignments([]);
+    setSelectedRentals([]);
     setLines([]);
     setSourceLines([]);
     setPreparedSelection('');
@@ -169,6 +183,11 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
   const toggleAssignment = (id: string) => {
     cancelBuild();
     setSelectedAssignments(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
+    setZeroPricesApproved(false);
+  };
+  const toggleRental = (id: string) => {
+    cancelBuild();
+    setSelectedRentals(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
     setZeroPricesApproved(false);
   };
   const updateLines = (next: PersistedInvoiceLine[]) => { setLines(next); setZeroPricesApproved(false); };
@@ -224,7 +243,7 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
         {dataError ? (
           <div role="alert" className="rounded-lg border border-destructive/30 p-4"><p>Kunde inte läsa kund-, artikel- eller fakturauppgifter.</p><Button variant="outline" className="mt-2" onClick={retryData}>Försök läsa uppgifterna igen</Button></div>
         ) : !dataReady && <p role="status">Hämtar kund, artiklar och aktuella priser…</p>}
-        {invalidSelection && <div role="alert" className="rounded-lg border border-destructive/30 p-4"><p>Kunden eller ett valt uppdrag är inte tillgängligt för fakturering. Uppdraget kan redan vara fakturerat eller tillhöra en annan kund.</p><Button variant="outline" className="mt-2" onClick={() => { cancelBuild(); setSelectedAssignments([]); setPreparedSelection(''); setStep(1); }}>Välj uppdrag på nytt</Button></div>}
+        {invalidSelection && <div role="alert" className="rounded-lg border border-destructive/30 p-4"><p>Kunden, ett valt uppdrag eller en vald hyra går inte att fakturera. Det kan redan vara fakturerat eller tillhöra en annan kund.</p><Button variant="outline" className="mt-2" onClick={() => { cancelBuild(); setSelectedAssignments([]); setSelectedRentals([]); setPreparedSelection(''); setStep(1); }}>Välj på nytt</Button></div>}
         {isBuilding && <p role="status">Hämtar uppdragens artiklar och skapar fakturarader…</p>}
         {buildError && <div role="alert" className="rounded-lg border border-destructive/30 p-4"><p>{buildError}</p><Button variant="outline" className="mt-2" onClick={() => void buildLines()} disabled={!dataReady || isBuilding || Boolean(invalidSelection)}>Försök skapa rader igen</Button></div>}
 
@@ -245,12 +264,15 @@ function InvoiceForm({ initial }: { initial: InvoiceSelection }) {
                 </Table>
               )
             )}
-            <Button disabled={!dataReady || !customer || !selectedAssignments.length || isBuilding || Boolean(invalidSelection)} onClick={() => void buildLines()}>{isPrepared ? 'Fortsätt till fakturarader' : 'Skapa fakturarader'}</Button>
+            {customerId && rentQuery.isError && !rentQuery.data && <p role="alert" className="text-sm text-destructive">Containerhyran kunde inte hämtas. <button type="button" className="min-h-11 underline underline-offset-4" onClick={() => void rentQuery.refetch()}>Försök igen</button></p>}
+            <InvoiceRentPicker rents={rents} selected={selectedRentals} onToggle={toggleRental} />
+            <Button disabled={!dataReady || !customer || !(selectedAssignments.length || selectedRentals.length) || isBuilding || Boolean(invalidSelection)} onClick={() => void buildLines()}>{isPrepared ? 'Fortsätt till fakturarader' : 'Skapa fakturarader'}</Button>
           </CardContent></Card>
         )}
 
         {step === 2 && canReview && (
           <Card><CardHeader><CardTitle>2. Fakturarader och villkor</CardTitle></CardHeader><CardContent className="space-y-6">
+            {rents.length > selectedRentals.length && <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4"><p className="text-sm">Kunden har containerhyra som inte är med på fakturan.</p><Button variant="outline" onClick={() => setStep(1)}>Välj hyra</Button></div>}
             <InvoiceLineEditor lines={lines} onChange={updateLines} articles={articles ?? []} articlePrices={articlePrices} />
             {missingSources.length > 0 && <div role="alert" className="rounded-lg border border-destructive/30 p-4"><p>{missingSources.length} uppdragsrad saknas. Alla artikelrader måste följa med när uppdraget faktureras. Ta bort hela uppdraget i steg 1 om det ska faktureras senare.</p><Button variant="outline" className="mt-2" onClick={() => updateLines([...lines, ...missingSources])}>Återställ borttagna uppdragsrader</Button></div>}
             {hasZeroPrices && <div className="rounded-lg border border-warning/30 bg-warning/10 p-4 text-warning"><p className="mb-3 text-sm">En eller flera rader har 0 kr. Ett pris kan saknas. Fyll i rätt pris eller godkänn uttryckligen att dessa rader är kostnadsfria. En skickad faktura måste totalt överstiga 0 kr.</p><label className="flex items-center gap-2 text-sm"><Checkbox checked={zeroPricesApproved} onCheckedChange={checked => setZeroPricesApproved(checked === true)} />Jag har kontrollerat och godkänner samtliga rader med 0 kr</label></div>}

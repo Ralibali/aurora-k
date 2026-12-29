@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Container as ContainerIcon, Plus, QrCode } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Coins, Container as ContainerIcon, Plus, QrCode } from 'lucide-react';
 import { toast } from 'sonner';
 import { AdminLayout } from '@/components/AdminLayout';
 import { Button } from '@/components/ui/button';
@@ -23,6 +24,7 @@ export default function AdminContainers() {
       <div className="space-y-5">
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => setAdding(true)}><Plus className="mr-2 h-4 w-4" />Lägg till containrar</Button>
+          {!!data?.length && <Button asChild variant="outline"><Link to="/admin/containers/hyra"><Coins className="mr-2 h-4 w-4" />Hyra och priser</Link></Button>}
           {!!data?.length && <Button variant="outline" onClick={() => void print()}><QrCode className="mr-2 h-4 w-4" />Skriv ut QR-etiketter</Button>}
         </div>
         {isLoading ? <div role="status" className="space-y-3"><span className="sr-only">Hämtar containrarna…</span>{[1, 2, 3].map(i => <Skeleton key={i} className="h-16 w-full" />)}</div>

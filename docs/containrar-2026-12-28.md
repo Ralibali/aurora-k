@@ -22,7 +22,7 @@ Menyvalet syns hos föraren först när företaget har lagt in en container.
 
 - Utan täckning går ändringen inte att spara. Texten står kvar medan sidan är öppen.
 - Listan har ingen karta över alla containrar. Varje container har en egen kartlänk.
-- Hyra per dygn räknas inte ut och hamnar inte i fakturaunderlaget.
+- Dygnshyran beskrivs i `dygnshyra-2026-12-29.md`.
 - Registret rymmer 1000 containrar per företag.
 
 ## Drift

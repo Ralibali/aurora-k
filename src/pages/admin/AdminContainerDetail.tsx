@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Pencil, QrCode } from 'lucide-react';
 import { toast } from 'sonner';
@@ -8,12 +8,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ContainerDetails } from '@/features/containers/ContainerDetails';
 import { EditContainerDialog } from '@/features/containers/EditContainerDialog';
 import { useContainer } from '@/features/containers/use-containers';
-import { useSettings } from '@/hooks/useData';
+import { useCustomers, useSettings } from '@/hooks/useData';
 
 export default function AdminContainerDetail() {
   const { id } = useParams();
   const { data: container, isLoading, isError, refetch } = useContainer(id);
   const { data: settings } = useSettings();
+  const { data: customers } = useCustomers();
+  const customerNames = useMemo(() => customers?.map(customer => customer.name), [customers]);
   const [editing, setEditing] = useState(false);
   const print = async () => {
     if (!container) return;
@@ -29,7 +31,7 @@ export default function AdminContainerDetail() {
         </div>
         {isLoading ? <div role="status"><span className="sr-only">Hämtar containern…</span><Skeleton className="h-64 w-full" /></div>
           : isError && !container ? <div role="alert" className="space-y-3"><p>Containern kunde inte hämtas.</p><Button variant="outline" onClick={() => void refetch()}>Försök igen</Button></div>
-          : container ? <ContainerDetails container={container} />
+          : container ? <ContainerDetails container={container} customerNames={customerNames} />
           : <p>Containern finns inte i ert register.</p>}
       </div>
       {editing && container && <EditContainerDialog container={container} onClose={() => setEditing(false)} />}

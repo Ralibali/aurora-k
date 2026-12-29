@@ -11,6 +11,10 @@ export type PersistedInvoiceLine = {
   assignmentId?: string | null;
   articleId?: string | null;
   source: 'assignment' | 'article' | 'manual';
+  /** Rent for a container. The database reserves these nights when the invoice is saved. */
+  containerRentalId?: string;
+  rentalFrom?: string;
+  rentalTo?: string;
 };
 
 export function normalizeInvoiceLines(value: unknown): PersistedInvoiceLine[] {
