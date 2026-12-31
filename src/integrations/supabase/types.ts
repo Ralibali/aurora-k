@@ -895,6 +895,150 @@ export type Database = {
           },
         ]
       }
+      container_rates: {
+        Row: {
+          company_id: string
+          day_price: number
+          kind: string
+          volume_m3: number
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          day_price: number
+          kind?: string
+          volume_m3?: number
+        }
+        Update: {
+          company_id?: string
+          day_price?: number
+          kind?: string
+          volume_m3?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "container_rates_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      container_rental_charges: {
+        Row: {
+          company_id: string
+          from_date: string
+          id: string
+          invoice_id: string
+          rental_id: string
+          to_date: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          from_date: string
+          id?: string
+          invoice_id: string
+          rental_id: string
+          to_date: string
+        }
+        Update: {
+          company_id?: string
+          from_date?: string
+          id?: string
+          invoice_id?: string
+          rental_id?: string
+          to_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "container_rental_charges_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "container_rental_charges_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "container_rental_charges_rental_id_fkey"
+            columns: ["rental_id"]
+            isOneToOne: false
+            referencedRelation: "container_rentals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      container_rentals: {
+        Row: {
+          address: string
+          billable: boolean
+          company_id: string
+          container_id: string
+          created_at: string
+          customer_id: string | null
+          customer_name: string
+          day_price: number | null
+          ended_on: string | null
+          free_days: number | null
+          id: string
+          project_number: string
+          started_on: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          billable?: boolean
+          company_id: string
+          container_id: string
+          created_at?: string
+          customer_id?: string | null
+          customer_name?: string
+          day_price?: number | null
+          ended_on?: string | null
+          free_days?: number | null
+          id?: string
+          project_number?: string
+          started_on: string
+        }
+        Update: {
+          address?: string
+          billable?: boolean
+          company_id?: string
+          container_id?: string
+          created_at?: string
+          customer_id?: string | null
+          customer_name?: string
+          day_price?: number | null
+          ended_on?: string | null
+          free_days?: number | null
+          id?: string
+          project_number?: string
+          started_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "container_rentals_container_id_company_id_fkey"
+            columns: ["container_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "containers"
+            referencedColumns: ["id", "company_id"]
+          },
+          {
+            foreignKeyName: "container_rentals_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       containers: {
         Row: {
           address: string
@@ -1114,6 +1258,8 @@ export type Database = {
         Row: {
           company_id: string | null
           contact_person: string | null
+          container_day_price: number | null
+          container_free_days: number
           created_at: string
           email: string | null
           id: string
@@ -1135,6 +1281,8 @@ export type Database = {
         Insert: {
           company_id?: string | null
           contact_person?: string | null
+          container_day_price?: number | null
+          container_free_days?: number
           created_at?: string
           email?: string | null
           id?: string
@@ -1155,6 +1303,8 @@ export type Database = {
         Update: {
           company_id?: string | null
           contact_person?: string | null
+          container_day_price?: number | null
+          container_free_days?: number
           created_at?: string
           email?: string | null
           id?: string
@@ -3726,6 +3876,38 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      adjust_container_rental: {
+        Args: {
+          p_billable: boolean
+          p_customer_id: string
+          p_day_price: number
+          p_ended_on: string
+          p_free_days: number
+          p_rental_id: string
+          p_started_on: string
+        }
+        Returns: {
+          address: string
+          billable: boolean
+          company_id: string
+          container_id: string
+          created_at: string
+          customer_id: string | null
+          customer_name: string
+          day_price: number | null
+          ended_on: string | null
+          free_days: number | null
+          id: string
+          project_number: string
+          started_on: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "container_rentals"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       approve_route_plan: { Args: { _plan_id: string }; Returns: Json }
       claim_fortnox_operation: {
         Args: { p_company_id: string; p_owner: string }
@@ -3913,6 +4095,10 @@ export type Database = {
         }[]
       }
       lookup_invitation_by_token: { Args: { p_token: string }; Returns: Json }
+      match_container_customer: {
+        Args: { p_company_id: string; p_name: string }
+        Returns: string
+      }
       next_invoice_number: { Args: Record<PropertyKey, never>; Returns: number }
       prune_fleet_location_history: {
         Args: Record<PropertyKey, never>
